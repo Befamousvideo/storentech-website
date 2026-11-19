@@ -16,6 +16,12 @@ describe("llms.txt", () => {
     expect(text).toContain("## Pages");
     expect(text).toContain("## Blog");
     expect(text).toContain(
+      "- [Should AI Call Your Clients Back? What to Settle Before It Dials](https://www.storentechai.com/blog/ai-outbound-callbacks-what-to-settle-first): AI can now place outbound calls through your existing phone line. What an Orange County firm or contractor should settle before letting AI call anyone.",
+    );
+    expect(text.indexOf("ai-outbound-callbacks-what-to-settle-first")).toBeLessThan(
+      text.indexOf("comparing-ai-consultants-what-you-are-buying"),
+    );
+    expect(text).toContain(
       "- [Comparing AI Help? Know Whether You're Buying a Checklist, a Working Pilot or a Monthly Service](https://www.storentechai.com/blog/comparing-ai-consultants-what-you-are-buying): An AI audit, a working pilot and a monthly service are different things. Five plain questions an Orange County owner can use to compare AI proposals.",
     );
     expect(text.indexOf("comparing-ai-consultants-what-you-are-buying")).toBeLessThan(

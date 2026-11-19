@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { AfterHoursCallsContractorsArticle } from "@/components/blog/AfterHoursCallsContractorsArticle";
 import { AiAgentCostControlsArticle } from "@/components/blog/AiAgentCostControlsArticle";
 import { AiModelRetirementNov30BusinessChecklistArticle } from "@/components/blog/AiModelRetirementNov30BusinessChecklistArticle";
+import { AiOutboundCallbacksWhatToSettleFirstArticle } from "@/components/blog/AiOutboundCallbacksWhatToSettleFirstArticle";
 import { AiPhoneAgentChangedOvernightArticle } from "@/components/blog/AiPhoneAgentChangedOvernightArticle";
 import { AiPullReportsFromVendorPortalsArticle } from "@/components/blog/AiPullReportsFromVendorPortalsArticle";
 import { AiSecurityForAiEmployeesArticle } from "@/components/blog/AiSecurityForAiEmployeesArticle";
@@ -30,6 +31,8 @@ import type { BlogPost } from "@/lib/blog";
 
 export function blogArticleElement(post: BlogPost): ReactElement | null {
   switch (post.slug) {
+    case "ai-outbound-callbacks-what-to-settle-first":
+      return <AiOutboundCallbacksWhatToSettleFirstArticle post={post} />;
     case "comparing-ai-consultants-what-you-are-buying":
       return <ComparingAiConsultantsWhatYouAreBuyingArticle post={post} />;
     case "law-firm-case-status-updates":
