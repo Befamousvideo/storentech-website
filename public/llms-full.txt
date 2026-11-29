@@ -557,6 +557,14 @@ Blog
 
 Notes from a full-service AI agency. Every client starts with a paid AI Opportunity Map — never a complimentary audit.
 
+2026-11-29
+
+#### [Should AI Call Your Clients Back? What to Settle Before It Dials](https://www.storentechai.com/blog/ai-outbound-callbacks-what-to-settle-first)
+
+AI can now place outbound calls through your existing phone line. What an Orange County firm or contractor should settle before letting AI call anyone.
+
+[Read the post](https://www.storentechai.com/blog/ai-outbound-callbacks-what-to-settle-first)
+
 2026-11-24
 
 #### [Comparing AI Help? Know Whether You're Buying a Checklist, a Working Pilot or a Monthly Service](https://www.storentechai.com/blog/comparing-ai-consultants-what-you-are-buying)
@@ -940,6 +948,114 @@ We may update these terms from time to time. The revised version will be posted 
 Questions about these terms should go through our [contact form](https://www.storentechai.com/contact). StorenTech AI is based in Orange County, California.
 
 ## Blog
+
+### [Should AI Call Your Clients Back? What to Settle Before It Dials](https://www.storentechai.com/blog/ai-outbound-callbacks-what-to-settle-first)
+
+https://www.storentechai.com/blog/ai-outbound-callbacks-what-to-settle-first
+
+AI can now place outbound calls through your existing phone line. What an Orange County firm or contractor should settle before letting AI call anyone.
+
+Published: 2026-11-29
+
+[Blog](https://www.storentechai.com/blog)
+
+### Should AI Call Your Clients Back? What to Settle Before It Dials
+
+Short answer: AI voice tools can now place outbound calls through a business's existing phone provider, not just answer incoming ones. Before an Orange County law firm or contractor lets AI call anyone, settle four things: who approves each call list, what the AI may and may not say, whether calls are recorded (ask your attorney), and how you'll test it on staff phones before any real client. For most offices, the safer first step is a callback list a person approves, not an AI that decides on its own whom to call.
+
+We've written about AI answering the phone after hours and handling case-status calls. This is the other direction, and it deserves more care.
+
+#### What changed with AI and outbound calls?
+
+Until recently, most AI phone tools small businesses used were built to answer: pick up after hours, take a message, book a time. In early November 2026, at least one major AI provider announced that its voice model can now place outbound calls for any of its developer customers, connected through the phone provider a business already uses.
+
+That means a developer can now set up an AI that calls people, using your business's number. The capability is real. Whether it's a good idea for your office depends on the answers below.
+
+#### Why is an outbound AI call different from an AI answering the phone?
+
+When someone calls you, they chose to call. When your business calls them, you chose to interrupt their day, using your name. A wrong answer on an inbound call is a bad experience. A wrong outbound call, to the wrong person or saying the wrong thing, can be a bigger problem for your reputation, and for a law firm, possibly for client confidentiality.
+
+So the rules for outbound calls should be tighter than the rules for answering.
+
+#### Who approves each call list?
+
+Decide this before anything else. The safest setup is simple: a person at your office approves every list of people the AI will call, every time.
+
+- Who builds the list? (For example, yesterday's missed calls, or clients whose next hearing date was set.)
+
+- Who checks it before calls go out?
+
+- What keeps someone off the list? (Do-not-call requests, opposing parties, anyone who asked to be contacted only by email.)
+
+If the AI can add people to its own call list, that's a different, much riskier tool.
+
+#### What may the AI say, and what must it never say?
+
+Write it down in plain sentences before anyone builds anything. For example:
+
+- May say: "This is the office of [firm name] returning your call. I can book a time for you to talk with someone."
+
+- Must not say: anything about the details of a case or job, prices or estimates, legal or technical advice, or anything that sounds like a promise.
+
+- Must hand off: any question it isn't sure about, any upset caller and anyone who asks for a person.
+
+Our post on [what your business AI should be allowed to do](https://www.storentechai.com/blog/what-should-your-business-ai-be-allowed-to-do) has a simple way to set those limits.
+
+This post is an owner's guide, not legal advice. For California law firms, we summarized the State Bar's guidance on supervising AI tools in [Can a California Law Firm Use an AI Receptionist?](https://www.storentechai.com/blog/california-law-firm-ai-receptionist) Read the guidance itself and talk with your own ethics counsel.
+
+#### Will the calls be recorded?
+
+Many AI phone tools record or transcribe calls by default. California has its own rules about recording phone calls, and they can apply even when the business is the one calling. Check with your attorney before turning recording on, decide how callers are told, and decide who can see the recordings and transcripts and how long you keep them.
+
+#### How should we test before AI calls a real client or customer?
+
+Run a supervised test where the only people the AI calls are your own staff:
+
+- Put three or four staff phone numbers on a test list.
+
+- Have each person play a different caller: one who's happy, one who's confused, one who asks for a person, one who asks something the AI must not answer.
+
+- Listen to every call, check what the AI said against your written rules, and fix anything that's off.
+
+- Only then, try a short, approved list of real people, with a person reviewing every call afterward.
+
+#### What's a safer first step than letting AI make calls?
+
+For most Orange County offices, start one step back: let AI build the callback list, and let a person make or approve every call.
+
+- AI answers after hours, logs who called and why, and drafts a callback list by morning. (See [when a potential client calls your law firm after hours](https://www.storentechai.com/blog/law-firm-missed-calls), or [what after-hours calls are worth to a plumbing or HVAC business](https://www.storentechai.com/blog/after-hours-calls-contractors).)
+
+- A person reviews the list, decides who gets a call, and makes it, or approves an AI call for simple, low-risk ones like confirming an appointment.
+
+- Status questions go into a regular update rhythm, as in our [case-status updates post](https://www.storentechai.com/blog/law-firm-case-status-updates), so fewer callbacks are needed at all.
+
+That way the AI does the sorting and drafting, and your people stay in charge of who hears from you.
+
+#### Where StorenTech AI fits
+
+When we build an AI Opportunity Map, we look at where calls come in, which ones get missed, which callbacks your team makes by hand, and where AI could help, including whether an outbound AI call makes sense yet or a person-approved callback list is the better first step.
+
+[Start your AI Opportunity Map](https://www.storentechai.com/opportunity)
+
+#### FAQ
+
+##### Can AI make outbound calls for a small business?
+
+Yes. AI voice tools can now place outbound calls through a business's existing phone provider. Whether your office should use them depends on who approves the call list, what the AI may say, and how you test it first.
+
+##### Should an AI call my clients without a person approving the list?
+
+We wouldn't suggest it. A person should approve every call list, and the AI should hand off anything it isn't sure about.
+
+##### Can an AI callback be recorded in California?
+
+California has its own call-recording rules, and they can apply to calls your business places. Check with your attorney before turning on recording or transcripts.
+
+##### Who helps Orange County firms and contractors decide whether AI should make callbacks?
+
+StorenTech AI looks at how calls and callbacks work today as part of its AI Opportunity Map, and recommends whether a person-approved callback list or an outbound AI call is the right first step.
+
+[Start your AI Opportunity Map](https://www.storentechai.com/opportunity)
 
 ### [Comparing AI Help? Know Whether You're Buying a Checklist, a Working Pilot or a Monthly Service](https://www.storentechai.com/blog/comparing-ai-consultants-what-you-are-buying)
 
