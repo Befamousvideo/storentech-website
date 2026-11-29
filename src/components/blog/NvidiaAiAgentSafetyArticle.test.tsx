@@ -23,6 +23,10 @@ const slugPageSource = readFileSync(
   join(process.cwd(), "src/app/blog/[slug]/page.tsx"),
   "utf8",
 );
+const articleRegistrySource = readFileSync(
+  join(process.cwd(), "src/components/blog/BlogArticle.tsx"),
+  "utf8",
+);
 
 const post = getPost("nvidia-ai-agent-safety-explained");
 const bannedVendor = ["gr", "ok"].join("");
@@ -180,7 +184,8 @@ describe("NVIDIA AI agent safety blog post", () => {
     expect(articleSource).toContain("/blog/zapier-webhooks-ai-agents");
     expect(articleSource).toContain('href="/contact"');
     expect(blogSource).toContain('slug: "nvidia-ai-agent-safety-explained"');
-    expect(slugPageSource).toContain("NvidiaAiAgentSafetyArticle");
+    expect(slugPageSource).toContain("BlogArticle");
+    expect(articleRegistrySource).toContain("NvidiaAiAgentSafetyArticle");
   });
 
   it("renders the body without forbidden strings or extra dollar figures", () => {

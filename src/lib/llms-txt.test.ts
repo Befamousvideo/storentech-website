@@ -147,6 +147,11 @@ describe("llms.txt", () => {
     expect(text.indexOf("nvidia-ai-agent-safety-explained")).toBeLessThan(
       text.indexOf("zapier-webhooks-ai-agents"),
     );
+    expect(text).toContain("## Optional");
+    expect(text).toContain(
+      "- [Full content](https://www.storentechai.com/llms-full.txt): Full readable content of public, indexable pages, including services, offers, FAQ, blog posts, and contact.",
+    );
+    expect(text.indexOf("## Blog")).toBeLessThan(text.indexOf("## Optional"));
   });
 
   it("does not use the retired Automation ROI Analysis name", () => {
