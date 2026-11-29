@@ -23,6 +23,10 @@ const slugPageSource = readFileSync(
   join(process.cwd(), "src/app/blog/[slug]/page.tsx"),
   "utf8",
 );
+const articleRegistrySource = readFileSync(
+  join(process.cwd(), "src/components/blog/BlogArticle.tsx"),
+  "utf8",
+);
 
 const post = getPost("ai-agent-cost-controls");
 const bannedVendor = ["gr", "ok"].join("");
@@ -171,7 +175,8 @@ describe("AI agent cost controls blog post", () => {
     expect(articleSource).toContain('href="/contact"');
     expect(articleSource).toContain('href="/how-it-works"');
     expect(blogSource).toContain('slug: "ai-agent-cost-controls"');
-    expect(slugPageSource).toContain("AiAgentCostControlsArticle");
+    expect(slugPageSource).toContain("BlogArticle");
+    expect(articleRegistrySource).toContain("AiAgentCostControlsArticle");
   });
 
   it("renders the body without forbidden strings or extra dollar figures", () => {
