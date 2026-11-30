@@ -2,6 +2,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ContactForm } from "@/components/ContactForm";
+import { persistLeadAttribution } from "@/lib/utm";
 
 const trackGenerateLead = vi.fn();
 
@@ -12,6 +13,7 @@ vi.mock("@/lib/analytics", () => ({
 afterEach(() => {
   trackGenerateLead.mockReset();
   vi.unstubAllGlobals();
+  window.sessionStorage.clear();
 });
 
 describe("ContactForm generate_lead", () => {
@@ -67,5 +69,55 @@ describe("ContactForm generate_lead", () => {
     });
     expect(fetchMock).not.toHaveBeenCalled();
     expect(trackGenerateLead).not.toHaveBeenCalled();
+  });
+
+  it("posts UTM hidden fields to the inquiry endpoint", async () => {
+    const user = userEvent.setup();
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ ok: true }),
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    persistLeadAttribution({
+      page: "restaurants",
+      utm_source: "einpresswire",
+      utm_medium: "press_release",
+      utm_campaign: "restaurant_shift_handoff",
+      utm_term: "shift",
+      utm_content: "hero",
+    });
+
+    render(<ContactForm />);
+    await waitFor(() => {
+      expect(document.querySelector('input[name="utm_campaign"]')).toHaveValue(
+        "restaurant_shift_handoff",
+      );
+    });
+
+    await user.type(screen.getByLabelText("Name"), "Ada Lovelace");
+    await user.type(screen.getByLabelText("Email"), "ada@example.com");
+    await user.type(screen.getByLabelText("Company"), "Analytical Engines");
+    await user.type(
+      screen.getByLabelText("What’s broken"),
+      "Leads sit in voicemail.",
+    );
+    await user.click(
+      screen.getByRole("button", { name: "Start your AI Opportunity Map" }),
+    );
+
+    await waitFor(() => {
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+    });
+    const body = JSON.parse(
+      (fetchMock.mock.calls[0]?.[1] as { body: string }).body,
+    ) as Record<string, string>;
+    expect(body).toMatchObject({
+      page: "restaurants",
+      utm_source: "einpresswire",
+      utm_medium: "press_release",
+      utm_campaign: "restaurant_shift_handoff",
+      utm_term: "shift",
+      utm_content: "hero",
+    });
   });
 });

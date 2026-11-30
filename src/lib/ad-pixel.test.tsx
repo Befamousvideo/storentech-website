@@ -33,6 +33,10 @@ const lawLayoutSource = readFileSync(
   join(process.cwd(), "src/app/law/layout.tsx"),
   "utf8",
 );
+const restaurantsLayoutSource = readFileSync(
+  join(process.cwd(), "src/app/restaurants/layout.tsx"),
+  "utf8",
+);
 
 vi.mock("next/navigation", async () => {
   const actual = await vi.importActual<typeof import("next/navigation")>(
@@ -92,11 +96,16 @@ afterEach(() => {
 
 describe("ad landing retargeting pixel", () => {
   it("covers law and contractor ad routes, including specialty children", () => {
-    expect(AD_LANDING_ROUTE_PREFIXES).toEqual(["/law", "/contractors"]);
+    expect(AD_LANDING_ROUTE_PREFIXES).toEqual([
+      "/law",
+      "/contractors",
+      "/restaurants",
+    ]);
     expect(isAdLandingPath("/law")).toBe(true);
     expect(isAdLandingPath("/law/sample")).toBe(true);
     expect(isAdLandingPath("/contractors")).toBe(true);
     expect(isAdLandingPath("/contractors/sample")).toBe(true);
+    expect(isAdLandingPath("/restaurants")).toBe(true);
   });
 
   it("does not cover the rest of the site", () => {
@@ -168,6 +177,7 @@ describe("ad landing retargeting pixel", () => {
   it("is scoped to /law and /contractors layouts, not the root layout", () => {
     expect(contractorsLayoutSource).toContain("AdLandingLayout");
     expect(lawLayoutSource).toContain("AdLandingLayout");
+    expect(restaurantsLayoutSource).toContain("AdLandingLayout");
     expect(layoutSource).not.toContain("AdLanding");
     expect(layoutSource).not.toContain("AdPixel");
     expect(layoutSource).not.toContain("32fv0sy");

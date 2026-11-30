@@ -167,6 +167,14 @@ describe("llms.txt", () => {
     );
   });
 
+  it("lists the live /restaurants page under Pages", () => {
+    expect(text).toContain(
+      "- [Restaurants](https://www.storentechai.com/restaurants): Tickets, prep notes, 86'd items and to-dos get lost between shifts. A Shift-Handoff Assessment is a first step for independent OC restaurants.",
+    );
+    expect(text.indexOf("## Pages")).toBeLessThan(text.indexOf("/restaurants"));
+    expect(text.indexOf("/restaurants")).toBeLessThan(text.indexOf("## Blog"));
+  });
+
   it("lists the live /contractors page under Pages", () => {
     expect(text).toContain(
       "- [Contractors](https://www.storentechai.com/contractors): StorenTech AI sets up AI phone agents and automations for Southern California contractors.",

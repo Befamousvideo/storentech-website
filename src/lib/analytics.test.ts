@@ -9,6 +9,8 @@ import {
   GA_MEASUREMENT_ID,
   isProductionAnalyticsEnv,
   mayLoadGoogleAnalytics,
+  trackBookCallClick,
+  trackClickToCall,
   trackEvent,
   trackGenerateLead,
   trackInterviewCtaClick,
@@ -72,6 +74,8 @@ describe("GA event helper", () => {
     expect(() => trackGenerateLead()).not.toThrow();
     expect(() => trackOpportunityCtaClick()).not.toThrow();
     expect(() => trackInterviewCtaClick()).not.toThrow();
+    expect(() => trackClickToCall("restaurants")).not.toThrow();
+    expect(() => trackBookCallClick("restaurants")).not.toThrow();
   });
 
   it("sends named events with no PII params", () => {
@@ -81,12 +85,20 @@ describe("GA event helper", () => {
     trackGenerateLead();
     trackOpportunityCtaClick();
     trackInterviewCtaClick();
+    trackClickToCall("restaurants");
+    trackBookCallClick("restaurants");
     trackEvent("generate_lead");
 
     expect(gtag).toHaveBeenCalledWith("event", "generate_lead");
     expect(gtag).toHaveBeenCalledWith("event", "opportunity_cta_click");
     expect(gtag).toHaveBeenCalledWith("event", "interview_cta_click", {
       cta: "onb1-interview",
+    });
+    expect(gtag).toHaveBeenCalledWith("event", "click_to_call", {
+      page: "restaurants",
+    });
+    expect(gtag).toHaveBeenCalledWith("event", "book_call_click", {
+      page: "restaurants",
     });
     for (const args of gtag.mock.calls) {
       expect(JSON.stringify(args)).not.toMatch(/email|phone|name/i);
