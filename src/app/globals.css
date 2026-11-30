@@ -2306,8 +2306,69 @@ select {
   max-width: 16ch;
 }
 
-#book-a-call {
+#book-a-call,
+#restaurants-offer,
+#restaurants-contact-form {
   scroll-margin-top: calc(var(--header-h) + 12px);
+}
+
+.restaurants-landing .law-hero-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.restaurants-landing .law-hero-copy {
+  max-width: 42rem;
+}
+
+.restaurants-landing .law-subhead + .law-subhead {
+  margin-top: 0;
+}
+
+.restaurants-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: stretch;
+}
+
+.law-cta-secondary {
+  background: transparent;
+  color: var(--navy);
+}
+
+.law-cta-secondary:hover,
+.law-cta-secondary:focus-visible {
+  background: var(--navy);
+  color: var(--cream);
+}
+
+.restaurants-points {
+  list-style: none;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 1rem;
+}
+
+.restaurants-points li {
+  position: relative;
+  padding-left: 1.5rem;
+  color: var(--muted);
+}
+
+.restaurants-points li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.65em;
+  width: 8px;
+  height: 8px;
+  background: var(--navy);
+}
+
+.restaurants-form {
+  margin-top: 2rem;
+  max-width: 36rem;
 }
 
 .header-actions .header-law-cta {

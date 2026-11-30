@@ -72,6 +72,7 @@ describe("llms-full.txt", () => {
     expect(paths).toContain("/contact");
     expect(paths).toContain("/blog");
     expect(paths).toContain("/contractors");
+    expect(paths).toContain("/restaurants");
     expect(paths).toContain(FREE_AI_MAP_PATH);
     expect(paths).toContain("/privacy");
     expect(paths).toContain("/terms");

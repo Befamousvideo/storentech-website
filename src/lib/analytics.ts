@@ -51,3 +51,11 @@ export function trackOpportunityCtaClick() {
 export function trackInterviewCtaClick() {
   trackEvent("interview_cta_click", { cta: "onb1-interview" });
 }
+
+export function trackClickToCall(page: string) {
+  trackEvent("click_to_call", { page });
+}
+
+export function trackBookCallClick(page: string) {
+  trackEvent("book_call_click", { page });
+}
