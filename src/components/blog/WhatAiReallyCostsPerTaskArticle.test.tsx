@@ -187,7 +187,7 @@ describe("What AI really costs per task blog post", () => {
     expect(encoded).not.toMatch(/ROIA/);
   });
 
-  it("keeps draft notes, Part 2, and Class 107 contact details out of the article", () => {
+  it("keeps draft notes, Part 2 heading, and Class 107 contact details out of the article", () => {
     expect(articleSource).not.toMatch(
       /DRAFT|Tony Traffic|Mary Marketer|DO NOT PUBLISH|Notion|Vincent|FOR LATER|Predictable AI costs/,
     );
@@ -204,8 +204,8 @@ describe("What AI really costs per task blog post", () => {
     expect(articleSource).toContain("OpenCode");
     expect(articleSource).not.toMatch(/href=\{[^}]*OpenRouter/);
     expect(articleSource).not.toContain("https://opencode");
-    expect(opportunitySource).not.toContain("what-ai-really-costs-per-task");
-    expect(opportunitySource).not.toContain("Predictable AI costs");
+    expect(opportunitySource).toContain("Predictable AI costs");
+    expect(opportunitySource).toContain('href="/blog/what-ai-really-costs-per-task"');
   });
 
   it("renders the approved body, source link, internal links, CTAs, and FAQ", () => {
