@@ -557,6 +557,14 @@ Blog
 
 Notes from a full-service AI agency. Every client starts with a paid AI Opportunity Map — never a complimentary audit.
 
+2026-12-02
+
+#### [What AI Really Costs Per Task, and How to Keep It Predictable](https://www.storentechai.com/blog/what-ai-really-costs-per-task)
+
+Worried an AI bill will balloon? See what a task really costs to run, how to track cost per result, and how an AI Opportunity Map keeps spend predictable.
+
+[Read the post](https://www.storentechai.com/blog/what-ai-really-costs-per-task)
+
 2026-11-29
 
 #### [Should AI Call Your Clients Back? What to Settle Before It Dials](https://www.storentechai.com/blog/ai-outbound-callbacks-what-to-settle-first)
@@ -948,6 +956,102 @@ We may update these terms from time to time. The revised version will be posted 
 Questions about these terms should go through our [contact form](https://www.storentechai.com/contact). StorenTech AI is based in Orange County, California.
 
 ## Blog
+
+### [What AI Really Costs Per Task, and How to Keep It Predictable](https://www.storentechai.com/blog/what-ai-really-costs-per-task)
+
+https://www.storentechai.com/blog/what-ai-really-costs-per-task
+
+Worried an AI bill will balloon? See what a task really costs to run, how to track cost per result, and how an AI Opportunity Map keeps spend predictable.
+
+Published: 2026-12-02
+
+[Blog](https://www.storentechai.com/blog)
+
+### What AI Really Costs Per Task, and How to Keep It Predictable
+
+You're looking at AI for a real job in the business: answering tickets, qualifying leads, or clearing a pile of follow-ups. The demo looks clean. Then a quieter question shows up: what happens to the bill once this runs every day?
+
+That worry is fair. A lot of software costs a flat monthly fee. AI often does not. Cost depends on how much work the model does, and on which model you give the job to. If every task, simple or hard, goes to the same expensive model, the bill can climb faster than the results.
+
+#### What an AI job actually costs to run
+
+When a model handles a task, it reads the material you give it and writes a result. A short job, such as tagging an email or sorting a ticket, uses less of that work than a long one that has to reason through exceptions or draft a careful reply.
+
+That pricing model is sometimes called token economics: AI providers charge by the amount of text a model reads and writes.
+
+The model you choose matters as much as the size of the job. [Public model catalogs](https://openrouter.ai/models) show a wide spread: cheaper models can cost a small fraction of the top models per task. The top models earn their price on hard problems. They are a poor default for work your team would call routine.
+
+The running cost of an automation is the sum of the tasks it ran, at the rates of the models you assigned. It is not only "whatever shows up on the invoice at month-end."
+
+#### Match each job to the right model
+
+Think of model choice the way you already think about staffing. You would not pull a senior person off a hard problem to sort the inbox. You also would not leave a close call to someone who only has time to skim.
+
+Routine work can go to cheaper models: classifying a ticket, tagging a message, drafting a first-pass summary, filling a standard field. Harder reasoning can go to stronger models: a messy exception, a lead that is not an obvious yes or no, a reply that has to be right before a person sends it.
+
+The point is not to cheap out on quality. It is to stop paying top-model rates for work that does not need them, and to keep the stronger models for the jobs where judgment matters. That split is one of the simplest ways to keep AI costs predictable as volume grows.
+
+#### Route each task to the right model through one door
+
+You do not have to rebuild a tool every time you change which model does a job. For example, a developer we know who builds streaming TV apps for a broadcast station routes each task to the right model through one API service such as OpenRouter, using tools like OpenCode.
+
+The useful part of that setup is the routing. One door sends routine tasks to cheaper models and harder tasks to stronger ones. If a job changes, or a better model appears, the assignment can change in one place instead of across a pile of separate tools. Usage is also easier to see, because the work is not scattered across disconnected accounts.
+
+That keeps costs predictable: each kind of task has an assigned model, and routine work cannot quietly land on the expensive one. We are describing the design, not a measured result. Your own costs will depend on your volume, your jobs, and the models you choose.
+
+#### Track cost per result, not just the monthly bill
+
+A monthly AI bill tells you what you spent. It does not tell you whether the spend was worth it.
+
+Cost per result does. That means what it cost to run the AI for one finished unit of work: one ticket handled, one lead qualified, one report drafted for a person to review. When you can see that number, you can set it next to the value of the work — staff time returned, a faster response, a lead that did not sit in the queue.
+
+If cost per result starts to creep up, you can look at the job, not just the vendor invoice. A routine step may be using a stronger model than it needs, or sending the model more material than it should. You cannot make that call from a single lump sum. A cheaper model that handles a ticket poorly, so a person has to redo it, is not actually cheaper.
+
+#### See the running cost next to the return
+
+This is the gap a lot of AI proposals leave open. They talk about what the tool might save. They say less about what it will cost to run once it is on every day.
+
+StorenTech starts with a paid [AI Opportunity Map](https://www.storentechai.com/opportunity), from $1,000. It looks at real work in your business and ranks which automations are worth doing first. It also shows what an automation will cost to run next to its return, so you can see both sides before you build.
+
+That is how cost stays a business decision instead of a surprise.
+
+If you already have an agent running and want a budget, a hard cap, and an alert on the meter, see [What Does It Cost to Run an AI Agent?](https://www.storentechai.com/blog/ai-agent-cost-controls). This post is about the other half: the right model for each task, and cost per result.
+
+#### Book an AI Opportunity Map
+
+What you get
+
+The AI Opportunity Map is a comprehensive deep-dive report on your business — not a quick assessment or a generic checklist.
+
+- A typical report identifies major cash and time savings and usually exceeds 40 pages.
+
+- Every company that pays gets a detailed report built for its business, and keeps it.
+
+- You leave with where time and money are leaking, which automations pay back first, and a clear next-step Build Plan.
+
+The report is yours to keep. Shop it around, or hire StorenTech to build it. We'll confidently compete for your business.
+
+Starting at $1,000.
+
+If you are worried that an AI bill will balloon, start with the numbers on one real job in your business: what it costs to run, what a good result is worth, and which model that job actually needs.
+
+[Start AI Opportunity Map interview](https://onb1-demo.vercel.app/i/storentech?utm_source=storentech-website&amp;utm_medium=cta&amp;utm_campaign=onb1-interview) or [Book a call](https://calendar.app.google/7KkoctujrZtnzhjU7). The [AI Opportunity Map](https://www.storentechai.com/opportunity) is paid work, from $1,000. You keep the report.
+
+#### Common questions
+
+##### How much does it cost to run an AI task?
+
+It depends on how much text the model has to read and write, and on which model you use. A short, routine task on a cheaper model costs less than a long, hard task on a top model. There is no honest flat price that fits every business. What you can do is assign the right model to each job and track cost per result, such as the cost to handle one ticket or qualify one lead.
+
+##### How do you keep AI costs predictable?
+
+Match each job to the right model: send routine work to cheaper models and hard reasoning to stronger ones. Track cost per result, not only the monthly bill, so you can see what one finished job actually costs to run. A paid AI Opportunity Map, from $1,000, shows that running cost next to the return before you build.
+
+##### What is cost per result?
+
+Cost per result is what it costs to run the AI for one finished unit of work, such as one ticket handled or one lead qualified. It is more useful than a monthly total because you can compare that cost to the value of the result. If the number rises, you can check the job and the model, not just the invoice.
+
+[Start AI Opportunity Map interview](https://onb1-demo.vercel.app/i/storentech?utm_source=storentech-website&amp;utm_medium=cta&amp;utm_campaign=onb1-interview)[Book a call](https://calendar.app.google/7KkoctujrZtnzhjU7)
 
 ### [Should AI Call Your Clients Back? What to Settle Before It Dials](https://www.storentechai.com/blog/ai-outbound-callbacks-what-to-settle-first)
 
@@ -3365,7 +3469,7 @@ With controls:
 
 You still approve anything that goes out. The agent does the prep. The meter stays visible.
 
-For how that approval pattern works end to end, see [Zapier + AI Agents, Explained for Business Owners](https://www.storentechai.com/blog/zapier-webhooks-ai-agents) and [AI Security for AI Employees](https://www.storentechai.com/blog/ai-security-for-ai-employees). For model choice and routing (simple jobs on cheaper models, harder jobs on stronger ones), see OpenRouter in Your AI Stack once that post is live.
+For how that approval pattern works end to end, see [Zapier + AI Agents, Explained for Business Owners](https://www.storentechai.com/blog/zapier-webhooks-ai-agents) and [AI Security for AI Employees](https://www.storentechai.com/blog/ai-security-for-ai-employees). For model choice and routing (simple jobs on cheaper models, harder jobs on stronger ones), see [What AI Really Costs Per Task, and How to Keep It Predictable](https://www.storentechai.com/blog/what-ai-really-costs-per-task).
 
 #### What getting started looks like
 

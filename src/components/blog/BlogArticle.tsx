@@ -24,6 +24,7 @@ import { OfficeProceduresAiInstructionsArticle } from "@/components/blog/OfficeP
 import { PickFirstAiProjectArticle } from "@/components/blog/PickFirstAiProjectArticle";
 import { QuestionsBeforeHiringAiDeveloperArticle } from "@/components/blog/QuestionsBeforeHiringAiDeveloperArticle";
 import { WeeklyReportDownloadRebuildArticle } from "@/components/blog/WeeklyReportDownloadRebuildArticle";
+import { WhatAiReallyCostsPerTaskArticle } from "@/components/blog/WhatAiReallyCostsPerTaskArticle";
 import { WhatShouldYourBusinessAiBeAllowedToDoArticle } from "@/components/blog/WhatShouldYourBusinessAiBeAllowedToDoArticle";
 import { WhenAiAgentsDontStopArticle } from "@/components/blog/WhenAiAgentsDontStopArticle";
 import { ZapierWebhooksAiAgentsArticle } from "@/components/blog/ZapierWebhooksAiAgentsArticle";
@@ -31,6 +32,8 @@ import type { BlogPost } from "@/lib/blog";
 
 export function blogArticleElement(post: BlogPost): ReactElement | null {
   switch (post.slug) {
+    case "what-ai-really-costs-per-task":
+      return <WhatAiReallyCostsPerTaskArticle post={post} />;
     case "ai-outbound-callbacks-what-to-settle-first":
       return <AiOutboundCallbacksWhatToSettleFirstArticle post={post} />;
     case "comparing-ai-consultants-what-you-are-buying":

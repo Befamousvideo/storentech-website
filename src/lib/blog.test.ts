@@ -11,6 +11,10 @@ describe("live blog post dates", () => {
       })),
     ).toEqual([
       {
+        slug: "what-ai-really-costs-per-task",
+        datePublished: "2026-12-02",
+      },
+      {
         slug: "ai-outbound-callbacks-what-to-settle-first",
         datePublished: "2026-11-29",
       },
@@ -118,6 +122,7 @@ describe("live blog post dates", () => {
     expect(blogJsonLdDate("2026-11-20")).toBe("2026-11-20T08:00:00-08:00");
     expect(blogJsonLdDate("2026-11-24")).toBe("2026-11-24T08:00:00-08:00");
     expect(blogJsonLdDate("2026-11-29")).toBe("2026-11-29T08:00:00-08:00");
+    expect(blogJsonLdDate("2026-12-02")).toBe("2026-12-02T08:00:00-08:00");
     expect(blogJsonLdDate("2026-11-02T08:00:00-08:00")).toBe(
       "2026-11-02T08:00:00-08:00",
     );
