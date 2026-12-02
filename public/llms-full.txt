@@ -114,6 +114,12 @@ Starting at $1,000.
 
 After the map, the Build Plan is how we build what pays. Builds may include voice agents, website chat, operations automation, web apps, mobile apps, and custom-built solutions. Map leaks first. Then the Build Plan — people still in the loop, out front with customers.
 
+#### Predictable AI costs
+
+AI costs stay predictable when each job uses the right model, and when you track cost per result — what it costs to handle one ticket or qualify one lead — not only the monthly bill. Routine work can run on cheaper models. Harder reasoning can use stronger ones. That way you are not paying top-model rates for simple tasks, and you can still spend more where judgment matters.
+
+The AI Opportunity Map, a paid engagement from $1,000, shows what an automation will cost to run next to its return, so you can decide with both numbers in view. For a fuller walkthrough, see [What AI Really Costs Per Task, and How to Keep It Predictable](https://www.storentechai.com/blog/what-ai-really-costs-per-task).
+
 ### [Free AI Opportunity Map Prompt for Business Owners](https://www.storentechai.com/free-ai-map)
 
 https://www.storentechai.com/free-ai-map

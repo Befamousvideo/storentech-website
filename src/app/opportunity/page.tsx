@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { IntakeLink } from "@/components/IntakeLink";
 import { InterviewLink } from "@/components/InterviewLink";
 import { MapValueCard } from "@/components/MapValueCard";
@@ -82,6 +83,28 @@ export default function AiOpportunityMapPage() {
         <div className="wrap">
           <p className="lede">
             {site.offer.later} {site.offer.services}
+          </p>
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="wrap">
+          <h2>Predictable AI costs</h2>
+          <p className="lede" style={{ marginTop: "1.15rem" }}>
+            AI costs stay predictable when each job uses the right model, and
+            when you track cost per result — what it costs to handle one ticket
+            or qualify one lead — not only the monthly bill. Routine work can
+            run on cheaper models. Harder reasoning can use stronger ones. That
+            way you are not paying top-model rates for simple tasks, and you
+            can still spend more where judgment matters.
+          </p>
+          <p className="lede" style={{ marginTop: "1.15rem" }}>
+            The AI Opportunity Map, a paid engagement from $1,000, shows what
+            an automation will cost to run next to its return, so you can
+            decide with both numbers in view. For a fuller walkthrough, see{" "}
+            <Link href="/blog/what-ai-really-costs-per-task">
+              What AI Really Costs Per Task, and How to Keep It Predictable
+            </Link>.
           </p>
         </div>
       </section>
