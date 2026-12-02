@@ -974,7 +974,39 @@ export const aiOutboundCallbacksWhatToSettleFirstFaqs = [
   },
 ] as const satisfies readonly BlogFaq[];
 
+/**
+ * FAQ visible copy is the source of truth for FAQPage JSON-LD.
+ * Mirror the three on-page Q&As word for word. No HowTo schema.
+ */
+export const whatAiReallyCostsPerTaskFaqs = [
+  {
+    question: "How much does it cost to run an AI task?",
+    answer:
+      "It depends on how much text the model has to read and write, and on which model you use. A short, routine task on a cheaper model costs less than a long, hard task on a top model. There is no honest flat price that fits every business. What you can do is assign the right model to each job and track cost per result, such as the cost to handle one ticket or qualify one lead.",
+  },
+  {
+    question: "How do you keep AI costs predictable?",
+    answer:
+      "Match each job to the right model: send routine work to cheaper models and hard reasoning to stronger ones. Track cost per result, not only the monthly bill, so you can see what one finished job actually costs to run. A paid AI Opportunity Map, from $1,000, shows that running cost next to the return before you build.",
+  },
+  {
+    question: "What is cost per result?",
+    answer:
+      "Cost per result is what it costs to run the AI for one finished unit of work, such as one ticket handled or one lead qualified. It is more useful than a monthly total because you can compare that cost to the value of the result. If the number rises, you can check the job and the model, not just the invoice.",
+  },
+] as const satisfies readonly BlogFaq[];
+
 export const blogPosts: readonly BlogPost[] = [
+  {
+    slug: "what-ai-really-costs-per-task",
+    title: "What AI Really Costs Per Task, and How to Keep It Predictable",
+    metaTitle: "What AI Costs Per Task, and How to Keep It Predictable",
+    description:
+      "Worried an AI bill will balloon? See what a task really costs to run, how to track cost per result, and how an AI Opportunity Map keeps spend predictable.",
+    datePublished: "2026-12-02",
+    faqs: whatAiReallyCostsPerTaskFaqs,
+    indexCta: "Read the post",
+  },
   {
     slug: "ai-outbound-callbacks-what-to-settle-first",
     title:

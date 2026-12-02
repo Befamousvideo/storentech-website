@@ -16,6 +16,12 @@ describe("llms.txt", () => {
     expect(text).toContain("## Pages");
     expect(text).toContain("## Blog");
     expect(text).toContain(
+      "- [What AI Really Costs Per Task, and How to Keep It Predictable](https://www.storentechai.com/blog/what-ai-really-costs-per-task): Worried an AI bill will balloon? See what a task really costs to run, how to track cost per result, and how an AI Opportunity Map keeps spend predictable.",
+    );
+    expect(text.indexOf("what-ai-really-costs-per-task")).toBeLessThan(
+      text.indexOf("ai-outbound-callbacks-what-to-settle-first"),
+    );
+    expect(text).toContain(
       "- [Should AI Call Your Clients Back? What to Settle Before It Dials](https://www.storentechai.com/blog/ai-outbound-callbacks-what-to-settle-first): AI can now place outbound calls through your existing phone line. What an Orange County firm or contractor should settle before letting AI call anyone.",
     );
     expect(text.indexOf("ai-outbound-callbacks-what-to-settle-first")).toBeLessThan(
