@@ -906,6 +906,15 @@ select {
   overflow: hidden;
 }
 
+.turnstile-slot {
+  max-width: 100%;
+  overflow: auto;
+}
+
+.turnstile-widget {
+  max-width: 100%;
+}
+
 .form-status {
   font-size: 0.95rem;
   color: var(--muted);

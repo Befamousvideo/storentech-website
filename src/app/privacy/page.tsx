@@ -86,7 +86,8 @@ export default function PrivacyPage() {
               or by blocking cookies. If your browser sends a Global Privacy
               Control signal, or you turn ad retargeting cookies off on{" "}
               <Link href="/privacy-choices">Your Privacy Choices</Link>, we
-              do not load Google Analytics.
+              do not load Google Analytics. Some forms use Cloudflare
+              Turnstile to tell people from bots.
             </li>
             <li>
               <strong>Cookies.</strong> The site may use essential cookies or
@@ -136,11 +137,12 @@ export default function PrivacyPage() {
           <h2>Who we share it with</h2>
           <p>
             We share information with service providers who process it on our
-            behalf — for example, website hosting, form delivery, website
-            analytics (Google Analytics and Vercel Analytics), and the
-            communications providers we use to place or receive calls and send
-            texts when you ask us to follow up. Those providers may use the
-            information only to perform work for us.
+            behalf — for example, website hosting, form delivery, bot checks
+            (Cloudflare Turnstile), website analytics (Google Analytics and
+            Vercel Analytics), and the communications providers we use to
+            place or receive calls and send texts when you ask us to follow
+            up. Those providers may use the information only to perform work
+            for us.
           </p>
           <p>
             We may also disclose information if the law requires it, or to

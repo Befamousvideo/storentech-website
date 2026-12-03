@@ -6,6 +6,7 @@ import {
 } from "@/lib/free-ai-map";
 import { insertFreeMapLead } from "@/lib/free-map-leads";
 import { checkRateLimit, clientIp } from "@/lib/rate-limit";
+import { verifyTurnstileToken } from "@/lib/turnstile";
 import { hashUserAgent } from "@/lib/user-agent-hash";
 
 type Payload = {
@@ -20,6 +21,7 @@ type Payload = {
   utm_campaign?: unknown;
   utm_term?: unknown;
   utm_content?: unknown;
+  turnstileToken?: unknown;
 };
 
 function asString(value: unknown) {
@@ -58,6 +60,14 @@ export async function POST(request: Request) {
     body = (await request.json()) as Payload;
   } catch {
     return jsonError("Invalid JSON.", 400);
+  }
+
+  const challenge = await verifyTurnstileToken({
+    token: body.turnstileToken,
+    remoteip: ip,
+  });
+  if (!challenge.ok) {
+    return jsonError(challenge.error, 400);
   }
 
   if (asString(body.company_website)) {

@@ -50,6 +50,12 @@ describe("/privacy advertising and retargeting", () => {
     expect(source).not.toMatch(/\bMeta\b/);
 
     expect(container.textContent).toMatch(
+      /Some forms use Cloudflare Turnstile to tell people from bots/i,
+    );
+    expect(container.textContent).toMatch(
+      /bot checks \(Cloudflare Turnstile\)/i,
+    );
+    expect(container.textContent).toMatch(
       /Google Analytics and Vercel Analytics to understand site traffic/i,
     );
     expect(container.textContent).toMatch(/Google Analytics sets cookies/i);

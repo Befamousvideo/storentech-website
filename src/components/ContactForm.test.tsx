@@ -41,6 +41,13 @@ describe("ContactForm generate_lead", () => {
       expect(trackGenerateLead).toHaveBeenCalledTimes(1);
     });
     expect(trackGenerateLead).toHaveBeenCalledWith();
+    expect(fetch).toHaveBeenCalledWith(
+      "/api/inquiry",
+      expect.objectContaining({
+        method: "POST",
+        body: expect.stringContaining('"turnstileToken":""'),
+      }),
+    );
   });
 
   it("does not fire generate_lead when the honeypot is filled", async () => {
