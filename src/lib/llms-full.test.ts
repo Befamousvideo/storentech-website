@@ -130,6 +130,9 @@ describe("llms-full.txt", () => {
     const headers = (await nextConfig.headers?.()) ?? [];
     expect(
       headers.find((rule) => rule.source === LLMS_FULL_PATH)?.headers,
-    ).toEqual([{ key: "Content-Type", value: LLMS_FULL_CONTENT_TYPE }]);
+    ).toEqual([
+      { key: "Content-Type", value: LLMS_FULL_CONTENT_TYPE },
+      { key: "Access-Control-Allow-Origin", value: "*" },
+    ]);
   });
 });
