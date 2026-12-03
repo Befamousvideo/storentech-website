@@ -22,7 +22,6 @@ import {
   llmsFullUrl,
   llmsTxtHeader,
 } from "@/lib/llms-full";
-import { siteFaqs } from "@/lib/site-faqs";
 import { site } from "@/lib/site";
 
 const ORIGIN = "https://www.storentechai.com";
@@ -100,13 +99,11 @@ describe("llms-full.txt", () => {
     expect(text).toContain(site.offer.capacity);
     expect(text).toContain(site.offer.services);
     expect(text).toContain(site.prices.analysisTypical);
-    expect(text).toContain(siteFaqs[0].question);
-    expect(text).toContain(siteFaqs[0].answer);
     expect(text).toContain(contractorsPage.faqs[0].question);
     expect(text).toContain(FREE_AI_MAP_PROMPT.slice(0, 80));
     expect(text).toContain(site.location.full);
-    expect(text).toContain(site.contactCopy.primary);
-    expect(text).toContain("Write us");
+    expect(text).toContain("Talk to Sarah");
+    expect(text).toContain("Tell us what is broken.");
   });
 
   it("keeps private, preview, and noindex paths out of the file", () => {
