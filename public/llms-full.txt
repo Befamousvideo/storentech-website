@@ -8,83 +8,33 @@
 
 https://www.storentechai.com/
 
-StorenTech AI
+### Keep the cost down. Keep security high. Keep your data yours.
 
-### AI Opportunity Map
+StorenTech AI is a full service AI consultancy. We design, build, and run private AI agents and the harnesses around them, for teams with more complicated setups who need costs kept in check, security kept high, and their data kept in-house.
 
-Whether you call it AI or Super Intelligence (SI), the first step is the same: find where it actually pays in your business.
+StorenTech runs a local AI data center with AI agents, built on NVIDIA DGX Spark (GB10 Grace Blackwell) hardware we own and operate.
 
-An AI Opportunity Map shows where time or revenue leaks, and which AI moves pay back first.
+[Start Building AI Agents on DGX Spark](https://build.nvidia.com/spark)
 
-What you get
+#### Costs stay down
 
-The AI Opportunity Map is a comprehensive deep-dive report on your business — not a quick assessment or a generic checklist.
+Cloud AI bills grow with every use. We run agents on owned hardware wherever it makes sense, so per-use fees drop and the cost stays predictable. You see the expected savings in an AI Opportunity Map (Automation ROI Analysis) before you commit to a build.
 
-- A typical report identifies major cash and time savings and usually exceeds 40 pages.
+#### Security stays high
 
-- Every company that pays gets a detailed report built for its business, and keeps it.
+Agents work inside clear limits, with a harness that checks their work as the setup gets more complicated. Important decisions pass through a person. Nothing important happens on its own.
 
-- You leave with where time and money are leaking, which automations pay back first, and a clear next-step Build Plan.
+#### Your data stays yours
 
-The report is yours to keep. Shop it around, or hire StorenTech to build it. We'll confidently compete for your business.
+Your client and business data does not have to be sent to an outside AI service to get the work done. We run a local AI data center with agents, so the work stays in-house and you keep ownership and control of the data.
 
-Starting at $1,000.
+#### Productivity
 
-[Start AI Opportunity Map interview](https://onb1-demo.vercel.app/i/storentech?utm_source=storentech-website&amp;utm_medium=cta&amp;utm_campaign=onb1-interview)[Book a call](https://calendar.app.google/7KkoctujrZtnzhjU7)
+On the work agents take over, employees can see 8x or more productivity gains, while keeping security tight; important decisions still pass through a person.*
 
-[Write us](https://www.storentechai.com/contact)
+*Not every case reaches 10x, and every case is different. The 8–10x figures come from specific automated workflows and from teams that rebuilt how work is checked, not from everyday use of a chat tool.
 
-Talk to Sarah
-
-Sarah, Operator
-
-Leave a message or request a callback. We map the work before anyone prices ongoing help.
-
-Orange County, CA
-
-The map
-
-#### [AI Opportunity Map](https://www.storentechai.com/opportunity)
-
-An AI Opportunity Map shows where time or revenue leaks, and which AI moves pay back first. After the map, the Build Plan is how we build what pays. Builds may include voice agents, website chat, operations automation, web apps, mobile apps, and custom-built solutions.
-
-Human touch
-
-#### Humans in the loop.
-
-When AI takes the grind, your people get time back for the work that needs a human, so more gets done and the human touch stays where customers feel it.
-
-Clients
-
-#### Selective about clients, not exclusive to an industry.
-
-Fit is a volume of conversations, a calendar that matters, and an operator who will give us real numbers. The door is open for manufacturing and the right larger project.
-
-Dental and med spaInsuranceResidential contractorsWealth and mortgageProfessional servicesHome servicesManufacturing, when the project is right
-
-FAQ
-
-#### Common questions.
-
-##### Is Super Intelligence (SI) different from AI?
-
-For a business, it's the same family of tools under a newer name. What matters is where it saves time or brings in revenue, and that's what an AI Opportunity Map shows you.
-
-Next
-
-#### Start your AI Opportunity Map, or write us.
-
-It is not a complimentary sales call.
-
-What you get
-
-The AI Opportunity Map is a comprehensive deep-dive report on your business — not a quick assessment or a generic checklist.
-
-The report is yours to keep. Shop it around, or hire StorenTech to build it. We'll confidently compete for your business.
-
-Starting at $1,000.
-
-[Start AI Opportunity Map interview](https://onb1-demo.vercel.app/i/storentech?utm_source=storentech-website&amp;utm_medium=cta&amp;utm_campaign=onb1-interview)[Book a call](https://calendar.app.google/7KkoctujrZtnzhjU7)[Write us](https://www.storentechai.com/contact)
+[Get your AI Opportunity Map](https://onb1-demo.vercel.app/i/storentech?utm_source=storentech-website&amp;utm_medium=cta&amp;utm_campaign=onb1-interview)
 
 ### [AI Opportunity Map](https://www.storentechai.com/opportunity)
 
