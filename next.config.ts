@@ -1,15 +1,24 @@
 import type { NextConfig } from "next";
 import { LAW_ROOT_INDEX } from "./src/lib/ad-landing-lead";
+import {
+  GLOBAL_SECURITY_HEADERS_SOURCE,
+  SECURITY_HEADERS,
+} from "./src/lib/security-headers";
 
 const homepage = "https://www.storentechai.com/";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  poweredByHeader: false,
   // So /ai-opportunity-map/, /map/, and /roia/ can 301 to /opportunity
   // in one hop instead of Next.js 308ing away the slash first.
   skipTrailingSlashRedirect: true,
   async headers() {
     return [
+      {
+        source: GLOBAL_SECURITY_HEADERS_SOURCE,
+        headers: [...SECURITY_HEADERS],
+      },
       {
         source: "/for",
         headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
