@@ -5,6 +5,12 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import {
+  TURNSTILE_CLIENT_ERROR,
+  TurnstileWidget,
+  publicTurnstileSiteKey,
+  type TurnstileWidgetApi,
+} from "@/components/TurnstileWidget";
+import {
   FREE_AI_MAP_CAPTURE_LINE,
   FREE_AI_MAP_OPPORTUNITY_HREF,
   FREE_AI_MAP_PAGE_STEPS,
@@ -56,6 +62,7 @@ export function FreeAiMapCapture() {
   const [prompt, setPrompt] = useState("");
   const [copied, setCopied] = useState(false);
   const resultRef = useRef<HTMLDivElement>(null);
+  const turnstileRef = useRef<TurnstileWidgetApi | null>(null);
 
   useEffect(() => {
     if (status === "ok" && prompt) {
@@ -74,6 +81,13 @@ export function FreeAiMapCapture() {
       return;
     }
 
+    const turnstileToken = turnstileRef.current?.getToken().trim() ?? "";
+    if (publicTurnstileSiteKey() && !turnstileToken) {
+      setStatus("error");
+      setMessage(TURNSTILE_CLIENT_ERROR);
+      return;
+    }
+
     setStatus("sending");
     setMessage("");
 
@@ -87,6 +101,7 @@ export function FreeAiMapCapture() {
           business_type: data.get("business_type"),
           consent: data.get("consent") === "on",
           company_website: data.get("company_website"),
+          turnstileToken,
           source: FREE_AI_MAP_PATH.slice(1),
           utm_source: utm.utm_source ?? data.get("utm_source"),
           utm_medium: utm.utm_medium ?? data.get("utm_medium"),
@@ -203,6 +218,7 @@ export function FreeAiMapCapture() {
           <Link href="/privacy">Privacy Policy</Link>
         </span>
       </label>
+      <TurnstileWidget apiRef={turnstileRef} />
       <button
         className="btn btn-solid"
         type="submit"

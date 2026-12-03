@@ -56,7 +56,10 @@ describe("FreeAiMapCapture", () => {
     expect(track).toHaveBeenCalledWith("free_ai_map_submit");
     expect(fetch).toHaveBeenCalledWith(
       "/api/free-ai-map",
-      expect.objectContaining({ method: "POST" }),
+      expect.objectContaining({
+        method: "POST",
+        body: expect.stringContaining('"turnstileToken":""'),
+      }),
     );
 
     Object.defineProperty(navigator, "clipboard", {

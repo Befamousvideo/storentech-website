@@ -1,6 +1,12 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useRef, useState } from "react";
+import {
+  TURNSTILE_CLIENT_ERROR,
+  TurnstileWidget,
+  publicTurnstileSiteKey,
+  type TurnstileWidgetApi,
+} from "@/components/TurnstileWidget";
 import { trackGenerateLead } from "@/lib/analytics";
 
 type Status = "idle" | "sending" | "ok" | "error";
@@ -8,6 +14,7 @@ type Status = "idle" | "sending" | "ok" | "error";
 export function ContactForm() {
   const [status, setStatus] = useState<Status>("idle");
   const [message, setMessage] = useState("");
+  const turnstileRef = useRef<TurnstileWidgetApi | null>(null);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -18,6 +25,13 @@ export function ContactForm() {
       setStatus("ok");
       setMessage("Received. We will reply from the office.");
       form.reset();
+      return;
+    }
+
+    const turnstileToken = turnstileRef.current?.getToken().trim() ?? "";
+    if (publicTurnstileSiteKey() && !turnstileToken) {
+      setStatus("error");
+      setMessage(TURNSTILE_CLIENT_ERROR);
       return;
     }
 
@@ -33,6 +47,7 @@ export function ContactForm() {
           email: data.get("email"),
           company: data.get("company"),
           broken: data.get("broken"),
+          turnstileToken,
         }),
       });
 
@@ -44,6 +59,7 @@ export function ContactForm() {
       setStatus("ok");
       setMessage("Received. We will reply from the office — this is the start of an AI Opportunity Map, not a complimentary audit.");
       form.reset();
+      turnstileRef.current?.reset();
       trackGenerateLead();
     } catch {
       setStatus("error");
@@ -81,6 +97,7 @@ export function ContactForm() {
           placeholder="Where money, time, or conversations leak. The analysis is paid; this form is how it starts."
         />
       </div>
+      <TurnstileWidget apiRef={turnstileRef} />
       <button className="btn btn-solid" type="submit" disabled={status === "sending"}>
         {status === "sending" ? "Sending" : "Start your AI Opportunity Map"}
       </button>

@@ -1,10 +1,13 @@
 import { NextResponse } from "next/server";
+import { clientIp } from "@/lib/rate-limit";
+import { verifyTurnstileToken } from "@/lib/turnstile";
 
 type Inquiry = {
   name?: unknown;
   email?: unknown;
   company?: unknown;
   broken?: unknown;
+  turnstileToken?: unknown;
 };
 
 function asString(value: unknown) {
@@ -21,6 +24,14 @@ export async function POST(request: Request) {
     body = (await request.json()) as Inquiry;
   } catch {
     return NextResponse.json({ ok: false, error: "Invalid JSON." }, { status: 400 });
+  }
+
+  const challenge = await verifyTurnstileToken({
+    token: body.turnstileToken,
+    remoteip: clientIp(request),
+  });
+  if (!challenge.ok) {
+    return NextResponse.json({ ok: false, error: challenge.error }, { status: 400 });
   }
 
   const name = asString(body.name);

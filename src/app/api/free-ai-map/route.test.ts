@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FREE_AI_MAP_CONSENT_TEXT_VERSION, FREE_AI_MAP_PROMPT } from "@/lib/free-ai-map";
 import { resetRateLimit } from "@/lib/rate-limit";
+import { TURNSTILE_ERROR, TURNSTILE_SITEVERIFY_URL } from "@/lib/turnstile";
 
 const insertFreeMapLead = vi.fn();
 
@@ -28,15 +29,22 @@ const valid = {
   utm_campaign: "prompt",
 };
 
+const ALWAYS_PASS_SECRET = "1x0000000000000000000000000000000AA";
+
 describe("POST /api/free-ai-map", () => {
   beforeEach(() => {
     insertFreeMapLead.mockReset();
     insertFreeMapLead.mockResolvedValue({ stored: true, id: "lead-1" });
     resetRateLimit();
+    vi.stubEnv("TURNSTILE_SECRET_KEY", "");
+    vi.spyOn(console, "warn").mockImplementation(() => {});
   });
 
   afterEach(() => {
     resetRateLimit();
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
   });
 
   it("rejects missing fields, invalid email, and missing consent", async () => {
@@ -120,6 +128,51 @@ describe("POST /api/free-ai-map", () => {
     const limited = await POST(post(valid, headers));
     expect(limited.status).toBe(429);
     expect(await limited.json()).toMatchObject({ ok: false });
+    expect(insertFreeMapLead).toHaveBeenCalledTimes(5);
+  });
+
+  it("rejects a missing Turnstile token when the secret is set", async () => {
+    vi.stubEnv("TURNSTILE_SECRET_KEY", ALWAYS_PASS_SECRET);
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    const { POST } = await import("./route");
+    const response = await POST(
+      post(valid, { "x-forwarded-for": "203.0.113.10" }),
+    );
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({ ok: false, error: TURNSTILE_ERROR });
+    expect(insertFreeMapLead).not.toHaveBeenCalled();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("inserts a lead after a passing Turnstile token and keeps rate limits", async () => {
+    vi.stubEnv("TURNSTILE_SECRET_KEY", ALWAYS_PASS_SECRET);
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ success: true }),
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    const { POST } = await import("./route");
+    const headers = { "x-forwarded-for": "198.51.100.30" };
+    const body = { ...valid, turnstileToken: "dummy-token" };
+
+    const response = await POST(post(body, headers));
+    expect(response.status).toBe(200);
+    expect(insertFreeMapLead).toHaveBeenCalledTimes(1);
+    expect(fetchMock).toHaveBeenCalledWith(
+      TURNSTILE_SITEVERIFY_URL,
+      expect.objectContaining({ method: "POST" }),
+    );
+    expect(String(fetchMock.mock.calls[0][1].body)).toContain(
+      "remoteip=198.51.100.30",
+    );
+
+    for (let i = 0; i < 4; i += 1) {
+      const ok = await POST(post(body, headers));
+      expect(ok.status).toBe(200);
+    }
+    const limited = await POST(post(body, headers));
+    expect(limited.status).toBe(429);
     expect(insertFreeMapLead).toHaveBeenCalledTimes(5);
   });
 });

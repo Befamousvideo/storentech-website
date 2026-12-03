@@ -19,4 +19,6 @@ env:
     availability:
       - BUILD
       - RUNTIME
-  # Set INQUIRY_WEBHOOK_URL as a secret in the App Hosting backend, not in this file.
+  # Set INQUIRY_WEBHOOK_URL and TURNSTILE_SECRET_KEY as secrets in the
+  # App Hosting backend, not in this file. Set NEXT_PUBLIC_TURNSTILE_SITE_KEY
+  # for BUILD and RUNTIME when Turnstile keys exist.

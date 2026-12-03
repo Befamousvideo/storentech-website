@@ -809,7 +809,7 @@ We collect only what we need to respond and to run the business:
 
 - Calls and texts. If you request a call or text, or you reach us by phone or SMS, we may collect the contact details you provide, the content of those conversations or messages, and notes needed to follow up or schedule.
 
-- Technical and usage data. Our hosting provider may record basic request logs, such as the page requested, time, and general browser or device information. We use Google Analytics and Vercel Analytics to understand site traffic. Google Analytics sets cookies. Vercel Analytics is cookie-free: Vercel derives a temporary visitor hash from incoming requests, which resets daily and does not track visitors across days or websites. You can opt out of Google Analytics with [Google's browser add-on](https://tools.google.com/dlpage/gaoptout) or by blocking cookies. If your browser sends a Global Privacy Control signal, or you turn ad retargeting cookies off on [Your Privacy Choices](https://www.storentechai.com/privacy-choices), we do not load Google Analytics.
+- Technical and usage data. Our hosting provider may record basic request logs, such as the page requested, time, and general browser or device information. We use Google Analytics and Vercel Analytics to understand site traffic. Google Analytics sets cookies. Vercel Analytics is cookie-free: Vercel derives a temporary visitor hash from incoming requests, which resets daily and does not track visitors across days or websites. You can opt out of Google Analytics with [Google's browser add-on](https://tools.google.com/dlpage/gaoptout) or by blocking cookies. If your browser sends a Global Privacy Control signal, or you turn ad retargeting cookies off on [Your Privacy Choices](https://www.storentechai.com/privacy-choices), we do not load Google Analytics. Some forms use Cloudflare Turnstile to tell people from bots.
 
 - Cookies. The site may use essential cookies or similar storage so pages and forms can function. Google Analytics also sets cookies. You can opt out with [Google's browser add-on](https://tools.google.com/dlpage/gaoptout) or by blocking cookies.
 
@@ -835,7 +835,7 @@ We do not sell personal information.
 
 #### Who we share it with
 
-We share information with service providers who process it on our behalf — for example, website hosting, form delivery, website analytics (Google Analytics and Vercel Analytics), and the communications providers we use to place or receive calls and send texts when you ask us to follow up. Those providers may use the information only to perform work for us.
+We share information with service providers who process it on our behalf — for example, website hosting, form delivery, bot checks (Cloudflare Turnstile), website analytics (Google Analytics and Vercel Analytics), and the communications providers we use to place or receive calls and send texts when you ask us to follow up. Those providers may use the information only to perform work for us.
 
 We may also disclose information if the law requires it, or to protect people, the business, or the public. We do not share personal information with third parties or affiliates for their own marketing.
 
