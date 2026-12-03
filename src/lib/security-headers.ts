@@ -30,7 +30,7 @@ const CONTENT_SECURITY_POLICY_REPORT_ONLY = [
   "font-src 'self' data:",
   // 'self' covers /api/*, /_vercel/insights, /_vercel/speed-insights.
   "connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com https://*.google.com https://vitals.vercel-insights.com https://va.vercel-insights.com https://*.adsrvr.org https://challenges.cloudflare.com",
-  "frame-src https://challenges.cloudflare.com",
+  "frame-src https://challenges.cloudflare.com https://*.adsrvr.org",
   "media-src 'self'",
   "worker-src 'self' blob:",
   "manifest-src 'self'",

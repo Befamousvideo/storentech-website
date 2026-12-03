@@ -75,6 +75,7 @@ describe("site-wide security headers", () => {
     expect(policy).toContain("https://va.vercel-scripts.com");
     expect(policy).toContain("https://js.adsrvr.org");
     expect(policy).toContain("https://challenges.cloudflare.com");
+    expect(policy).toContain("https://*.adsrvr.org");
     expect(policy).not.toContain("iframe.mediadelivery.net");
     expect(policy).not.toContain("b-cdn.net");
     expect(policy).not.toContain("onb1-demo.vercel.app");
@@ -98,18 +99,23 @@ describe("site-wide security headers", () => {
     }
   });
 
-  it("does not send Access-Control-Allow-Origin * from Next, Vercel, middleware, or routes", () => {
-    const roots = [
-      "next.config.ts",
-      "vercel.json",
-      "src/middleware.ts",
-      "src/app/api",
-      "public/_headers",
-    ];
+  it("keeps Access-Control-Allow-Origin * only on the public llms feeds", async () => {
+    const rules = ((await nextConfig.headers?.()) ?? []) as HeaderRule[];
+    const allowed = new Set(["/llms.txt", "/llms-full.txt"]);
+    const starred = rules.filter((rule) =>
+      rule.headers.some(
+        (header) =>
+          header.key === "Access-Control-Allow-Origin" && header.value === "*",
+      ),
+    );
+
+    expect(starred.map((rule) => rule.source).sort()).toEqual(
+      [...allowed].sort(),
+    );
+
+    const roots = ["vercel.json", "src/middleware.ts", "src/app/api", "public/_headers"];
     const files = roots.flatMap((root) => collectFiles(root));
-
     expect(existsSync(join(process.cwd(), "public/_headers"))).toBe(false);
-
     for (const file of files) {
       const text = readFileSync(file, "utf8");
       expect(text, relative(process.cwd(), file)).not.toMatch(

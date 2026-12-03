@@ -46,9 +46,17 @@ const nextConfig: NextConfig = {
         headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
       },
       {
+        source: "/llms.txt",
+        headers: [
+          // Public agent feed; LLM crawlers fetch this cross-origin.
+          { key: "Access-Control-Allow-Origin", value: "*" },
+        ],
+      },
+      {
         source: "/llms-full.txt",
         headers: [
           { key: "Content-Type", value: "text/plain; charset=utf-8" },
+          { key: "Access-Control-Allow-Origin", value: "*" },
         ],
       },
     ];
