@@ -1,14 +1,26 @@
 import { NextResponse } from "next/server";
+import { UTM_KEYS, UTM_VALUE_MAX_LENGTH } from "@/lib/utm";
 
 type Inquiry = {
   name?: unknown;
   email?: unknown;
   company?: unknown;
   broken?: unknown;
+  page?: unknown;
+  utm_source?: unknown;
+  utm_medium?: unknown;
+  utm_campaign?: unknown;
+  utm_term?: unknown;
+  utm_content?: unknown;
 };
 
 function asString(value: unknown) {
   return typeof value === "string" ? value.trim() : "";
+}
+
+function asOptional(value: unknown, max = UTM_VALUE_MAX_LENGTH) {
+  const text = asString(value);
+  return text ? text.slice(0, max) : undefined;
 }
 
 function isEmail(value: string) {
@@ -40,6 +52,10 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, error: "A field is too long." }, { status: 400 });
   }
 
+  const utm = Object.fromEntries(
+    UTM_KEYS.map((key) => [key, asOptional(body[key])]),
+  );
+
   const payload = {
     source: "storentech-website",
     submittedAt: new Date().toISOString(),
@@ -47,6 +63,8 @@ export async function POST(request: Request) {
     email,
     company,
     broken,
+    page: asOptional(body.page),
+    ...utm,
   };
 
   const webhook = process.env.INQUIRY_WEBHOOK_URL;

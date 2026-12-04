@@ -11,6 +11,7 @@
 - [About](https://www.storentechai.com/about): StorenTech AI is a full-service AI agency based in Orange County, California.
 - [Contact](https://www.storentechai.com/contact): Book your AI Opportunity Map through the contact form.
 - [Contractors](https://www.storentechai.com/contractors): StorenTech AI sets up AI phone agents and automations for Southern California contractors.
+- [Restaurants](https://www.storentechai.com/restaurants): Tickets, prep notes, 86'd items and to-dos get lost between shifts. A Shift-Handoff Assessment is a first step for independent OC restaurants.
 
 ## Blog
 - [What AI Really Costs Per Task, and How to Keep It Predictable](https://www.storentechai.com/blog/what-ai-really-costs-per-task): Worried an AI bill will balloon? See what a task really costs to run, how to track cost per result, and how an AI Opportunity Map keeps spend predictable.

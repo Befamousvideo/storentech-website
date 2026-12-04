@@ -1,13 +1,37 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import { trackGenerateLead } from "@/lib/analytics";
+import {
+  attributionFromFormData,
+  persistLeadAttribution,
+  readBrowserLeadAttribution,
+  type LeadAttribution,
+  UTM_KEYS,
+} from "@/lib/utm";
 
 type Status = "idle" | "sending" | "ok" | "error";
 
-export function ContactForm() {
+export const CONTACT_FORM_ID = "contact-form";
+
+export function ContactForm({
+  id = CONTACT_FORM_ID,
+  submitLabel = "Start your AI Opportunity Map",
+  successMessage = "Received. We will reply from the office — this is the start of an AI Opportunity Map, not a complimentary audit.",
+}: {
+  id?: string;
+  submitLabel?: string;
+  successMessage?: string;
+} = {}) {
   const [status, setStatus] = useState<Status>("idle");
   const [message, setMessage] = useState("");
+  const [attribution, setAttribution] = useState<LeadAttribution>({});
+
+  useEffect(() => {
+    const next = readBrowserLeadAttribution();
+    setAttribution(next);
+    persistLeadAttribution(next);
+  }, []);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -24,6 +48,8 @@ export function ContactForm() {
     setStatus("sending");
     setMessage("");
 
+    const lead = attributionFromFormData(data, readBrowserLeadAttribution());
+
     try {
       const response = await fetch("/api/inquiry", {
         method: "POST",
@@ -33,6 +59,12 @@ export function ContactForm() {
           email: data.get("email"),
           company: data.get("company"),
           broken: data.get("broken"),
+          page: lead.page,
+          utm_source: lead.utm_source,
+          utm_medium: lead.utm_medium,
+          utm_campaign: lead.utm_campaign,
+          utm_term: lead.utm_term,
+          utm_content: lead.utm_content,
         }),
       });
 
@@ -42,7 +74,7 @@ export function ContactForm() {
       }
 
       setStatus("ok");
-      setMessage("Received. We will reply from the office — this is the start of an AI Opportunity Map, not a complimentary audit.");
+      setMessage(successMessage);
       form.reset();
       trackGenerateLead();
     } catch {
@@ -54,11 +86,24 @@ export function ContactForm() {
   }
 
   return (
-    <form className="form" onSubmit={onSubmit}>
+    <form className="form" id={id} onSubmit={onSubmit}>
       <div className="honeypot" aria-hidden="true">
         <label htmlFor="company_website">Company website</label>
         <input id="company_website" name="company_website" tabIndex={-1} autoComplete="off" />
       </div>
+
+      {UTM_KEYS.map((key) => (
+        <input
+          key={key}
+          type="hidden"
+          name={key}
+          value={attribution[key] ?? ""}
+          readOnly
+        />
+      ))}
+      {attribution.page ? (
+        <input type="hidden" name="page" value={attribution.page} readOnly />
+      ) : null}
 
       <div className="field">
         <label htmlFor="name">Name</label>
@@ -82,7 +127,7 @@ export function ContactForm() {
         />
       </div>
       <button className="btn btn-solid" type="submit" disabled={status === "sending"}>
-        {status === "sending" ? "Sending" : "Start your AI Opportunity Map"}
+        {status === "sending" ? "Sending" : submitLabel}
       </button>
       {message ? (
         <p className={`form-status${status === "ok" ? " ok" : ""}`} role="status">

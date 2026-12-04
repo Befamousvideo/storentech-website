@@ -16,6 +16,7 @@ import WorkPage from "@/app/work/page";
 import { blogArticleElement } from "@/components/blog/BlogArticle";
 import { ContractorsLanding } from "@/components/ContractorsLanding";
 import { LawLanding } from "@/components/law/LawLanding";
+import { RestaurantsLanding } from "@/components/restaurants/RestaurantsLanding";
 import { blogPosts, postPath } from "@/lib/blog";
 import {
   dropMatchingHeading,
@@ -33,6 +34,10 @@ import {
   FREE_AI_MAP_SUBHEAD,
 } from "@/lib/free-ai-map";
 import { LAW_CANONICAL_PATH, LAW_COPY } from "@/lib/law-landing";
+import {
+  RESTAURANTS_CANONICAL_PATH,
+  RESTAURANTS_COPY,
+} from "@/lib/restaurants-copy";
 import { site } from "@/lib/site";
 
 export const LLMS_FULL_PATH = "/llms-full.txt" as const;
@@ -204,6 +209,11 @@ function pageEntries(): PageEntry[] {
       path: LAW_CANONICAL_PATH,
       title: LAW_COPY.hero.h1,
       body: pageBody(LAW_COPY.hero.h1, <LawLanding />),
+    },
+    [RESTAURANTS_CANONICAL_PATH]: {
+      path: RESTAURANTS_CANONICAL_PATH,
+      title: RESTAURANTS_COPY.hero.h1,
+      body: pageBody(RESTAURANTS_COPY.hero.h1, <RestaurantsLanding />),
     },
   };
 
