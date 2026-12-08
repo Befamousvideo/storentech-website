@@ -38,9 +38,9 @@ function FaqAnswer({ item }: { item: BlogFaq }) {
     return (
       <p>
         Yes. StorenTech AI is a <strong>full-service AI agency</strong>. Every
-        client starts with a paid AI Opportunity Map — never a
-        complimentary sales call — then hire and retainer if the math and the
-        access map hold. Path: <Link href="/how-it-works">How it works</Link>.
+        client starts with a paid AI Opportunity Map, then hire and retainer if
+        the math and the access map hold. Path:{" "}
+        <Link href="/how-it-works">How it works</Link>.
       </p>
     );
   }
@@ -342,7 +342,7 @@ export function AiSecurityForAiEmployeesArticle({ post }: { post: BlogPost }) {
           6. Vendor / model security diligence is part of the AI Opportunity
           Map
         </h3>
-        <MapValueCard showComplex />
+        <MapValueCard />
         <p>
           Every StorenTech client starts with a paid{" "}
           <strong>AI Opportunity Map</strong>. The analysis is not only hours,

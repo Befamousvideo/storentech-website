@@ -65,6 +65,7 @@ describe("llms-full.txt", () => {
     );
     expect(paths).toContain("/");
     expect(paths).toContain("/opportunity");
+    expect(paths).toContain("/services");
     expect(paths).toContain("/work");
     expect(paths).toContain("/how-it-works");
     expect(paths).toContain("/about");
@@ -74,7 +75,7 @@ describe("llms-full.txt", () => {
     expect(paths).toContain(FREE_AI_MAP_PATH);
     expect(paths).toContain("/privacy");
     expect(paths).toContain("/terms");
-    expect(paths).not.toContain("/law");
+    expect(paths).toContain("/law");
 
     for (const path of paths) {
       if (path.startsWith("/blog/") && path !== "/blog") continue;
@@ -83,6 +84,7 @@ describe("llms-full.txt", () => {
 
     expect(text).toContain(`### [Home](${ORIGIN}/)`);
     expect(text).toContain(`### [AI Opportunity Map](${ORIGIN}/opportunity)`);
+    expect(text).toContain(`### [Services](${ORIGIN}/services)`);
     expect(text).toContain(`### [${FREE_AI_MAP_HEADLINE}](${ORIGIN}${FREE_AI_MAP_PATH})`);
 
     for (const post of blogPosts) {
@@ -111,7 +113,8 @@ describe("llms-full.txt", () => {
       expect(text).not.toContain(`${ORIGIN}${path}`);
     }
     expect(text).not.toContain(`${ORIGIN}/for/`);
-    expect(text).not.toContain(`${ORIGIN}/law`);
+    expect(text).toContain(`${ORIGIN}/law`);
+    expect(text).not.toContain(`${ORIGIN}/law/`);
     expect(text).not.toContain(`${ORIGIN}/contractors/`);
     expect(text).not.toContain(`${ORIGIN}/ai-opportunity-map`);
     expect(text).not.toContain(`${ORIGIN}/roia`);

@@ -10,7 +10,7 @@ describe("ported chatbot knowledge", () => {
     expect(CHAT_KNOWLEDGE_BASE).toContain(`start at ${site.prices.analysisTypical}`);
     expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/Typical fee/);
     expect(CHAT_KNOWLEDGE_BASE).toContain("do not publish retainer pricing");
-    expect(CHAT_KNOWLEDGE_BASE).not.toContain(site.prices.analysisComplex);
+    expect(CHAT_KNOWLEDGE_BASE).not.toContain("$2,000");
     expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/\$2,000/);
     expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/\$3,000/);
     expect(CHAT_KNOWLEDGE_BASE).toContain("AI Opportunity Map");

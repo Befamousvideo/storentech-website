@@ -22,23 +22,24 @@ export function AutomationRoiAnalysisArticle({ post }: { post: BlogPost }) {
       <div className="wrap-narrow blog-prose">
         <div className="blog-lead">
           <p>
-            <strong>StorenTech AI</strong> is a full-service AI agency. We start
-            every client with an <strong>AI Opportunity Map</strong> — an
-            AI Opportunity Map, a
-            paid engagement that maps your workflows, quantifies time and revenue
-            leaks with your real numbers, and ranks which AI employee to hire
-            first. It is not a complimentary sales call.
+            <strong>StorenTech AI</strong> is a full-service AI agency. Book a
+            call so we can learn about your business. From there, an{" "}
+            <strong>AI Opportunity Map</strong> is a paid engagement that maps
+            your workflows, quantifies time and revenue leaks with your real
+            numbers, and ranks which AI employee to hire first.{" "}
+            {site.offer.priceLine} Builds after the Map are paid and scoped from
+            that report.
           </p>
-          <MapValueCard showComplex />
+          <MapValueCard />
           <p>
-            That’s the whole pitch, stripped of the free-audit theater. Hire an
+            That’s the whole pitch, stripped of the sales-call theater. Hire an
             AI employee <strong>after the math, not before.</strong>
           </p>
         </div>
 
         <h2>What “the math” actually means</h2>
         <p>
-          Most “AI audits” show you a demo and ask for a retainer. An AI
+          Most AI sales calls show you a demo and ask for a retainer. An AI
           Opportunity Map starts the other way: with the numbers you already run
           the business on.
         </p>
@@ -109,36 +110,11 @@ export function AutomationRoiAnalysisArticle({ post }: { post: BlogPost }) {
           means in our language.
         </p>
 
-        <h2>Typical vs complex pricing</h2>
-        <MapValueCard compact showComplex />
-        <div className="blog-table-wrap">
-          <table className="blog-table">
-            <thead>
-              <tr>
-                <th>Scope</th>
-                <th>Fee</th>
-                <th>When it applies</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>
-                  <strong>AI Opportunity Map</strong>
-                </td>
-                <td>
-                  <strong>Starting at $1,000</strong>
-                </td>
-                <td>
-                  Paid written map of leaks and what to build first
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        <h2>What it costs</h2>
+        <MapValueCard compact />
         <p>
-          It is <strong>never complimentary</strong>. A free “AI audit” is a
-          sales call with a checklist. You pay for a map you can act on — or
-          walk away from.
+          {site.offer.priceLine} You pay for a map you can act on — or walk
+          away from.
         </p>
 
         <h2>What happens after the analysis</h2>
@@ -170,7 +146,7 @@ export function AutomationRoiAnalysisArticle({ post }: { post: BlogPost }) {
             <strong>Conversation volume</strong> that actually moves revenue
           </li>
           <li>
-            <strong>A calendar that matters</strong> — bookings, consults,
+            <strong>A calendar that matters</strong> — bookings, appointments,
             estimates, intakes
           </li>
           <li>
@@ -184,17 +160,25 @@ export function AutomationRoiAnalysisArticle({ post }: { post: BlogPost }) {
           professional services, home services.
         </p>
         <p>
-          If you’re shopping free AI audits because the pitch sounded easy, this
-          isn’t that. If you want a go/no-go before you put an AI employee on
-          payroll, it is.
+          If you’re shopping a sales-call checklist because the pitch sounded
+          easy, this isn’t that. If you want a go/no-go before you put an AI
+          employee on payroll, it is.
         </p>
         <p>
           Home positioning: <Link href="/">Hire after the math</Link>.
         </p>
 
         <h2>How to start</h2>
-        <p>Two clean paths:</p>
+        <p>
+          Book a call so we can learn about your business. The Map and the
+          builds after it are paid.
+        </p>
         <ol>
+          <li>
+            <IntakeLink>
+              <strong>{site.offer.bookingCta}</strong>
+            </IntakeLink>
+          </li>
           <li>
             <strong>Hear the work live</strong> — call <strong>Sarah</strong>{" "}
             (voice demo): <SarahPhoneImage />

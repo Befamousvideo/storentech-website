@@ -108,7 +108,7 @@ describe("/law landing page", () => {
       "AI Intake and Admin Help for Small Law Firms | StorenTech AI",
     );
     expect(LAW_COPY.meta.description).toBe(
-      "StorenTech AI helps small law firms find where intake and admin work slips, starting with a free conversation. Attorneys keep every legal decision.",
+      "StorenTech AI helps small law firms find where intake and admin work slips. Book a call. Attorneys keep every legal decision.",
     );
     expect(LAW_COPY.hero.h1).toBe("Less of your firm's day on intake and admin");
     expect(LAW_COPY.hero.subhead).toBe(
@@ -156,7 +156,7 @@ describe("/law landing page", () => {
     expect(pageSource).toContain("LAW_ROOT_INDEX");
     expect(
       readFileSync(join(process.cwd(), "src/app/sitemap.ts"), "utf8"),
-    ).toContain("LAW_ROOT_INDEX.includeInSitemap");
+    ).toContain("LAW_CANONICAL_PATH");
     expect(
       readFileSync(join(process.cwd(), "next.config.ts"), "utf8"),
     ).toContain("LAW_ROOT_INDEX.sendNoindexHeader");
@@ -177,10 +177,7 @@ describe("/law landing page", () => {
     });
 
     const urls = sitemap().map((entry) => entry.url);
-    expect(urls.some((url) => url.endsWith("/law"))).toBe(
-      LAW_ROOT_INDEX.includeInSitemap,
-    );
-    expect(urls.some((url) => url.endsWith("/law"))).toBe(false);
+    expect(urls.some((url) => url.endsWith("/law"))).toBe(true);
     expect(urls.some((url) => url.includes("/law/"))).toBe(false);
 
     const headers = await nextConfig.headers?.();
@@ -196,7 +193,7 @@ describe("/law landing page", () => {
     ).toEqual([{ key: "X-Robots-Tag", value: "noindex, nofollow" }]);
   });
 
-  it("renders Tony's hero, inert consultation CTA, and free/paid distinction", () => {
+  it("renders Tony's hero, inert CTA, and paid Map distinction", () => {
     const { container } = render(<LawPage />);
 
     expect(
@@ -358,7 +355,7 @@ describe("/law landing page", () => {
     expect(cssSource).not.toMatch(/\.site-footer \.logo-ai \{[\s\S]*?#80623a/);
   });
 
-  it("on /law only, swaps the header map CTA for an in-page conversation anchor", () => {
+  it("on /law only, swaps the header map CTA for the site calendar booking link", () => {
     const { container } = render(
       <SiteChrome>
         <LawPage />
@@ -373,9 +370,10 @@ describe("/law landing page", () => {
     const drawerCta = header?.querySelector(".mobile-actions a.btn-solid");
     expect(compactCta).toHaveTextContent(LAW_COPY.headerCtaCompactLabel);
     expect(drawerCta).toHaveTextContent(LAW_COPY.headerCtaLabel);
-    expect(compactCta).toHaveAttribute("href", `#${LAW_CTA_ANCHOR}`);
-    expect(drawerCta).toHaveAttribute("href", `#${LAW_CTA_ANCHOR}`);
-    expect(header?.innerHTML).not.toContain("calendar.app.google");
+    expect(compactCta).toHaveAttribute("href", BOOKING_CTA_HREF);
+    expect(drawerCta).toHaveAttribute("href", BOOKING_CTA_HREF);
+    expect(compactCta).not.toHaveAttribute("href", `#${LAW_CTA_ANCHOR}`);
+    expect(drawerCta).not.toHaveAttribute("href", `#${LAW_CTA_ANCHOR}`);
     expect(header?.innerHTML).not.toContain("onb1-demo.vercel.app");
     expect(
       within(header as HTMLElement).queryByRole("link", {

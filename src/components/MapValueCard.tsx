@@ -4,7 +4,6 @@ export function MapValueCard({
   compact = false,
 }: {
   compact?: boolean;
-  showComplex?: boolean;
 }) {
   return (
     <aside className={`card map-value${compact ? " map-value-compact" : ""}`}>

@@ -46,13 +46,6 @@ const serviceLd = {
     "@type": "AdministrativeArea",
     name: "Orange County",
   },
-  offers: {
-    "@type": "Offer",
-    name: site.offer.primaryTitle,
-    description: opportunityDescription,
-    price: "1000",
-    priceCurrency: "USD",
-  },
 };
 
 export default function AiOpportunityMapPage() {

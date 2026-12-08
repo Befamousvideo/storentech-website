@@ -1,11 +1,10 @@
 /**
- * Tony Traffic copy for /free-ai-map. Do not rewrite.
- * Prompt box is verbatim from section 1 (376 words).
+ * /free-ai-map prompt page. Keep the URL. Do not pair "Free" with the Map.
  */
 export const FREE_AI_MAP_PATH = "/free-ai-map";
 
 export const FREE_AI_MAP_HEADLINE =
-  "Free AI Opportunity Map Prompt for Business Owners";
+  "AI Opportunity Map Prompt for Business Owners";
 
 export const FREE_AI_MAP_SUBHEAD =
   "Six questions. A rough first look at which tasks AI could help your staff with — with people still in charge.";
@@ -39,10 +38,9 @@ export const FREE_AI_MAP_PRIVACY_LINE =
   "We'll only email you about AI ideas for your business. Reply anytime and we'll take you off the list.";
 
 export const FREE_AI_MAP_THANK_YOU_CTA =
-  "Want this done properly with your real numbers? Book a free AI Opportunity Map conversation at storentechai.com/opportunity.";
+  "Want this done properly with your real numbers? Book a call. The paid AI Opportunity Map is at storentechai.com/opportunity.";
 
-export const FREE_AI_MAP_CONVERSATION_PHRASE =
-  "free AI Opportunity Map conversation";
+export const FREE_AI_MAP_CONVERSATION_PHRASE = "Book a call";
 
 export const FREE_AI_MAP_OPPORTUNITY_HREF = "/opportunity";
 
@@ -65,7 +63,7 @@ After all six answers, produce this output only:
 A. Top 3 tasks to automate first
 Three tasks drawn only from what the owner described. For each: one sentence on why it fits (repeatable, rules-based, or a known drop point).
 
-B. Rough hours per week each could free
+B. Rough hours per week each could save
 For each task, a rough hours-per-week range. Label every figure: "Your estimate, based on what you told me — not a guarantee and not a StorenTech claim." If detail is missing, say so and ask one clarifying question — never invent a number.
 
 C. Simple how-to steps for each
@@ -76,4 +74,4 @@ List what stays with people: judgment calls, promises to customers, money or sen
 
 Tone: plain, warm, specific. No hype. No invented customers, metrics, or case studies. End your entire reply with exactly this line and nothing after it:
 
-Want this done properly with your real numbers? Book a free AI Opportunity Map conversation at storentechai.com/opportunity.`;
+Want this done properly with your real numbers? Book a call at storentechai.com.`;

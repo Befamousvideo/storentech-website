@@ -8,7 +8,7 @@ export const LAW_COPY = {
   meta: {
     title: "AI Intake and Admin Help for Small Law Firms | StorenTech AI",
     description:
-      "StorenTech AI helps small law firms find where intake and admin work slips, starting with a free conversation. Attorneys keep every legal decision.",
+      "StorenTech AI helps small law firms find where intake and admin work slips. Book a call. Attorneys keep every legal decision.",
     diagramAlt:
       "Illustrative workflow: a new inquiry is organized for staff, then reviewed by a person at the firm.",
   },
@@ -18,7 +18,7 @@ export const LAW_COPY = {
     subhead:
       "We find where calls, inquiries and follow-ups slip through the cracks, then help fix the ones worth fixing. Attorneys keep legal judgment.",
     ctaLabel: "Find what to fix",
-    note: "A short form asks for your name, firm, practice area, phone and email, and nothing about your clients or their matters. We'll follow up to set up a free 15-minute conversation. The AI Opportunity Map is a separate, paid report.",
+    note: "A short form asks for your name, firm, practice area, phone and email, and nothing about your clients or their matters. We'll follow up to set up a call. The AI Opportunity Map is a separate, paid report.",
     secondary: {
       label: "How the AI Opportunity Map works",
       href: "/opportunity",
@@ -52,7 +52,7 @@ export const LAW_COPY = {
       },
       {
         n: "04",
-        title: "Consultation requests and reminders",
+        title: "Appointment requests and reminders",
         body: "Requests and reminders can follow the rules your firm sets. Staff confirms the calendar and handles exceptions.",
       },
       {
@@ -69,8 +69,8 @@ export const LAW_COPY = {
     steps: [
       {
         n: "1",
-        title: "Free initial conversation",
-        body: "A 15-minute conversation about how intake and admin work move through your firm today, and whether AI is likely to help. No cost and no commitment.",
+        title: "Book a call",
+        body: "A conversation about how intake and admin work move through your firm today, and whether AI is likely to help.",
       },
       {
         n: "2",
@@ -159,9 +159,9 @@ export const LAW_COPY = {
   },
   faqs: [
     {
-      question: "What happens in the free initial conversation?",
+      question: "What happens when I book a call?",
       answer:
-        "It's 15 minutes. We ask how calls, inquiries and follow-ups move through your firm today and tell you honestly whether AI is likely to help. There's no cost and no commitment.",
+        "We ask how calls, inquiries and follow-ups move through your firm today and tell you honestly whether AI is likely to help.",
     },
     {
       question: "What's paid, and what does the report include?",
@@ -190,12 +190,12 @@ export const LAW_COPY = {
     },
   ],
   faqHeading: "Common questions",
-  headerCtaLabel: "Free initial conversation",
-  headerCtaCompactLabel: "Free conversation",
+  headerCtaLabel: "Book a call",
+  headerCtaCompactLabel: "Book a call",
   closing: {
-    heading: "Start with a free initial conversation",
+    heading: "Book a call",
     ctaLabel: "Find what to fix",
-    note: "A short form, then a free 15-minute conversation. The AI Opportunity Map is a separate, paid report.",
+    note: "A short form, then a call. The AI Opportunity Map is a separate, paid report.",
   },
 } as const;
 
@@ -205,4 +205,4 @@ export const LAW_INTAKE_HOLD_NOTE =
 export { LAW_INTAKE_READY, LAW_INTAKE_URL };
 
 export const LAW_CANONICAL_PATH = "/law";
-export const LAW_CTA_ANCHOR = "free-initial-conversation";
+export const LAW_CTA_ANCHOR = "book-a-call";

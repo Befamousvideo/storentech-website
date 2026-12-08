@@ -43,6 +43,8 @@
   color: var(--cream);
   font-size: 0.78rem;
   font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: none;
   cursor: pointer;
 }
 
@@ -209,6 +211,8 @@
   color: var(--cream);
   font-size: 0.78rem;
   font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: none;
   cursor: pointer;
 }
 

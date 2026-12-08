@@ -52,7 +52,6 @@ const BANNED_COPY = [
   /\bAscent\b/,
   /\bOrbit\b/,
   /\bROIA\b/,
-  /\bfree\b/i,
   /scraping/i,
 ];
 
@@ -78,6 +77,7 @@ const PUBLIC_SURFACES = [
   "src/app/how-it-works/page.tsx",
   "src/app/work/page.tsx",
   "src/app/opportunity/page.tsx",
+  "src/app/services/page.tsx",
   "src/app/sitemap.ts",
   "src/app/robots.ts",
   "public/llms.txt",
@@ -154,7 +154,7 @@ describe("company preview /for pages", () => {
       const cta = screen.getByRole("link", {
         name: page.ctaLabel,
       });
-      expect(FOR_CTA_LABEL).toBe("Book a 15-minute conversation");
+      expect(FOR_CTA_LABEL).toBe("Book a call");
       expect(page.ctaLabel).toBe(FOR_CTA_LABEL);
       expect(page.close).toContain("A 15-minute conversation");
       expect(`${page.ctaLabel} ${page.close}`).not.toMatch(/20-minute/);
@@ -346,9 +346,11 @@ describe("company preview /for pages", () => {
     expect(html).not.toContain(site.offer.cta);
     expect(html).not.toContain(site.offer.interviewCtaShort);
     expect(html).not.toContain(site.offer.interviewCta);
-    expect(html).not.toContain(site.offer.bookingCta);
     expect(container.querySelector(`img[src="${site.phones.sarah.image}"]`)).toBeNull();
     expect(container.querySelector('img[alt="Call Sarah"]')).toBeNull();
+    expect(container.querySelector("footer")?.textContent ?? "").not.toContain(
+      site.offer.bookingCta,
+    );
     for (const snippet of FORBIDDEN_HTML) {
       expect(html, snippet).not.toContain(snippet);
     }

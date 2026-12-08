@@ -188,9 +188,9 @@ describe("practice-area ad landing template", () => {
     ).resolves.toMatchObject({ robots: { index: false, follow: false } });
   });
 
-  it("keeps /law out of the sitemap while LAW_INTAKE_READY is false, and preserves other robots headers", async () => {
+  it("lists /law in the sitemap and preserves other robots headers", async () => {
     const urls = sitemap().map((entry) => entry.url);
-    expect(urls.some((url) => url.endsWith("/law"))).toBe(false);
+    expect(urls.some((url) => url.endsWith("/law"))).toBe(true);
     expect(urls.some((url) => url.includes("/law/"))).toBe(false);
     expect(urls.some((url) => url.includes("/contractors/sample"))).toBe(false);
 

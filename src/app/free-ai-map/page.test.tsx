@@ -14,7 +14,9 @@ import {
   FREE_AI_MAP_PRIVACY_LINE,
   FREE_AI_MAP_PROMPT,
   FREE_AI_MAP_SUBHEAD,
+  FREE_AI_MAP_THANK_YOU_CTA,
 } from "@/lib/free-ai-map";
+import { leftoverFree } from "@/lib/leftover-free";
 import { site } from "@/lib/site";
 
 const phonePattern = /\+?1?[-.\s]?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}/;
@@ -42,7 +44,7 @@ describe("/free-ai-map", () => {
   it("uses Tony's download-page copy, canonical, and sitemap entry", () => {
     const { container } = render(<FreeAiMapPage />);
     expect(FREE_AI_MAP_HEADLINE).toBe(
-      "Free AI Opportunity Map Prompt for Business Owners",
+      "AI Opportunity Map Prompt for Business Owners",
     );
     expect(
       screen.getByRole("heading", { level: 1, name: FREE_AI_MAP_HEADLINE }),
@@ -77,11 +79,16 @@ describe("/free-ai-map", () => {
     );
   });
 
-  it("keeps the free conversation wording and has no PII in source or DOM", () => {
+  it("does not pair Free with the Map and has no PII in source or DOM", () => {
     expect(FREE_AI_MAP_PROMPT).toContain(FREE_AI_MAP_CONVERSATION_PHRASE);
-    expect(FREE_AI_MAP_PROMPT.trim().split(/\s+/)).toHaveLength(376);
+    expect(FREE_AI_MAP_HEADLINE.toLowerCase()).not.toMatch(/\bfree\b/);
     expect(FREE_AI_MAP_PROMPT).not.toMatch(/the full Map is free/i);
-    expect(FREE_AI_MAP_PROMPT).not.toMatch(/free AI Opportunity Map(?! conversation)/);
+    expect(FREE_AI_MAP_PROMPT).not.toMatch(/free AI Opportunity Map/i);
+    expect(FREE_AI_MAP_THANK_YOU_CTA).not.toMatch(/free AI Opportunity Map/i);
+    expect(leftoverFree(FREE_AI_MAP_HEADLINE)).toBeNull();
+    expect(leftoverFree(FREE_AI_MAP_SUBHEAD)).toBeNull();
+    expect(leftoverFree(FREE_AI_MAP_PROMPT)).toBeNull();
+    expect(leftoverFree(FREE_AI_MAP_THANK_YOU_CTA)).toBeNull();
 
     const { container } = render(<FreeAiMapPage />);
     const html = container.innerHTML;

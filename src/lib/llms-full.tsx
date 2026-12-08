@@ -9,6 +9,7 @@ import HowItWorksPage from "@/app/how-it-works/page";
 import OpportunityPage from "@/app/opportunity/page";
 import HomePage from "@/app/page";
 import PrivacyPage from "@/app/privacy/page";
+import ServicesPage from "@/app/services/page";
 import PrivacyChoicesPage from "@/app/privacy-choices/page";
 import sitemap from "@/app/sitemap";
 import TermsPage from "@/app/terms/page";
@@ -149,6 +150,11 @@ function pageEntries(): PageEntry[] {
       path: "/opportunity",
       title: "AI Opportunity Map",
       body: pageBody("AI Opportunity Map", <OpportunityPage />),
+    },
+    "/services": {
+      path: "/services",
+      title: "Services",
+      body: pageBody("Services", <ServicesPage />),
     },
     [FREE_AI_MAP_PATH]: {
       path: FREE_AI_MAP_PATH,

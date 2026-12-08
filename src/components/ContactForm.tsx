@@ -42,7 +42,7 @@ export function ContactForm() {
       }
 
       setStatus("ok");
-      setMessage("Received. We will reply from the office — this is the start of an AI Opportunity Map, not a complimentary audit.");
+      setMessage("Received. We will reply from the office — this is the start of an AI Opportunity Map.");
       form.reset();
       trackGenerateLead();
     } catch {

@@ -38,7 +38,7 @@ export const LAW_VERTICAL_PAGE: AdLandingPage = {
   ctaLabel: "Find what to fix",
   metaTitle: "AI Intake and Admin Help for Small Law Firms | StorenTech AI",
   metaDescription:
-    "StorenTech AI helps small law firms find where intake and admin work slips, starting with a free conversation. Attorneys keep every legal decision.",
+    "StorenTech AI helps small law firms find where intake and admin work slips. Book a call. Attorneys keep every legal decision.",
 };
 
 export const AD_LANDING_SPECIALTIES: AdLandingSpecialtyPage[] = [

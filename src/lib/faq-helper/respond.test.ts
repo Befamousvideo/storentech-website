@@ -3,7 +3,7 @@ import { FAQ_HELPER_KNOWLEDGE_VERSION } from "@/lib/faq-helper/knowledge";
 import { retrieveFaqEntry } from "@/lib/faq-helper/retrieve";
 import { answerFaqQuery } from "@/lib/faq-helper/respond";
 import { site } from "@/lib/site";
-import { siteFaqs } from "@/lib/site-faqs";
+import { siFaq } from "@/lib/site-faqs";
 
 function expectUnknownish(
   query: string,
@@ -37,7 +37,7 @@ describe("FAQ helper answers", () => {
 
     const si = answerFaqQuery("Is Super Intelligence (SI) different from AI?");
     expect(si.entryId).toBe("super-intelligence");
-    expect(si.text).toBe(siteFaqs[0].answer);
+    expect(si.text).toBe(siFaq.answer);
   });
 
   it("answers paraphrases of allowlisted questions", () => {

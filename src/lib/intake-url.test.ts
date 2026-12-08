@@ -77,6 +77,7 @@ describe("intake CTA URL", () => {
     expect(site.offer.interviewCta).toBe("Start AI Opportunity Map interview");
     expect(site.offer.interviewCtaShort).toBe("Start your map");
     expect(site.offer.bookingCta).toBe("Book a call");
+    expect(site.intakeUrl).toBe("https://calendar.app.google/7KkoctujrZtnzhjU7");
   });
 
   it("does not use Opp shorthand in public source", () => {

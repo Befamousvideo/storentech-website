@@ -2,13 +2,22 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import HomePage, { metadata } from "@/app/page";
 import {
+  HOME_JSON_LD_DESCRIPTION,
   HOME_META_DESCRIPTION,
   HOME_META_TITLE,
-  HOME_NVIDIA_SPARK_HREF,
+  homeAutomations,
   homeCopy,
+  homeFinalCta,
+  homeHero,
+  homeHowItWorks,
+  homeMapValue,
+  homeServicesBand,
+  homeWhoWeHelp,
 } from "@/lib/home";
-import { organizationLd } from "@/lib/seo";
+import { professionalServiceLd } from "@/lib/seo";
 import { INTERVIEW_CTA_ATTR, site } from "@/lib/site";
+import { leftoverFree } from "@/lib/leftover-free";
+import { siteFaqs } from "@/lib/site-faqs";
 
 function homepageLd() {
   const { container } = render(<HomePage />);
@@ -25,34 +34,39 @@ function homepageText() {
   };
 }
 
+const PRICE_PHRASE = "AI Opportunity Maps start at $1,000.";
+
 describe("Home page copy", () => {
-  it("renders the approved headline, subhead, proof strip, pillars, and CTA in order", () => {
+  it("renders Mary's deck in the accepted order with Talk to Sarah", () => {
     const { container } = render(<HomePage />);
     const text = container.textContent ?? "";
 
     const headline = screen.getByRole("heading", {
       level: 1,
-      name: homeCopy.headline,
+      name: homeHero.headline,
     });
     expect(headline).toHaveClass("home-headline");
-    expect(headline.nextElementSibling).toHaveTextContent(homeCopy.subhead);
     expect(container.querySelectorAll("h1")).toHaveLength(1);
+    expect(screen.getByLabelText("Talk to Sarah")).toBeInTheDocument();
+    expect(screen.getByText(homeHero.sarahKicker)).toBeInTheDocument();
 
     const order = [
-      homeCopy.headline,
-      homeCopy.subhead,
-      homeCopy.proof,
-      homeCopy.proofLinkLabel,
-      homeCopy.costTitle,
-      homeCopy.costBody,
-      homeCopy.securityTitle,
-      homeCopy.securityBody,
-      homeCopy.dataTitle,
-      homeCopy.dataBody,
-      homeCopy.productivityTitle,
-      homeCopy.productivityBody,
-      homeCopy.productivityFootnote,
-      homeCopy.cta,
+      homeHero.kicker,
+      homeHero.headline,
+      homeHero.subhead,
+      ...homeAutomations.flatMap((section) => [section.title, section.body]),
+      homeMapValue.heading,
+      ...homeMapValue.bullets,
+      homeMapValue.trust,
+      homeHowItWorks.heading,
+      ...homeHowItWorks.steps.flatMap((step) => [step.title, step.body]),
+      homeWhoWeHelp.heading,
+      homeWhoWeHelp.line,
+      homeServicesBand.heading,
+      homeServicesBand.line,
+      ...siteFaqs.flatMap((item) => [item.question, item.answer]),
+      homeFinalCta.heading,
+      homeFinalCta.body,
     ];
     let cursor = 0;
     for (const chunk of order) {
@@ -60,94 +74,151 @@ describe("Home page copy", () => {
       expect(index, chunk).toBeGreaterThanOrEqual(0);
       cursor = index + chunk.length;
     }
+
+    expect(screen.getByRole("link", { name: "Law firms" })).toHaveAttribute(
+      "href",
+      "/law",
+    );
+    expect(
+      screen.getByRole("link", { name: "Contractors and home services" }),
+    ).toHaveAttribute("href", "/contractors");
+    expect(screen.queryByRole("link", { name: "Restaurants" })).toBeNull();
+    expect(
+      screen.getAllByRole("link", { name: "See all services" }).length,
+    ).toBeGreaterThanOrEqual(2);
   });
 
-  it("keeps the productivity block visually smaller than the three pillars", () => {
-    const { container } = render(<HomePage />);
-    const productivity = container.querySelector("#productivity");
-    const cost = container.querySelector("#costs");
-
-    expect(productivity).toHaveClass("home-productivity");
-    expect(cost).toHaveClass("home-pillar");
-    expect(productivity?.querySelector("h2")).toHaveTextContent(
-      homeCopy.productivityTitle,
-    );
-    expect(productivity?.querySelector(".home-footnote")).toHaveTextContent(
-      homeCopy.productivityFootnote,
-    );
-  });
-
-  it("links the NVIDIA proof strip in a new tab and the CTA to the existing interview URL", () => {
+  it("uses Interview and Book CTAs and does not send visitors to NVIDIA", () => {
+    const { html } = homepageText();
     render(<HomePage />);
 
-    const nvidia = screen.getByRole("link", { name: homeCopy.proofLinkLabel });
-    expect(nvidia).toHaveAttribute("href", HOME_NVIDIA_SPARK_HREF);
-    expect(nvidia).toHaveAttribute("target", "_blank");
-    expect(nvidia).toHaveAttribute("rel", "noopener");
+    expect(html).not.toContain("build.nvidia.com");
+    expect(screen.queryByRole("link", { name: /DGX Spark/i })).toBeNull();
 
-    const cta = screen.getByRole("link", { name: homeCopy.cta });
-    expect(cta).toHaveAttribute("href", site.interviewCtaHref);
-    expect(cta).toHaveAttribute("data-cta", INTERVIEW_CTA_ATTR);
-    expect(cta).toHaveClass("btn", "btn-solid");
+    const interviews = screen.getAllByRole("link", {
+      name: site.offer.interviewCta,
+    });
+    expect(interviews.length).toBeGreaterThanOrEqual(1);
+    for (const cta of interviews) {
+      expect(cta).toHaveAttribute("href", site.interviewCtaHref);
+      expect(cta).toHaveAttribute("data-cta", INTERVIEW_CTA_ATTR);
+      expect(cta).toHaveClass("btn", "btn-solid");
+    }
+
+    const bookings = screen.getAllByRole("link", { name: site.offer.bookingCta });
+    expect(bookings.length).toBeGreaterThanOrEqual(1);
+    for (const cta of bookings) {
+      expect(cta).toHaveAttribute("href", site.intakeUrl);
+    }
   });
 });
 
 describe("Home page positioning guards", () => {
-  it("does not keep the old hero, prices, FAQ, or banned terms on the homepage", () => {
+  it("keeps Spark, NVIDIA, DGX, 8x, productivity, and the higher price off the homepage", () => {
     const { text, html } = homepageText();
 
-    expect(text).not.toContain("Whether you call it AI or Super Intelligence");
+    expect(text).not.toContain(homeCopy.headline);
+    expect(text).not.toContain(homeCopy.subhead);
+    expect(text).not.toContain(homeCopy.proof);
+    expect(text).not.toContain(homeCopy.dataTitle);
     expect(text).not.toContain("Humans in the loop");
     expect(text).not.toContain("Selective about clients");
-    expect(text).not.toContain("Common questions");
-    expect(text).not.toContain("Talk to Sarah");
-    expect(text).not.toContain("Starting at");
-    expect(text).not.toContain("$1,000");
-    expect(text).not.toContain(site.prices.analysisTypical);
+    expect(text).not.toContain("Costs stay down");
+    expect(text).not.toContain("Security stays high");
     expect(text).not.toMatch(/\bROIA\b/);
     expect(text).not.toMatch(/\bOpp\b/);
-    expect(text.toLowerCase()).not.toMatch(/\bfree\b/);
     expect(text.toLowerCase()).not.toContain("complimentary");
     expect(text.toLowerCase()).not.toMatch(/on-?premises/);
-    expect(text).not.toMatch(
-      /\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten)\s+DGX Sparks?\b/i,
-    );
+    expect(text).not.toMatch(/\bSpark\b/);
+    expect(text).not.toMatch(/\bNVIDIA\b/i);
+    expect(text).not.toMatch(/\bDGX\b/);
+    expect(text.toLowerCase()).not.toContain("data center");
+    expect(text).not.toMatch(/\b8x\b/i);
+    expect(text).not.toMatch(/\bProductivity\b/);
+    expect(text).not.toContain("$2,000");
+    expect(text).not.toContain("$3,000");
+    expect(html).not.toContain("build.nvidia.com");
     expect(html).not.toContain("tel:");
     expect(html).not.toContain("mailto:");
+    expect(leftoverFree(text)).toBeNull();
+    expect(leftoverFree(html)).toBeNull();
   });
 
-  it("sets homepage title and description from the approved copy, with no price", () => {
+  it("sets homepage title and description from the accepted SEO strings", () => {
     expect(metadata.title).toEqual({ absolute: HOME_META_TITLE });
     expect(metadata.description).toBe(HOME_META_DESCRIPTION);
     expect(metadata.openGraph?.title).toBe(HOME_META_TITLE);
     expect(metadata.openGraph?.description).toBe(HOME_META_DESCRIPTION);
-    expect(HOME_META_TITLE).toContain(homeCopy.headline);
-    expect(HOME_META_DESCRIPTION).toBe(homeCopy.subhead);
-    expect(JSON.stringify(metadata)).not.toMatch(/\$[\d,]+/);
+    expect(HOME_META_TITLE).toBe(
+      "AI Automation for Orange County Businesses | StorenTech AI",
+    );
+    expect(HOME_META_DESCRIPTION).toBe(
+      "StorenTech AI finds where Orange County businesses lose calls, leads and hours, and which automations pay back first. AI Opportunity Maps start at $1,000.",
+    );
+    expect(HOME_META_DESCRIPTION).toContain(PRICE_PHRASE);
     expect(JSON.stringify(metadata).toLowerCase()).not.toMatch(/\bfree\b/);
     expect(JSON.stringify(metadata)).not.toMatch(/\bROIA\b/);
     expect(JSON.stringify(metadata).toLowerCase()).not.toMatch(/on-?premises/);
-    expect(JSON.stringify(metadata)).not.toMatch(
-      /\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten)\s+DGX Sparks?\b/i,
+  });
+
+  it("uses the exact published price phrase and keeps people in control", () => {
+    const { text } = homepageText();
+    expect(text).toContain(PRICE_PHRASE);
+    expect(text.replaceAll(PRICE_PHRASE, "")).not.toMatch(
+      /Maps start at \$1,000/,
+    );
+    expect(text).toContain("Do my people stay in control?");
+    expect(
+      siteFaqs.find((item) => item.question === "Do my people stay in control?")
+        ?.answer,
+    ).toMatch(/^Yes\./);
+    expect(text).toContain(
+      "Important decisions still pass through a person.",
+    );
+    expect(text).toContain(
+      "The goal is fewer voicemails and fewer callers moving on to the next company.",
+    );
+    expect(text).toContain(
+      "So interested people are less likely to go cold while you're busy.",
+    );
+    expect(
+      siteFaqs.find((item) => item.question === "What does it cost?")?.answer,
+    ).toBe(
+      "AI Opportunity Maps start at $1,000. Vincent confirms the final price once he understands your business.",
     );
   });
 });
 
 describe("Home page SEO", () => {
-  it("emits a single Organization JSON-LD block without FAQPage or priced copy", () => {
+  it("emits ProfessionalService and FAQPage JSON-LD without tel, email, or price fields", () => {
     const blocks = homepageLd();
     const types = blocks.map((block) => block["@type"]);
-    expect(types).toEqual(["Organization"]);
-    expect(blocks[0]).toEqual(
-      organizationLd({ description: HOME_META_DESCRIPTION }),
-    );
-    expect(JSON.stringify(blocks)).not.toContain("tel:");
-    expect(JSON.stringify(blocks)).not.toContain("mailto:");
-    expect(JSON.stringify(blocks)).not.toMatch(/\$[\d,]+/);
-    expect(JSON.stringify(blocks)).not.toContain("FAQPage");
-    expect(JSON.stringify(blocks).toLowerCase()).not.toMatch(/on-?premises/);
-    expect(JSON.stringify(blocks)).not.toMatch(
-      /\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten)\s+DGX Sparks?\b/i,
-    );
+    expect(types).toEqual(["ProfessionalService", "FAQPage"]);
+    expect(blocks[0]).toEqual(professionalServiceLd());
+    expect(blocks[0].description).toBe(HOME_JSON_LD_DESCRIPTION);
+    expect(blocks[0].areaServed).toBe("Orange County, California");
+    expect(blocks[0].foundingDate).toBe("2023");
+    expect(blocks[0].sameAs).toEqual([
+      "https://www.linkedin.com/company/storentechai",
+    ]);
+    expect(blocks[0]).not.toHaveProperty("telephone");
+    expect(blocks[0]).not.toHaveProperty("email");
+    expect(blocks[0]).not.toHaveProperty("price");
+    expect(blocks[0]).not.toHaveProperty("priceRange");
+    expect(blocks[0]).not.toHaveProperty("offers");
+
+    const faq = blocks[1];
+    expect(faq.mainEntity).toHaveLength(siteFaqs.length);
+    for (const [index, item] of siteFaqs.entries()) {
+      expect(faq.mainEntity[index].name).toBe(item.question);
+      expect(faq.mainEntity[index].acceptedAnswer.text).toBe(item.answer);
+    }
+
+    const blob = JSON.stringify(blocks);
+    expect(blob).not.toContain("tel:");
+    expect(blob).not.toContain("mailto:");
+    expect(blob).not.toContain('"price"');
+    expect(blob).not.toContain("priceRange");
+    expect(blob.toLowerCase()).not.toMatch(/on-?premises/);
   });
 });

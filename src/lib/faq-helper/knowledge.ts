@@ -7,7 +7,7 @@ import {
   SERVICES_ANSWER,
 } from "@/lib/chat/offer-ladder";
 import { site } from "@/lib/site";
-import { siteFaqs as homepageFaqs } from "@/lib/site-faqs";
+import { siFaq } from "@/lib/site-faqs";
 
 export const FAQ_HELPER_KNOWLEDGE_VERSION = "2026-12-08.preview.4" as const;
 
@@ -27,7 +27,7 @@ export type FaqKnowledgeEntry = {
   requiredAny: readonly (readonly string[])[];
 };
 
-const SI_FAQ = homepageFaqs[0];
+const SI_FAQ = siFaq;
 
 export const FAQ_HELPER_HANDOFF = {
   label: site.offer.interviewCta,
@@ -40,7 +40,7 @@ export const faqKnowledgeEntries = [
     version: FAQ_HELPER_KNOWLEDGE_VERSION,
     question: "What does StorenTech AI do?",
     answer:
-      "StorenTech AI is a principal-led automation firm based in Orange County, California. We find where time or revenue leaks, then fix what pays — human touch stays.",
+      "StorenTech AI is an AI automation company in Orange County, California. We find where a small business loses calls, leads and hours, then build and run automations such as voice agents, website chat, follow-up and booking.",
     sources: [
       { path: "src/app/about/page.tsx", label: "About" },
       { path: "src/lib/site.ts", label: "Site copy" },

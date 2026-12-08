@@ -3,34 +3,27 @@ import { IntakeLink } from "@/components/IntakeLink";
 import { InterviewLink } from "@/components/InterviewLink";
 import { MapValueCard } from "@/components/MapValueCard";
 import { SarahPhoneImage } from "@/components/SarahContact";
+import { homeHowItWorks } from "@/lib/home";
 import { site } from "@/lib/site";
 
-// Mary locked Step 03 verbatim (Partner after the map). Do not rewrite that step.
+const HOW_IT_WORKS_DESCRIPTION =
+  "Book a call so we can learn about your business. Then an AI Opportunity Map. AI Opportunity Maps start at $1,000. Then we build the automations that pay back first, scoped from the Map.";
 
 export const metadata: Metadata = {
-  title: "How it works",
-  description:
-    "Paid AI Opportunity Map first: an AI Opportunity Map of time, revenue, and risk leaks. Map leaks first. Then the Build Plan — people still in the loop, out front with customers.",
+  title: homeHowItWorks.heading,
+  description: HOW_IT_WORKS_DESCRIPTION,
   alternates: { canonical: "/how-it-works" },
+  openGraph: {
+    title: `${homeHowItWorks.heading} · StorenTech AI`,
+    description: HOW_IT_WORKS_DESCRIPTION,
+    url: "/how-it-works",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${homeHowItWorks.heading} · StorenTech AI`,
+    description: HOW_IT_WORKS_DESCRIPTION,
+  },
 };
-
-const moves = [
-  {
-    n: "01",
-    title: "AI Opportunity Map",
-    body: `Starting at ${site.prices.analysisTypical}. This is paid work.`,
-  },
-  {
-    n: "02",
-    title: "Build Plan",
-    body: `${site.offer.capacity} Builds may include voice agents, website chat, operations automation, web apps, mobile apps, and custom-built solutions.`,
-  },
-  {
-    n: "03",
-    title: "Partner after the map",
-    body: "After the written map, we scope an ongoing partnership from the evidence — what to run, what to measure, and when to expand. Terms follow what the analysis shows. No public retainer menu on this site.",
-  },
-];
 
 export default function HowItWorksPage() {
   return (
@@ -38,12 +31,12 @@ export default function HowItWorksPage() {
       <header className="page-hero">
         <div className="wrap">
           <p className="kicker">How it works</p>
-          <h1>Pay for the map. Then the Build Plan.</h1>
+          <h1>{homeHowItWorks.heading}</h1>
           <hr className="rule" />
           <p className="lede">
-            The door is a paid AI Opportunity Map. {site.offer.services}{" "}
-            {site.offer.capacity} Call Sarah if you want to talk before you buy
-            the map.
+            Book a call so we can learn about your business. Then an AI
+            Opportunity Map. {site.offer.priceLine} Then we build the
+            automations that pay back first, scoped from the Map.
           </p>
           <div className="btn-row" style={{ marginTop: "1.7rem" }}>
             <InterviewLink className="btn btn-solid">
@@ -57,18 +50,14 @@ export default function HowItWorksPage() {
 
       <section className="section">
         <div className="wrap">
-          <p className="kicker">The engagement</p>
-          <h2 style={{ fontSize: "clamp(2rem, 4vw, 3.1rem)", margin: "0.7rem 0 2.2rem" }}>
-            Three moves. In that order.
-          </h2>
           <div className="engagement">
-            {moves.map((move) => (
-              <article className="engagement-row" key={move.n}>
-                <div className="n">{move.n}</div>
+            {homeHowItWorks.steps.map((step) => (
+              <article className="engagement-row" key={step.n}>
+                <div className="n">{step.n}</div>
                 <div>
-                  <h3>{move.title}</h3>
-                  {move.n === "01" ? <MapValueCard /> : null}
-                  <p>{move.body}</p>
+                  <h3>{step.title}</h3>
+                  {step.n === "02" ? <MapValueCard /> : null}
+                  <p>{step.body}</p>
                 </div>
               </article>
             ))}
@@ -80,7 +69,7 @@ export default function HowItWorksPage() {
         <div className="wrap split">
           <div>
             <p className="kicker">What you buy</p>
-            <h2>Pay for the map. Then the Build Plan.</h2>
+            <h2>Pay for the map. Then we build what pays.</h2>
           </div>
           <div className="copy">
             <p>{site.offer.capacity}</p>
@@ -91,7 +80,7 @@ export default function HowItWorksPage() {
               do what AI can’t. We stay on as operator.
             </p>
             <p>
-              Proof is process, not a case-study reel: call Sarah, pay for the
+              Proof is process, not a case-study reel: book a call, pay for the
               map, build what pays if it earns.
             </p>
           </div>

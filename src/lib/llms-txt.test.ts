@@ -169,8 +169,16 @@ describe("llms.txt", () => {
   it("does not use the retired Automation ROI Analysis name", () => {
     expect(text).not.toContain("Automation ROI Analysis");
     expect(text).toContain(
-      "Every client starts with a paid AI Opportunity Map that shows",
+      "Book a call, then a paid AI Opportunity Map that shows",
     );
+  });
+
+  it("lists the live /services page under Pages", () => {
+    expect(text).toContain(
+      "- [Services](https://www.storentechai.com/services): StorenTech AI is a full service AI consultancy. Map leaks first. Then the Build Plan — people still in the loop, out front with customers.",
+    );
+    expect(text.indexOf("## Pages")).toBeLessThan(text.indexOf("/services"));
+    expect(text.indexOf("/services")).toBeLessThan(text.indexOf("## Blog"));
   });
 
   it("lists the live /contractors page under Pages", () => {
