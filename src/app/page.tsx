@@ -1,8 +1,16 @@
 import type { Metadata } from "next";
+import { IntakeLink } from "@/components/IntakeLink";
 import { InterviewLink } from "@/components/InterviewLink";
+import { MapValueCard } from "@/components/MapValueCard";
 import { StructuredData } from "@/components/StructuredData";
-import { HOME_META_DESCRIPTION, HOME_META_TITLE, HOME_NVIDIA_SPARK_HREF, homeCopy } from "@/lib/home";
+import {
+  HOME_META_DESCRIPTION,
+  HOME_META_TITLE,
+  homeCopy,
+  homeHero,
+} from "@/lib/home";
 import { organizationLd } from "@/lib/seo";
+import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: { absolute: HOME_META_TITLE },
@@ -26,18 +34,21 @@ export default function HomePage() {
       <section className="hero">
         <div className="wrap">
           <div className="hero-home">
-            <h1 className="home-headline">{homeCopy.headline}</h1>
-            <p className="lede">{homeCopy.subhead}</p>
+            <h1 className="service-title">{homeHero.headline}</h1>
+            <p className="lede">{homeHero.siLede}</p>
+            <hr className="rule" />
+            <p className="lede">{site.offer.primary}</p>
+            <p className="lede">{homeHero.who}</p>
+            <p className="lede">{homeHero.how}</p>
+            <p className="lede">{homeHero.next}</p>
+            <MapValueCard />
+            <div className="btn-row" style={{ marginTop: "0.4rem" }}>
+              <InterviewLink className="btn btn-solid">
+                {site.offer.interviewCta}
+              </InterviewLink>
+              <IntakeLink className="btn">{site.offer.bookingCta}</IntakeLink>
+            </div>
           </div>
-        </div>
-      </section>
-
-      <section className="home-proof-strip" aria-label="Hardware">
-        <div className="wrap">
-          <p>{homeCopy.proof}</p>
-          <a href={HOME_NVIDIA_SPARK_HREF} target="_blank" rel="noopener">
-            {homeCopy.proofLinkLabel}
-          </a>
         </div>
       </section>
 
@@ -55,13 +66,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="section home-pillar" id="data">
-        <div className="wrap">
-          <h2>{homeCopy.dataTitle}</h2>
-          <p className="lede">{homeCopy.dataBody}</p>
-        </div>
-      </section>
-
       <section className="home-productivity" id="productivity">
         <div className="wrap">
           <h2>{homeCopy.productivityTitle}</h2>
@@ -72,7 +76,12 @@ export default function HomePage() {
 
       <section className="section cta-band home-cta">
         <div className="wrap">
-          <InterviewLink className="btn btn-solid">{homeCopy.cta}</InterviewLink>
+          <div className="btn-row">
+            <InterviewLink className="btn btn-solid">
+              {site.offer.interviewCta}
+            </InterviewLink>
+            <IntakeLink className="btn">{site.offer.bookingCta}</IntakeLink>
+          </div>
         </div>
       </section>
     </>

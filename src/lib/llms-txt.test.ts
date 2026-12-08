@@ -173,6 +173,14 @@ describe("llms.txt", () => {
     );
   });
 
+  it("lists the live /services page under Pages", () => {
+    expect(text).toContain(
+      "- [Services](https://www.storentechai.com/services): StorenTech AI is a full service AI consultancy. Map leaks first. Then the Build Plan — people still in the loop, out front with customers.",
+    );
+    expect(text.indexOf("## Pages")).toBeLessThan(text.indexOf("/services"));
+    expect(text.indexOf("/services")).toBeLessThan(text.indexOf("## Blog"));
+  });
+
   it("lists the live /contractors page under Pages", () => {
     expect(text).toContain(
       "- [Contractors](https://www.storentechai.com/contractors): StorenTech AI sets up AI phone agents and automations for Southern California contractors.",

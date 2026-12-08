@@ -8,13 +8,33 @@
 
 https://www.storentechai.com/
 
-### Keep the cost down. Keep security high. Keep your data yours.
+### AI Opportunity Map
 
-StorenTech AI is a full service AI consultancy. We design, build, and run private AI agents and the harnesses around them, for teams with more complicated setups who need costs kept in check, security kept high, and their data kept in-house.
+Whether you call it AI or Super Intelligence (SI), the first step is the same: find where it actually pays in your business.
 
-StorenTech runs a local AI data center with AI agents, built on NVIDIA DGX Spark (GB10 Grace Blackwell) hardware we own and operate.
+An AI Opportunity Map shows where time or revenue leaks, and which AI moves pay back first.
 
-[Start Building AI Agents on DGX Spark](https://build.nvidia.com/spark)
+Most operators can’t see the leaks until someone maps them. Fit is a volume of conversations, a calendar that matters, and an operator who will give us real numbers.
+
+We start every client with an AI Opportunity Map — a written report of where time or revenue leaks, what to fix first, and how that shows up as lower cost or more revenue. We find where time or revenue hides — then fix what pays.
+
+Then it shows ways to improve profits and lower stress, so you can see where the business is going and where it could go.
+
+What you get
+
+The AI Opportunity Map is a comprehensive deep-dive report on your business — not a quick assessment or a generic checklist.
+
+- A typical report identifies major cash and time savings and usually exceeds 40 pages.
+
+- Every company that pays gets a detailed report built for its business, and keeps it.
+
+- You leave with where time and money are leaking, which automations pay back first, and a clear next-step Build Plan.
+
+The report is yours to keep. Shop it around, or hire StorenTech to build it. We'll confidently compete for your business.
+
+Starting at $1,000.
+
+[Start AI Opportunity Map interview](https://onb1-demo.vercel.app/i/storentech?utm_source=storentech-website&amp;utm_medium=cta&amp;utm_campaign=onb1-interview)[Book a call](https://calendar.app.google/7KkoctujrZtnzhjU7)
 
 #### Costs stay down
 
@@ -24,17 +44,13 @@ Cloud AI bills grow with every use. We run agents on owned hardware wherever it 
 
 Agents work inside clear limits, with a harness that checks their work as the setup gets more complicated. Important decisions pass through a person. Nothing important happens on its own.
 
-#### Your data stays yours
-
-Your client and business data does not have to be sent to an outside AI service to get the work done. We run a local AI data center with agents, so the work stays in-house and you keep ownership and control of the data.
-
 #### Productivity
 
 On the work agents take over, employees can see 8x or more productivity gains, while keeping security tight; important decisions still pass through a person.*
 
 *Not every case reaches 10x, and every case is different. The 8–10x figures come from specific automated workflows and from teams that rebuilt how work is checked, not from everyday use of a chat tool.
 
-[Get your AI Opportunity Map](https://onb1-demo.vercel.app/i/storentech?utm_source=storentech-website&amp;utm_medium=cta&amp;utm_campaign=onb1-interview)
+[Start AI Opportunity Map interview](https://onb1-demo.vercel.app/i/storentech?utm_source=storentech-website&amp;utm_medium=cta&amp;utm_campaign=onb1-interview)[Book a call](https://calendar.app.google/7KkoctujrZtnzhjU7)
 
 ### [AI Opportunity Map](https://www.storentechai.com/opportunity)
 
@@ -69,6 +85,96 @@ After the map, the Build Plan is how we build what pays. Builds may include voic
 AI costs stay predictable when each job uses the right model, and when you track cost per result — what it costs to handle one ticket or qualify one lead — not only the monthly bill. Routine work can run on cheaper models. Harder reasoning can use stronger ones. That way you are not paying top-model rates for simple tasks, and you can still spend more where judgment matters.
 
 The AI Opportunity Map, a paid engagement from $1,000, shows what an automation will cost to run next to its return, so you can decide with both numbers in view. For a fuller walkthrough, see [What AI Really Costs Per Task, and How to Keep It Predictable](https://www.storentechai.com/blog/what-ai-really-costs-per-task).
+
+### [Services](https://www.storentechai.com/services)
+
+https://www.storentechai.com/services
+
+Services
+
+### Pay for the map. Then the Build Plan.
+
+Map leaks first. Then the Build Plan — people still in the loop, out front with customers.
+
+[Start AI Opportunity Map interview](https://onb1-demo.vercel.app/i/storentech?utm_source=storentech-website&amp;utm_medium=cta&amp;utm_campaign=onb1-interview)[Book a call](https://calendar.app.google/7KkoctujrZtnzhjU7)
+
+The map
+
+#### AI Opportunity Map
+
+An AI Opportunity Map shows where time or revenue leaks, and which AI moves pay back first.
+
+What you get
+
+The AI Opportunity Map is a comprehensive deep-dive report on your business — not a quick assessment or a generic checklist.
+
+- A typical report identifies major cash and time savings and usually exceeds 40 pages.
+
+- Every company that pays gets a detailed report built for its business, and keeps it.
+
+- You leave with where time and money are leaking, which automations pay back first, and a clear next-step Build Plan.
+
+The report is yours to keep. Shop it around, or hire StorenTech to build it. We'll confidently compete for your business.
+
+Starting at $1,000.
+
+[Start AI Opportunity Map interview](https://onb1-demo.vercel.app/i/storentech?utm_source=storentech-website&amp;utm_medium=cta&amp;utm_campaign=onb1-interview)[Book a call](https://calendar.app.google/7KkoctujrZtnzhjU7)
+
+Spark local AI
+
+#### Keep the cost down. Keep security high. Keep your data yours.
+
+StorenTech AI is a full service AI consultancy. We design, build, and run private AI agents and the harnesses around them, for teams with more complicated setups who need costs kept in check, security kept high, and their data kept in-house.
+
+StorenTech runs a local AI data center with AI agents, built on NVIDIA DGX Spark (GB10 Grace Blackwell) hardware we own and operate.
+
+#### Your data stays yours
+
+Your client and business data does not have to be sent to an outside AI service to get the work done. We run a local AI data center with agents, so the work stays in-house and you keep ownership and control of the data.
+
+Advertising
+
+#### CTV / OTT creative + media
+
+Creative and placement through Brandzooka. A later, available line for the right account — not the hero offer.
+
+Marketing
+
+#### AI content + distribution
+
+Site, YouTube, LinkedIn, and email — a planned set of 12–20 assets, written to the offer, not a promise to “post on Instagram.”
+
+Automation
+
+#### Build Plan
+
+After the map, the Build Plan is how we build what pays. Builds may include voice agents, website chat, operations automation, web apps, mobile apps, and custom-built solutions.
+
+##### Speed-to-lead + after-hours closer
+
+Every web, call, and chat lead is touched fast, booked or qualified. The practice is closed. The contractor is on a roof. The grind still gets covered.
+
+##### Website chat + voice
+
+The same coverage on the number you publish and the site you already have. AI does the grind humans hate. Humans stay out front with customers.
+
+##### Booking / appointment setting
+
+Holds on the real calendar, with the rules you already use for new versus existing patients or clients.
+
+##### Fractional AI operations team
+
+Inbox triage, CRM hygiene, follow-up drafts, and a weekly ops report. The unglamorous work that always shows up in the numbers.
+
+##### Implementation studio
+
+Design the workflows, connect the tools, write the routines, train the owner, and stay on as operator. Humans in the loop. AI does the grind humans hate; humans do what AI can’t.
+
+Start
+
+#### Pay for the map. Then the Build Plan.
+
+[Start AI Opportunity Map interview](https://onb1-demo.vercel.app/i/storentech?utm_source=storentech-website&amp;utm_medium=cta&amp;utm_campaign=onb1-interview)[Book a call](https://calendar.app.google/7KkoctujrZtnzhjU7)
 
 ### [Free AI Opportunity Map Prompt for Business Owners](https://www.storentechai.com/free-ai-map)
 

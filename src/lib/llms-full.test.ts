@@ -65,6 +65,7 @@ describe("llms-full.txt", () => {
     );
     expect(paths).toContain("/");
     expect(paths).toContain("/opportunity");
+    expect(paths).toContain("/services");
     expect(paths).toContain("/work");
     expect(paths).toContain("/how-it-works");
     expect(paths).toContain("/about");
@@ -83,6 +84,7 @@ describe("llms-full.txt", () => {
 
     expect(text).toContain(`### [Home](${ORIGIN}/)`);
     expect(text).toContain(`### [AI Opportunity Map](${ORIGIN}/opportunity)`);
+    expect(text).toContain(`### [Services](${ORIGIN}/services)`);
     expect(text).toContain(`### [${FREE_AI_MAP_HEADLINE}](${ORIGIN}${FREE_AI_MAP_PATH})`);
 
     for (const post of blogPosts) {

@@ -138,6 +138,7 @@ export const site = {
 
 export const nav = [
   { href: "/opportunity", label: "Opportunity Map" },
+  { href: "/services", label: "Services" },
   { href: "/work", label: "Work" },
   { href: "/how-it-works", label: "How it works" },
   { href: "/blog", label: "Blog" },

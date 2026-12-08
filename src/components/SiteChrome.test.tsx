@@ -31,6 +31,10 @@ describe("SiteChrome FAQ helper mount", () => {
         within(primary).getByRole("link", { name: item.label }),
       ).toBeInTheDocument();
     }
+    expect(within(primary).getByRole("link", { name: "Services" })).toHaveAttribute(
+      "href",
+      "/services",
+    );
   });
 
   it("keeps primary nav available while the helper is open", async () => {

@@ -9,6 +9,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const routes = [
     "",
     "/opportunity",
+    "/services",
     "/free-ai-map",
     ...(LAW_ROOT_INDEX.includeInSitemap ? [LAW_CANONICAL_PATH] : []),
     CONTRACTORS_PATH,

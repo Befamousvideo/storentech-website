@@ -78,6 +78,7 @@ const PUBLIC_SURFACES = [
   "src/app/how-it-works/page.tsx",
   "src/app/work/page.tsx",
   "src/app/opportunity/page.tsx",
+  "src/app/services/page.tsx",
   "src/app/sitemap.ts",
   "src/app/robots.ts",
   "public/llms.txt",
