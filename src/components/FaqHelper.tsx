@@ -8,6 +8,8 @@ import { PUBLIC_AI_CHAT_ENABLED } from "@/lib/chat/public-flag";
 import { answerFaqQuery, type FaqHelperResponse } from "@/lib/faq-helper";
 import { offer } from "@/lib/site";
 
+const ASK_A_QUESTION = "Ask a Question";
+
 const SUGGESTIONS = [
   "What is an AI Opportunity Map?",
   "How does working with you start?",
@@ -184,14 +186,14 @@ export function FaqHelper() {
           <div className={styles.header}>
             <div>
               <h2 id={titleId} className={styles.title}>
-                Ask a Question
+                {ASK_A_QUESTION}
               </h2>
             </div>
             <button
               ref={closeRef}
               className={styles.close}
               type="button"
-              aria-label="Close Ask a Question"
+              aria-label={`Close ${ASK_A_QUESTION}`}
               onClick={closePanel}
             >
               ×
@@ -225,7 +227,7 @@ export function FaqHelper() {
                   }`}
                 >
                   <span className={styles.turnLabel}>
-                    {turn.role === "user" ? "You" : "Ask a Question"}
+                    {turn.role === "user" ? "You" : ASK_A_QUESTION}
                   </span>
                   <p>{turn.text}</p>
                 </div>
@@ -271,9 +273,11 @@ export function FaqHelper() {
           type="button"
           aria-expanded={false}
           aria-controls={panelId}
+          aria-label={ASK_A_QUESTION}
+          title={ASK_A_QUESTION}
           onClick={openPanel}
         >
-          FAQ help
+          {ASK_A_QUESTION}
         </button>
       )}
     </div>

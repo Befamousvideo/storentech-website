@@ -19,7 +19,7 @@ describe("FaqHelper AI chrome", () => {
   it("does not show the old disclaimer or unknowns line", async () => {
     const user = userEvent.setup();
     render(<FaqHelper />);
-    await user.click(screen.getByRole("button", { name: "FAQ help" }));
+    await user.click(screen.getByRole("button", { name: "Ask a Question" }));
     expect(screen.getByRole("dialog", { name: "Ask a Question" })).toBeInTheDocument();
     expect(screen.queryByText(/Reviewed website facts only/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/not live generative AI/i)).not.toBeInTheDocument();
@@ -46,7 +46,7 @@ describe("FaqHelper AI chrome", () => {
     );
 
     render(<FaqHelper />);
-    await user.click(screen.getByRole("button", { name: "FAQ help" }));
+    await user.click(screen.getByRole("button", { name: "Ask a Question" }));
     await user.type(
       screen.getByRole("textbox", { name: "Question" }),
       "What is an AI Opportunity Map?",
