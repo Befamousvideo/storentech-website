@@ -16,6 +16,7 @@ import {
 } from "@/lib/home";
 import { professionalServiceLd } from "@/lib/seo";
 import { INTERVIEW_CTA_ATTR, site } from "@/lib/site";
+import { leftoverFree } from "@/lib/leftover-free";
 import { siteFaqs } from "@/lib/site-faqs";
 
 function homepageLd() {
@@ -34,31 +35,6 @@ function homepageText() {
 }
 
 const PRICE_PHRASE = "AI Opportunity Maps start at $1,000.";
-
-function leftoverFree(text: string) {
-  const stripped = text.replace(
-    /free\s+15-minute\s+(?:intro\s+)?(?:call|conversation)/gi,
-    " ",
-  );
-  if (/\bfree consult(?:ation)?\b/i.test(stripped)) return "free consult";
-  if (/\bfree call\b/i.test(stripped)) return "free call";
-  if (
-    /\bfree\b.{0,48}\b(map|consult|build|setup|automation|audit|assessment|demo)\b/i.test(
-      stripped,
-    )
-  ) {
-    return "free next to paid offer";
-  }
-  if (
-    /\b(map|consult|build|setup|automation|audit|assessment|demo)\b.{0,48}\bfree\b/i.test(
-      stripped,
-    )
-  ) {
-    return "paid offer next to free";
-  }
-  if (/\bfree\b/i.test(stripped)) return "unexpected free";
-  return null;
-}
 
 describe("Home page copy", () => {
   it("renders Mary's deck in the accepted order with Talk to Sarah", () => {
@@ -177,7 +153,7 @@ describe("Home page positioning guards", () => {
       "AI Automation for Orange County Businesses | StorenTech AI",
     );
     expect(HOME_META_DESCRIPTION).toBe(
-      "StorenTech AI finds where your Orange County business loses calls, leads and hours, then builds what pays. AI Opportunity Maps start at $1,000.",
+      "StorenTech AI finds where Orange County businesses lose calls, leads and hours, and which automations pay back first. AI Opportunity Maps start at $1,000.",
     );
     expect(HOME_META_DESCRIPTION).toContain(PRICE_PHRASE);
     expect(JSON.stringify(metadata).toLowerCase()).not.toMatch(/\bfree\b/);

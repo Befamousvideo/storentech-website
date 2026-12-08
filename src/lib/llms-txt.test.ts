@@ -169,7 +169,7 @@ describe("llms.txt", () => {
   it("does not use the retired Automation ROI Analysis name", () => {
     expect(text).not.toContain("Automation ROI Analysis");
     expect(text).toContain(
-      "Every client starts with a paid AI Opportunity Map that shows",
+      "Every client can start with a free 15-minute conversation, then a paid AI Opportunity Map that shows",
     );
   });
 

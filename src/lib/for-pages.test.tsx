@@ -20,6 +20,7 @@ import {
   forPageTitle,
   getForPage,
 } from "@/lib/for-pages";
+import { leftoverFree } from "@/lib/leftover-free";
 import { site } from "@/lib/site";
 import nextConfig from "../../next.config";
 
@@ -52,7 +53,6 @@ const BANNED_COPY = [
   /\bAscent\b/,
   /\bOrbit\b/,
   /\bROIA\b/,
-  /\bfree\b/i,
   /scraping/i,
 ];
 
@@ -97,6 +97,7 @@ function assertCleanPreviewHtml(label: string, html: string) {
   for (const pattern of BANNED_COPY) {
     expect(html, `${label} ${pattern}`).not.toMatch(pattern);
   }
+  expect(leftoverFree(html), `${label} leftover free`).toBeNull();
 }
 
 function collectFiles(root: string, acc: string[] = []): string[] {
@@ -155,7 +156,7 @@ describe("company preview /for pages", () => {
       const cta = screen.getByRole("link", {
         name: page.ctaLabel,
       });
-      expect(FOR_CTA_LABEL).toBe("Book a 15-minute conversation");
+      expect(FOR_CTA_LABEL).toBe("Book a free 15-minute conversation");
       expect(page.ctaLabel).toBe(FOR_CTA_LABEL);
       expect(page.close).toContain("A 15-minute conversation");
       expect(`${page.ctaLabel} ${page.close}`).not.toMatch(/20-minute/);
@@ -356,5 +357,6 @@ describe("company preview /for pages", () => {
     for (const pattern of BANNED_COPY) {
       expect(html, `${pattern}`).not.toMatch(pattern);
     }
+    expect(leftoverFree(html)).toBeNull();
   });
 });

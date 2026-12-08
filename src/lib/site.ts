@@ -138,7 +138,7 @@ export const site = {
 export const servicesNavItems = [
   {
     href: "/opportunity",
-    label: "AI Opportunity Map (start here)",
+    label: "AI Opportunity Map",
     description:
       "A paid deep-dive report that shows where time and money leak and what to fix first.",
   },
@@ -213,22 +213,21 @@ export const verticals = [
   "Manufacturing, when the project is right",
 ] as const;
 
-// HOLD with How it works: Mary is drafting the engagement steps. Do not rewrite yet.
 export const offerSteps = [
   {
     n: "01",
-    title: site.offer.primaryTitle,
-    body: `${mapValue.lede} ${mapValue.bullets.join(" ")} ${site.offer.priceLine} Written map of time/revenue/risk leaks vs their software, what to fix first. Clarity before spend. Paid.`,
+    title: "Free 15-minute call",
+    body: "A short call about how your business runs today.",
   },
   {
     n: "02",
-    title: "Build Plan",
-    body: site.offer.later,
+    title: site.offer.primaryTitle,
+    body: `A paid, written report that shows what pays back first. ${site.offer.priceLine}`,
   },
   {
     n: "03",
-    title: "Partner after the map",
-    body: "After the written map, we scope an ongoing partnership from the evidence — what to run, what to measure, and when to expand. Terms follow what the analysis shows. No public retainer menu on this site.",
+    title: "We build the automations that pay back first",
+    body: "Paid, scoped from the Map.",
   },
 ] as const;
 

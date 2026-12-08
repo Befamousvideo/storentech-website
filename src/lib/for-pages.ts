@@ -8,7 +8,7 @@ export type ForAgentQuestion = {
   text: string;
 };
 
-export const FOR_CTA_LABEL = "Book a 15-minute conversation";
+export const FOR_CTA_LABEL = "Book a free 15-minute conversation";
 export const FOR_CTA_HREF =
   "https://calendar.app.google/7KkoctujrZtnzhjU7" as const;
 

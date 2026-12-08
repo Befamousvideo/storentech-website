@@ -22,12 +22,13 @@ export function AutomationRoiAnalysisArticle({ post }: { post: BlogPost }) {
       <div className="wrap-narrow blog-prose">
         <div className="blog-lead">
           <p>
-            <strong>StorenTech AI</strong> is a full-service AI agency. We start
-            every client with an <strong>AI Opportunity Map</strong> — an
-            AI Opportunity Map, a
-            paid engagement that maps your workflows, quantifies time and revenue
+            <strong>StorenTech AI</strong> is a full-service AI agency. Start
+            with a <strong>free 15-minute call</strong> about how your business
+            runs. From there, an <strong>AI Opportunity Map</strong> is a paid
+            engagement that maps your workflows, quantifies time and revenue
             leaks with your real numbers, and ranks which AI employee to hire
-            first. This is paid work.
+            first. {site.offer.priceLine} Builds after the Map are paid and
+            scoped from that report.
           </p>
           <MapValueCard />
           <p>
@@ -168,8 +169,16 @@ export function AutomationRoiAnalysisArticle({ post }: { post: BlogPost }) {
         </p>
 
         <h2>How to start</h2>
-        <p>Two clean paths:</p>
+        <p>
+          Start with a free 15-minute call. The Map and the builds after it are
+          paid.
+        </p>
         <ol>
+          <li>
+            <IntakeLink>
+              <strong>{site.offer.bookingCta}</strong>
+            </IntakeLink>
+          </li>
           <li>
             <strong>Hear the work live</strong> — call <strong>Sarah</strong>{" "}
             (voice demo): <SarahPhoneImage />

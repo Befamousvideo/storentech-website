@@ -10,6 +10,11 @@ export const siteFaqs = [
       "StorenTech AI is an AI automation company in Orange County, California. We find where a small business loses calls, leads and hours, then build and run automations such as voice agents, website chat, follow-up and booking.",
   },
   {
+    question: "How do I get started?",
+    answer:
+      "Start with a free 15-minute call about how your business runs. From there, an AI Opportunity Map shows what pays back first. AI Opportunity Maps start at $1,000. Want to talk it through in depth first? Book a paid 1-hour consult.",
+  },
+  {
     question: "What is an AI Opportunity Map?",
     answer:
       "A comprehensive deep-dive report on your business. It shows where time and revenue leak, which automations pay back first, and gives you a Build Plan to keep. Each Map includes an Automation ROI Analysis.",

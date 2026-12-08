@@ -1,12 +1,13 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import ServicesPage, { metadata } from "@/app/services/page";
-import { homeCopy } from "@/lib/home";
+import { homeCopy, homeHowItWorks } from "@/lib/home";
 import {
   SERVICES_META_DESCRIPTION,
   SERVICES_META_TITLE,
   SERVICES_PATH,
   servicesCopy,
+  servicesGetStarted,
   servicesSparkCopy,
 } from "@/lib/services";
 import { INTERVIEW_CTA_ATTR, nav, servicesNavItems as navItems, site } from "@/lib/site";
@@ -63,6 +64,7 @@ describe("Services page", () => {
       (section) => section.id,
     );
     expect(ids).toEqual([
+      "how-we-get-started",
       "opportunity-map",
       "voice-agents",
       "website-chat",
@@ -73,6 +75,13 @@ describe("Services page", () => {
       "advertising",
       "private-local-ai",
     ]);
+    expect(text).toContain(servicesGetStarted.heading);
+    for (const step of homeHowItWorks.steps) {
+      expect(text).toContain(step.title);
+      expect(text).toContain(step.body);
+    }
+    expect(text).toContain(servicesGetStarted.consult);
+    expect(text.match(/1-hour consult/g)).toHaveLength(1);
 
     expect(text).toContain(
       "Website pages, blog posts, video, LinkedIn and email, planned around your offer and written in your voice, so the right people find you and know what to do next.",

@@ -42,7 +42,7 @@ export const roiAnalysisFaqs = [
   {
     question: "What is an AI Opportunity Map?",
     answer:
-      "At StorenTech AI (a full-service AI agency), every client starts with a paid AI Opportunity Map — a comprehensive deep-dive report on the business, not a quick assessment or a generic checklist. A typical report identifies major cash and time savings and usually exceeds 40 pages. Every company that pays gets a detailed report built for its business, and keeps it. AI Opportunity Maps start at $1,000.",
+      "At StorenTech AI (a full-service AI agency), you can start with a free 15-minute call. From there, a paid AI Opportunity Map is a comprehensive deep-dive report on the business, not a quick assessment or a generic checklist. A typical report identifies major cash and time savings and usually exceeds 40 pages. Every company that pays gets a detailed report built for its business, and keeps it. AI Opportunity Maps start at $1,000. Builds after the Map are paid and scoped from that report.",
   },
   {
     question: "How much does StorenTech’s AI Opportunity Map cost?",
@@ -1498,10 +1498,11 @@ export const blogPosts: readonly BlogPost[] = [
   },
   {
     slug: "what-is-an-automation-roi-analysis",
-    title: "What Is an AI Opportunity Map?",
+    title:
+      "What Is an AI Opportunity Map? (Paid Report After a Free 15-Minute Call)",
     metaTitle: "What Is an AI Opportunity Map? | StorenTech AI",
     description:
-      "StorenTech AI is a full-service AI agency. Every client starts with a paid AI Opportunity Map — a comprehensive deep-dive report on the business, not a checklist. AI Opportunity Maps start at $1,000.",
+      "Start with a free 15-minute call. An AI Opportunity Map is a paid report that shows which automations pay back first. AI Opportunity Maps start at $1,000. Builds after the Map are paid.",
     datePublished: "2026-09-21",
     faqs: roiAnalysisFaqs,
   },

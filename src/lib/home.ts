@@ -15,18 +15,18 @@ export const homeCopy = {
 export const HOME_META_TITLE =
   "AI Automation for Orange County Businesses | StorenTech AI";
 export const HOME_META_DESCRIPTION =
-  "StorenTech AI finds where your Orange County business loses calls, leads and hours, then builds what pays. AI Opportunity Maps start at $1,000.";
+  "StorenTech AI finds where Orange County businesses lose calls, leads and hours, and which automations pay back first. AI Opportunity Maps start at $1,000.";
 
 /** Tony #5 definitional sentence, used only in homepage ProfessionalService JSON-LD. */
 export const HOME_JSON_LD_DESCRIPTION =
-  "StorenTech AI is an AI automation company in Orange County, California. We build voice agents, website chat, follow-up and booking automations for small businesses, and every client starts with an AI Opportunity Map.";
+  "StorenTech AI is an AI automation company in Orange County, California. We build voice agents, website chat, follow-up and booking automations for small businesses, and every client can start with a free 15-minute conversation before an AI Opportunity Map.";
 
 export const homeHero = {
   kicker: "AI automation for small businesses",
   headline:
     "Find where your business leaks time and money. Then fix what pays first.",
   subhead:
-    "StorenTech AI starts every client with an AI Opportunity Map. It's a paid, comprehensive deep-dive report on how your business runs today. It shows where calls, follow-ups and admin work slip, which automations pay back first, and gives you a Build Plan you keep. AI Opportunity Maps start at $1,000.",
+    "Every client can start with a free 15-minute conversation, then move on to an AI Opportunity Map. It's a paid, comprehensive deep-dive report on how your business runs today. It shows where calls, follow-ups and admin work slip, which automations pay back first, and gives you a Build Plan you keep. AI Opportunity Maps start at $1,000.",
   servicesLink: "See all services",
   sarahKicker: "Talk to Sarah",
   sarahSecondary:
@@ -80,22 +80,22 @@ export const homeMapValue = {
 } as const;
 
 export const homeHowItWorks = {
-  heading: "How it works",
+  heading: "How does it work?",
   steps: [
     {
       n: "01",
-      title: "AI Opportunity Map",
-      body: `You start with an interview about how your business runs. We turn it into a written report with an Automation ROI Analysis. ${site.offer.priceLine}`,
+      title: "Free 15-minute call",
+      body: "A short call about how your business runs today.",
     },
     {
       n: "02",
-      title: "Build Plan",
-      body: "The report ends with a clear plan, in order of what pays back first. It's yours to keep, whoever builds it.",
+      title: "AI Opportunity Map",
+      body: `A paid, written report that shows what pays back first. ${site.offer.priceLine}`,
     },
     {
       n: "03",
-      title: "Build and run what pays",
-      body: "If you want us to, we build the automations and keep them running. Your people stay in the loop.",
+      title: "We build the automations that pay back first",
+      body: "Paid, scoped from the Map.",
     },
   ],
 } as const;
@@ -123,5 +123,5 @@ export const homeServicesBand = {
 
 export const homeFinalCta = {
   heading: "Find out where it pays first",
-  body: "Start with an AI Opportunity Map. AI Opportunity Maps start at $1,000.",
+  body: "Start with a free 15-minute call, then an AI Opportunity Map. AI Opportunity Maps start at $1,000.",
 } as const;

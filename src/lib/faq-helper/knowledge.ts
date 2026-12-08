@@ -85,7 +85,7 @@ export const faqKnowledgeEntries = [
     version: FAQ_HELPER_KNOWLEDGE_VERSION,
     question: "How does working with StorenTech start?",
     answer:
-      "The engagement has three moves, in that order: a paid AI Opportunity Map, then a Build Plan, then partnership scoped from the written map. Map leaks first. Then the Build Plan — people still in the loop, out front with customers.",
+      "Start with a free 15-minute call. Then an AI Opportunity Map. AI Opportunity Maps start at $1,000. After that, we build the automations that pay back first, paid and scoped from the Map.",
     sources: [
       { path: "src/app/how-it-works/page.tsx", label: "How it works" },
       { path: "src/lib/site.ts", label: "Site copy" },

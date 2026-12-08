@@ -3,12 +3,14 @@ import { IntakeLink } from "@/components/IntakeLink";
 import { InterviewLink } from "@/components/InterviewLink";
 import { MapValueCard } from "@/components/MapValueCard";
 import { StructuredData } from "@/components/StructuredData";
+import { homeHowItWorks } from "@/lib/home";
 import {
   SERVICES_META_DESCRIPTION,
   SERVICES_META_TITLE,
   SERVICES_PATH,
   servicesBreadcrumbLd,
   servicesCopy,
+  servicesGetStarted,
   servicesItemListLd,
   servicesSections,
   servicesSparkCopy,
@@ -56,6 +58,26 @@ export default function ServicesPage() {
           <ServiceCtas />
         </div>
       </header>
+
+      <section className="section" id="how-we-get-started">
+        <div className="wrap">
+          <h2>{servicesGetStarted.heading}</h2>
+          <div className="engagement">
+            {homeHowItWorks.steps.map((step) => (
+              <article className="engagement-row" key={step.n}>
+                <div className="n">{step.n}</div>
+                <div>
+                  <h3>{step.title}</h3>
+                  <p>{step.body}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+          <p className="lede" style={{ marginTop: "1.5rem" }}>
+            {servicesGetStarted.consult}
+          </p>
+        </div>
+      </section>
 
       {servicesSections.map((section, index) => {
         const tan = index % 2 === 0;

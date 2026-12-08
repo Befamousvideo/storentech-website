@@ -1,6 +1,6 @@
 # StorenTech AI
 
-> StorenTech AI is a full-service AI agency in Orange County, California. Every client starts with a paid AI Opportunity Map that shows where time and revenue leak and which AI fixes pay off first. StorenTech AI then builds AI agents with clear limits and a person approving anything risky.
+> StorenTech AI is a full-service AI agency in Orange County, California. Every client can start with a free 15-minute conversation, then a paid AI Opportunity Map that shows where time and revenue leak and which AI fixes pay off first. StorenTech AI then builds AI agents with clear limits and a person approving anything risky.
 
 ## Pages
 
@@ -12,7 +12,7 @@ AI automation for small businesses
 
 ### Find where your business leaks time and money. Then fix what pays first.
 
-StorenTech AI starts every client with an AI Opportunity Map. It's a paid, comprehensive deep-dive report on how your business runs today. It shows where calls, follow-ups and admin work slip, which automations pay back first, and gives you a Build Plan you keep. AI Opportunity Maps start at $1,000.
+Every client can start with a free 15-minute conversation, then move on to an AI Opportunity Map. It's a paid, comprehensive deep-dive report on how your business runs today. It shows where calls, follow-ups and admin work slip, which automations pay back first, and gives you a Build Plan you keep. AI Opportunity Maps start at $1,000.
 
 [Start AI Opportunity Map interview](https://onb1-demo.vercel.app/i/storentech?utm_source=storentech-website&amp;utm_medium=cta&amp;utm_campaign=onb1-interview)[Book a free 15-minute call](https://calendar.app.google/7KkoctujrZtnzhjU7)
 
@@ -64,25 +64,25 @@ Routine jobs run on lower-cost AI models and harder ones on stronger models, and
 
 Based in Orange County, CA. Your people stay in the loop on everything we build.
 
-#### How it works
+#### How does it work?
 
 01
 
-##### AI Opportunity Map
+##### Free 15-minute call
 
-You start with an interview about how your business runs. We turn it into a written report with an Automation ROI Analysis. AI Opportunity Maps start at $1,000.
+A short call about how your business runs today.
 
 02
 
-##### Build Plan
+##### AI Opportunity Map
 
-The report ends with a clear plan, in order of what pays back first. It's yours to keep, whoever builds it.
+A paid, written report that shows what pays back first. AI Opportunity Maps start at $1,000.
 
 03
 
-##### Build and run what pays
+##### We build the automations that pay back first
 
-If you want us to, we build the automations and keep them running. Your people stay in the loop.
+Paid, scoped from the Map.
 
 #### Built for service businesses
 
@@ -101,6 +101,10 @@ Browse everything we build after the Map.
 ##### What does StorenTech AI do?
 
 StorenTech AI is an AI automation company in Orange County, California. We find where a small business loses calls, leads and hours, then build and run automations such as voice agents, website chat, follow-up and booking.
+
+##### How do I get started?
+
+Start with a free 15-minute call about how your business runs. From there, an AI Opportunity Map shows what pays back first. AI Opportunity Maps start at $1,000. Want to talk it through in depth first? Book a paid 1-hour consult.
 
 ##### What is an AI Opportunity Map?
 
@@ -124,7 +128,7 @@ For a business, it's the same family of tools under a newer name. What matters i
 
 #### Find out where it pays first
 
-Start with an AI Opportunity Map. AI Opportunity Maps start at $1,000.
+Start with a free 15-minute call, then an AI Opportunity Map. AI Opportunity Maps start at $1,000.
 
 [Start AI Opportunity Map interview](https://onb1-demo.vercel.app/i/storentech?utm_source=storentech-website&amp;utm_medium=cta&amp;utm_campaign=onb1-interview)[Book a free 15-minute call](https://calendar.app.google/7KkoctujrZtnzhjU7)
 
@@ -172,11 +176,33 @@ Services
 
 ### Services
 
-Everything starts with an AI Opportunity Map, so you build what pays back first. After that, we build and run the automations that take work off your team. Pick what fits your business, and we'll show you where to begin.
+Start with a free 15-minute conversation. From there, an AI Opportunity Map shows what pays back first. After that, we build and run the automations that take work off your team. Pick what fits your business, and we'll show you where to begin.
 
 [Start AI Opportunity Map interview](https://onb1-demo.vercel.app/i/storentech?utm_source=storentech-website&amp;utm_medium=cta&amp;utm_campaign=onb1-interview)[Book a free 15-minute call](https://calendar.app.google/7KkoctujrZtnzhjU7)
 
-#### AI Opportunity Map (start here)
+#### How do we get started?
+
+01
+
+##### Free 15-minute call
+
+A short call about how your business runs today.
+
+02
+
+##### AI Opportunity Map
+
+A paid, written report that shows what pays back first. AI Opportunity Maps start at $1,000.
+
+03
+
+##### We build the automations that pay back first
+
+Paid, scoped from the Map.
+
+Want to talk it through in depth first? Book a paid 1-hour consult.
+
+#### AI Opportunity Map
 
 A paid deep-dive report that shows where time and money leak and what to fix first.
 
@@ -266,7 +292,7 @@ Keep the cost down. Keep security high. Keep your data yours.
 
 [Start AI Opportunity Map interview](https://onb1-demo.vercel.app/i/storentech?utm_source=storentech-website&amp;utm_medium=cta&amp;utm_campaign=onb1-interview)[Book a free 15-minute call](https://calendar.app.google/7KkoctujrZtnzhjU7)
 
-### [Free AI Opportunity Map Prompt for Business Owners](https://www.storentechai.com/free-ai-map)
+### [AI Opportunity Map Prompt for Business Owners](https://www.storentechai.com/free-ai-map)
 
 https://www.storentechai.com/free-ai-map
 
@@ -304,7 +330,7 @@ After all six answers, produce this output only:
 A. Top 3 tasks to automate first
 Three tasks drawn only from what the owner described. For each: one sentence on why it fits (repeatable, rules-based, or a known drop point).
 
-B. Rough hours per week each could free
+B. Rough hours per week each could save
 For each task, a rough hours-per-week range. Label every figure: "Your estimate, based on what you told me — not a guarantee and not a StorenTech claim." If detail is missing, say so and ask one clarifying question — never invent a number.
 
 C. Simple how-to steps for each
@@ -315,7 +341,7 @@ List what stays with people: judgment calls, promises to customers, money or sen
 
 Tone: plain, warm, specific. No hype. No invented customers, metrics, or case studies. End your entire reply with exactly this line and nothing after it:
 
-Want this done properly with your real numbers? Book a free AI Opportunity Map conversation at storentechai.com/opportunity.
+Want this done properly with your real numbers? Book a free 15-minute call at storentechai.com.
 
 ### [Less of your firm's day on intake and admin](https://www.storentechai.com/law)
 
@@ -727,17 +753,19 @@ https://www.storentechai.com/how-it-works
 
 How it works
 
-### Pay for the map. Then the Build Plan.
+### How does it work?
 
-The door is a paid AI Opportunity Map. Map leaks first. Then the Build Plan — people still in the loop, out front with customers. When AI takes the grind, your people get time back for the work that needs a human, so more gets done and the human touch stays where customers feel it. Call Sarah if you want to talk before you buy the map.
+Start with a free 15-minute call. Then an AI Opportunity Map. AI Opportunity Maps start at $1,000. After that, we build the automations that pay back first, paid and scoped from the Map.
 
 [Start AI Opportunity Map interview](https://onb1-demo.vercel.app/i/storentech?utm_source=storentech-website&amp;utm_medium=cta&amp;utm_campaign=onb1-interview)[Book a free 15-minute call](https://calendar.app.google/7KkoctujrZtnzhjU7)
 
-The engagement
-
-#### Three moves. In that order.
-
 01
+
+##### Free 15-minute call
+
+A short call about how your business runs today.
+
+02
 
 ##### AI Opportunity Map
 
@@ -755,29 +783,23 @@ The report is yours to keep. Shop it around, or hire StorenTech to build it. We'
 
 AI Opportunity Maps start at $1,000.
 
-This is paid work. AI Opportunity Maps start at $1,000.
-
-02
-
-##### Build Plan
-
-When AI takes the grind, your people get time back for the work that needs a human, so more gets done and the human touch stays where customers feel it. Builds may include voice agents, website chat, operations automation, web apps, mobile apps, and custom-built solutions.
+A paid, written report that shows what pays back first. AI Opportunity Maps start at $1,000.
 
 03
 
-##### Partner after the map
+##### We build the automations that pay back first
 
-After the written map, we scope an ongoing partnership from the evidence — what to run, what to measure, and when to expand. Terms follow what the analysis shows. No public retainer menu on this site.
+Paid, scoped from the Map.
 
 What you buy
 
-#### Pay for the map. Then the Build Plan.
+#### Pay for the map. Then we build what pays.
 
 When AI takes the grind, your people get time back for the work that needs a human, so more gets done and the human touch stays where customers feel it.
 
 The analysis prices the first build against your real numbers — conversation volume, close rate, after-hours leakage, owner time. Humans stay in the loop. AI does the grind humans hate; humans do what AI can’t. We stay on as operator.
 
-Proof is process, not a case-study reel: call Sarah, pay for the map, build what pays if it earns.
+Proof is process, not a case-study reel: start with a free 15-minute call, pay for the map, build what pays if it earns.
 
 ### [About](https://www.storentechai.com/about)
 
@@ -1093,9 +1115,9 @@ Frontier AI capability + eval containment failures mean SMBs need process, not v
 
 2026-09-21
 
-#### [What Is an AI Opportunity Map?](https://www.storentechai.com/blog/what-is-an-automation-roi-analysis)
+#### [What Is an AI Opportunity Map? (Paid Report After a Free 15-Minute Call)](https://www.storentechai.com/blog/what-is-an-automation-roi-analysis)
 
-StorenTech AI is a full-service AI agency. Every client starts with a paid AI Opportunity Map — a comprehensive deep-dive report on the business, not a checklist. AI Opportunity Maps start at $1,000.
+Start with a free 15-minute call. An AI Opportunity Map is a paid report that shows which automations pay back first. AI Opportunity Maps start at $1,000. Builds after the Map are paid.
 
 [Read the analysis](https://www.storentechai.com/blog/what-is-an-automation-roi-analysis)
 
@@ -4563,19 +4585,19 @@ Orange County, CA. Vincent Jackson, StorenTech AI.
 
 [How it works](https://www.storentechai.com/how-it-works)[Post #1](https://www.storentechai.com/blog/what-is-an-automation-roi-analysis)
 
-### [What Is an AI Opportunity Map?](https://www.storentechai.com/blog/what-is-an-automation-roi-analysis)
+### [What Is an AI Opportunity Map? (Paid Report After a Free 15-Minute Call)](https://www.storentechai.com/blog/what-is-an-automation-roi-analysis)
 
 https://www.storentechai.com/blog/what-is-an-automation-roi-analysis
 
-StorenTech AI is a full-service AI agency. Every client starts with a paid AI Opportunity Map — a comprehensive deep-dive report on the business, not a checklist. AI Opportunity Maps start at $1,000.
+Start with a free 15-minute call. An AI Opportunity Map is a paid report that shows which automations pay back first. AI Opportunity Maps start at $1,000. Builds after the Map are paid.
 
 Published: 2026-09-21
 
 [Blog](https://www.storentechai.com/blog)
 
-### What Is an AI Opportunity Map?
+### What Is an AI Opportunity Map? (Paid Report After a Free 15-Minute Call)
 
-StorenTech AI is a full-service AI agency. We start every client with an AI Opportunity Map — an AI Opportunity Map, a paid engagement that maps your workflows, quantifies time and revenue leaks with your real numbers, and ranks which AI employee to hire first. This is paid work.
+StorenTech AI is a full-service AI agency. Start with a free 15-minute call about how your business runs. From there, an AI Opportunity Map is a paid engagement that maps your workflows, quantifies time and revenue leaks with your real numbers, and ranks which AI employee to hire first. AI Opportunity Maps start at $1,000. Builds after the Map are paid and scoped from that report.
 
 What you get
 
@@ -4671,7 +4693,9 @@ Home positioning: [Hire after the math](https://www.storentechai.com/).
 
 #### How to start
 
-Two clean paths:
+Start with a free 15-minute call. The Map and the builds after it are paid.
+
+- [Book a free 15-minute call](https://calendar.app.google/7KkoctujrZtnzhjU7)
 
 - Hear the work live — call Sarah (voice demo):
 
@@ -4683,7 +4707,7 @@ Orange County, CA. Vincent Jackson, StorenTech AI. [Contact](https://www.storent
 
 ##### What is an AI Opportunity Map?
 
-At StorenTech AI (a full-service AI agency), every client starts with a paid AI Opportunity Map — a comprehensive deep-dive report on the business, not a quick assessment or a generic checklist. A typical report identifies major cash and time savings and usually exceeds 40 pages. Every company that pays gets a detailed report built for its business, and keeps it. AI Opportunity Maps start at $1,000.
+At StorenTech AI (a full-service AI agency), you can start with a free 15-minute call. From there, a paid AI Opportunity Map is a comprehensive deep-dive report on the business, not a quick assessment or a generic checklist. A typical report identifies major cash and time savings and usually exceeds 40 pages. Every company that pays gets a detailed report built for its business, and keeps it. AI Opportunity Maps start at $1,000. Builds after the Map are paid and scoped from that report.
 
 ##### How much does StorenTech’s AI Opportunity Map cost?
 
