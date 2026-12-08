@@ -170,9 +170,9 @@ export function MastermindHybridAiArticle({ post }: { post: BlogPost }) {
                   <strong>On-prem / in-building compute</strong>
                 </td>
                 <td>
-                  When the workload and privacy case justify it — e.g. NVIDIA
-                  DGX Spark–class local inference — so sensitive and repetitive
-                  jobs stay closer to your data
+                  When the workload and privacy case justify it — e.g. a Spark
+                  local AI box — so sensitive and repetitive jobs stay closer to
+                  your data
                 </td>
               </tr>
             </tbody>
@@ -185,7 +185,7 @@ export function MastermindHybridAiArticle({ post }: { post: BlogPost }) {
         </p>
         <p>
           We live the stack ourselves on <strong>StorenTechAI26</strong>:
-          NVIDIA <strong>DGX Spark</strong> (private high-speed link to the
+          Spark, a local AI box (private high-speed link to the
           orchestration host), <strong>OpenClaw</strong>-style agent
           orchestration, and local model serving for the grind — with frontier
           models available when a task earns them. That lived setup informs how
@@ -320,7 +320,7 @@ export function MastermindHybridAiArticle({ post }: { post: BlogPost }) {
           <li>Buyers who want a hardware box with no workflow map</li>
           <li>Teams that will not put a human on sensitive actions</li>
           <li>
-            Anyone who assumes every small business “needs a DGX Spark” — they
+            Anyone who assumes every small business “needs a Spark” — they
             don’t; the AI Opportunity Map decides whether local compute is even in scope
           </li>
         </ul>

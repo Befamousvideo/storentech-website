@@ -278,7 +278,7 @@ Ad campaigns and creative for the right account, once your first automations are
 
 For when privacy matters, AI that runs on hardware we set up for you, available after the first automations are paying off.
 
-StorenTech runs a local AI data center with AI agents, built on NVIDIA DGX Spark (GB10 Grace Blackwell) hardware we own and operate.
+Spark is a local AI box option. We run a local AI data center with AI agents on hardware we own and operate.
 
 ##### Your data stays yours
 
@@ -778,8 +778,6 @@ The AI Opportunity Map is a comprehensive deep-dive report on your business — 
 - You leave with where time and money are leaking, which automations pay back first, and a clear next-step Build Plan.
 
 The report is yours to keep. Shop it around, or hire StorenTech to build it. We'll confidently compete for your business.
-
-AI Opportunity Maps start at $1,000.
 
 AI Opportunity Maps start at $1,000.
 
@@ -4267,11 +4265,11 @@ Frontier models (API)Judgment, hard writing, novel reasoning, edge cases — use
 
 Control planeOrchestration that routes work local-first, escalates to frontier when the task warrants it, and keeps humans accountable for sensitive actions
 
-On-prem / in-building computeWhen the workload and privacy case justify it — e.g. NVIDIA DGX Spark–class local inference — so sensitive and repetitive jobs stay closer to your data
+On-prem / in-building computeWhen the workload and privacy case justify it — e.g. a Spark local AI box — so sensitive and repetitive jobs stay closer to your data
 
 This is ops automation design, not a reseller catalog. Hardware is a means. The product is a workforce pattern you can run and govern.
 
-We live the stack ourselves on StorenTechAI26: NVIDIA DGX Spark (private high-speed link to the orchestration host), OpenClaw-style agent orchestration, and local model serving for the grind — with frontier models available when a task earns them. That lived setup informs how we design client hybrids; it is not a claim that every SMB needs a Spark.
+We live the stack ourselves on StorenTechAI26: Spark, a local AI box (private high-speed link to the orchestration host), OpenClaw-style agent orchestration, and local model serving for the grind — with frontier models available when a task earns them. That lived setup informs how we design client hybrids; it is not a claim that every SMB needs a Spark.
 
 #### What runs local vs what runs frontier
 
@@ -4329,7 +4327,7 @@ Not for:
 
 - Teams that will not put a human on sensitive actions
 
-- Anyone who assumes every small business “needs a DGX Spark” — they don’t; the AI Opportunity Map decides whether local compute is even in scope
+- Anyone who assumes every small business “needs a Spark” — they don’t; the AI Opportunity Map decides whether local compute is even in scope
 
 #### Soft door: start with the AI Opportunity Map
 
@@ -4359,9 +4357,9 @@ Path: [How it works](https://www.storentechai.com/how-it-works).
 
 ##### What is Mastermind hybrid AI?
 
-It is StorenTech’s pattern of running local open-source models for volume, private, and already-solved work, and frontier models when judgment or quality earns the token spend — with orchestration (control plane) routing between them. Hardware such as DGX Spark–class local inference is optional and AI Opportunity Map–driven.
+It is StorenTech’s pattern of running local open-source models for volume, private, and already-solved work, and frontier models when judgment or quality earns the token spend — with orchestration (control plane) routing between them. Hardware such as a Spark local AI box is optional and AI Opportunity Map–driven.
 
-##### Does StorenTech sell NVIDIA DGX Spark to every client?
+##### Does StorenTech sell Spark to every client?
 
 No. Not every SMB needs a Spark. We design hybrid automation after a paid AI Opportunity Map; on-prem compute is in scope only when the workload and privacy case justify it.
 
