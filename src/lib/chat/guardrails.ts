@@ -3,6 +3,13 @@ import {
   ensureMapDefinitionShape,
   isMapDefinitionQuestion,
 } from "@/lib/chat/map-answer";
+import {
+  hasBuildPrice,
+  hasConsultPrice,
+  leaksFreePaidOffer,
+  offerLadderReplyFor,
+  rewriteOfferLadderLeak,
+} from "@/lib/chat/offer-ladder";
 import { CHAT_BOOK_CTA, CHAT_INTERVIEW_CTA } from "@/lib/chat/public-flag";
 import { site } from "@/lib/site";
 
@@ -16,6 +23,18 @@ export {
   ensureMapDefinitionShape,
   isMapDefinitionQuestion,
 } from "@/lib/chat/map-answer";
+
+export {
+  BUILD_NO_PRICE_LINE,
+  BUILD_PAID_LINE,
+  CONSULT_PAID_LINE,
+  CONVERSATION_FREE_LINE,
+  ONLY_CONVERSATION_FREE_LINE,
+  buildPaidReply,
+  consultOfferReply,
+  mapNotFreeReply,
+  offerLadderReplyFor,
+} from "@/lib/chat/offer-ladder";
 
 export const CHAT_MAX_USER_CHARS = 500;
 export const CHAT_MAX_TURNS = 12;
@@ -483,6 +502,8 @@ function redactNames(text: string, knowledgeBase: string) {
 }
 
 export function filterReply(reply: string, knowledgeBase: string, question = "") {
+  const ladder = offerLadderReplyFor(question);
+  if (ladder) return ladder;
   const mapQuestion = isMapDefinitionQuestion(question);
   let next = reply.replace(/\u0000/g, "").trim().slice(0, CHAT_MAX_ASSISTANT_CHARS);
   next = next.replace(/mailto:[^\s)]+/gi, "");
@@ -516,6 +537,9 @@ export function filterReply(reply: string, knowledgeBase: string, question = "")
   if (hasBlockedVendor(next, knowledgeBase)) return unknownReply();
   if (/\bappointment booked\b/i.test(next) || /\byou(?:'re| are) booked\b/i.test(next)) {
     return bookingReply();
+  }
+  if (leaksFreePaidOffer(next) || hasConsultPrice(next) || hasBuildPrice(next)) {
+    return rewriteOfferLadderLeak(next);
   }
   next = finishReplyShape(toOneParagraph(next));
   if (mapQuestion) next = ensureMapDefinitionShape(next);

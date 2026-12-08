@@ -63,6 +63,11 @@ describe("FAQ helper answers", () => {
       "services",
     );
     expect(answerFaqQuery("How much does it cost?").entryId).toBe("map-price");
+    expect(answerFaqQuery("Is the consultation free?").entryId).toBe("consult-offer");
+    expect(answerFaqQuery("Do you offer a free consult?").entryId).toBe("consult-offer");
+    expect(answerFaqQuery("How much is a consult?").entryId).toBe("consult-offer");
+    expect(answerFaqQuery("Is the Map free?").entryId).toBe("map-free");
+    expect(answerFaqQuery("Is the automation build free?").entryId).toBe("build-paid");
   });
 
   it("declines unpublished pricing, hours, results, compliance, and integrations", () => {

@@ -21,6 +21,7 @@ import {
   isIdentityQuestion,
   isPromptInjection,
   isRetainerQuestion,
+  offerLadderReplyFor,
   rateLimitReply,
   sanitizeRetainerReply,
   turnLimitReply,
@@ -206,6 +207,11 @@ export async function answerChat(input: {
       text: founderReply(),
       matched: false,
     });
+  }
+
+  const ladder = offerLadderReplyFor(latest.content);
+  if (ladder) {
+    return ok(aiReply(ladder, latest.content));
   }
 
   let generated = "";

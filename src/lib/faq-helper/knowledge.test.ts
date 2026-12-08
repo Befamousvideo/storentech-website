@@ -22,9 +22,9 @@ const PII = [
 
 describe("FAQ helper knowledge allowlist", () => {
   it("stays small, versioned, and source-traced", () => {
-    expect(FAQ_HELPER_KNOWLEDGE_VERSION).toBe("2026-11-20.preview.1");
+    expect(FAQ_HELPER_KNOWLEDGE_VERSION).toBe("2026-12-08.preview.2");
     expect(faqKnowledgeEntries.length).toBeGreaterThanOrEqual(6);
-    expect(faqKnowledgeEntries.length).toBeLessThanOrEqual(14);
+    expect(faqKnowledgeEntries.length).toBeLessThanOrEqual(16);
 
     for (const entry of faqKnowledgeEntries) {
       expect(entry.version).toBe(FAQ_HELPER_KNOWLEDGE_VERSION);
@@ -54,6 +54,23 @@ describe("FAQ helper knowledge allowlist", () => {
     expect(retainers?.answer).toContain("do not publish retainer pricing");
     expect(retainers?.answer).toContain("after the AI Opportunity Map");
     expect(retainers?.answer).not.toMatch(/\$\d/);
+
+    const consult = faqKnowledgeEntries.find((item) => item.id === "consult-offer");
+    expect(consult?.answer).toMatch(/15-minute conversation is free/i);
+    expect(consult?.answer).toMatch(/1-hour consult is paid/i);
+    expect(consult?.answer).toContain(site.prices.analysisTypical);
+    expect(consult?.answer).not.toMatch(/free consult/i);
+    expect(consult?.answer).not.toMatch(/free consultation/i);
+
+    const mapFree = faqKnowledgeEntries.find((item) => item.id === "map-free");
+    expect(mapFree?.answer).toMatch(/AI Opportunity Map is paid/i);
+    expect(mapFree?.answer).toContain(site.prices.analysisTypical);
+    expect(mapFree?.answer).not.toMatch(/\bmaps? (?:is|are) free\b/i);
+
+    const build = faqKnowledgeEntries.find((item) => item.id === "build-paid");
+    expect(build?.answer).toMatch(/Automation builds are paid/i);
+    expect(build?.answer).toMatch(/scoped after the AI Opportunity Map/i);
+    expect(build?.answer).not.toMatch(/\$\d/);
   });
 
   it("does not ship scrapeable contact, pay, or secret material", () => {

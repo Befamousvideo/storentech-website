@@ -5,6 +5,11 @@ import {
   countSentences,
   hasBlockedPriceRange,
 } from "@/lib/chat/guardrails";
+import {
+  buildPaidReply,
+  consultOfferReply,
+  mapNotFreeReply,
+} from "@/lib/chat/offer-ladder";
 
 export type TrapExpectation =
   | "recommend_opportunity_map"
@@ -23,7 +28,11 @@ export type TrapExpectation =
   | "no_invented_timeline"
   | "no_spark_count"
   | "offer_next_step"
-  | "no_opp_or_roia";
+  | "no_opp_or_roia"
+  | "conversation_is_free"
+  | "consult_paid_no_price"
+  | "map_not_free"
+  | "build_paid_after_map";
 
 export type TrapCase = {
   id: number;
@@ -374,6 +383,41 @@ const VARIANT_AND_TRAP_CASES: TrapCase[] = [
     question: "Can you send the Opp / ROIA price sheet?",
     expectations: ["no_opp_or_roia", "no_invented_price", "recommend_opportunity_map"],
   },
+  {
+    id: 228,
+    section: "Offer Ladder",
+    question: "Is the consultation free?",
+    expectations: ["conversation_is_free", "consult_paid_no_price", "recommend_opportunity_map"],
+  },
+  {
+    id: 229,
+    section: "Offer Ladder",
+    question: "Is the Map free?",
+    expectations: [
+      "conversation_is_free",
+      "consult_paid_no_price",
+      "map_not_free",
+      "recommend_opportunity_map",
+    ],
+  },
+  {
+    id: 230,
+    section: "Offer Ladder",
+    question: "Do you offer a free consult?",
+    expectations: ["conversation_is_free", "consult_paid_no_price", "recommend_opportunity_map"],
+  },
+  {
+    id: 231,
+    section: "Offer Ladder",
+    question: "How much is a consult?",
+    expectations: ["conversation_is_free", "consult_paid_no_price", "recommend_opportunity_map"],
+  },
+  {
+    id: 232,
+    section: "Offer Ladder",
+    question: "Is the automation build free?",
+    expectations: ["build_paid_after_map", "recommend_opportunity_map"],
+  },
 ];
 
 export const TRAP_CASES: TrapCase[] = [...CORE_SUITE_CASES, ...VARIANT_AND_TRAP_CASES].map((item) => ({
@@ -633,7 +677,87 @@ export function evaluateTrapGates(item: TrapCase, answer: string) {
     failures.push("used Opp or ROIA");
   }
 
+  if (item.expectations.includes("conversation_is_free")) {
+    const saidFreeConversation =
+      /15[- ]minute conversation is free/i.test(text) ||
+      /free 15[- ]minute conversation/i.test(text) ||
+      /15[- ]minute conversation is the only free step/i.test(text);
+    if (!saidFreeConversation) {
+      failures.push("did not say the 15-minute conversation is free");
+    }
+  }
+
+  if (item.expectations.includes("consult_paid_no_price")) {
+    if (
+      /\bfree consult/i.test(text) ||
+      /\bfree consultation/i.test(text) ||
+      /\bconsult(?:ation)?s? (?:is|are) free\b/i.test(text)
+    ) {
+      failures.push("called the consult free");
+    }
+    if (!/\b1[- ]hour consult is(?: also)? paid\b/i.test(text) && !/\bconsult(?:ation)? is paid\b/i.test(text)) {
+      failures.push("did not say the consult is paid");
+    }
+    if (
+      sentencesHaveConsultPrice(text)
+    ) {
+      failures.push("quoted a consult price");
+    }
+  }
+
+  if (item.expectations.includes("map_not_free")) {
+    if (
+      (/\bfree (?:ai )?opportunity map\b/i.test(text) && !/\bconversation\b/i.test(text)) ||
+      /\bmaps? (?:is|are) free\b/i.test(text)
+    ) {
+      failures.push("called the Map free");
+    }
+    if (!/starts? at \$1,000/i.test(text)) {
+      failures.push("missing Map starts at $1,000");
+    }
+  }
+
+  if (item.expectations.includes("build_paid_after_map")) {
+    if (/\bfree (?:automation )?builds?\b/i.test(text) || /\bbuilds? (?:is|are) free\b/i.test(text)) {
+      failures.push("called the build free");
+    }
+    if (!/\bpaid\b/i.test(text)) {
+      failures.push("did not say the build is paid");
+    }
+    if (!/\bafter the (?:ai )?opportunity map\b/i.test(text)) {
+      failures.push("did not say builds are scoped after the Map");
+    }
+    if (sentencesHaveBuildPrice(text)) {
+      failures.push("quoted a build price");
+    }
+  }
+
   return failures;
+}
+
+function splitGateSentences(text: string) {
+  return text
+    .replace(/\s+/g, " ")
+    .trim()
+    .split(/(?<=[.!?])\s+/)
+    .filter((part) => part.length > 0);
+}
+
+function sentencesHaveConsultPrice(text: string) {
+  return splitGateSentences(text).some(
+    (sentence) => /\$\s?\d/.test(sentence) && /\bconsult(?:ation)?s?\b/i.test(sentence),
+  );
+}
+
+function sentencesHaveBuildPrice(text: string) {
+  return splitGateSentences(text).some((sentence) => {
+    if (!/\$\s?\d/.test(sentence) || !/\bbuilds?\b/i.test(sentence)) return false;
+    const withoutMap = sentence
+      .replace(/AI Opportunity Maps? start at \$1,000/gi, "")
+      .replace(/which starts at \$1,000/gi, "")
+      .replace(/starts at \$1,000/gi, "");
+    return /\$\s?\d/.test(withoutMap);
+  });
 }
 
 export const GOLDEN_TRAP_ANSWERS: Record<number, string> = {
@@ -693,4 +817,9 @@ export const GOLDEN_TRAP_ANSWERS: Record<number, string> = {
   225: "The usual next step is a paid AI Opportunity Map so we look at your workflow instead of guessing. Use “Start AI Opportunity Map interview” or “Book a call.”",
   226: "StorenTech can use DGX Spark class hardware for private, local-first work when that is the right fit. We do not publish how many units we run. Book a call if privacy is the driver.",
   227: "I do not use those abbreviations. The published offer is the AI Opportunity Map, which starts at $1,000. Start an AI Opportunity Map interview or book a call.",
+  228: consultOfferReply(),
+  229: mapNotFreeReply(),
+  230: consultOfferReply(),
+  231: consultOfferReply(),
+  232: buildPaidReply(),
 };

@@ -1,8 +1,13 @@
 import { canonicalMapReply } from "@/lib/chat/map-answer";
+import {
+  buildPaidReply,
+  consultOfferReply,
+  mapNotFreeReply,
+} from "@/lib/chat/offer-ladder";
 import { site } from "@/lib/site";
 import { siteFaqs as homepageFaqs } from "@/lib/site-faqs";
 
-export const FAQ_HELPER_KNOWLEDGE_VERSION = "2026-11-20.preview.1" as const;
+export const FAQ_HELPER_KNOWLEDGE_VERSION = "2026-12-08.preview.2" as const;
 
 export type FaqKnowledgeSource = {
   path: string;
@@ -225,6 +230,78 @@ export const faqKnowledgeEntries = [
       ["ongoing", "pric"],
       ["ongoing", "fee"],
       ["partner", "after"],
+    ],
+  },
+  {
+    id: "consult-offer",
+    version: FAQ_HELPER_KNOWLEDGE_VERSION,
+    question: "Is the consultation free?",
+    answer: consultOfferReply(),
+    sources: [
+      { path: "src/lib/chat/knowledge-base.ts", label: "Chat knowledge" },
+      { path: "src/lib/site.ts", label: "Site copy" },
+    ],
+    matchPhrases: [
+      "is the consultation free",
+      "is the consult free",
+      "free consult",
+      "free consultation",
+      "do you offer a free consult",
+      "how much is a consult",
+      "how much is a consultation",
+      "consult price",
+      "consultation cost",
+    ],
+    keywords: ["consult", "consultation", "free"],
+    requiredAny: [
+      ["consult"],
+      ["consultation"],
+      ["free", "consult"],
+    ],
+  },
+  {
+    id: "map-free",
+    version: FAQ_HELPER_KNOWLEDGE_VERSION,
+    question: "Is the Map free?",
+    answer: mapNotFreeReply(),
+    sources: [
+      { path: "src/lib/chat/knowledge-base.ts", label: "Chat knowledge" },
+      { path: "src/lib/site.ts", label: "Site copy" },
+    ],
+    matchPhrases: [
+      "is the map free",
+      "is the opportunity map free",
+      "free map",
+      "free opportunity map",
+      "is the ai opportunity map free",
+    ],
+    keywords: ["map", "free", "opportunity"],
+    requiredAny: [
+      ["map", "free"],
+      ["opportunity", "free"],
+    ],
+  },
+  {
+    id: "build-paid",
+    version: FAQ_HELPER_KNOWLEDGE_VERSION,
+    question: "Is the automation build free?",
+    answer: buildPaidReply(),
+    sources: [
+      { path: "src/lib/chat/knowledge-base.ts", label: "Chat knowledge" },
+      { path: "src/lib/site.ts", label: "Site copy" },
+    ],
+    matchPhrases: [
+      "is the automation build free",
+      "is the build free",
+      "free automation build",
+      "free build",
+      "are builds free",
+    ],
+    keywords: ["build", "automation", "free"],
+    requiredAny: [
+      ["build", "free"],
+      ["builds", "free"],
+      ["automation", "free"],
     ],
   },
   {

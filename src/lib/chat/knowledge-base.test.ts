@@ -34,6 +34,11 @@ describe("ported chatbot knowledge", () => {
     expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/\bVince\b/i);
     expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/\bMary\b/i);
     expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/,\s*Operator\b/);
+    expect(CHAT_KNOWLEDGE_BASE).toContain("15-minute conversation");
+    expect(CHAT_KNOWLEDGE_BASE).toContain("paid 1-hour consult");
+    expect(CHAT_KNOWLEDGE_BASE).toContain("Automation builds are paid too");
+    expect(CHAT_KNOWLEDGE_BASE).toMatch(/The word free may be used only for the 15-minute conversation/);
+    expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/Never say complimentary, free, or typical fee/);
   });
 
   it("never states a DGX Spark inventory count", () => {

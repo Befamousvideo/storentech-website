@@ -218,6 +218,44 @@ describe("chat reply filters", () => {
     expect(costReply).toBe(cost);
     expect(costReply).toContain("We do not publish other prices here.");
   });
+
+  it("rewrites free consult, free Map, and free build claims", () => {
+    const consult = filterReply(
+      "Yes, the consultation is free.",
+      CHAT_KNOWLEDGE_BASE,
+      "Is the consultation free?",
+    );
+    expect(consult).toMatch(/15-minute conversation is free/i);
+    expect(consult).toMatch(/1-hour consult is paid/i);
+    expect(consult).toContain("AI Opportunity Maps start at $1,000.");
+    expect(consult).not.toMatch(/free consult/i);
+    expect(consult).not.toMatch(/consultation is free/i);
+    expect(consult).not.toMatch(/\$2,000|\$500|\$200/);
+
+    const map = filterReply("The Map is free.", CHAT_KNOWLEDGE_BASE, "Is the Map free?");
+    expect(map).toMatch(/AI Opportunity Map is paid/i);
+    expect(map).toContain("starts at $1,000");
+    expect(map).not.toMatch(/\bmaps? (?:is|are) free\b/i);
+
+    const build = filterReply(
+      "Yes, the automation build is free and costs $500.",
+      CHAT_KNOWLEDGE_BASE,
+      "Is the automation build free?",
+    );
+    expect(build).toMatch(/Automation builds are paid/i);
+    expect(build).toMatch(/scoped after the AI Opportunity Map/i);
+    expect(build).not.toMatch(/\$\d/);
+    expect(build).not.toMatch(/build is free/i);
+
+    const leaked = filterReply(
+      "We offer a free consult for $200.",
+      CHAT_KNOWLEDGE_BASE,
+      "What services do you offer?",
+    );
+    expect(leaked).toMatch(/15-minute conversation is free/i);
+    expect(leaked).not.toMatch(/free consult/i);
+    expect(leaked).not.toMatch(/\$200/);
+  });
 });
 
 function escapeRegExp(value: string) {

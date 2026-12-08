@@ -54,7 +54,7 @@ function isMapIncludesSentence(sentence: string) {
 export function isMapDefinitionQuestion(question: string) {
   const q = question.trim().toLowerCase().replace(/['’]/g, "'");
   if (!q) return false;
-  if (/\b(how much|cost|price|fee|budget|pricing|retainers?)\b/.test(q)) return false;
+  if (/\b(how much|cost|price|fee|budget|pricing|retainers?|free)\b/.test(q)) return false;
   if (/\bautomation roi analysis\b/.test(q)) return true;
   if (/\bopportunity mapping\b/.test(q)) return true;
   if (

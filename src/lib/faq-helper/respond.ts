@@ -1,6 +1,8 @@
+import { offerLadderEntryId, offerLadderReplyFor } from "@/lib/chat/offer-ladder";
 import { site } from "@/lib/site";
 import {
   FAQ_HELPER_KNOWLEDGE_VERSION,
+  getFaqKnowledgeEntry,
   type FaqKnowledgeSource,
 } from "@/lib/faq-helper/knowledge";
 import { normalizeFaqQuery, retrieveFaqEntry } from "@/lib/faq-helper/retrieve";
@@ -95,6 +97,22 @@ export function answerFaqQuery(queryRaw: string): FaqHelperResponse {
 
   const special = classifyFaqIntent(query);
   if (special) return base(special);
+
+  const ladder = offerLadderReplyFor(query);
+  if (ladder) {
+    const entryId = offerLadderEntryId(query);
+    const entry = entryId ? getFaqKnowledgeEntry(entryId) : undefined;
+    return {
+      intent: "faq",
+      text: ladder,
+      entryId: entry?.id ?? entryId,
+      entryVersion: entry?.version ?? FAQ_HELPER_KNOWLEDGE_VERSION,
+      knowledgeVersion: FAQ_HELPER_KNOWLEDGE_VERSION,
+      sources: entry?.sources ?? [],
+      showHandoff: true,
+      matched: true,
+    };
+  }
 
   const hit = retrieveFaqEntry(query);
   if (!hit.ok) return base("unknown");
