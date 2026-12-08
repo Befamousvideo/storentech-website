@@ -2,18 +2,25 @@ import { render } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import AboutPage from "@/app/about/page";
+import BlogIndexPage from "@/app/blog/page";
 import ContactPage from "@/app/contact/page";
 import FreeAiMapPage from "@/app/free-ai-map/page";
 import HowItWorksPage from "@/app/how-it-works/page";
 import OpportunityPage from "@/app/opportunity/page";
 import HomePage from "@/app/page";
-import ServicesPage from "@/app/services/page";
+import PrivacyPage from "@/app/privacy/page";
+import PrivacyChoicesPage from "@/app/privacy-choices/page";
+import ServicesPage, { metadata as servicesMetadata } from "@/app/services/page";
+import TermsPage from "@/app/terms/page";
 import WorkPage from "@/app/work/page";
 import { AutomationRoiAnalysisArticle } from "@/components/blog/AutomationRoiAnalysisArticle";
+import { blogArticleElement } from "@/components/blog/BlogArticle";
 import { ContractorsLanding } from "@/components/ContractorsLanding";
 import { Footer } from "@/components/Footer";
 import { LawLanding } from "@/components/law/LawLanding";
-import { getPost } from "@/lib/blog";
+import { blogPosts, getPost } from "@/lib/blog";
+import { buildLlmsFullTxt } from "@/lib/llms-full";
+import { servicesItemListLd } from "@/lib/services";
 import {
   FREE_AI_MAP_HEADLINE,
   FREE_AI_MAP_PATH,
@@ -137,5 +144,72 @@ describe("leftover-free", () => {
     ).toBe(
       "Book a call so we can learn about your business. Next is an AI Opportunity Map, and AI Opportunity Maps start at $1,000. Then we build the automations that pay back first, scoped from the Map.",
     );
+  });
+
+  it("keeps the Map price phrase at most once per How-it-works step", () => {
+    const price = site.offer.priceLine;
+    const views = [
+      { name: "/how-it-works", node: <HowItWorksPage /> },
+      { name: "/", node: <HomePage /> },
+      { name: "/services", node: <ServicesPage /> },
+    ];
+
+    for (const view of views) {
+      const { container, unmount } = render(view.node);
+      const rows = [...container.querySelectorAll(".engagement-row")];
+      expect(rows, view.name).toHaveLength(3);
+
+      for (const row of rows) {
+        const title = row.querySelector("h3")?.textContent ?? "";
+        const count = (row.textContent ?? "").split(price).length - 1;
+        expect(count, `${view.name} ${title}`).toBeLessThanOrEqual(1);
+      }
+
+      if (view.name === "/how-it-works") {
+        const step2 = rows.find(
+          (row) => row.querySelector(".n")?.textContent === "02",
+        );
+        expect((step2?.textContent ?? "").split(price).length - 1).toBe(1);
+      }
+
+      unmount();
+    }
+  });
+
+  it("keeps DGX off every rendered public page, metadata, and structured data", () => {
+    const pages: { name: string; text: string }[] = [
+      { name: "/", text: pageText(<HomePage />) },
+      { name: "/services", text: pageText(<ServicesPage />) },
+      { name: "/how-it-works", text: pageText(<HowItWorksPage />) },
+      { name: "/opportunity", text: pageText(<OpportunityPage />) },
+      { name: "/work", text: pageText(<WorkPage />) },
+      { name: "/about", text: pageText(<AboutPage />) },
+      { name: "/contact", text: pageText(<ContactPage />) },
+      { name: "/law", text: pageText(<LawLanding />) },
+      { name: "/contractors", text: pageText(<ContractorsLanding />) },
+      { name: "/free-ai-map", text: pageText(<FreeAiMapPage />) },
+      { name: "/blog", text: pageText(<BlogIndexPage />) },
+      { name: "/privacy", text: pageText(<PrivacyPage />) },
+      { name: "/privacy-choices", text: pageText(<PrivacyChoicesPage />) },
+      { name: "/terms", text: pageText(<TermsPage />) },
+      { name: "footer", text: pageText(<Footer />) },
+    ];
+
+    for (const page of pages) {
+      expect(page.text, page.name).not.toMatch(/\bDGX\b/);
+    }
+
+    for (const post of blogPosts) {
+      const article = blogArticleElement(post);
+      expect(article, post.slug).not.toBeNull();
+      expect(pageText(article!), post.slug).not.toMatch(/\bDGX\b/);
+      expect(JSON.stringify(post.faqs), post.slug).not.toMatch(/\bDGX\b/);
+      expect(post.description, post.slug).not.toMatch(/\bDGX\b/);
+      expect(post.title, post.slug).not.toMatch(/\bDGX\b/);
+    }
+
+    expect(JSON.stringify(servicesMetadata)).not.toMatch(/\bDGX\b/);
+    expect(JSON.stringify(servicesItemListLd())).not.toMatch(/\bDGX\b/);
+    expect(buildLlmsFullTxt()).not.toMatch(/\bDGX\b/);
   });
 });

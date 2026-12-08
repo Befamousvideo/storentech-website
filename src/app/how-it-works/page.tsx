@@ -56,8 +56,11 @@ export default function HowItWorksPage() {
                 <div className="n">{step.n}</div>
                 <div>
                   <h3>{step.title}</h3>
-                  {step.n === "02" ? <MapValueCard /> : null}
-                  <p>{step.body}</p>
+                  {step.n === "02" ? (
+                    <MapValueCard />
+                  ) : (
+                    <p>{step.body}</p>
+                  )}
                 </div>
               </article>
             ))}

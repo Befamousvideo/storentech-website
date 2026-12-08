@@ -6,7 +6,7 @@ export const homeCopy = {
   subhead:
     "StorenTech AI is a full service AI consultancy. We design, build, and run private AI agents and the harnesses around them, for teams with more complicated setups who need costs kept in check, security kept high, and their data kept in-house.",
   proof:
-    "StorenTech runs a local AI data center with AI agents, built on NVIDIA DGX Spark (GB10 Grace Blackwell) hardware we own and operate.",
+    "Spark is a local AI box option. We run a local AI data center with AI agents on hardware we own and operate.",
   dataTitle: "Your data stays yours",
   dataBody:
     "Your client and business data does not have to be sent to an outside AI service to get the work done. We run a local AI data center with agents, so the work stays in-house and you keep ownership and control of the data.",

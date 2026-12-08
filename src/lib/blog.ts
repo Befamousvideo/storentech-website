@@ -121,10 +121,10 @@ export const mastermindHybridFaqs = [
   {
     question: "What is Mastermind hybrid AI?",
     answer:
-      "It is StorenTech’s pattern of running local open-source models for volume, private, and already-solved work, and frontier models when judgment or quality earns the token spend — with orchestration (control plane) routing between them. Hardware such as DGX Spark–class local inference is optional and AI Opportunity Map–driven.",
+      "It is StorenTech’s pattern of running local open-source models for volume, private, and already-solved work, and frontier models when judgment or quality earns the token spend — with orchestration (control plane) routing between them. Hardware such as a Spark local AI box is optional and AI Opportunity Map–driven.",
   },
   {
-    question: "Does StorenTech sell NVIDIA DGX Spark to every client?",
+    question: "Does StorenTech sell Spark to every client?",
     answer:
       "No. Not every SMB needs a Spark. We design hybrid automation after a paid AI Opportunity Map; on-prem compute is in scope only when the workload and privacy case justify it.",
   },

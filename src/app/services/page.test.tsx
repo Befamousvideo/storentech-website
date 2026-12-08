@@ -93,12 +93,14 @@ describe("Services page", () => {
     expect(text).not.toMatch(/\bTV\b/);
     expect(html).not.toContain("build.nvidia.com");
     expect(screen.queryByRole("link", { name: /DGX Spark/i })).toBeNull();
+    expect(text).not.toMatch(/\bDGX\b/);
+    expect(text).not.toMatch(/GB10|Grace Blackwell/);
     expect(text).not.toMatch(/\bROIA\b/);
     expect(text).not.toMatch(/\bOpp\b/);
   });
 
   it("keeps Spark and data-stays-yours copy in the last section without an NVIDIA link", () => {
-    const { container, html } = servicesText();
+    const { container, html, text } = servicesText();
     const spark = container.querySelector("#private-local-ai");
     expect(spark).not.toBeNull();
     expect(spark?.textContent).toContain(homeCopy.headline);
@@ -107,8 +109,14 @@ describe("Services page", () => {
     expect(spark?.textContent).toContain(homeCopy.dataTitle);
     expect(spark?.textContent).toContain(homeCopy.dataBody);
     expect(spark?.textContent).toContain(servicesSparkCopy.proof);
+    expect(spark?.textContent).toMatch(/\bSpark\b/);
+    expect(spark?.textContent).toMatch(/local AI box/i);
+    expect(spark?.textContent).not.toMatch(/\bDGX\b/);
+    expect(spark?.textContent).not.toMatch(/GB10|Grace Blackwell/);
+    expect(spark?.textContent).not.toMatch(/\bNVIDIA\b/i);
     expect(spark?.querySelector("a[href*='nvidia']")).toBeNull();
     expect(html).not.toContain("https://build.nvidia.com/spark");
+    expect(text).not.toMatch(/\bDGX\b/);
     expect(container.querySelector("#opportunity-map")?.textContent).not.toMatch(
       /\bSpark\b/,
     );
@@ -137,6 +145,8 @@ describe("Services page", () => {
     expect(blob).not.toContain("priceRange");
     expect(blob).not.toContain("tel:");
     expect(blob).not.toContain("mailto:");
+    expect(blob).not.toMatch(/\bDGX\b/);
+    expect(JSON.stringify(metadata)).not.toMatch(/\bDGX\b/);
   });
 
   it("keeps Interview and Book CTAs on the page", () => {
