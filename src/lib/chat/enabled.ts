@@ -71,6 +71,9 @@ export function isAiChatLive(
 /**
  * Prefer an explicit API key, then the request header, then the env var
  * used by `vercel env pull` / `vercel dev`, then `@vercel/oidc`.
+ *
+ * Never writes `Symbol.for("@vercel/request-context")` — that slot is
+ * read-only on Vercel Functions.
  */
 export async function resolveOidcToken(
   headerToken = "",
@@ -85,4 +88,32 @@ export async function resolveOidcToken(
   } catch {
     return "";
   }
+}
+
+/**
+ * Bearer for `createGateway({ apiKey })`: AI Gateway key, else OIDC.
+ * Failures return "" so the scripted FAQ can take over.
+ */
+export async function resolveGatewayCredential(
+  headerToken = "",
+  env: Env = process.env,
+) {
+  try {
+    const fromKey = env.AI_GATEWAY_API_KEY?.trim();
+    if (fromKey) return fromKey;
+    return await resolveOidcToken(headerToken, env);
+  } catch {
+    return "";
+  }
+}
+
+/** Short, non-secret reason for FAQ fallback logs. */
+export function chatFailureReason(error: unknown): string {
+  if (!(error instanceof Error)) return "unknown_error";
+  const message = error.message
+    .replace(/[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g, "[redacted]")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 120);
+  return message ? `${error.name}: ${message}` : error.name;
 }

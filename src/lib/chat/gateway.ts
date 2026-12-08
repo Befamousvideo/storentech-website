@@ -1,15 +1,17 @@
 import "server-only";
 
-import { generateText, type LanguageModel } from "ai";
+import { createGateway, generateText } from "ai";
 import { chatModelId } from "@/lib/chat/enabled";
 import type { ChatComplete } from "@/lib/chat/answer";
 
 export const completeWithGateway: ChatComplete = async ({
   instructions,
   messages,
+  apiKey,
 }) => {
+  const gateway = createGateway({ apiKey });
   const { text } = await generateText({
-    model: chatModelId() as LanguageModel,
+    model: gateway(chatModelId()),
     instructions,
     messages,
     maxOutputTokens: 320,

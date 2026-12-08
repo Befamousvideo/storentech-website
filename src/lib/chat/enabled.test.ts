@@ -2,12 +2,14 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { getVercelOidcToken } from "@vercel/oidc";
 import {
   DEFAULT_AI_CHAT_MODEL,
+  chatFailureReason,
   chatModelId,
   hasAiGatewayAccess,
   isAiChatLive,
   isAiChatRequested,
   isProductionDeployment,
   oidcTokenFromHeaders,
+  resolveGatewayCredential,
   resolveOidcToken,
 } from "@/lib/chat/enabled";
 
@@ -96,6 +98,34 @@ describe("AI chat feature flag", () => {
     expect(await resolveOidcToken("")).toBe("sdk-oidc");
     getToken.mockRejectedValue(new Error("missing"));
     expect(await resolveOidcToken("")).toBe("");
+  });
+
+  it("prefers AI_GATEWAY_API_KEY, then the OIDC header, then env, then SDK", async () => {
+    getToken.mockResolvedValue("sdk-oidc");
+    expect(
+      await resolveGatewayCredential("header-oidc", {
+        AI_GATEWAY_API_KEY: "gw-key",
+        VERCEL_OIDC_TOKEN: "env-oidc",
+      }),
+    ).toBe("gw-key");
+    expect(
+      await resolveGatewayCredential("header-oidc", {
+        VERCEL_OIDC_TOKEN: "env-oidc",
+      }),
+    ).toBe("header-oidc");
+    expect(
+      await resolveGatewayCredential("", { VERCEL_OIDC_TOKEN: "env-oidc" }),
+    ).toBe("env-oidc");
+    expect(await resolveGatewayCredential("")).toBe("sdk-oidc");
+    getToken.mockRejectedValue(new Error("missing"));
+    expect(await resolveGatewayCredential("")).toBe("");
+  });
+
+  it("formats a short non-secret failure reason", () => {
+    expect(chatFailureReason(new TypeError("Cannot assign to read only property"))).toBe(
+      "TypeError: Cannot assign to read only property",
+    );
+    expect(chatFailureReason("nope")).toBe("unknown_error");
   });
 
   it("accepts a custom model id", () => {

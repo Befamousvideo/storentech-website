@@ -1,4 +1,9 @@
-import { isAiChatLive } from "@/lib/chat/enabled";
+import {
+  chatFailureReason,
+  isAiChatLive,
+  isAiChatRequested,
+  isProductionDeployment,
+} from "@/lib/chat/enabled";
 import { aiReply, faqFallback, type ChatReply } from "@/lib/chat/faq-fallback";
 import {
   CHAT_MAX_ASSISTANT_CHARS,
@@ -33,6 +38,7 @@ export type ChatTurn = {
 export type ChatComplete = (input: {
   instructions: string;
   messages: ChatTurn[];
+  apiKey: string;
 }) => Promise<string>;
 
 export type ChatAnswerResult =
@@ -141,9 +147,21 @@ export async function answerChat(input: {
     });
   }
 
-  const live = isAiChatLive(input.env ?? process.env, input.oidcToken);
+  const env = input.env ?? process.env;
+  const apiKey = input.oidcToken?.trim() || env.AI_GATEWAY_API_KEY?.trim() || "";
+  const live = isAiChatLive(env, apiKey);
   if (!live) {
-    logChat({ outcome: "faq", userTurns, userChars });
+    const reason = !isAiChatRequested(env)
+      ? "disabled"
+      : isProductionDeployment(env)
+        ? "production"
+        : "missing_credentials";
+    logChat({
+      outcome: reason === "missing_credentials" ? "faq_fallback" : "faq",
+      reason,
+      userTurns,
+      userChars,
+    });
     return ok(faqFallback(latest.content));
   }
 
@@ -204,11 +222,12 @@ export async function answerChat(input: {
     generated = await input.complete({
       instructions: buildChatInstructions(CHAT_KNOWLEDGE_BASE),
       messages,
+      apiKey,
     });
   } catch (error) {
     logChat({
-      outcome: "upstream-fallback",
-      name: error instanceof Error ? error.name : "Error",
+      outcome: "faq_fallback",
+      reason: chatFailureReason(error),
       userTurns,
       userChars,
     });

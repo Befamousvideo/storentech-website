@@ -69,7 +69,9 @@ describe("answerChat", () => {
     });
     expect(oidcOnly.ok).toBe(true);
     if (!oidcOnly.ok) return;
-    expect(complete).toHaveBeenCalled();
+    expect(complete).toHaveBeenCalledWith(
+      expect.objectContaining({ apiKey: "preview-oidc" }),
+    );
     expect(oidcOnly.reply.mode).toBe("ai");
     expect(oidcOnly.reply.text).toContain(CHAT_INTERVIEW_CTA);
     expect(oidcOnly.reply.text).toContain(CHAT_BOOK_CTA);
@@ -88,20 +90,42 @@ describe("answerChat", () => {
     expect(prodComplete).not.toHaveBeenCalled();
   });
 
-  it("falls back to the scripted FAQ when the model throws", async () => {
-    const complete: ChatComplete = vi.fn(async () => {
-      throw new Error("gateway down");
-    });
+  it("falls back to the scripted FAQ when preview has no credential", async () => {
+    const complete = mockComplete("I should never be called.");
     const result = await answerChat({
       body: { messages: [{ role: "user", content: "What is an AI Opportunity Map?" }] },
-      ip: "10.0.0.3",
+      ip: "10.0.0.8",
       complete,
-      env: liveEnv,
+      env: { AI_CHAT_ENABLED: "true", VERCEL_ENV: "preview" },
     });
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(result.reply.mode).toBe("faq");
-    expect(result.reply.text).toContain("time or revenue leaks");
+    expect(complete).not.toHaveBeenCalled();
+  });
+
+  it("falls back to the scripted FAQ when the model throws", async () => {
+    const info = vi.spyOn(console, "info").mockImplementation(() => {});
+    try {
+      const complete: ChatComplete = vi.fn(async () => {
+        throw new Error("gateway down");
+      });
+      const result = await answerChat({
+        body: { messages: [{ role: "user", content: "What is an AI Opportunity Map?" }] },
+        ip: "10.0.0.3",
+        complete,
+        env: liveEnv,
+      });
+      expect(result.ok).toBe(true);
+      if (!result.ok) return;
+      expect(result.reply.mode).toBe("faq");
+      expect(result.reply.text).toContain("time or revenue leaks");
+      expect(info).toHaveBeenCalledWith(
+        expect.stringContaining('"outcome":"faq_fallback"'),
+      );
+    } finally {
+      info.mockRestore();
+    }
   });
 
   it("refuses injection and booking without calling the model", async () => {
