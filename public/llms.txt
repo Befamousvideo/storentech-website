@@ -1,13 +1,13 @@
 # StorenTech AI
 
-> StorenTech AI is a full-service AI agency in Orange County, California. Every client can start with a free 15-minute conversation, then a paid AI Opportunity Map that shows where time and revenue leak and which AI fixes pay off first. StorenTech AI then builds AI agents with clear limits and a person approving anything risky.
+> StorenTech AI is a full-service AI agency in Orange County, California. Book a call, then a paid AI Opportunity Map that shows where time and revenue leak and which AI fixes pay off first. StorenTech AI then builds AI agents with clear limits and a person approving anything risky.
 
 ## Pages
-- [Home](https://www.storentechai.com/): Start with a free 15-minute conversation, then an AI Opportunity Map. Whether you call it AI or Super Intelligence (SI), the map finds where it actually pays in your business. An AI Opportunity Map shows where time or revenue leaks, and which AI moves pay back first.
+- [Home](https://www.storentechai.com/): Book a call, then an AI Opportunity Map. Whether you call it AI or Super Intelligence (SI), the map finds where it actually pays in your business. An AI Opportunity Map shows where time or revenue leaks, and which AI moves pay back first.
 - [AI Opportunity Map](https://www.storentechai.com/opportunity): A paid analysis of where time, revenue, and risk leak, and what's worth fixing first.
 - [Services](https://www.storentechai.com/services): StorenTech AI is a full service AI consultancy. Map leaks first. Then the Build Plan — people still in the loop, out front with customers.
 - [Work](https://www.storentechai.com/work): Map the leaks first, then a Build Plan, with people still in the loop and out front with customers.
-- [How it works](https://www.storentechai.com/how-it-works): Start with a free 15-minute call, then a paid AI Opportunity Map, then we build the automations that pay back first.
+- [How it works](https://www.storentechai.com/how-it-works): Book a call, then a paid AI Opportunity Map, then we build the automations that pay back first.
 - [Blog](https://www.storentechai.com/blog): Plain-English guides for business owners who are new to AI agents and automation.
 - [About](https://www.storentechai.com/about): StorenTech AI is a full-service AI agency based in Orange County, California.
 - [Contact](https://www.storentechai.com/contact): Book your AI Opportunity Map through the contact form.
@@ -41,7 +41,7 @@
 - [Zapier + AI Agents, Explained for Business Owners](https://www.storentechai.com/blog/zapier-webhooks-ai-agents): What Zapier does, how an AI assistant can handle busywork, and why a person still approves anything that goes out.
 - [Mastermind Hybrid AI](https://www.storentechai.com/blog/mastermind-hybrid-ai): How StorenTech AI pairs local open-source models, for volume and privacy, with frontier AI models when a task needs stronger judgment.
 - [AI Security for AI Employees](https://www.storentechai.com/blog/ai-security-for-ai-employees): How StorenTech AI sets up AI employees safely, with minimal data retention, only the access each assistant needs, human approval on risky actions, and testing before anything goes live.
-- [What Is an AI Opportunity Map? (Paid Report After a Free 15-Minute Call)](https://www.storentechai.com/blog/what-is-an-automation-roi-analysis): The 15-minute call is free. The Map and builds are paid.
+- [What Is an AI Opportunity Map?](https://www.storentechai.com/blog/what-is-an-automation-roi-analysis): An AI Opportunity Map is a paid report that shows which automations pay back first. Builds after the Map are paid.
 
 ## Optional
 - [Full content](https://www.storentechai.com/llms-full.txt): Full readable content of public, indexable pages, including services, offers, FAQ, blog posts, and contact.

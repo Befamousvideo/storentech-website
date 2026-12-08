@@ -85,7 +85,7 @@ export const faqKnowledgeEntries = [
     version: FAQ_HELPER_KNOWLEDGE_VERSION,
     question: "How does working with StorenTech start?",
     answer:
-      "Start with a free 15-minute call. Then an AI Opportunity Map. AI Opportunity Maps start at $1,000. After that, we build the automations that pay back first, paid and scoped from the Map.",
+      "Book a call so we can learn about your business. Next is an AI Opportunity Map, and AI Opportunity Maps start at $1,000. Then we build the automations that pay back first, scoped from the Map.",
     sources: [
       { path: "src/app/how-it-works/page.tsx", label: "How it works" },
       { path: "src/lib/site.ts", label: "Site copy" },

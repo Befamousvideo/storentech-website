@@ -5,8 +5,7 @@ import { BOOKING_CTA_HREF } from "@/lib/site";
  * Edit this file when the draft changes. Editorial labels from the draft
  * (Meta, Hero, Section numbers, drive links) are not rendered.
  *
- * Primary buttons use "free 15-minute intro call" and BOOKING_CTA_HREF.
- * The draft button text was "Book a 15-minute intro call".
+ * Primary buttons use "Book a call" and BOOKING_CTA_HREF.
  */
 
 export const CONTRACTORS_PATH = "/contractors" as const;
@@ -14,7 +13,7 @@ export const CONTRACTORS_PATH = "/contractors" as const;
 export const CONTRACTORS_CANONICAL_URL =
   "https://www.storentechai.com/contractors" as const;
 
-export const CONTRACTORS_CTA_LABEL = "Book a free 15-minute intro call";
+export const CONTRACTORS_CTA_LABEL = "Book a call";
 
 export const contractorsVideo = {
   src: "/videos/ai-voice-agent-small-business.mp4",
@@ -113,7 +112,7 @@ export const contractorsPage = {
     heading: "How it starts",
     steps: [
       {
-        lead: "Book a 15-minute intro call at no cost.",
+        lead: "Book a call.",
         rest: "Tell us how calls come in today and where jobs slip away.",
       },
       {
@@ -167,12 +166,12 @@ export const contractorsPage = {
     {
       question: "How do I get started with StorenTech AI?",
       answer:
-        "Book a 15-minute intro call at no cost. If there's a fit, the next step is a paid AI Opportunity Map that shows which fixes pay back first.",
+        "Book a call. If there's a fit, the next step is a paid AI Opportunity Map that shows which fixes pay back first.",
     },
   ],
   finalCta: {
     headline: "Rain season is coming. Make sure every call gets answered.",
-    body: "In 15 minutes, we'll look at how calls reach you today and where jobs are slipping to the next company. The intro call is at no cost.",
+    body: "We'll look at how calls reach you today and where jobs are slipping to the next company.",
     secondaryLabel: "Or start with the AI Opportunity Map →",
     secondaryHref: "/opportunity",
   },

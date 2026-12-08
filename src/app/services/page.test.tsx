@@ -10,6 +10,7 @@ import {
   servicesGetStarted,
   servicesSparkCopy,
 } from "@/lib/services";
+import { leftoverFree } from "@/lib/leftover-free";
 import { INTERVIEW_CTA_ATTR, nav, servicesNavItems as navItems, site } from "@/lib/site";
 
 function servicesText() {
@@ -80,8 +81,7 @@ describe("Services page", () => {
       expect(text).toContain(step.title);
       expect(text).toContain(step.body);
     }
-    expect(text).toContain(servicesGetStarted.consult);
-    expect(text.match(/1-hour consult/g)).toHaveLength(1);
+    expect(leftoverFree(text)).toBeNull();
 
     expect(text).toContain(
       "Website pages, blog posts, video, LinkedIn and email, planned around your offer and written in your voice, so the right people find you and know what to do next.",

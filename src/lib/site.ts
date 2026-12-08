@@ -69,7 +69,7 @@ export const offer = {
   ctaShort: "Start your map",
   interviewCta: "Start AI Opportunity Map interview",
   interviewCtaShort: "Start your map",
-  bookingCta: "Book a free 15-minute call",
+  bookingCta: "Book a call",
   priceLine: "AI Opportunity Maps start at $1,000.",
   capacity:
     "When AI takes the grind, your people get time back for the work that needs a human, so more gets done and the human touch stays where customers feel it.",
@@ -77,7 +77,7 @@ export const offer = {
     "Map leaks first. Then the Build Plan — people still in the loop, out front with customers.",
 } as const;
 
-// Calendar booking. Secondary “Book a free 15-minute call” CTA.
+// Calendar booking. Secondary “Book a call” CTA.
 export const intakeUrl = resolveIntakeUrl(process.env.NEXT_PUBLIC_INTAKE_URL);
 
 // Start-your-map CTA: public ONB1 interview. Override with NEXT_PUBLIC_INTERVIEW_URL when it moves to a subdomain.
@@ -216,18 +216,18 @@ export const verticals = [
 export const offerSteps = [
   {
     n: "01",
-    title: "Free 15-minute call",
-    body: "A short call about how your business runs today.",
+    title: "Book a call",
+    body: "so we can learn about your business.",
   },
   {
     n: "02",
     title: site.offer.primaryTitle,
-    body: `A paid, written report that shows what pays back first. ${site.offer.priceLine}`,
+    body: site.offer.priceLine,
   },
   {
     n: "03",
     title: "We build the automations that pay back first",
-    body: "Paid, scoped from the Map.",
+    body: "scoped from the Map.",
   },
 ] as const;
 

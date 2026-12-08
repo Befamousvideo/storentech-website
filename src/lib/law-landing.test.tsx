@@ -108,7 +108,7 @@ describe("/law landing page", () => {
       "AI Intake and Admin Help for Small Law Firms | StorenTech AI",
     );
     expect(LAW_COPY.meta.description).toBe(
-      "StorenTech AI helps small law firms find where intake and admin work slips, starting with a free 15-minute conversation. Attorneys keep every legal decision.",
+      "StorenTech AI helps small law firms find where intake and admin work slips. Book a call. Attorneys keep every legal decision.",
     );
     expect(LAW_COPY.hero.h1).toBe("Less of your firm's day on intake and admin");
     expect(LAW_COPY.hero.subhead).toBe(
@@ -193,7 +193,7 @@ describe("/law landing page", () => {
     ).toEqual([{ key: "X-Robots-Tag", value: "noindex, nofollow" }]);
   });
 
-  it("renders Tony's hero, inert consultation CTA, and free/paid distinction", () => {
+  it("renders Tony's hero, inert CTA, and paid Map distinction", () => {
     const { container } = render(<LawPage />);
 
     expect(

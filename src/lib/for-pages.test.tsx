@@ -20,7 +20,6 @@ import {
   forPageTitle,
   getForPage,
 } from "@/lib/for-pages";
-import { leftoverFree } from "@/lib/leftover-free";
 import { site } from "@/lib/site";
 import nextConfig from "../../next.config";
 
@@ -97,7 +96,6 @@ function assertCleanPreviewHtml(label: string, html: string) {
   for (const pattern of BANNED_COPY) {
     expect(html, `${label} ${pattern}`).not.toMatch(pattern);
   }
-  expect(leftoverFree(html), `${label} leftover free`).toBeNull();
 }
 
 function collectFiles(root: string, acc: string[] = []): string[] {
@@ -156,7 +154,7 @@ describe("company preview /for pages", () => {
       const cta = screen.getByRole("link", {
         name: page.ctaLabel,
       });
-      expect(FOR_CTA_LABEL).toBe("Book a free 15-minute conversation");
+      expect(FOR_CTA_LABEL).toBe("Book a call");
       expect(page.ctaLabel).toBe(FOR_CTA_LABEL);
       expect(page.close).toContain("A 15-minute conversation");
       expect(`${page.ctaLabel} ${page.close}`).not.toMatch(/20-minute/);
@@ -348,15 +346,16 @@ describe("company preview /for pages", () => {
     expect(html).not.toContain(site.offer.cta);
     expect(html).not.toContain(site.offer.interviewCtaShort);
     expect(html).not.toContain(site.offer.interviewCta);
-    expect(html).not.toContain(site.offer.bookingCta);
     expect(container.querySelector(`img[src="${site.phones.sarah.image}"]`)).toBeNull();
     expect(container.querySelector('img[alt="Call Sarah"]')).toBeNull();
+    expect(container.querySelector("footer")?.textContent ?? "").not.toContain(
+      site.offer.bookingCta,
+    );
     for (const snippet of FORBIDDEN_HTML) {
       expect(html, snippet).not.toContain(snippet);
     }
     for (const pattern of BANNED_COPY) {
       expect(html, `${pattern}`).not.toMatch(pattern);
     }
-    expect(leftoverFree(html)).toBeNull();
   });
 });

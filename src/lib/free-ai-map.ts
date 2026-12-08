@@ -38,9 +38,9 @@ export const FREE_AI_MAP_PRIVACY_LINE =
   "We'll only email you about AI ideas for your business. Reply anytime and we'll take you off the list.";
 
 export const FREE_AI_MAP_THANK_YOU_CTA =
-  "Want this done properly with your real numbers? Book a free 15-minute call. The paid AI Opportunity Map is at storentechai.com/opportunity.";
+  "Want this done properly with your real numbers? Book a call. The paid AI Opportunity Map is at storentechai.com/opportunity.";
 
-export const FREE_AI_MAP_CONVERSATION_PHRASE = "free 15-minute call";
+export const FREE_AI_MAP_CONVERSATION_PHRASE = "Book a call";
 
 export const FREE_AI_MAP_OPPORTUNITY_HREF = "/opportunity";
 
@@ -74,4 +74,4 @@ List what stays with people: judgment calls, promises to customers, money or sen
 
 Tone: plain, warm, specific. No hype. No invented customers, metrics, or case studies. End your entire reply with exactly this line and nothing after it:
 
-Want this done properly with your real numbers? Book a free 15-minute call at storentechai.com.`;
+Want this done properly with your real numbers? Book a call at storentechai.com.`;

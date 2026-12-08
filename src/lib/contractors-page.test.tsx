@@ -62,10 +62,8 @@ describe("/contractors landing page", () => {
   it("keeps draft copy in one data file and points CTAs at the booking link", () => {
     expect(contractorsPage.ctaHref).toBe(BOOKING_CTA_HREF);
     expect(contractorsPage.ctaLabel).toBe(CONTRACTORS_CTA_LABEL);
-    expect(CONTRACTORS_CTA_LABEL).toBe("Book a free 15-minute intro call");
-    expect(CONTRACTORS_CTA_LABEL.toLowerCase()).toContain(
-      "free 15-minute intro call",
-    );
+    expect(CONTRACTORS_CTA_LABEL).toBe("Book a call");
+    expect(CONTRACTORS_CTA_LABEL.toLowerCase()).not.toContain("free");
     expect(copySource).toContain(contractorsPage.h1);
     expect(copySource).toContain(contractorsPage.example.equation);
     expect(copySource).toContain(contractorsPage.example.result);

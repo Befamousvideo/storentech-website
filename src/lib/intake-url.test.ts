@@ -76,7 +76,7 @@ describe("intake CTA URL", () => {
     expect(site.offer.ctaShort).toBe("Start your map");
     expect(site.offer.interviewCta).toBe("Start AI Opportunity Map interview");
     expect(site.offer.interviewCtaShort).toBe("Start your map");
-    expect(site.offer.bookingCta).toBe("Book a free 15-minute call");
+    expect(site.offer.bookingCta).toBe("Book a call");
     expect(site.intakeUrl).toBe("https://calendar.app.google/7KkoctujrZtnzhjU7");
   });
 

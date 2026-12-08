@@ -9,7 +9,7 @@ import { site } from "@/lib/site";
 export const metadata: Metadata = {
   title: homeHowItWorks.heading,
   description:
-    "Start with a free 15-minute call. Then an AI Opportunity Map. AI Opportunity Maps start at $1,000. After that, we build the automations that pay back first.",
+    "Book a call so we can learn about your business. Then an AI Opportunity Map. AI Opportunity Maps start at $1,000. Then we build the automations that pay back first, scoped from the Map.",
   alternates: { canonical: "/how-it-works" },
 };
 
@@ -22,9 +22,9 @@ export default function HowItWorksPage() {
           <h1>{homeHowItWorks.heading}</h1>
           <hr className="rule" />
           <p className="lede">
-            Start with a free 15-minute call. Then an AI Opportunity Map.{" "}
-            {site.offer.priceLine} After that, we build the automations that pay
-            back first, paid and scoped from the Map.
+            Book a call so we can learn about your business. Then an AI
+            Opportunity Map. {site.offer.priceLine} Then we build the
+            automations that pay back first, scoped from the Map.
           </p>
           <div className="btn-row" style={{ marginTop: "1.7rem" }}>
             <InterviewLink className="btn btn-solid">
@@ -68,8 +68,8 @@ export default function HowItWorksPage() {
               do what AI can’t. We stay on as operator.
             </p>
             <p>
-              Proof is process, not a case-study reel: start with a free
-              15-minute call, pay for the map, build what pays if it earns.
+              Proof is process, not a case-study reel: book a call, pay for the
+              map, build what pays if it earns.
             </p>
           </div>
         </div>

@@ -36,13 +36,11 @@ const operations = requireGroup("operations");
 export const servicesCopy = {
   kicker: "Services",
   headline: "Services",
-  lede: "Start with a free 15-minute conversation. From there, an AI Opportunity Map shows what pays back first. After that, we build and run the automations that take work off your team. Pick what fits your business, and we'll show you where to begin.",
+  lede: "Book a call so we can learn about your business. From there, an AI Opportunity Map shows what pays back first. After that, we build and run the automations that take work off your team. Pick what fits your business, and we'll show you where to begin.",
 } as const;
 
 export const servicesGetStarted = {
   heading: "How do we get started?",
-  consult:
-    "Want to talk it through in depth first? Book a paid 1-hour consult.",
 } as const;
 
 export const servicesSparkCopy = {

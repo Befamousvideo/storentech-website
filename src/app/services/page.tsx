@@ -73,9 +73,6 @@ export default function ServicesPage() {
               </article>
             ))}
           </div>
-          <p className="lede" style={{ marginTop: "1.5rem" }}>
-            {servicesGetStarted.consult}
-          </p>
         </div>
       </section>
 

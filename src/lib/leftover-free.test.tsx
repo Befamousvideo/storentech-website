@@ -21,7 +21,7 @@ import {
   FREE_AI_MAP_THANK_YOU_CTA,
 } from "@/lib/free-ai-map";
 import { leftoverFree } from "@/lib/leftover-free";
-import { servicesNavItems } from "@/lib/site";
+import { servicesNavItems, site } from "@/lib/site";
 import { siteFaqs } from "@/lib/site-faqs";
 
 vi.mock("next/navigation", async () => {
@@ -41,29 +41,29 @@ function pageText(node: ReactElement) {
 }
 
 describe("leftover-free", () => {
-  it("allows only the 15-minute call/conversation phrases", () => {
-    expect(leftoverFree("Book a free 15-minute call")).toBeNull();
-    expect(leftoverFree("Start with a free 15-minute conversation")).toBeNull();
-    expect(leftoverFree("Book a free 15-minute intro call")).toBeNull();
-    expect(leftoverFree("free consultation")).toBe("free consult");
-    expect(leftoverFree("free consult")).toBe("free consult");
-    expect(leftoverFree("Book a free call")).toBe("free call");
-    expect(leftoverFree("Free AI Opportunity Map Prompt")).toBe(
-      "free next to paid offer",
+  it("fails on free, at no cost, consult, 1-hour, ranges, and complimentary", () => {
+    expect(leftoverFree("Book a free 15-minute call")).toBe("free");
+    expect(leftoverFree("Start with a free 15-minute conversation")).toBe(
+      "free",
     );
-    expect(leftoverFree("complimentary")).toBeNull();
+    expect(leftoverFree("Book a 15-minute intro call at no cost.")).toBe(
+      "at no cost",
+    );
+    expect(leftoverFree("There's no cost")).toBe("no cost");
+    expect(leftoverFree("free consultation")).toBe("consult");
+    expect(leftoverFree("Book a paid 1-hour consult")).toBe("1-hour");
+    expect(leftoverFree("complimentary")).toBe("complimentary");
+    expect(leftoverFree("$2,000")).toBe("$2,000");
+    expect(leftoverFree("$3,000")).toBe("$3,000");
+    expect(leftoverFree("$2,000–$3,000")).toBe("$2,000");
+    expect(leftoverFree("Book a call")).toBeNull();
     expect(
       leftoverFree("StorenTech won't start free", { allowNotFree: true }),
     ).toBeNull();
-    expect(
-      leftoverFree("Book a 15-minute intro call at no cost.", {
-        allowAtNoCost: true,
-      }),
-    ).toBeNull();
   });
 
-  it("fails leftover free on site pages, with contractors and blog exceptions", () => {
-    const pages: { name: string; text: string; allowAtNoCost?: boolean }[] = [
+  it("fails leftover banned terms on site pages", () => {
+    const pages: { name: string; text: string }[] = [
       { name: "/", text: pageText(<HomePage />) },
       { name: "/services", text: pageText(<ServicesPage />) },
       { name: "/how-it-works", text: pageText(<HowItWorksPage />) },
@@ -72,17 +72,13 @@ describe("leftover-free", () => {
       { name: "/about", text: pageText(<AboutPage />) },
       { name: "/contact", text: pageText(<ContactPage />) },
       { name: "/law", text: pageText(<LawLanding />) },
-      {
-        name: "/contractors",
-        text: pageText(<ContractorsLanding />),
-        allowAtNoCost: true,
-      },
+      { name: "/contractors", text: pageText(<ContractorsLanding />) },
       { name: "/free-ai-map", text: pageText(<FreeAiMapPage />) },
       { name: "footer", text: pageText(<Footer />) },
     ];
 
     for (const page of pages) {
-      expect(leftoverFree(page.text, { allowAtNoCost: page.allowAtNoCost }), page.name).toBeNull();
+      expect(leftoverFree(page.text), page.name).toBeNull();
     }
 
     const mapPost = getPost("what-is-an-automation-roi-analysis");
@@ -91,11 +87,12 @@ describe("leftover-free", () => {
       <AutomationRoiAnalysisArticle post={mapPost!} />,
     );
     expect(leftoverFree(blogText, { allowNotFree: true })).toBeNull();
-    expect(blogText).toMatch(/free 15-minute call/i);
+    expect(blogText.toLowerCase()).not.toMatch(/\bfree\b/);
     expect(blogText).toContain("AI Opportunity Maps start at $1,000.");
     expect(blogText.toLowerCase()).not.toContain("complimentary");
     expect(blogText).not.toContain("$2,000");
     expect(blogText).not.toContain("$3,000");
+    expect(blogText).toMatch(/paid/i);
   });
 
   it("drops (start here) from the Services dropdown Map label", () => {
@@ -113,15 +110,17 @@ describe("leftover-free", () => {
     expect(leftoverFree(FREE_AI_MAP_THANK_YOU_CTA)).toBeNull();
   });
 
-  it("mentions the paid 1-hour consult once on /services and once in the FAQ", () => {
-    const servicesText = pageText(<ServicesPage />);
-    expect(servicesText.match(/1-hour consult/g)).toHaveLength(1);
+  it("does not mention a 1-hour consult and uses Book a call", () => {
+    expect(site.offer.bookingCta).toBe("Book a call");
+    expect(leftoverFree(pageText(<ServicesPage />))).toBeNull();
     expect(
-      siteFaqs.filter((item) => item.answer.includes("1-hour consult")),
-    ).toHaveLength(1);
+      siteFaqs.some((item) => /consult|1-hour|\bfree\b/i.test(item.answer)),
+    ).toBe(false);
+    expect(leftoverFree(pageText(<HowItWorksPage />))).toBeNull();
     expect(
       siteFaqs.find((item) => item.question === "How do I get started?")?.answer,
-    ).toContain("Want to talk it through in depth first? Book a paid 1-hour consult.");
-    expect(pageText(<HowItWorksPage />)).not.toMatch(/1-hour consult/);
+    ).toBe(
+      "Book a call so we can learn about your business. Next is an AI Opportunity Map, and AI Opportunity Maps start at $1,000. Then we build the automations that pay back first, scoped from the Map.",
+    );
   });
 });

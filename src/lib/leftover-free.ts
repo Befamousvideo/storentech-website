@@ -1,47 +1,32 @@
 /**
- * Vincent's offer-ladder rule: "free" is allowed only inside
- * "free 15-minute call" or "free 15-minute conversation"
- * (plus /contractors "free 15-minute intro call" and "at no cost"
- * for that same call). Blog copy may say something is not free.
+ * Vincent 9:01 PT: site page copy must not say "free" or "at no cost",
+ * and must not mention a 1-hour consult, complimentary, or a second price.
+ * A blog negation that the Map or builds are paid should avoid the word
+ * "free" when possible.
  */
-const ALLOWED_FREE =
-  /free\s+15-minute\s+(?:intro\s+)?(?:call|conversation)/gi;
-
 export type LeftoverFreeOptions = {
   allowNotFree?: boolean;
-  allowAtNoCost?: boolean;
 };
 
 export function leftoverFree(
   text: string,
   options: LeftoverFreeOptions = {},
 ): string | null {
-  let stripped = text.replace(ALLOWED_FREE, " ");
-  if (options.allowAtNoCost) {
-    stripped = stripped.replace(/at no cost/gi, " ");
-  }
+  let stripped = text;
   if (options.allowNotFree) {
     stripped = stripped.replace(
       /(?:not|never|isn't|aren't|won't|is not|are not)\s+(?:a\s+|an\s+|the\s+|start\s+)?free/gi,
       " ",
     );
   }
-  if (/\bfree consult(?:ation)?\b/i.test(stripped)) return "free consult";
-  if (/\bfree call\b/i.test(stripped)) return "free call";
-  if (
-    /\bfree\b.{0,48}\b(map|consult|build|setup|automation|audit|assessment|demo)\b/i.test(
-      stripped,
-    )
-  ) {
-    return "free next to paid offer";
-  }
-  if (
-    /\b(map|consult|build|setup|automation|audit|assessment|demo)\b.{0,48}\bfree\b/i.test(
-      stripped,
-    )
-  ) {
-    return "paid offer next to free";
-  }
-  if (/\bfree\b/i.test(stripped)) return "unexpected free";
+  if (/\bat no cost\b/i.test(stripped)) return "at no cost";
+  if (/\bno cost\b/i.test(stripped)) return "no cost";
+  if (/\bcomplimentary\b/i.test(stripped)) return "complimentary";
+  if (/\b1-hour\b/i.test(stripped)) return "1-hour";
+  if (/\bconsult(?:ation)?\b/i.test(stripped)) return "consult";
+  if (stripped.includes("$2,000")) return "$2,000";
+  if (stripped.includes("$3,000")) return "$3,000";
+  if (/\$[\d,.]+\s*[–—-]\s*\$[\d,.]+/.test(stripped)) return "price range";
+  if (/\bfree\b/i.test(stripped)) return "free";
   return null;
 }
