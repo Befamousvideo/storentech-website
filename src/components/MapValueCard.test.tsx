@@ -96,6 +96,7 @@ describe("price never appears without map value", () => {
       const hasValue =
         text.includes("MapValueCard") ||
         text.includes("mapValue") ||
+        text.includes("canonicalMapReply") ||
         text.includes("comprehensive deep-dive report");
       expect(hasValue, label).toBe(true);
     }

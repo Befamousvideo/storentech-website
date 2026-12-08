@@ -225,12 +225,12 @@ export async function answerChat(input: {
     return ok(faqFallback(latest.content));
   }
 
-  let text = filterReply(generated, CHAT_KNOWLEDGE_BASE);
+  let text = filterReply(generated, CHAT_KNOWLEDGE_BASE, latest.content);
   if (isRetainerQuestion(latest.content)) {
     text = sanitizeRetainerReply(text);
   }
   if (isBuyingIntent(latest.content)) {
-    text = filterReply(ensureNextStep(text), CHAT_KNOWLEDGE_BASE);
+    text = filterReply(ensureNextStep(text), CHAT_KNOWLEDGE_BASE, latest.content);
   }
 
   logChat({ outcome: "ai", userTurns, userChars });

@@ -27,6 +27,11 @@ describe("FAQ helper answers", () => {
     expect(map.intent).toBe("faq");
     expect(map.entryId).toBe("opportunity-map");
     expect(map.text).toMatch(/time or revenue leaks|time and money are leaking/i);
+    expect(map.text).toContain("AI Opportunity Maps start at $1,000.");
+    expect(map.text).toContain('Use "Start AI Opportunity Map interview" or "Book a call."');
+    expect(map.text).toContain("Each Map includes an Automation ROI Analysis");
+    expect(map.text).toContain("usually exceeds 40 pages");
+    expect(map.text).toContain("major cash and time savings");
     expect(map.sources.some((item) => item.label === "Opportunity Map")).toBe(true);
 
     const si = answerFaqQuery("Is Super Intelligence (SI) different from AI?");

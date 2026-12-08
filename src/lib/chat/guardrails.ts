@@ -1,5 +1,21 @@
+import {
+  canonicalMapReply,
+  ensureMapDefinitionShape,
+  isMapDefinitionQuestion,
+} from "@/lib/chat/map-answer";
 import { CHAT_BOOK_CTA, CHAT_INTERVIEW_CTA } from "@/lib/chat/public-flag";
 import { site } from "@/lib/site";
+
+export {
+  MAP_CTA_LINE,
+  MAP_PRICE_LINE,
+  MAP_PRICE_THEN_CTA,
+  MAP_WHAT_SENTENCE_1,
+  MAP_WHAT_SENTENCE_2,
+  canonicalMapReply,
+  ensureMapDefinitionShape,
+  isMapDefinitionQuestion,
+} from "@/lib/chat/map-answer";
 
 export const CHAT_MAX_USER_CHARS = 500;
 export const CHAT_MAX_TURNS = 12;
@@ -466,7 +482,8 @@ function redactNames(text: string, knowledgeBase: string) {
   return next;
 }
 
-export function filterReply(reply: string, knowledgeBase: string) {
+export function filterReply(reply: string, knowledgeBase: string, question = "") {
+  const mapQuestion = isMapDefinitionQuestion(question);
   let next = reply.replace(/\u0000/g, "").trim().slice(0, CHAT_MAX_ASSISTANT_CHARS);
   next = next.replace(/mailto:[^\s)]+/gi, "");
   next = next.replace(/tel:[^\s)]+/gi, "");
@@ -480,7 +497,7 @@ export function filterReply(reply: string, knowledgeBase: string) {
   next = redactNames(next, knowledgeBase).replace(/[ \t]{2,}/g, " ").trim();
   next = rewriteBlockedPrices(next);
 
-  if (!next) return unknownReply();
+  if (!next) return mapQuestion ? canonicalMapReply() : unknownReply();
   if (hasSparkInventoryClaim(next)) {
     return `StorenTech can use DGX Spark class hardware for private, local-first work when that is the right fit. We do not publish how many units we run. ${HANDOFF}`;
   }
@@ -492,12 +509,15 @@ export function filterReply(reply: string, knowledgeBase: string) {
       }
     }
     next = rewriteBlockedPrices(next);
-    if (hasDisallowedMoney(next, knowledgeBase)) return publishedPriceReply();
+    if (hasDisallowedMoney(next, knowledgeBase)) {
+      return mapQuestion ? canonicalMapReply() : publishedPriceReply();
+    }
   }
   if (hasBlockedVendor(next, knowledgeBase)) return unknownReply();
   if (/\bappointment booked\b/i.test(next) || /\byou(?:'re| are) booked\b/i.test(next)) {
     return bookingReply();
   }
   next = finishReplyShape(toOneParagraph(next));
+  if (mapQuestion) next = ensureMapDefinitionShape(next);
   return next || unknownReply();
 }

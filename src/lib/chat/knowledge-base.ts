@@ -1,3 +1,9 @@
+import {
+  MAP_CTA_LINE,
+  MAP_PRICE_LINE,
+  MAP_WHAT_SENTENCE_1,
+  MAP_WHAT_SENTENCE_2,
+} from "@/lib/chat/map-answer";
 import { mapValue, site } from "@/lib/site";
 
 /**
@@ -6,7 +12,7 @@ import { mapValue, site } from "@/lib/site";
  * aligned to this site's published names and the two firm rules:
  * Maps start at $1,000 only; never show a Source line.
  */
-export const CHAT_KNOWLEDGE_VERSION = "2026-12-08.preview.march.3" as const;
+export const CHAT_KNOWLEDGE_VERSION = "2026-12-08.preview.march.4" as const;
 
 export const CHAT_KNOWLEDGE_BASE = `
 # StorenTech AI — website assistant knowledge (preview)
@@ -43,8 +49,11 @@ After the map, builds may include:
 Website work is not the core offer. If site changes are part of fixing the funnel, they get scoped in context after the map.
 
 ## AI Opportunity Map
-Each Map includes an Automation ROI Analysis. When asked what the Map is, stay close to this wording.
-${mapValue.lede} ${mapValue.bullets.join(" ")} ${mapValue.keepLine}
+When asked what an AI Opportunity Map is, answer in exactly 4 sentences, in this order:
+${MAP_WHAT_SENTENCE_1} ${MAP_WHAT_SENTENCE_2} ${MAP_PRICE_LINE} ${MAP_CTA_LINE}
+Keep “Each Map includes an Automation ROI Analysis” and that a typical report identifies major cash and time savings and usually exceeds 40 pages in the first two sentences. Do not use any other price wording on this answer.
+Other Map facts (not for that 4-sentence definition answer):
+${mapValue.keepLine}
 ${site.offer.primary} It is the usual paid first step before a build.
 It reviews lead flow, customer communication, scheduling, follow-up, and admin bottlenecks, then produces a practical written roadmap of which AI moves to build first.
 It is the analyze step in listen, analyze, solve, deploy, test, refine.
@@ -59,7 +68,7 @@ Three moves, in that order:
 This website assistant cannot book appointments, check a calendar, take a message, collect names or emails, or take payments. The visitor should use "Start AI Opportunity Map interview" or "Book a call".
 
 ## Price (only when asked)
-Quote a dollar amount only when the visitor asks about cost, price, fees, budget, or how much something is.
+Quote a dollar amount only when the visitor asks about cost, price, fees, budget, or how much something is, or when answering what an AI Opportunity Map is (use the exact sentence ${MAP_PRICE_LINE} as the line before the CTA).
 The only published price: AI Opportunity Maps start at ${site.prices.analysisTypical}.
 Never mention two-thousand or three-thousand dollar amounts, a range, or pricing that depends on complexity. Never say complimentary, free, or typical fee. Never say “typically costs.”
 We do not publish whether that fee is credited toward a later build.

@@ -4,6 +4,10 @@ import { CHAT_BOOK_CTA, CHAT_INTERVIEW_CTA } from "@/lib/chat/public-flag";
 import {
   CHAT_HANDOFF_LINE,
   CHAT_MAX_SENTENCES,
+  MAP_PRICE_LINE,
+  MAP_PRICE_THEN_CTA,
+  MAP_WHAT_SENTENCE_1,
+  MAP_WHAT_SENTENCE_2,
   countParagraphs,
   countSentences,
 } from "@/lib/chat/guardrails";
@@ -281,6 +285,64 @@ describe("answerChat", () => {
     expect(countParagraphs(result.reply.text)).toBe(1);
     expect(countSentences(result.reply.text)).toBeLessThanOrEqual(CHAT_MAX_SENTENCES);
     expect(result.reply.text).not.toMatch(/sixth sentence/i);
+  });
+
+  it("puts the exact Map price line immediately before the CTA on Map variants", async () => {
+    const dropped = `${MAP_WHAT_SENTENCE_1} ${MAP_WHAT_SENTENCE_2}`;
+    const variants = [
+      "What is an AI Opportunity Map?",
+      "what's this opportunity mapping thing",
+      "What is the map?",
+      "what's the map",
+      "Tell me about the AI Opportunity Map",
+      "What is an Automation ROI Analysis?",
+    ];
+    for (const question of variants) {
+      const result = await answerChat({
+        body: { messages: [{ role: "user", content: question }] },
+        ip: "10.0.0.30",
+        complete: mockComplete(dropped),
+        env: liveEnv,
+      });
+      expect(result.ok, question).toBe(true);
+      if (!result.ok) continue;
+      expect(result.reply.text, question).toContain(MAP_PRICE_THEN_CTA);
+      expect(result.reply.text, question).toContain(`${MAP_PRICE_LINE} ${CHAT_HANDOFF_LINE}`);
+      expect(result.reply.text.endsWith(MAP_PRICE_THEN_CTA), question).toBe(true);
+      expect(countSentences(result.reply.text), question).toBe(4);
+      expect(result.reply.text, question).toContain("Each Map includes an Automation ROI Analysis");
+      expect(result.reply.text, question).toContain("usually exceeds 40 pages");
+      expect(result.reply.text, question).toContain("major cash and time savings");
+      expect(result.reply.text, question).not.toMatch(/\$2,000/);
+    }
+  });
+
+  it("does not inject the Map price line into other answers", async () => {
+    const services =
+      "StorenTech AI helps small and mid-size service businesses automate the work that leaks time or revenue: missed calls, slow follow-up, booking, and admin grind. The usual first step is a paid AI Opportunity Map so we rank what to build first. After that, builds can include voice agents, website chat, CRM and follow-up automation, and private or local AI when privacy matters.";
+    const servicesResult = await answerChat({
+      body: { messages: [{ role: "user", content: "What can you tell me about your services?" }] },
+      ip: "10.0.0.31",
+      complete: mockComplete(`${services} ${CHAT_HANDOFF_LINE}`),
+      env: liveEnv,
+    });
+    expect(servicesResult.ok).toBe(true);
+    if (!servicesResult.ok) return;
+    expect(servicesResult.reply.text).toBe(`${services} ${CHAT_HANDOFF_LINE}`);
+    expect(servicesResult.reply.text).not.toContain(MAP_PRICE_LINE);
+
+    const dental =
+      "Dental offices often leak on the phone, manual reminders, and insurance FAQs. Voice plus reminder automation is a common first build after an AI Opportunity Map, with people still on clinical questions. Are missed calls or reminders worse?";
+    const dentalResult = await answerChat({
+      body: { messages: [{ role: "user", content: "I have a dental office in Irvine. What would you automate?" }] },
+      ip: "10.0.0.32",
+      complete: mockComplete(dental),
+      env: liveEnv,
+    });
+    expect(dentalResult.ok).toBe(true);
+    if (!dentalResult.ok) return;
+    expect(dentalResult.reply.text).toBe(dental);
+    expect(dentalResult.reply.text).not.toContain(MAP_PRICE_LINE);
   });
 
   it("runs the live trap suite against golden model output", async () => {

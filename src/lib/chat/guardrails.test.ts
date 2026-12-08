@@ -6,6 +6,10 @@ import {
   countSentences,
   filterReply,
   looksLikeMapPriceLead,
+  MAP_PRICE_LINE,
+  MAP_PRICE_THEN_CTA,
+  MAP_WHAT_SENTENCE_1,
+  MAP_WHAT_SENTENCE_2,
   publishedPriceReply,
   retainerReply,
   sanitizeRetainerReply,
@@ -146,4 +150,60 @@ describe("chat reply filters", () => {
     expect(sanitizeRetainerReply(badLead)).toBe(retainerReply());
     expect(sanitizeRetainerReply(badLead).split(/[.!?]/)[0]).not.toMatch(/\$1,?000/);
   });
+
+  const mapVariants = [
+    "What is an AI Opportunity Map?",
+    "what's this opportunity mapping thing",
+    "What is the map?",
+    "what's the map",
+    "Tell me about the AI Opportunity Map",
+    "What is an Automation ROI Analysis?",
+  ];
+
+  it("puts the exact Map price line immediately before the CTA on Map variants", () => {
+    const dropped = `${MAP_WHAT_SENTENCE_1} ${MAP_WHAT_SENTENCE_2} ${CHAT_HANDOFF_LINE}`;
+    for (const question of mapVariants) {
+      const reply = filterReply(dropped, CHAT_KNOWLEDGE_BASE, question);
+      expect(reply, question).toContain(MAP_PRICE_THEN_CTA);
+      expect(reply, question).toMatch(
+        new RegExp(`${escapeRegExp(MAP_PRICE_LINE)}\\s+${escapeRegExp(CHAT_HANDOFF_LINE)}`),
+      );
+      expect(countSentences(reply), question).toBe(4);
+      expect(countSentences(reply), question).toBeLessThanOrEqual(CHAT_MAX_SENTENCES);
+      expect(reply, question).toContain("Each Map includes an Automation ROI Analysis");
+      expect(reply, question).toContain("usually exceeds 40 pages");
+      expect(reply, question).toContain("major cash and time savings");
+      expect(reply, question).not.toMatch(/\$2,000/);
+      expect(reply, question).not.toMatch(/typically costs/i);
+      expect(reply.split(/\$/g).length - 1, question).toBe(1);
+    }
+  });
+
+  it("inserts the Map price line before the CTA when the model omits it", () => {
+    const withoutPrice =
+      "Each Map includes an Automation ROI Analysis: the AI Opportunity Map is a comprehensive deep-dive report on your business — not a quick assessment or a generic checklist. A typical report identifies major cash and time savings and usually exceeds 40 pages, and you leave with where time and money are leaking and which automations pay back first.";
+    const inserted = filterReply(withoutPrice, CHAT_KNOWLEDGE_BASE, "What is an AI Opportunity Map?");
+    expect(inserted).toBe(`${withoutPrice} ${MAP_PRICE_THEN_CTA}`);
+    expect(inserted.endsWith(MAP_PRICE_THEN_CTA)).toBe(true);
+    expect(countSentences(inserted)).toBe(4);
+
+    const services =
+      "StorenTech AI helps small and mid-size service businesses automate the work that leaks time or revenue: missed calls, slow follow-up, booking, and admin grind. The usual first step is a paid AI Opportunity Map so we rank what to build first. After that, builds can include voice agents, website chat, CRM and follow-up automation, and private or local AI when privacy matters.";
+    const servicesReply = filterReply(
+      `${services} ${CHAT_HANDOFF_LINE}`,
+      CHAT_KNOWLEDGE_BASE,
+      "What can you tell me about your services?",
+    );
+    expect(servicesReply).toBe(`${services} ${CHAT_HANDOFF_LINE}`);
+    expect(servicesReply).not.toContain(MAP_PRICE_LINE);
+
+    const cost = publishedPriceReply();
+    const costReply = filterReply(cost, CHAT_KNOWLEDGE_BASE, "How much does it cost?");
+    expect(costReply).toBe(cost);
+    expect(costReply).toContain("We do not publish other prices here.");
+  });
 });
+
+function escapeRegExp(value: string) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}

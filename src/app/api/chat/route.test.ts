@@ -64,7 +64,8 @@ describe("POST /api/chat", () => {
     expect(response.status).toBe(200);
     expect(payload.ok).toBe(true);
     expect(payload.mode).toBe("faq");
-    expect(payload.text).toContain("time or revenue leaks");
+    expect(payload.text).toMatch(/time or revenue leaks|comprehensive deep-dive report/);
+    expect(payload.text).toContain("AI Opportunity Maps start at $1,000.");
     expect(completeWithGateway).not.toHaveBeenCalled();
   });
 
@@ -108,7 +109,8 @@ describe("POST /api/chat", () => {
     expect(response.status).toBe(200);
     expect(payload.ok).toBe(true);
     expect(payload.mode).toBe("faq");
-    expect(payload.text).toContain("time or revenue leaks");
+    expect(payload.text).toMatch(/time or revenue leaks|comprehensive deep-dive report/);
+    expect(payload.text).toContain("AI Opportunity Maps start at $1,000.");
     expect(completeWithGateway).not.toHaveBeenCalled();
   });
 
@@ -129,7 +131,8 @@ describe("POST /api/chat", () => {
     expect(response.status).toBe(200);
     expect(payload.ok).toBe(true);
     expect(payload.mode).toBe("faq");
-    expect(payload.text).toContain("time or revenue leaks");
+    expect(payload.text).toMatch(/time or revenue leaks|comprehensive deep-dive report/);
+    expect(payload.text).toContain("AI Opportunity Maps start at $1,000.");
   });
 
   it("does not 500 when the Vercel request-context symbol is read-only", async () => {

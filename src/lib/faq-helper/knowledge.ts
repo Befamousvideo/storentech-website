@@ -1,4 +1,5 @@
-import { mapValue, site } from "@/lib/site";
+import { canonicalMapReply } from "@/lib/chat/map-answer";
+import { site } from "@/lib/site";
 import { siteFaqs as homepageFaqs } from "@/lib/site-faqs";
 
 export const FAQ_HELPER_KNOWLEDGE_VERSION = "2026-11-20.preview.1" as const;
@@ -59,7 +60,7 @@ export const faqKnowledgeEntries = [
     id: "opportunity-map",
     version: FAQ_HELPER_KNOWLEDGE_VERSION,
     question: "What is an AI Opportunity Map?",
-    answer: `${mapValue.lede} ${mapValue.bullets.join(" ")} ${mapValue.keepLine} ${site.offer.primary} It is the usual paid first step before a build.`,
+    answer: canonicalMapReply(),
     sources: [
       { path: "src/lib/site.ts", label: "Site copy" },
       { path: "src/app/opportunity/page.tsx", label: "Opportunity Map" },
