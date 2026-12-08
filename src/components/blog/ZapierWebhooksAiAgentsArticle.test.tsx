@@ -40,7 +40,7 @@ describe("Zapier + AI Agents blog post", () => {
       {
         question: "Is Zapier expensive? Do I need a paid plan?",
         answer:
-          "Zapier has a Free plan, but the webhook feature we use to connect apps instantly isn't on it. Zapier lists that feature on its paid plans (Professional, Team, and Enterprise). Zapier's plans and pricing change, so check their current plan page. We'll tell you which plan your setup needs during the AI Opportunity Map.",
+          "Zapier's webhook feature is on its paid plans, not its starter plan. Zapier lists that feature on Professional, Team, and Enterprise. Zapier's plans and pricing change, so check their current plan page. We'll tell you which plan your setup needs during the AI Opportunity Map.",
       },
       {
         question: "Will the AI send emails on its own?",

@@ -1175,37 +1175,37 @@ select {
   max-width: 18ch;
 }
 
-.page-hero h1.free-map-title {
+.page-hero h1.map-prompt-title {
   max-width: 22ch;
 }
 
-.free-map-points,
-.free-map-steps {
+.map-prompt-points,
+.map-prompt-steps {
   margin: 1.2rem 0 0;
   padding-left: 1.2rem;
   color: var(--muted);
   max-width: 42rem;
 }
 
-.free-map-points li + li,
-.free-map-steps li + li {
+.map-prompt-points li + li,
+.map-prompt-steps li + li {
   margin-top: 0.55rem;
 }
 
-.free-map-capture,
-.free-map-result {
+.map-prompt-capture,
+.map-prompt-result {
   display: grid;
   gap: 1.05rem;
   margin-top: 0.4rem;
 }
 
-.free-map-capture .free-map-steps,
-.free-map-result .free-map-steps {
+.map-prompt-capture .map-prompt-steps,
+.map-prompt-result .map-prompt-steps {
   margin-top: 0.35rem;
 }
 
-.free-map-capture .btn,
-.free-map-result .btn {
+.map-prompt-capture .btn,
+.map-prompt-result .btn {
   white-space: normal;
   max-width: 100%;
 }
@@ -1249,7 +1249,7 @@ select {
   color: var(--navy);
 }
 
-.free-map-after {
+.map-prompt-after {
   margin-top: 0.4rem;
 }
 

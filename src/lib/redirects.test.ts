@@ -25,6 +25,12 @@ const OPPORTUNITY_SOURCES = [
   "/roia/",
 ] as const;
 const OPPORTUNITY_DESTINATION = "/opportunity";
+const FREE_AI_MAP_SOURCES = [
+  "/free-ai-map",
+  "/free-ai-map/",
+  "/free-ai-map/:path*",
+] as const;
+const MAP_PROMPT_DESTINATION = "/ai-map-prompt";
 
 type RedirectRule = {
   source: string;
@@ -158,6 +164,13 @@ describe("legacy interview, /redo, and /pay redirects", () => {
         redirects.some((rule) => rule.destination === "/map"),
         `${label} has no hop through /map`,
       ).toBe(false);
+      for (const source of FREE_AI_MAP_SOURCES) {
+        expect(findRule(redirects, source), `${label} ${source}`).toEqual({
+          source,
+          destination: MAP_PROMPT_DESTINATION,
+          statusCode: 301,
+        });
+      }
     }
   });
 
@@ -195,6 +208,9 @@ describe("legacy interview, /redo, and /pay redirects", () => {
         if (
           OPPORTUNITY_SOURCES.includes(
             rule.source as (typeof OPPORTUNITY_SOURCES)[number],
+          ) ||
+          FREE_AI_MAP_SOURCES.includes(
+            rule.source as (typeof FREE_AI_MAP_SOURCES)[number],
           )
         ) {
           continue;
@@ -254,5 +270,11 @@ describe("legacy interview, /redo, and /pay redirects", () => {
     ).toBe(false);
     expect(existsSync(join(process.cwd(), "src/app/map/page.tsx"))).toBe(false);
     expect(existsSync(join(process.cwd(), "src/app/roia/page.tsx"))).toBe(false);
+    expect(
+      existsSync(join(process.cwd(), "src/app/ai-map-prompt/page.tsx")),
+    ).toBe(true);
+    expect(existsSync(join(process.cwd(), "src/app/free-ai-map/page.tsx"))).toBe(
+      false,
+    );
   });
 });

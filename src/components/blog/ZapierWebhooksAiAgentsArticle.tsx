@@ -56,7 +56,7 @@ export function ZapierWebhooksAiAgentsArticle({ post }: { post: BlogPost }) {
         <p>
           That&apos;s all you need to know. It&apos;s the plumbing that lets
           your apps talk the moment something happens. (One note: Zapier&apos;s
-          webhook feature is on its paid plans, not the Free plan.)
+          webhook feature is on its paid plans, not its starter plan.)
         </p>
 
         <h3>What&apos;s an &quot;AI agent&quot;?</h3>
@@ -223,7 +223,7 @@ export function ZapierWebhooksAiAgentsArticle({ post }: { post: BlogPost }) {
         <MapValueCard />
         <p>
           Every StorenTech client starts with a paid{" "}
-          <strong>AI Opportunity Map</strong>. It&apos;s never a free sales
+          <strong>AI Opportunity Map</strong>. It is a paid report, not a sales
           call. We map your real workflows, find where handoffs break, and rank
           which job should be automated first. If the math doesn&apos;t work,
           we&apos;ll tell you.

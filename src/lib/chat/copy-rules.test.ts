@@ -104,4 +104,22 @@ describe("chat copy rules", () => {
     }
     expect(hits).toEqual([]);
   });
+
+  it("keeps visitor replies off the word free, source lines, and version lines", () => {
+    const hits: string[] = [];
+    for (const [label, text] of visitorCopies()) {
+      if (/\bfree\b/i.test(text)) hits.push(`${label}:free`);
+      if (/^\s*source\s*:/im.test(text) || /\bsource:\s/i.test(text)) {
+        hits.push(`${label}:source`);
+      }
+      if (
+        /\b(?:knowledge|entry)[ -]?version\b/i.test(text) ||
+        /\b\d{4}-\d{2}-\d{2}\.preview/i.test(text)
+      ) {
+        hits.push(`${label}:version`);
+      }
+      if (/\bDGX\b/.test(text)) hits.push(`${label}:dgx`);
+    }
+    expect(hits).toEqual([]);
+  });
 });

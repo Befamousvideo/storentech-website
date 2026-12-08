@@ -59,6 +59,36 @@ describe("middleware redirects", () => {
     );
   });
 
+  it("sends /free-ai-map and subpaths to /ai-map-prompt as a single 301", () => {
+    const wwwCases = [
+      ["/free-ai-map", "/ai-map-prompt"],
+      ["/free-ai-map/", "/ai-map-prompt"],
+      ["/free-ai-map?utm=1", "/ai-map-prompt?utm=1"],
+      ["/free-ai-map/?utm=1", "/ai-map-prompt?utm=1"],
+      ["/free-ai-map/extra", "/ai-map-prompt"],
+      ["/free-ai-map/extra?ref=old", "/ai-map-prompt?ref=old"],
+    ] as const;
+
+    for (const [path, dest] of wwwCases) {
+      const req = request(`https://www.storentechai.com${path}`);
+      const res = middleware(req);
+      expect(res.status, req.url).toBe(301);
+      expect(res.headers.get("location"), req.url).toBe(
+        `https://www.storentechai.com${dest}`,
+      );
+    }
+
+    const payReq = request(
+      "https://pay.storentechai.com/free-ai-map?utm=1",
+      "pay.storentechai.com",
+    );
+    const payRes = middleware(payReq);
+    expect(payRes.status).toBe(301);
+    expect(payRes.headers.get("location")).toBe(
+      "https://www.storentechai.com/ai-map-prompt?utm=1",
+    );
+  });
+
   it("sends /ceo /cfo /ops on every host to the www homepage, including pay hosts", () => {
     const cases = [
       request("https://www.storentechai.com/ceo"),

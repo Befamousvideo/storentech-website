@@ -92,9 +92,9 @@ export default function AiOpportunityMapPage() {
             can still spend more where judgment matters.
           </p>
           <p className="lede" style={{ marginTop: "1.15rem" }}>
-            The AI Opportunity Map, a paid engagement from $1,000, shows what
-            an automation will cost to run next to its return, so you can
-            decide with both numbers in view. For a fuller walkthrough, see{" "}
+            The AI Opportunity Map shows what an automation will cost to run
+            next to its return, so you can decide with both numbers in view.{" "}
+            {site.offer.priceLine} For a fuller walkthrough, see{" "}
             <Link href="/blog/what-ai-really-costs-per-task">
               What AI Really Costs Per Task, and How to Keep It Predictable
             </Link>.

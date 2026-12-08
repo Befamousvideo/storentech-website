@@ -1,8 +1,7 @@
 /**
- * Vincent 9:01 PT: site page copy must not say "free" or "at no cost",
- * and must not mention a 1-hour consult, complimentary, or a second price.
- * A blog negation that the Map or builds are paid should avoid the word
- * "free" when possible.
+ * Public copy must not say "free" or "at no cost", and must not mention a
+ * 1-hour consult, complimentary, or a second price. Hyphenated compounds
+ * such as cookie-free still match \bfree\b and fail.
  */
 export type LeftoverFreeOptions = {
   allowNotFree?: boolean;

@@ -7,7 +7,7 @@ const heading = "Predictable AI costs";
 const firstParagraph =
   "AI costs stay predictable when each job uses the right model, and when you track cost per result — what it costs to handle one ticket or qualify one lead — not only the monthly bill. Routine work can run on cheaper models. Harder reasoning can use stronger ones. That way you are not paying top-model rates for simple tasks, and you can still spend more where judgment matters.";
 const secondParagraphLead =
-  "The AI Opportunity Map, a paid engagement from $1,000, shows what an automation will cost to run next to its return, so you can decide with both numbers in view. For a fuller walkthrough, see";
+  "The AI Opportunity Map shows what an automation will cost to run next to its return, so you can decide with both numbers in view. AI Opportunity Maps start at $1,000. For a fuller walkthrough, see";
 const blogTitle = "What AI Really Costs Per Task, and How to Keep It Predictable";
 
 describe("Opportunity page Predictable AI costs section", () => {

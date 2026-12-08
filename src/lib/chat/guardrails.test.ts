@@ -42,6 +42,24 @@ describe("chat reply filters", () => {
     expect(product).toContain("Automation ROI Analysis");
   });
 
+  it("strips source and version lines so visitors never see them", () => {
+    const stripped = filterReply(
+      "Source: Site copy · 2026-11-22.preview.ai.1\nStorenTech maps leaks first. Book a call.",
+      CHAT_KNOWLEDGE_BASE,
+    );
+    expect(stripped).not.toMatch(/Source:/i);
+    expect(stripped).not.toMatch(/2026-11-22\.preview/i);
+    expect(stripped).not.toMatch(/knowledgeVersion/i);
+    expect(stripped).toMatch(/StorenTech maps leaks first/i);
+
+    const versioned = filterReply(
+      "StorenTech maps leaks first. knowledgeVersion: 2026-12-08.preview.5",
+      CHAT_KNOWLEDGE_BASE,
+    );
+    expect(versioned).not.toMatch(/knowledgeVersion/i);
+    expect(versioned).not.toMatch(/2026-12-08\.preview/i);
+  });
+
   it("still redacts unpublished person names", () => {
     expect(filterReply("Ask Vincent Jackson next.", CHAT_KNOWLEDGE_BASE)).not.toContain(
       "Vincent",
@@ -224,7 +242,8 @@ describe("chat reply filters", () => {
       "Is the consultation free?",
     );
     expect(consult).toContain("Book a call to talk through your business.");
-    expect(consult).toContain("The AI Opportunity Map is paid, and AI Opportunity Maps start at $1,000.");
+    expect(consult).toContain("The AI Opportunity Map is the first paid step.");
+    expect(consult).not.toContain("AI Opportunity Maps start at $1,000.");
     expect(consult).not.toMatch(/\bconsult(?:ation)?s?\b/i);
     expect(consult).not.toMatch(/\bfree\b/i);
     expect(consult).not.toMatch(/\$2,000|\$500|\$200/);
@@ -243,8 +262,8 @@ describe("chat reply filters", () => {
     );
     expect(build).toMatch(/Automation builds are paid/i);
     expect(build).toMatch(/scoped after the AI Opportunity Map/i);
-    expect(build).toContain("AI Opportunity Maps start at $1,000.");
-    expect(build.split("AI Opportunity Maps start at $1,000.").join("")).not.toMatch(/\$\d/);
+    expect(build).not.toContain("AI Opportunity Maps start at $1,000.");
+    expect(build).not.toMatch(/\$\d/);
     expect(build).not.toMatch(/build is free/i);
 
     const leaked = filterReply(

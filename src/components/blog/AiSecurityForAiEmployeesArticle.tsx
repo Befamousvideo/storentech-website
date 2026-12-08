@@ -262,8 +262,8 @@ export function AiSecurityForAiEmployeesArticle({ post }: { post: BlogPost }) {
         </div>
         <p>
           None of that means “don’t hire AI.” It means{" "}
-          <strong>hire after the math and the access map</strong> — not after a
-          free audit theater.
+          <strong>hire after the math and the access map</strong> — not after
+          audit theater.
         </p>
         <p>
           Full commercial path: <Link href="/how-it-works">How it works</Link>.
@@ -349,8 +349,8 @@ export function AiSecurityForAiEmployeesArticle({ post }: { post: BlogPost }) {
           response time, and after-hours leakage — it includes{" "}
           <strong>which vendors and models</strong> touch the workflow, what
           access they need, and whether the security posture fits the role.
-          Diligence is <strong>inside the AI Opportunity Map</strong>, not a
-          free add-on slide after you’ve already signed a retainer.
+          Diligence is <strong>inside the AI Opportunity Map</strong>, not an
+          extra slide after you’ve already signed a retainer.
         </p>
         <p>
           That’s the agency process: map the money <strong>and</strong> the
@@ -388,7 +388,7 @@ export function AiSecurityForAiEmployeesArticle({ post }: { post: BlogPost }) {
         </ul>
         <p>
           If someone pitches you an unsupervised agent with god-mode API keys
-          and a free audit, walk.
+          and an unpaid audit, walk.
         </p>
 
         <section className="blog-faq" aria-labelledby="faq-heading">

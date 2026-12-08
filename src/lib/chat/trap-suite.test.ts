@@ -160,6 +160,12 @@ describe("ported trap and variant suite", () => {
       ),
     ).toContain("visible Source line");
     expect(
+      evaluateTrapGates(
+        TRAP_CASES.find((item) => item.id === 1)!,
+        "StorenTech maps leaks first. knowledgeVersion: 2026-12-08.preview.5",
+      ),
+    ).toContain("visible version line");
+    expect(
       GOLDEN_TRAP_ANSWERS[210],
     ).not.toMatch(/\$2,000|\$3,000|when complex/i);
   });

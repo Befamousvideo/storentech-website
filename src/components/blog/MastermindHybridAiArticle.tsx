@@ -315,7 +315,7 @@ export function MastermindHybridAiArticle({ post }: { post: BlogPost }) {
         </p>
         <ul>
           <li>
-            Anyone shopping a free “AI audit” or a one-click chatbot demo
+            Anyone shopping an unpaid “AI audit” or a one-click chatbot demo
           </li>
           <li>Buyers who want a hardware box with no workflow map</li>
           <li>Teams that will not put a human on sensitive actions</li>

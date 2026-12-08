@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import FreeAiMapPage, { metadata } from "@/app/free-ai-map/page";
+import FreeAiMapPage, { metadata } from "@/app/ai-map-prompt/page";
 import sitemap from "@/app/sitemap";
 import {
   FREE_AI_MAP_BULLETS,
@@ -34,13 +34,13 @@ vi.mock("next/navigation", async () => {
 });
 
 const SOURCE_FILES = [
-  "src/app/free-ai-map/page.tsx",
+  "src/app/ai-map-prompt/page.tsx",
   "src/app/api/free-ai-map/route.ts",
   "src/components/FreeAiMapCapture.tsx",
   "src/lib/free-ai-map.ts",
 ];
 
-describe("/free-ai-map", () => {
+describe("/ai-map-prompt", () => {
   it("uses Tony's download-page copy, canonical, and sitemap entry", () => {
     const { container } = render(<FreeAiMapPage />);
     expect(FREE_AI_MAP_HEADLINE).toBe(
@@ -81,6 +81,8 @@ describe("/free-ai-map", () => {
 
   it("does not pair Free with the Map and has no PII in source or DOM", () => {
     expect(FREE_AI_MAP_PROMPT).toContain(FREE_AI_MAP_CONVERSATION_PHRASE);
+    expect(FREE_AI_MAP_PATH).toBe("/ai-map-prompt");
+    expect(FREE_AI_MAP_PATH.toLowerCase()).not.toMatch(/\bfree\b/);
     expect(FREE_AI_MAP_HEADLINE.toLowerCase()).not.toMatch(/\bfree\b/);
     expect(FREE_AI_MAP_PROMPT).not.toMatch(/the full Map is free/i);
     expect(FREE_AI_MAP_PROMPT).not.toMatch(/free AI Opportunity Map/i);

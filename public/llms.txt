@@ -5,6 +5,7 @@
 ## Pages
 - [Home](https://www.storentechai.com/): Book a call, then an AI Opportunity Map. Whether you call it AI or Super Intelligence (SI), the map finds where it actually pays in your business. An AI Opportunity Map shows where time or revenue leaks, and which AI moves pay back first.
 - [AI Opportunity Map](https://www.storentechai.com/opportunity): A paid analysis of where time, revenue, and risk leak, and what's worth fixing first.
+- [AI Opportunity Map Prompt for Business Owners](https://www.storentechai.com/ai-map-prompt): Six questions. A rough first look at which tasks AI could help your staff with — with people still in charge.
 - [Services](https://www.storentechai.com/services): StorenTech AI is a full service AI consultancy. Map leaks first. Then the Build Plan — people still in the loop, out front with customers.
 - [Work](https://www.storentechai.com/work): Map the leaks first, then a Build Plan, with people still in the loop and out front with customers.
 - [How it works](https://www.storentechai.com/how-it-works): Book a call, then a paid AI Opportunity Map, then we build the automations that pay back first.

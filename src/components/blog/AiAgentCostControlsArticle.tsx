@@ -231,7 +231,7 @@ export function AiAgentCostControlsArticle({ post }: { post: BlogPost }) {
         <MapValueCard />
         <p>
           Every StorenTech client starts with a paid{" "}
-          <strong>AI Opportunity Map</strong>. It&apos;s never a free sales
+          <strong>AI Opportunity Map</strong>. It is a paid report, not a sales
           call. We map your real workflows, find where handoffs break, and rank
           which job should be automated first—with usage and cost controls in
           the conversation from the start. If the math doesn&apos;t work,
