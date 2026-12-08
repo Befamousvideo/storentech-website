@@ -63,8 +63,9 @@ describe("FAQ helper knowledge allowlist", () => {
     expect(consult?.answer).not.toMatch(/free consultation/i);
 
     const mapFree = faqKnowledgeEntries.find((item) => item.id === "map-free");
-    expect(mapFree?.answer).toMatch(/AI Opportunity Map is paid/i);
-    expect(mapFree?.answer).toContain(site.prices.analysisTypical);
+    expect(mapFree?.answer).toMatch(/^The AI Opportunity Map is paid\./);
+    expect(mapFree?.answer).toContain("AI Opportunity Maps start at $1,000.");
+    expect(mapFree?.answer).not.toMatch(/is paid and starts at/i);
     expect(mapFree?.answer).not.toMatch(/\bmaps? (?:is|are) free\b/i);
 
     const build = faqKnowledgeEntries.find((item) => item.id === "build-paid");

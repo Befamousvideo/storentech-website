@@ -46,7 +46,8 @@ describe("offer ladder", () => {
     const map = offerLadderReplyFor("Is the Map free?");
     expect(map).toBe(mapNotFreeReply());
     expect(map).toMatch(/AI Opportunity Map is paid/);
-    expect(map).toContain("starts at $1,000");
+    expect(map).toContain("AI Opportunity Maps start at $1,000.");
+    expect(map).toMatch(/^The AI Opportunity Map is paid\./);
     expect(leaksFreePaidOffer(map ?? "")).toBe(false);
 
     const build = offerLadderReplyFor("Is the automation build free?");

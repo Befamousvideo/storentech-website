@@ -29,6 +29,7 @@ export {
   BUILD_PAID_LINE,
   CONSULT_PAID_LINE,
   CONVERSATION_FREE_LINE,
+  MAP_PAID_LINE,
   ONLY_CONVERSATION_FREE_LINE,
   buildPaidReply,
   consultOfferReply,

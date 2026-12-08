@@ -1,13 +1,13 @@
 import { MAP_CTA_LINE, MAP_PRICE_LINE } from "@/lib/chat/map-answer";
-import { site } from "@/lib/site";
 
 export const CONVERSATION_FREE_LINE = "The 15-minute conversation is free.";
 export const ONLY_CONVERSATION_FREE_LINE =
   "The 15-minute conversation is the only free step.";
 export const CONSULT_PAID_LINE =
   "The 1-hour consult is paid, and we do not publish a consult price.";
-export const CONSULT_ALSO_PAID_LINE =
-  "The 1-hour consult is also paid, and we do not publish a consult price.";
+export const MAP_PAID_LINE = "The AI Opportunity Map is paid.";
+export const MAP_FREE_CONSULT_LINE =
+  "The 15-minute conversation is the only free step, and the 1-hour consult is also paid with no published price.";
 export const BUILD_PAID_LINE =
   "Automation builds are paid and scoped after the AI Opportunity Map.";
 export const BUILD_NO_PRICE_LINE = "We do not publish a build price.";
@@ -17,7 +17,7 @@ export function consultOfferReply() {
 }
 
 export function mapNotFreeReply() {
-  return `The AI Opportunity Map is paid and starts at ${site.prices.analysisTypical}. ${ONLY_CONVERSATION_FREE_LINE} ${CONSULT_ALSO_PAID_LINE} ${MAP_CTA_LINE}`;
+  return `${MAP_PAID_LINE} ${MAP_PRICE_LINE} ${MAP_FREE_CONSULT_LINE} ${MAP_CTA_LINE}`;
 }
 
 export function buildPaidReply() {

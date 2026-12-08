@@ -10,9 +10,9 @@ import { mapValue, site } from "@/lib/site";
  * Reviewed website facts plus the March 2026 StorenTech website chatbot
  * knowledge (mr_one WEBSITE_CHATBOT.md, ONB1 chatbot-knowledge-base.md),
  * aligned to this site's published names and the two firm rules:
- * Maps start at $1,000 only; never show a Source line.
+ * Only published Map price: AI Opportunity Maps start at $1,000. Never show a Source line.
  */
-export const CHAT_KNOWLEDGE_VERSION = "2026-12-08.preview.march.6" as const;
+export const CHAT_KNOWLEDGE_VERSION = "2026-12-08.preview.march.7" as const;
 
 export const CHAT_KNOWLEDGE_BASE = `
 # StorenTech AI — website assistant knowledge (preview)
@@ -71,7 +71,7 @@ This website assistant cannot book appointments, check a calendar, take a messag
 Three paid-or-free steps, in this order:
 1. A 15-minute conversation. This is the only step that may be called free.
 2. A paid 1-hour consult. Never call it free. Never call it a free consultation. Do not publish a consult price.
-3. A paid AI Opportunity Map. Starts at ${site.prices.analysisTypical}. Never call the Map free.
+3. A paid AI Opportunity Map. ${MAP_PRICE_LINE} Never call the Map free.
 Automation builds are paid too. They are scoped after the Map. Do not publish a build price.
 The word free may be used only for the 15-minute conversation. Never call a consult, Map, build, call, or retainer free.
 
@@ -84,7 +84,7 @@ We do not publish whether that fee is credited toward a later build.
 Builds, retainers, and custom projects are paid and not quoted here. They are scoped after the map.
 
 ## Retainers
-We do not publish retainer pricing. Monthly retainers and ongoing partnership terms are scoped after the AI Opportunity Map, from the evidence in that written map. Do not open a retainer answer with the Map fee. Do not present ${site.prices.analysisTypical} as a retainer price. There is no public retainer menu on this site.
+We do not publish retainer pricing. Monthly retainers and ongoing partnership terms are scoped after the AI Opportunity Map, from the evidence in that written map. Do not open a retainer answer with the Map fee. Do not present the Map fee as a retainer price. There is no public retainer menu on this site.
 
 ## Who it is for
 Selective about clients, not exclusive to an industry. Fit is a volume of conversations, a calendar that matters, and an operator who will give real numbers. Examples we already understand: dental and med spa, insurance, residential contractors, wealth and mortgage, professional services, home services. Manufacturing and the right larger project are on the table.
@@ -143,7 +143,7 @@ Easiest offers to explain after the map: AI receptionist / voice agent; follow-u
 If the business model is unclear, ask one clarifying question (leads, conversion, follow-up, or admin drag) instead of guessing.
 
 ## Hard limits
-- Published prices only: AI Opportunity Map starts at ${site.prices.analysisTypical}. No other dollar amounts. No ranges. No complexity-based pricing. No consult price. No build price.
+- Published prices only: ${MAP_PRICE_LINE} No other dollar amounts. No ranges. No complexity-based pricing. No consult price. No build price.
 - The 15-minute conversation is the only free step. Never call the consult, Map, or a build free.
 - No complimentary map. No public retainer menu. No unpublished OpenClaw, advisory-panel, or monthly support prices. When asked about retainers, say we do not publish retainer pricing and that it is scoped after the Map.
 - No payment-card, health-data, or other compliance certification claims.

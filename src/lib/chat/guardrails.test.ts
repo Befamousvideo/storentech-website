@@ -234,7 +234,8 @@ describe("chat reply filters", () => {
 
     const map = filterReply("The Map is free.", CHAT_KNOWLEDGE_BASE, "Is the Map free?");
     expect(map).toMatch(/AI Opportunity Map is paid/i);
-    expect(map).toContain("starts at $1,000");
+    expect(map).toContain("AI Opportunity Maps start at $1,000.");
+    expect(map).toMatch(/^The AI Opportunity Map is paid\./);
     expect(map).not.toMatch(/\bmaps? (?:is|are) free\b/i);
 
     const build = filterReply(
