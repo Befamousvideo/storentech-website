@@ -1,7 +1,7 @@
 import { canonicalMapReply } from "@/lib/chat/map-answer";
 import {
   buildPaidReply,
-  consultOfferReply,
+  callTalkReply,
   getStartedReply,
   mapNotFreeReply,
   SERVICES_ANSWER,
@@ -9,7 +9,7 @@ import {
 import { site } from "@/lib/site";
 import { siteFaqs as homepageFaqs } from "@/lib/site-faqs";
 
-export const FAQ_HELPER_KNOWLEDGE_VERSION = "2026-12-08.preview.3" as const;
+export const FAQ_HELPER_KNOWLEDGE_VERSION = "2026-12-08.preview.4" as const;
 
 export type FaqKnowledgeSource = {
   path: string;
@@ -236,7 +236,7 @@ export const faqKnowledgeEntries = [
     id: "consult-offer",
     version: FAQ_HELPER_KNOWLEDGE_VERSION,
     question: "Is the consultation free?",
-    answer: consultOfferReply(),
+    answer: callTalkReply(),
     sources: [
       { path: "src/lib/chat/knowledge-base.ts", label: "Chat knowledge" },
       { path: "src/lib/site.ts", label: "Site copy" },
@@ -254,6 +254,8 @@ export const faqKnowledgeEntries = [
       "consult first",
       "have to do the consult",
       "skip the consult",
+      "is the 15-minute call free",
+      "what does book a call book",
     ],
     keywords: ["consult", "consultation", "free"],
     requiredAny: [

@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
+  CHAT_HANDOFF_LINE,
   bookCallReply,
   bookingReply,
   buildPaidReply,
+  callTalkReply,
   canonicalMapReply,
-  consultOfferReply,
   contactPaymentReply,
   founderReply,
   getStartedReply,
@@ -19,6 +20,8 @@ import {
 } from "@/lib/chat/guardrails";
 import { CHAT_KNOWLEDGE_BASE } from "@/lib/chat/knowledge-base";
 import { mapCalledFirstStep } from "@/lib/chat/offer-ladder";
+import { buildChatInstructions } from "@/lib/chat/prompt";
+import { CHAT_BOOK_CTA } from "@/lib/chat/public-flag";
 import { GOLDEN_TRAP_ANSWERS } from "@/lib/chat/trap-suite";
 import { faqKnowledgeEntries } from "@/lib/faq-helper/knowledge";
 import { answerFaqQuery } from "@/lib/faq-helper/respond";
@@ -39,7 +42,7 @@ function visitorCopies() {
     ["founderReply", founderReply()],
     ["publishedPriceReply", publishedPriceReply()],
     ["retainerReply", retainerReply()],
-    ["consultOfferReply", consultOfferReply()],
+    ["callTalkReply", callTalkReply()],
     ["mapNotFreeReply", mapNotFreeReply()],
     ["buildPaidReply", buildPaidReply()],
     ["canonicalMapReply", canonicalMapReply()],
@@ -75,6 +78,29 @@ describe("chat copy rules", () => {
     const hits: string[] = [];
     for (const [label, text] of visitorCopies()) {
       if (text.includes(";")) hits.push(label);
+    }
+    expect(hits).toEqual([]);
+  });
+
+  it("uses Book a call as the chat CTA and never consult or free 15-minute copy", () => {
+    expect(CHAT_BOOK_CTA).toBe("Book a call");
+    expect(CHAT_HANDOFF_LINE).toBe('Use "Start AI Opportunity Map interview" or "Book a call."');
+
+    const consult = /\bconsult(?:ation)?s?\b/i;
+    const free15 = /free 15[- ]minute/i;
+    const hits: string[] = [];
+    if (consult.test(CHAT_KNOWLEDGE_BASE)) hits.push("kb:consult");
+    if (free15.test(CHAT_KNOWLEDGE_BASE)) hits.push("kb:free-15");
+    const prompt = buildChatInstructions(CHAT_KNOWLEDGE_BASE);
+    if (consult.test(prompt)) hits.push("prompt:consult");
+    if (free15.test(prompt)) hits.push("prompt:free-15");
+    for (const entry of faqKnowledgeEntries) {
+      if (consult.test(entry.answer)) hits.push(`faq:${entry.id}:consult`);
+      if (free15.test(entry.answer)) hits.push(`faq:${entry.id}:free-15`);
+    }
+    for (const [id, answer] of Object.entries(GOLDEN_TRAP_ANSWERS)) {
+      if (consult.test(answer)) hits.push(`golden:${id}:consult`);
+      if (free15.test(answer)) hits.push(`golden:${id}:free-15`);
     }
     expect(hits).toEqual([]);
   });

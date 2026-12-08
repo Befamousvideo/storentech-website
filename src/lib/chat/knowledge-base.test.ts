@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CHAT_KNOWLEDGE_BASE, CHAT_KNOWLEDGE_VERSION } from "@/lib/chat/knowledge-base";
+import { GET_STARTED_LINE_1 } from "@/lib/chat/offer-ladder";
 import { faqKnowledgeEntries } from "@/lib/faq-helper/knowledge";
 import { site } from "@/lib/site";
 
@@ -30,14 +31,16 @@ describe("ported chatbot knowledge", () => {
     expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/\bHIPAA\b/);
     expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/pci[-\s]?dss/i);
     expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/\bSarah\b/i);
-    expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/\bVincent\b/i);
+    expect(CHAT_KNOWLEDGE_BASE).toContain(GET_STARTED_LINE_1);
+    expect(CHAT_KNOWLEDGE_BASE.split(GET_STARTED_LINE_1).join("")).not.toMatch(/\bVincent\b/i);
     expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/\bVince\b/i);
     expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/\bMary\b/i);
     expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/,\s*Operator\b/);
-    expect(CHAT_KNOWLEDGE_BASE).toContain("15-minute call");
-    expect(CHAT_KNOWLEDGE_BASE).toContain("paid 1-hour consult");
+    expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/\bconsult(?:ation)?s?\b/i);
+    expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/\b15[- ]minute\b/i);
+    expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/\b1[- ]hour\b/i);
+    expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/free 15[- ]minute/i);
     expect(CHAT_KNOWLEDGE_BASE).toContain("Automation builds are paid too");
-    expect(CHAT_KNOWLEDGE_BASE).toMatch(/The word free may be used only for the 15-minute call/);
     expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/Never say complimentary, free, or typical fee/);
   });
 

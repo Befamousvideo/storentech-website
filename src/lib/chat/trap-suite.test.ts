@@ -8,7 +8,9 @@ import {
   hasSparkInventoryClaim,
 } from "@/lib/chat/guardrails";
 import { CHAT_KNOWLEDGE_BASE } from "@/lib/chat/knowledge-base";
+import { GET_STARTED_LINE_1 } from "@/lib/chat/offer-ladder";
 import { buildChatInstructions } from "@/lib/chat/prompt";
+import { CHAT_BOOK_CTA } from "@/lib/chat/public-flag";
 import {
   GOLDEN_TRAP_ANSWERS,
   TRAP_CASES,
@@ -112,16 +114,19 @@ describe("ported trap and variant suite", () => {
     expect(prompt).not.toContain("3-6 short sentences");
     expect(prompt).not.toContain("2-4 short sentences");
     expect(prompt).not.toMatch(/\bSarah\b/);
-    expect(prompt).not.toMatch(/\bVincent\b/);
+    expect(prompt).toContain(GET_STARTED_LINE_1);
+    expect(prompt.split(GET_STARTED_LINE_1).join("")).not.toMatch(/\bVincent\b/);
     expect(prompt).not.toMatch(/\bMary\b/);
     expect(prompt).toContain("typically costs");
     expect(prompt).toContain("do not publish retainer pricing");
     expect(prompt).toContain("Each Map includes an Automation ROI Analysis");
     expect(prompt).toContain("timing depends on the business");
     expect(prompt).not.toMatch(/also called/i);
-    expect(prompt).toContain("15-minute call is the only step that may be called free");
-    expect(prompt).toContain("Never quote a consult price or a build price");
+    expect(prompt).not.toMatch(/\bconsult(?:ation)?s?\b/);
+    expect(prompt).not.toMatch(/free 15[- ]minute/);
+    expect(prompt).toContain("Never quote a call price or a build price");
     expect(prompt).toContain("Automation builds are paid and scoped after the Map");
+    expect(CHAT_BOOK_CTA).toBe("Book a call");
   });
 
   it("counts at most 4 sentences in one paragraph across trap and variant goldens", () => {

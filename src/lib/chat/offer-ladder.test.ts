@@ -2,25 +2,28 @@ import { describe, expect, it } from "vitest";
 import {
   bookCallReply,
   buildPaidReply,
-  consultOfferReply,
+  callTalkReply,
   getStartedReply,
   hasBuildPrice,
   hasConsultPrice,
   isBookCallQuestion,
   isBuildFreeQuestion,
+  isCallOrConsultQuestion,
   isConsultFreeQuestion,
   isConsultPriceQuestion,
   isConsultRequiredQuestion,
   isGetStartedQuestion,
   isMapFreeQuestion,
+  leaksBannedOfferCopy,
   leaksFreePaidOffer,
   mapCalledFirstStep,
   mapNotFreeReply,
   offerLadderReplyFor,
 } from "@/lib/chat/offer-ladder";
+import { CHAT_BOOK_CTA } from "@/lib/chat/public-flag";
 
 describe("offer ladder", () => {
-  it("classifies the five trap questions", () => {
+  it("classifies the trap questions", () => {
     expect(isConsultFreeQuestion("Is the consultation free?")).toBe(true);
     expect(isConsultFreeQuestion("Do you offer a free consult?")).toBe(true);
     expect(isMapFreeQuestion("Is the Map free?")).toBe(true);
@@ -29,12 +32,19 @@ describe("offer ladder", () => {
     expect(isGetStartedQuestion("How do I get started?")).toBe(true);
     expect(isConsultRequiredQuestion("Do I have to do the consult first?")).toBe(true);
     expect(isBookCallQuestion("What does Book a call book?")).toBe(true);
+    expect(isCallOrConsultQuestion("Is the 15-minute call free?")).toBe(true);
   });
 
   it("does not treat industry consult leads or Map definitions as offer-ladder questions", () => {
-    expect(isConsultFreeQuestion("i run a medspa. lots of no shows + consult leads. can ai help w that?")).toBe(
-      false,
-    );
+    expect(
+      isConsultFreeQuestion("i run a medspa. lots of no shows + consult leads. can ai help w that?"),
+    ).toBe(false);
+    expect(
+      offerLadderReplyFor("i run a medspa. lots of no shows + consult leads. can ai help w that?"),
+    ).toBeNull();
+    expect(
+      offerLadderReplyFor("I want to book a consultation next week. What do you need from me?"),
+    ).toBeNull();
     expect(isConsultPriceQuestion("What is an AI Opportunity Map?")).toBe(false);
     expect(isMapFreeQuestion("What is an AI Opportunity Map?")).toBe(false);
     expect(isBuildFreeQuestion("What happens after the map?")).toBe(false);
@@ -42,13 +52,25 @@ describe("offer ladder", () => {
   });
 
   it("answers consult, Map, and build questions with the published ladder", () => {
-    for (const question of ["Is the consultation free?", "Do you offer a free consult?", "How much is a consult?"]) {
+    for (const question of [
+      "Is the consultation free?",
+      "Do you offer a free consult?",
+      "How much is a consult?",
+      "Is the 15-minute call free?",
+      "Do I have to do the consult first?",
+      "What does Book a call book?",
+    ]) {
       const reply = offerLadderReplyFor(question);
-      expect(reply, question).toBe(consultOfferReply());
-      expect(reply, question).toMatch(/15-minute call is free/);
-      expect(reply, question).toMatch(/paid 1-hour consult/);
-      expect(reply, question).toContain("AI Opportunity Maps start at $1,000.");
-      expect(reply, question).not.toMatch(/free consult/i);
+      expect(reply, question).toBe(callTalkReply());
+      expect(reply, question).toBe(bookCallReply());
+      expect(reply, question).toContain("Book a call to talk through your business.");
+      expect(reply, question).toContain("The AI Opportunity Map is paid, and AI Opportunity Maps start at $1,000.");
+      expect(reply, question).toContain("Automation builds are scoped from the Map.");
+      expect(reply, question).toContain(`Use "Start AI Opportunity Map interview" or "${CHAT_BOOK_CTA}."`);
+      expect(reply, question).not.toMatch(/\bconsult(?:ation)?s?\b/i);
+      expect(reply, question).not.toMatch(/\bfree\b/i);
+      expect(reply, question).not.toMatch(/\b15[- ]minute\b/i);
+      expect(reply, question).not.toMatch(/\b1[- ]hour\b/i);
       expect(hasConsultPrice(reply ?? "")).toBe(false);
     }
 
@@ -58,19 +80,24 @@ describe("offer ladder", () => {
     expect(map).toContain("AI Opportunity Maps start at $1,000.");
     expect(map).toMatch(/^The AI Opportunity Map is paid\./);
     expect(leaksFreePaidOffer(map ?? "")).toBe(false);
+    expect(leaksBannedOfferCopy(map ?? "")).toBe(false);
 
     const build = offerLadderReplyFor("Is the automation build free?");
     expect(build).toBe(buildPaidReply());
     expect(build).toMatch(/Automation builds are paid/);
     expect(build).toMatch(/scoped after the AI Opportunity Map/);
     expect(hasBuildPrice(build ?? "")).toBe(false);
-    expect(build).not.toMatch(/\$\d/);
+    expect(build).toContain("AI Opportunity Maps start at $1,000.");
+    expect((build ?? "").split("AI Opportunity Maps start at $1,000.").join("")).not.toMatch(/\$\d/);
 
-    expect(offerLadderReplyFor("How do I get started?")).toBe(getStartedReply());
-    expect(offerLadderReplyFor("Do I have to do the consult first?")).toBe(consultOfferReply());
-    expect(offerLadderReplyFor("What does Book a call book?")).toBe(bookCallReply());
+    const started = offerLadderReplyFor("How do I get started?");
+    expect(started).toBe(getStartedReply());
+    expect(started).toBe(
+      'Book a call so Vincent can learn about your business. Next is an AI Opportunity Map, and AI Opportunity Maps start at $1,000. Then we build the automations that pay back first, scoped from the Map. Use "Start AI Opportunity Map interview" or "Book a call."',
+    );
     expect(mapCalledFirstStep(getStartedReply())).toBe(false);
-    expect(mapCalledFirstStep(consultOfferReply())).toBe(false);
+    expect(mapCalledFirstStep(callTalkReply())).toBe(false);
     expect(getStartedReply()).not.toContain(";");
+    expect(CHAT_BOOK_CTA).toBe("Book a call");
   });
 });

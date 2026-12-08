@@ -69,7 +69,7 @@ describe("answerChat", () => {
 
   it("uses the AI path on preview when only an OIDC token is present", async () => {
     const complete = mockComplete(
-      `The AI Opportunity Map is the first paid step after the free 15-minute call. ${CHAT_INTERVIEW_CTA} or ${CHAT_BOOK_CTA}.`,
+      `The first paid step is an AI Opportunity Map. ${CHAT_INTERVIEW_CTA} or ${CHAT_BOOK_CTA}.`,
     );
     const oidcOnly = await answerChat({
       body: { messages: [{ role: "user", content: "What is an AI Opportunity Map?" }] },

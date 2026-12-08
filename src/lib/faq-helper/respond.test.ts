@@ -29,7 +29,7 @@ describe("FAQ helper answers", () => {
     expect(map.text).toMatch(/^An AI Opportunity Map is /);
     expect(map.text).toMatch(/time or revenue leaks|comprehensive deep-dive report/i);
     expect(map.text).toContain("AI Opportunity Maps start at $1,000.");
-    expect(map.text).toContain('Use "Start AI Opportunity Map interview" or "Book a free 15-minute call."');
+    expect(map.text).toContain('Use "Start AI Opportunity Map interview" or "Book a call."');
     expect(map.text).toContain("Each Map includes an Automation ROI Analysis");
     expect(map.text).toContain("usually exceeds 40 pages");
     expect(map.text).toContain("major cash and time savings");
@@ -70,7 +70,12 @@ describe("FAQ helper answers", () => {
     expect(answerFaqQuery("Is the automation build free?").entryId).toBe("build-paid");
     expect(answerFaqQuery("How do I get started?").entryId).toBe("how-it-works");
     expect(answerFaqQuery("Do I have to do the consult first?").entryId).toBe("consult-offer");
-    expect(answerFaqQuery("What does Book a call book?").text).toMatch(/free 15-minute call/i);
+    expect(answerFaqQuery("What does Book a call book?").text).toContain(
+      "Book a call to talk through your business.",
+    );
+    expect(answerFaqQuery("Is the 15-minute call free?").text).toContain(
+      "Book a call to talk through your business.",
+    );
   });
 
   it("declines unpublished pricing, hours, results, compliance, and integrations", () => {

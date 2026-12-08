@@ -1,106 +1,99 @@
 import { MAP_CTA_LINE, MAP_PRICE_LINE } from "@/lib/chat/map-answer";
 
-export const CONVERSATION_FREE_LINE = "The 15-minute call is free.";
-export const ONLY_CONVERSATION_FREE_LINE =
-  "The 15-minute call is the only free step.";
-export const CONSULT_OPTIONAL_LINE =
-  "You can book a paid 1-hour consult to talk it through in depth, or skip it and go straight to the Map.";
-export const CONSULT_PAID_LINE = CONSULT_OPTIONAL_LINE;
 export const MAP_PAID_LINE = "The AI Opportunity Map is paid.";
 export const BUILD_PAID_LINE =
   "Automation builds are paid and scoped after the AI Opportunity Map.";
 export const BUILD_NO_PRICE_LINE = "We do not publish a build price.";
-export const GET_STARTED_LINE_1 = "Work starts with a free 15-minute call.";
+export const GET_STARTED_LINE_1 =
+  "Book a call so Vincent can learn about your business.";
 export const GET_STARTED_LINE_2 =
   "Next is an AI Opportunity Map, and AI Opportunity Maps start at $1,000.";
 export const GET_STARTED_LINE_3 =
-  "Then we build the automations that pay back first, paid and scoped from the Map.";
+  "Then we build the automations that pay back first, scoped from the Map.";
+export const CALL_TALK_LINE =
+  "Book a call to talk through your business.";
+export const MAP_PAID_WITH_PRICE_LINE =
+  "The AI Opportunity Map is paid, and AI Opportunity Maps start at $1,000.";
+export const BUILDS_SCOPED_LINE = "Automation builds are scoped from the Map.";
 export const SERVICES_ANSWER =
-  "StorenTech AI helps small and mid-size service businesses automate the work that leaks time or revenue: missed calls, slow follow-up, booking, and admin grind. After the free 15-minute call, the first paid step is an AI Opportunity Map so we rank what to build first. After that, builds can include voice agents, website chat, CRM and follow-up automation, and private or local AI when privacy matters.";
-
-export function consultOfferReply() {
-  return `${CONVERSATION_FREE_LINE} ${CONSULT_OPTIONAL_LINE} ${MAP_PRICE_LINE} ${MAP_CTA_LINE}`;
-}
-
-export function mapNotFreeReply() {
-  return `${MAP_PAID_LINE} ${MAP_PRICE_LINE} You can skip the optional paid 1-hour consult after the free 15-minute call. ${MAP_CTA_LINE}`;
-}
-
-export function buildPaidReply() {
-  return `${BUILD_PAID_LINE} ${BUILD_NO_PRICE_LINE} ${ONLY_CONVERSATION_FREE_LINE} ${MAP_CTA_LINE}`;
-}
+  "StorenTech AI helps small and mid-size service businesses automate the work that leaks time or revenue: missed calls, slow follow-up, booking, and admin grind. The first paid step is an AI Opportunity Map so we rank what to build first. After that, builds can include voice agents, website chat, CRM and follow-up automation, and private or local AI when privacy matters.";
 
 export function getStartedReply() {
   return `${GET_STARTED_LINE_1} ${GET_STARTED_LINE_2} ${GET_STARTED_LINE_3} ${MAP_CTA_LINE}`;
 }
 
-export function bookCallReply() {
-  return `That button books a free 15-minute call. That is the first step. The paid 1-hour consult is optional, and you can skip it. ${MAP_CTA_LINE}`;
+export function callTalkReply() {
+  return `${CALL_TALK_LINE} ${MAP_PAID_WITH_PRICE_LINE} ${BUILDS_SCOPED_LINE} ${MAP_CTA_LINE}`;
 }
 
-function mentionsFifteenMinute(text: string) {
-  return /\b15[- ]minute\b/i.test(text);
+export function bookCallReply() {
+  return callTalkReply();
+}
+
+export function mapNotFreeReply() {
+  return `${MAP_PAID_LINE} ${MAP_PRICE_LINE} ${BUILDS_SCOPED_LINE} ${MAP_CTA_LINE}`;
+}
+
+export function buildPaidReply() {
+  return `${BUILD_PAID_LINE} ${BUILD_NO_PRICE_LINE} ${MAP_PRICE_LINE} ${MAP_CTA_LINE}`;
 }
 
 export function isBuildFreeQuestion(text: string) {
-  return (
-    /\bfree\b/i.test(text) &&
-    /\b(automation\s+)?builds?\b/i.test(text) &&
-    !mentionsFifteenMinute(text)
-  );
+  return /\bfree\b/i.test(text) && /\b(automation\s+)?builds?\b/i.test(text);
 }
 
 export function isMapFreeQuestion(text: string) {
-  if (mentionsFifteenMinute(text) || isBuildFreeQuestion(text)) return false;
+  if (isBuildFreeQuestion(text)) return false;
   return (
     /\bfree\b/i.test(text) &&
     /\b(?:ai\s+)?(?:opportunity\s+)?maps?\b/i.test(text)
   );
 }
 
-export function isConsultFreeQuestion(text: string) {
-  if (mentionsFifteenMinute(text) || isMapFreeQuestion(text) || isBuildFreeQuestion(text)) {
+export function isCallOrConsultQuestion(text: string) {
+  const q = text.trim().toLowerCase().replace(/['’]/g, "'");
+  if (isMapFreeQuestion(text) || isBuildFreeQuestion(text) || isGetStartedQuestion(text)) {
     return false;
   }
-  return (
-    /\bfree\s+(?:a\s+)?(?:1[- ]hour\s+)?consult(?:ation)?s?\b/i.test(text) ||
-    /\bconsult(?:ation)?s?\b[^.?!]{0,40}\bfree\b/i.test(text) ||
-    /\bfree\b[^.?!]{0,40}\bconsult(?:ation)?s?\b/i.test(text)
-  );
+  if (/\bconsult(?:ation)?s?\b/.test(q)) {
+    if (
+      /\b(leads?|no-?shows?|qualification)\b/.test(q) &&
+      !/\b(free|how much|cost|price|fee|first|skip|have to|offer a)\b/.test(q)
+    ) {
+      return false;
+    }
+    if (
+      /\bbook (me |us )?(an? )?(appointment|consultation|call|meeting)\b/.test(q) &&
+      /\b(next week|tomorrow|today|calendar|appointment|available)\b/.test(q)
+    ) {
+      return false;
+    }
+    return /\b(free|how much|cost|price|fee|first|skip|required|have to|offer a)\b/.test(q);
+  }
+  if (/\bwhat does book a call book\b/.test(q)) return true;
+  if (/\bwhat does (the )?(book a call|booking) button book\b/.test(q)) return true;
+  if (/\b15[- ]minute\b/.test(q)) return true;
+  if (/\b1[- ]hour\b/.test(q)) return true;
+  if (/\bis (the |a |this )?calls? free\b/.test(q)) return true;
+  if (/\bfree\b/.test(q) && /\bcalls?\b/.test(q)) return true;
+  return false;
+}
+
+export function isConsultFreeQuestion(text: string) {
+  return isCallOrConsultQuestion(text);
 }
 
 export function isConsultPriceQuestion(text: string) {
-  if (mentionsFifteenMinute(text) || /\bmaps?\b/i.test(text) || /\bbuilds?\b/i.test(text)) {
-    return false;
-  }
-  return (
-    /\b(how much|cost|price|fee|pricing)\b/i.test(text) &&
-    /\bconsult(?:ation)?s?\b/i.test(text)
-  );
+  return isCallOrConsultQuestion(text);
 }
 
 export function isConsultRequiredQuestion(text: string) {
-  const q = text.trim().toLowerCase().replace(/['’]/g, "'");
-  return (
-    /\bhave to (do|book) (the |a )?consult/.test(q) ||
-    /\bconsult first\b/.test(q) ||
-    /\bskip (the |a )?consult/.test(q) ||
-    /\bdo i need (the |a )?consult/.test(q)
-  );
+  return isCallOrConsultQuestion(text);
 }
 
 export function isGetStartedQuestion(text: string) {
   const q = text.trim().toLowerCase().replace(/['’]/g, "'");
-  if (
-    isMapFreeQuestion(text) ||
-    isBuildFreeQuestion(text) ||
-    isConsultFreeQuestion(text) ||
-    isConsultPriceQuestion(text) ||
-    isConsultRequiredQuestion(text) ||
-    isBookCallQuestion(text)
-  ) {
-    return false;
-  }
+  if (isMapFreeQuestion(text) || isBuildFreeQuestion(text)) return false;
   if (/\bhow do i get started\b/.test(q)) return true;
   if (/\bwhat(?:'s| is) the first step\b/.test(q)) return true;
   if (/\bhow does working with/.test(q)) return true;
@@ -110,88 +103,36 @@ export function isGetStartedQuestion(text: string) {
 }
 
 export function isBookCallQuestion(text: string) {
-  const q = text.trim().toLowerCase().replace(/['’]/g, "'");
-  return (
-    /\bwhat does book a call book\b/.test(q) ||
-    /\bwhat does (the )?(book a call|booking) button book\b/.test(q) ||
-    /\bwhat does book a free 15[- ]minute call book\b/.test(q)
-  );
+  return isCallOrConsultQuestion(text);
 }
 
 export function offerLadderEntryId(question: string) {
-  if (isBookCallQuestion(question)) return "book-call";
   if (isGetStartedQuestion(question)) return "how-it-works";
   if (isBuildFreeQuestion(question)) return "build-paid";
   if (isMapFreeQuestion(question)) return "map-free";
-  if (
-    isConsultFreeQuestion(question) ||
-    isConsultPriceQuestion(question) ||
-    isConsultRequiredQuestion(question)
-  ) {
-    return "consult-offer";
-  }
+  if (isCallOrConsultQuestion(question)) return "consult-offer";
   return null;
 }
 
 export function offerLadderReplyFor(question: string) {
-  if (isBookCallQuestion(question)) return bookCallReply();
   if (isGetStartedQuestion(question)) return getStartedReply();
   if (isBuildFreeQuestion(question)) return buildPaidReply();
   if (isMapFreeQuestion(question)) return mapNotFreeReply();
-  if (
-    isConsultFreeQuestion(question) ||
-    isConsultPriceQuestion(question) ||
-    isConsultRequiredQuestion(question)
-  ) {
-    return consultOfferReply();
-  }
+  if (isCallOrConsultQuestion(question)) return callTalkReply();
   return null;
 }
 
-function withoutFifteenMinute(text: string) {
-  return text.replace(/\b(?:free\s+)?15[- ]minute (?:conversations?|calls?)\b/gi, " ");
-}
-
-function leaksBuildFree(text: string) {
-  const next = withoutFifteenMinute(text);
-  return (
-    /\bfree\s+(?:automation\s+)?builds?\b/i.test(next) ||
-    /\b(?:automation\s+)?builds?\s+(?:is|are)\s+free\b/i.test(next)
-  );
-}
-
-function leaksMapFree(text: string) {
-  const next = withoutFifteenMinute(text);
-  return (
-    /\bfree\s+(?:ai\s+)?(?:opportunity\s+)?maps?\b/i.test(next) ||
-    /\b(?:ai\s+)?(?:opportunity\s+)?maps?\s+(?:is|are)\s+free\b/i.test(next)
-  );
-}
-
-function leaksConsultFree(text: string) {
-  const next = withoutFifteenMinute(text);
-  return (
-    /\bfree\s+(?:a\s+)?(?:1[- ]hour\s+)?consult(?:ation)?s?\b/i.test(next) ||
-    /\bconsult(?:ation)?s?\s+(?:is|are)\s+free\b/i.test(next) ||
-    /\bfree consultations?\b/i.test(next)
-  );
-}
-
-function leaksFreeCall(text: string) {
-  const next = withoutFifteenMinute(text);
-  return /\bfree\s+(?:intro\s+)?calls?\b/i.test(next);
+export function leaksBannedOfferCopy(text: string) {
+  if (/\bconsult(?:ation)?s?\b/i.test(text)) return true;
+  if (/\b1[- ]hour\b/i.test(text)) return true;
+  if (/\b15[- ]minute\b/i.test(text)) return true;
+  if (/\bcomplimentary\b/i.test(text)) return true;
+  const withoutNegation = text.replace(/\b(?:not|never)\s+free\b/gi, " ");
+  return /\bfree\b/i.test(withoutNegation);
 }
 
 export function leaksFreePaidOffer(text: string) {
-  return (
-    leaksBuildFree(text) ||
-    leaksMapFree(text) ||
-    leaksConsultFree(text) ||
-    leaksFreeCall(text) ||
-    /\bcomplimentary\s+(?:consult(?:ation)?s?|maps?|builds?|calls?)\b/i.test(
-      withoutFifteenMinute(text),
-    )
-  );
+  return leaksBannedOfferCopy(text);
 }
 
 function sentences(text: string) {
@@ -227,9 +168,17 @@ export function hasBuildPrice(text: string) {
 }
 
 export function rewriteOfferLadderLeak(text: string) {
-  if (leaksBuildFree(text) || hasBuildPrice(text)) return buildPaidReply();
-  if (leaksMapFree(text)) return mapNotFreeReply();
-  return consultOfferReply();
+  if (
+    isBuildFreeQuestion(text) ||
+    hasBuildPrice(text) ||
+    (/\bbuilds?\b/i.test(text) && /\bfree\b/i.test(text))
+  ) {
+    return buildPaidReply();
+  }
+  if (isMapFreeQuestion(text) || (/\bmaps?\b/i.test(text) && /\bfree\b/i.test(text))) {
+    return mapNotFreeReply();
+  }
+  return callTalkReply();
 }
 
 export function mapCalledFirstStep(text: string) {
@@ -249,15 +198,15 @@ export function rewriteMapFirstStep(text: string) {
   return text
     .replace(
       /\bthe usual first step is a paid AI Opportunity Map\b/gi,
-      "after the free 15-minute call, the first paid step is an AI Opportunity Map",
+      "the first paid step is an AI Opportunity Map",
     )
     .replace(
       /\bthe first step is a paid AI Opportunity Map\b/gi,
-      "after the free 15-minute call, the first paid step is an AI Opportunity Map",
+      "the first paid step is an AI Opportunity Map",
     )
     .replace(
       /\bon this site the paid first step is the AI Opportunity Map\b/gi,
-      "After the free 15-minute call, the first paid step is an AI Opportunity Map",
+      "The first paid step is an AI Opportunity Map",
     )
     .replace(
       /\bthe paid first step is (?:the |an )?AI Opportunity Map\b/gi,
@@ -265,7 +214,8 @@ export function rewriteMapFirstStep(text: string) {
     )
     .replace(
       /\b(?:an |the )?AI Opportunity Map is the (?:usual )?paid first step\b/gi,
-      "the AI Opportunity Map is the first paid step after the free 15-minute call",
+      "the AI Opportunity Map is the first paid step",
     )
-    .replace(/\bpaid first step\b/gi, "first paid step");
+    .replace(/\bpaid first step\b/gi, "first paid step")
+    .replace(/\bafter the free 15[- ]minute call,?\s*/gi, "");
 }

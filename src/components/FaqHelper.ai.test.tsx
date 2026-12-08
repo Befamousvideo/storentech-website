@@ -36,7 +36,7 @@ describe("FaqHelper AI chrome", () => {
         json: async () => ({
           ok: true,
           mode: "ai",
-          text: "The AI Opportunity Map is the first paid step after the free 15-minute call.",
+          text: "The first paid step is an AI Opportunity Map.",
           intent: "ai",
           matched: false,
           sources: [],

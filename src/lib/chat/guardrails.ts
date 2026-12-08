@@ -4,8 +4,10 @@ import {
   isMapDefinitionQuestion,
 } from "@/lib/chat/map-answer";
 import {
+  GET_STARTED_LINE_1,
   hasBuildPrice,
   hasConsultPrice,
+  leaksBannedOfferCopy,
   leaksFreePaidOffer,
   mapCalledFirstStep,
   offerLadderReplyFor,
@@ -29,13 +31,11 @@ export {
 export {
   BUILD_NO_PRICE_LINE,
   BUILD_PAID_LINE,
-  CONSULT_PAID_LINE,
-  CONVERSATION_FREE_LINE,
+  GET_STARTED_LINE_1,
   MAP_PAID_LINE,
-  ONLY_CONVERSATION_FREE_LINE,
-  buildPaidReply,
   bookCallReply,
-  consultOfferReply,
+  buildPaidReply,
+  callTalkReply,
   getStartedReply,
   mapNotFreeReply,
   offerLadderReplyFor,
@@ -406,6 +406,7 @@ function collapseSpecialist(text: string) {
 const NAME_SAFE_PHRASES = [
   CHAT_INTERVIEW_CTA,
   CHAT_BOOK_CTA,
+  GET_STARTED_LINE_1,
   "AI Opportunity Map",
   "Automation ROI Analysis",
   "Opportunity Map",
@@ -543,7 +544,12 @@ export function filterReply(reply: string, knowledgeBase: string, question = "")
   if (/\bappointment booked\b/i.test(next) || /\byou(?:'re| are) booked\b/i.test(next)) {
     return bookingReply();
   }
-  if (leaksFreePaidOffer(next) || hasConsultPrice(next) || hasBuildPrice(next)) {
+  if (
+    leaksBannedOfferCopy(next) ||
+    leaksFreePaidOffer(next) ||
+    hasConsultPrice(next) ||
+    hasBuildPrice(next)
+  ) {
     return rewriteOfferLadderLeak(next);
   }
   if (mapCalledFirstStep(next)) {

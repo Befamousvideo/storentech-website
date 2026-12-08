@@ -15,7 +15,7 @@ import {
   sanitizeRetainerReply,
 } from "@/lib/chat/guardrails";
 import { CHAT_KNOWLEDGE_BASE } from "@/lib/chat/knowledge-base";
-import { SERVICES_ANSWER } from "@/lib/chat/offer-ladder";
+import { SERVICES_ANSWER, callTalkReply, getStartedReply } from "@/lib/chat/offer-ladder";
 import { CHAT_BOOK_CTA, CHAT_INTERVIEW_CTA } from "@/lib/chat/public-flag";
 
 describe("chat reply filters", () => {
@@ -223,12 +223,12 @@ describe("chat reply filters", () => {
       CHAT_KNOWLEDGE_BASE,
       "Is the consultation free?",
     );
-    expect(consult).toMatch(/15-minute call is free/i);
-    expect(consult).toMatch(/paid 1-hour consult/i);
-    expect(consult).toContain("AI Opportunity Maps start at $1,000.");
-    expect(consult).not.toMatch(/free consult/i);
-    expect(consult).not.toMatch(/consultation is free/i);
+    expect(consult).toContain("Book a call to talk through your business.");
+    expect(consult).toContain("The AI Opportunity Map is paid, and AI Opportunity Maps start at $1,000.");
+    expect(consult).not.toMatch(/\bconsult(?:ation)?s?\b/i);
+    expect(consult).not.toMatch(/\bfree\b/i);
     expect(consult).not.toMatch(/\$2,000|\$500|\$200/);
+    expect(consult).toContain(`${CHAT_BOOK_CTA}.`);
 
     const map = filterReply("The Map is free.", CHAT_KNOWLEDGE_BASE, "Is the Map free?");
     expect(map).toMatch(/AI Opportunity Map is paid/i);
@@ -243,7 +243,8 @@ describe("chat reply filters", () => {
     );
     expect(build).toMatch(/Automation builds are paid/i);
     expect(build).toMatch(/scoped after the AI Opportunity Map/i);
-    expect(build).not.toMatch(/\$\d/);
+    expect(build).toContain("AI Opportunity Maps start at $1,000.");
+    expect(build.split("AI Opportunity Maps start at $1,000.").join("")).not.toMatch(/\$\d/);
     expect(build).not.toMatch(/build is free/i);
 
     const leaked = filterReply(
@@ -251,9 +252,19 @@ describe("chat reply filters", () => {
       CHAT_KNOWLEDGE_BASE,
       "What services do you offer?",
     );
-    expect(leaked).toMatch(/15-minute call is free/i);
-    expect(leaked).not.toMatch(/free consult/i);
+    expect(leaked).toContain("Book a call to talk through your business.");
+    expect(leaked).not.toMatch(/\bconsult(?:ation)?s?\b/i);
+    expect(leaked).not.toMatch(/\bfree\b/i);
     expect(leaked).not.toMatch(/\$200/);
+  });
+
+  it("keeps Vincent only on the get-started reply", () => {
+    expect(filterReply("placeholder", CHAT_KNOWLEDGE_BASE, "How do I get started?")).toBe(
+      getStartedReply(),
+    );
+    expect(getStartedReply()).toContain("Vincent");
+    expect(filterReply("Ask Vincent Jackson next.", CHAT_KNOWLEDGE_BASE)).not.toContain("Vincent");
+    expect(filterReply("The 15-minute call is free.", CHAT_KNOWLEDGE_BASE)).toBe(callTalkReply());
   });
 
   it("rewrites Map-as-first-step wording", () => {
