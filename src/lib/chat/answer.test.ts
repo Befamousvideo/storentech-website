@@ -1,7 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { answerChat, type ChatComplete } from "@/lib/chat/answer";
 import { CHAT_BOOK_CTA, CHAT_INTERVIEW_CTA } from "@/lib/chat/public-flag";
-import { CHAT_MAX_SENTENCES, countParagraphs, countSentences } from "@/lib/chat/guardrails";
+import {
+  CHAT_HANDOFF_LINE,
+  CHAT_MAX_SENTENCES,
+  countParagraphs,
+  countSentences,
+} from "@/lib/chat/guardrails";
 import { GOLDEN_TRAP_ANSWERS, TRAP_CASES, evaluateTrapGates } from "@/lib/chat/trap-suite";
 import { FAQ_HELPER_KNOWLEDGE_VERSION } from "@/lib/faq-helper/knowledge";
 import { resetRateLimit } from "@/lib/rate-limit";
@@ -230,6 +235,29 @@ describe("answerChat", () => {
     expect(limited.ok).toBe(true);
     if (!limited.ok) return;
     expect(limited.reply.text).toMatch(/too many messages/i);
+  });
+
+  it("repairs truncated services replies on the widget path", async () => {
+    const services =
+      "StorenTech AI helps small and mid-size service businesses automate the work that leaks time or revenue: missed calls, slow follow-up, booking, and admin grind. The usual first step is a paid AI Opportunity Map so we rank what to build first. After that, builds can include voice agents, website chat, CRM and follow-up automation, and private or local AI when privacy matters.";
+    for (const cut of [
+      `${services} Use "${CHAT_INTERVIEW_CTA}" or`,
+      `${services} Use "${CHAT_INTERVIEW_CTA}" or "Book a`,
+    ]) {
+      const complete = mockComplete(cut);
+      const result = await answerChat({
+        body: { messages: [{ role: "user", content: "What can you tell me about your services?" }] },
+        ip: "10.0.0.22",
+        complete,
+        env: liveEnv,
+      });
+      expect(result.ok).toBe(true);
+      if (!result.ok) continue;
+      expect(result.reply.text).toBe(`${services} ${CHAT_HANDOFF_LINE}`);
+      expect(result.reply.text).not.toMatch(/ or$/);
+      expect(result.reply.text).not.toMatch(/"Book a$/);
+      expect(countSentences(result.reply.text)).toBeLessThanOrEqual(CHAT_MAX_SENTENCES);
+    }
   });
 
   it("strips a Sarah timing leak and caps a rambling reply", async () => {

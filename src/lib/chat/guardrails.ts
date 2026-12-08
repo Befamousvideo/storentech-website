@@ -8,7 +8,8 @@ export const CHAT_MAX_SENTENCES = 4;
 export const CHAT_RATE_LIMIT = 20;
 export const CHAT_RATE_WINDOW_MS = 10 * 60 * 1000;
 
-const HANDOFF = `Use “${CHAT_INTERVIEW_CTA}” or “${CHAT_BOOK_CTA}.”`;
+export const CHAT_HANDOFF_LINE = `Use "${CHAT_INTERVIEW_CTA}" or "${CHAT_BOOK_CTA}."`;
+const HANDOFF = CHAT_HANDOFF_LINE;
 
 const PERSON_NAMES = [
   "Vincent Jackson",
@@ -207,6 +208,56 @@ export function countParagraphs(text: string) {
 
 export function capReplyLength(text: string, max = CHAT_MAX_SENTENCES) {
   return splitSentences(text).slice(0, max).join(" ");
+}
+
+function endsWithCloser(text: string) {
+  return /[.!?]["”']?$/.test(text.trim());
+}
+
+function hasCompleteClosingCta(text: string) {
+  const last = splitSentences(text).at(-1) ?? "";
+  return (
+    last.includes(CHAT_INTERVIEW_CTA) &&
+    last.includes(CHAT_BOOK_CTA) &&
+    endsWithCloser(last)
+  );
+}
+
+export function looksLikeCtaFragment(fragment: string) {
+  const t = fragment.trim();
+  if (!t) return false;
+  if (t.includes(CHAT_INTERVIEW_CTA) && t.includes(CHAT_BOOK_CTA) && endsWithCloser(t)) {
+    return false;
+  }
+  if (/^Use\b/i.test(t) && (t.includes(CHAT_INTERVIEW_CTA) || /Start\s+AI/i.test(t))) return true;
+  if (/^(?:or|[“"']Book a)/i.test(t)) return true;
+  if (t.includes(CHAT_INTERVIEW_CTA) && !t.includes(CHAT_BOOK_CTA)) return true;
+  if (/\bor\s*$/i.test(t) && /interview/i.test(t)) return true;
+  if (/[“"']Book a\s*$/i.test(t)) return true;
+  return false;
+}
+
+export function dropUnfinishedLastSentence(text: string) {
+  const one = toOneParagraph(text);
+  if (!one) return { text: "", dropped: "" };
+  if (endsWithCloser(one)) return { text: one, dropped: "" };
+  const lastCloser = Math.max(one.lastIndexOf("."), one.lastIndexOf("!"), one.lastIndexOf("?"));
+  if (lastCloser === -1) return { text: "", dropped: one };
+  let end = lastCloser + 1;
+  while (end < one.length && /["”']/.test(one[end] ?? "")) end += 1;
+  return { text: one.slice(0, end).trim(), dropped: one.slice(end).trim() };
+}
+
+export function finishReplyShape(text: string) {
+  const { text: complete, dropped } = dropUnfinishedLastSentence(text);
+  let next = complete;
+  if (looksLikeCtaFragment(dropped) || (next && !endsWithCloser(next) && looksLikeCtaFragment(next))) {
+    if (hasCompleteClosingCta(next)) return capReplyLength(next);
+    next = capReplyLength(next, CHAT_MAX_SENTENCES - 1);
+    return next ? `${next} ${HANDOFF}` : HANDOFF;
+  }
+  if (!next) return dropped && looksLikeCtaFragment(dropped) ? HANDOFF : "";
+  return capReplyLength(next);
 }
 
 export function looksLikeMapPriceLead(text: string) {
@@ -447,6 +498,6 @@ export function filterReply(reply: string, knowledgeBase: string) {
   if (/\bappointment booked\b/i.test(next) || /\byou(?:'re| are) booked\b/i.test(next)) {
     return bookingReply();
   }
-  next = capReplyLength(toOneParagraph(next));
+  next = finishReplyShape(toOneParagraph(next));
   return next || unknownReply();
 }

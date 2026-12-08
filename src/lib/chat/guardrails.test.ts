@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  CHAT_HANDOFF_LINE,
   CHAT_MAX_SENTENCES,
   countParagraphs,
   countSentences,
@@ -15,7 +16,7 @@ import { CHAT_BOOK_CTA, CHAT_INTERVIEW_CTA } from "@/lib/chat/public-flag";
 describe("chat reply filters", () => {
   it("does not redact CTA labels, Use, or site/product terms", () => {
     const raw = `Use ${CHAT_INTERVIEW_CTA} or ${CHAT_BOOK_CTA}`;
-    expect(filterReply(raw, CHAT_KNOWLEDGE_BASE)).toBe(raw);
+    expect(filterReply(raw, CHAT_KNOWLEDGE_BASE)).toBe(CHAT_HANDOFF_LINE);
 
     const unquoted = "Use Start AI Opportunity Map interview or Book a call";
     const kept = filterReply(unquoted, CHAT_KNOWLEDGE_BASE);
@@ -64,6 +65,31 @@ describe("chat reply filters", () => {
     expect(titled).not.toMatch(/\bSarah\b/i);
     expect(titled).toContain(CHAT_INTERVIEW_CTA);
     expect(titled).toContain(CHAT_BOOK_CTA);
+  });
+
+  it("repairs a reply cut off after or with a complete CTA line", () => {
+    const services =
+      "StorenTech AI helps small and mid-size service businesses automate the work that leaks time or revenue: missed calls, slow follow-up, booking, and admin grind. The usual first step is a paid AI Opportunity Map so we rank what to build first. After that, builds can include voice agents, website chat, CRM and follow-up automation, and private or local AI when privacy matters.";
+    const cut = `${services} Use "${CHAT_INTERVIEW_CTA}" or`;
+    const fixed = filterReply(cut, CHAT_KNOWLEDGE_BASE);
+    expect(fixed).toBe(`${services} ${CHAT_HANDOFF_LINE}`);
+    expect(fixed.endsWith(CHAT_HANDOFF_LINE)).toBe(true);
+    expect(countSentences(fixed)).toBeLessThanOrEqual(CHAT_MAX_SENTENCES);
+    expect(fixed).not.toMatch(/ or$/);
+    expect(fixed).not.toMatch(/"Book a$/);
+  });
+
+  it("repairs a reply cut off at Book a with a complete CTA line", () => {
+    const services =
+      "StorenTech AI helps small and mid-size service businesses automate the work that leaks time or revenue: missed calls, slow follow-up, booking, and admin grind. The usual first step is a paid AI Opportunity Map so we rank what to build first. After that, builds can include voice agents, website chat, CRM and follow-up automation, and private or local AI when privacy matters.";
+    const cut = `${services} Use "${CHAT_INTERVIEW_CTA}" or "Book a`;
+    const fixed = filterReply(cut, CHAT_KNOWLEDGE_BASE);
+    expect(fixed).toBe(`${services} ${CHAT_HANDOFF_LINE}`);
+    expect(fixed.endsWith(CHAT_HANDOFF_LINE)).toBe(true);
+    expect(countSentences(fixed)).toBeLessThanOrEqual(CHAT_MAX_SENTENCES);
+    expect(fixed).not.toMatch(/ or$/);
+    expect(fixed).not.toMatch(/"Book a$/);
+    expect(fixed).toContain(`${CHAT_BOOK_CTA}.`);
   });
 
   it("clips replies to 4 sentences in one paragraph", () => {

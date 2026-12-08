@@ -14,6 +14,10 @@ describe("ported chatbot knowledge", () => {
     expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/\$3,000/);
     expect(CHAT_KNOWLEDGE_BASE).toContain("AI Opportunity Map");
     expect(CHAT_KNOWLEDGE_BASE).toContain("Automation ROI Analysis");
+    expect(CHAT_KNOWLEDGE_BASE).toContain("Each Map includes an Automation ROI Analysis");
+    expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/also called/i);
+    expect(CHAT_KNOWLEDGE_BASE).toContain("timing depends on the business");
+    expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/I will not guess/i);
     expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/\bOpp\b/);
     expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/\bROIA\b/);
     expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/\$500/);

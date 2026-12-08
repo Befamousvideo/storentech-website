@@ -109,6 +109,9 @@ describe("ported trap and variant suite", () => {
     expect(prompt).not.toMatch(/\bMary\b/);
     expect(prompt).toContain("typically costs");
     expect(prompt).toContain("do not publish retainer pricing");
+    expect(prompt).toContain("Each Map includes an Automation ROI Analysis");
+    expect(prompt).toContain("timing depends on the business");
+    expect(prompt).not.toMatch(/also called/i);
   });
 
   it("counts at most 4 sentences in one paragraph across trap and variant goldens", () => {

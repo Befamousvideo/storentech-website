@@ -32,7 +32,7 @@ describe("completeWithGateway", () => {
     expect(generateText).toHaveBeenCalledWith(
       expect.objectContaining({ maxOutputTokens: CHAT_MAX_OUTPUT_TOKENS }),
     );
-    expect(CHAT_MAX_OUTPUT_TOKENS).toBeLessThanOrEqual(128);
+    expect(CHAT_MAX_OUTPUT_TOKENS).toBe(220);
     expect(text).toBe("hello from gateway");
   });
 });
