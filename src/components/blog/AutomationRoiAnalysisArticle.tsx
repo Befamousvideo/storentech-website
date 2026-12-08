@@ -123,26 +123,13 @@ export function AutomationRoiAnalysisArticle({ post }: { post: BlogPost }) {
             <tbody>
               <tr>
                 <td>
-                  <strong>Typical AI Opportunity Map</strong>
+                  <strong>AI Opportunity Map</strong>
                 </td>
                 <td>
-                  <strong>$1,000</strong>
+                  <strong>Starting at $1,000</strong>
                 </td>
                 <td>
-                  Single location or focused front-of-house: phone, inbox,
-                  booking, CRM handoff
-                </td>
-              </tr>
-              <tr>
-                <td>
-                  <strong>Complex AI Opportunity Map</strong>
-                </td>
-                <td>
-                  <strong>$2,000–$3,000</strong>
-                </td>
-                <td>
-                  Multi-location, messy tech stack, wider than front-of-house, or
-                  several departments in scope
+                  Paid written map of leaks and what to build first
                 </td>
               </tr>
             </tbody>

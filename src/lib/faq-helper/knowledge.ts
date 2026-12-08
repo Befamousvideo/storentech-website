@@ -1,7 +1,15 @@
-import { mapValue, site } from "@/lib/site";
+import { canonicalMapReply } from "@/lib/chat/map-answer";
+import {
+  buildPaidReply,
+  callTalkReply,
+  getStartedReply,
+  mapNotFreeReply,
+  SERVICES_ANSWER,
+} from "@/lib/chat/offer-ladder";
+import { site } from "@/lib/site";
 import { siteFaqs as homepageFaqs } from "@/lib/site-faqs";
 
-export const FAQ_HELPER_KNOWLEDGE_VERSION = "2026-11-20.preview.1" as const;
+export const FAQ_HELPER_KNOWLEDGE_VERSION = "2026-12-08.preview.4" as const;
 
 export type FaqKnowledgeSource = {
   path: string;
@@ -59,7 +67,7 @@ export const faqKnowledgeEntries = [
     id: "opportunity-map",
     version: FAQ_HELPER_KNOWLEDGE_VERSION,
     question: "What is an AI Opportunity Map?",
-    answer: `${mapValue.lede} ${mapValue.bullets.join(" ")} ${site.offer.primary} It is paid work, not a complimentary sales call.`,
+    answer: canonicalMapReply(),
     sources: [
       { path: "src/lib/site.ts", label: "Site copy" },
       { path: "src/app/opportunity/page.tsx", label: "Opportunity Map" },
@@ -84,8 +92,7 @@ export const faqKnowledgeEntries = [
     id: "how-it-works",
     version: FAQ_HELPER_KNOWLEDGE_VERSION,
     question: "How does working with StorenTech start?",
-    answer:
-      "The engagement has three moves, in that order: a paid AI Opportunity Map, then a Build Plan, then partnership scoped from the written map. Map leaks first. Then the Build Plan — people still in the loop, out front with customers.",
+    answer: getStartedReply(),
     sources: [
       { path: "src/app/how-it-works/page.tsx", label: "How it works" },
       { path: "src/lib/site.ts", label: "Site copy" },
@@ -115,7 +122,7 @@ export const faqKnowledgeEntries = [
     id: "map-price",
     version: FAQ_HELPER_KNOWLEDGE_VERSION,
     question: "How much is an AI Opportunity Map?",
-    answer: `${mapValue.lede} ${mapValue.bullets.join(" ")} Starting at ${site.prices.analysisTypical}. ${site.prices.analysisComplex} when the operation is complex — multiple locations, a messy stack, or a wider catalog. This is paid work. It is not a complimentary sales call.`,
+    answer: `AI Opportunity Maps start at ${site.prices.analysisTypical}. We do not publish build, retainer, or other project prices here. Exact scope is confirmed after we see your operation.`,
     sources: [
       { path: "src/app/how-it-works/page.tsx", label: "How it works" },
       { path: "src/lib/site.ts", label: "Site copy" },
@@ -124,6 +131,8 @@ export const faqKnowledgeEntries = [
     matchPhrases: [
       "how much is the map",
       "how much does the map",
+      "how much does it cost",
+      "how much is it",
       "map cost",
       "map fee",
       "opportunity map cost",
@@ -141,6 +150,35 @@ export const faqKnowledgeEntries = [
       ["analysis", "price"],
       ["opportunity", "cost"],
       ["opportunity", "price"],
+      ["how", "much"],
+      ["how", "cost"],
+      ["what", "cost"],
+      ["what", "price"],
+    ],
+  },
+  {
+    id: "services",
+    version: FAQ_HELPER_KNOWLEDGE_VERSION,
+    question: "What services do you offer?",
+    answer: SERVICES_ANSWER,
+    sources: [
+      { path: "src/lib/site.ts", label: "Site copy" },
+      { path: "src/app/how-it-works/page.tsx", label: "How it works" },
+      { path: "src/app/opportunity/page.tsx", label: "Opportunity Map" },
+    ],
+    matchPhrases: [
+      "your services",
+      "about your services",
+      "what services",
+      "what can you tell me about your services",
+      "tell me about your services",
+    ],
+    keywords: ["services", "service", "offer", "offers"],
+    requiredAny: [
+      ["your", "services"],
+      ["about", "services"],
+      ["what", "services"],
+      ["tell", "services"],
     ],
   },
   {
@@ -170,7 +208,7 @@ export const faqKnowledgeEntries = [
     version: FAQ_HELPER_KNOWLEDGE_VERSION,
     question: "Do you publish retainer pricing?",
     answer:
-      "We do not publish retainers on this site. Ongoing work is scoped from the evidence in your analysis. Terms follow what the analysis shows. No public retainer menu on this site.",
+      "We do not publish retainer pricing. Ongoing work is scoped after the AI Opportunity Map. Terms follow what the analysis shows. No public retainer menu on this site.",
     sources: [
       { path: "src/app/about/page.tsx", label: "About" },
       { path: "src/app/how-it-works/page.tsx", label: "How it works" },
@@ -178,6 +216,9 @@ export const faqKnowledgeEntries = [
     ],
     matchPhrases: [
       "retainer",
+      "monthly retainer",
+      "monthly retainer price",
+      "retainer price",
       "monthly fee",
       "ongoing pricing",
       "partner after the map",
@@ -189,6 +230,83 @@ export const faqKnowledgeEntries = [
       ["ongoing", "pric"],
       ["ongoing", "fee"],
       ["partner", "after"],
+    ],
+  },
+  {
+    id: "consult-offer",
+    version: FAQ_HELPER_KNOWLEDGE_VERSION,
+    question: "Is the consultation free?",
+    answer: callTalkReply(),
+    sources: [
+      { path: "src/lib/chat/knowledge-base.ts", label: "Chat knowledge" },
+      { path: "src/lib/site.ts", label: "Site copy" },
+    ],
+    matchPhrases: [
+      "is the consultation free",
+      "is the consult free",
+      "free consult",
+      "free consultation",
+      "do you offer a free consult",
+      "how much is a consult",
+      "how much is a consultation",
+      "consult price",
+      "consultation cost",
+      "consult first",
+      "have to do the consult",
+      "skip the consult",
+      "is the 15-minute call free",
+      "what does book a call book",
+    ],
+    keywords: ["consult", "consultation", "free"],
+    requiredAny: [
+      ["consult"],
+      ["consultation"],
+      ["free", "consult"],
+    ],
+  },
+  {
+    id: "map-free",
+    version: FAQ_HELPER_KNOWLEDGE_VERSION,
+    question: "Is the Map free?",
+    answer: mapNotFreeReply(),
+    sources: [
+      { path: "src/lib/chat/knowledge-base.ts", label: "Chat knowledge" },
+      { path: "src/lib/site.ts", label: "Site copy" },
+    ],
+    matchPhrases: [
+      "is the map free",
+      "is the opportunity map free",
+      "free map",
+      "free opportunity map",
+      "is the ai opportunity map free",
+    ],
+    keywords: ["map", "free", "opportunity"],
+    requiredAny: [
+      ["map", "free"],
+      ["opportunity", "free"],
+    ],
+  },
+  {
+    id: "build-paid",
+    version: FAQ_HELPER_KNOWLEDGE_VERSION,
+    question: "Is the automation build free?",
+    answer: buildPaidReply(),
+    sources: [
+      { path: "src/lib/chat/knowledge-base.ts", label: "Chat knowledge" },
+      { path: "src/lib/site.ts", label: "Site copy" },
+    ],
+    matchPhrases: [
+      "is the automation build free",
+      "is the build free",
+      "free automation build",
+      "free build",
+      "are builds free",
+    ],
+    keywords: ["build", "automation", "free"],
+    requiredAny: [
+      ["build", "free"],
+      ["builds", "free"],
+      ["automation", "free"],
     ],
   },
   {

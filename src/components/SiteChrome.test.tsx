@@ -24,7 +24,7 @@ describe("SiteChrome FAQ helper mount", () => {
       </SiteChrome>,
     );
 
-    expect(screen.getByRole("button", { name: "FAQ help" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Ask a Question" })).toBeInTheDocument();
     const primary = screen.getByRole("navigation", { name: "Primary" });
     for (const item of nav) {
       expect(
@@ -41,8 +41,8 @@ describe("SiteChrome FAQ helper mount", () => {
       </SiteChrome>,
     );
 
-    await user.click(screen.getByRole("button", { name: "FAQ help" }));
-    expect(screen.getByRole("dialog", { name: "FAQ assistance" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Ask a Question" }));
+    expect(screen.getByRole("dialog", { name: "Ask a Question" })).toBeInTheDocument();
     expect(
       screen.getByRole("navigation", { name: "Primary" }),
     ).toBeInTheDocument();
@@ -56,8 +56,8 @@ describe("SiteChrome FAQ helper mount", () => {
       </SiteChrome>,
     );
 
-    expect(screen.queryByRole("button", { name: "FAQ help" })).not.toBeInTheDocument();
-    expect(screen.queryByText("FAQ assistance")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Ask a Question" })).not.toBeInTheDocument();
+    expect(screen.queryByText("Ask a Question")).not.toBeInTheDocument();
   });
 });
 

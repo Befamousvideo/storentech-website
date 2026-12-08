@@ -222,11 +222,10 @@ describe("NVIDIA AI agent safety blog post", () => {
     }
 
     const dollars = html.match(/\$\d{1,3}(?:,\d{3})*/g) ?? [];
-    expect([...new Set(dollars)].sort()).toEqual(
-      ["$1,000", "$2,000", "$3,000"].sort(),
-    );
+    expect([...new Set(dollars)].sort()).toEqual(["$1,000"]);
     expect(text).toContain("$1,000");
-    expect(text).toContain("$2,000–$3,000");
+    expect(text).not.toContain("$2,000");
+    expect(text).not.toContain("$3,000");
     expect((text.match(/Automation ROI Analysis/g) ?? []).length).toBe(0);
     expect(text).toContain(
       "But we do build these kinds of agent safety controls for our clients. We set clear limits on what each assistant can reach, keep those limits outside the AI itself, log what it does, and have a person approve anything risky.",

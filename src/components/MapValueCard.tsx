@@ -2,7 +2,6 @@ import { mapValue, site } from "@/lib/site";
 
 export function MapValueCard({
   compact = false,
-  showComplex = false,
 }: {
   compact?: boolean;
   showComplex?: boolean;
@@ -19,12 +18,7 @@ export function MapValueCard({
         </ul>
       )}
       <p className="map-value-keep">{mapValue.keepLine}</p>
-      <p className="price map-value-price">
-        {site.offer.priceLine}
-        {showComplex
-          ? ` Complex work runs ${site.prices.analysisComplex}.`
-          : null}
-      </p>
+      <p className="price map-value-price">{site.offer.priceLine}</p>
     </aside>
   );
 }

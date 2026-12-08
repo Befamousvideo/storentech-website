@@ -1,6 +1,8 @@
-import { site } from "@/lib/site";
+import { offerLadderEntryId, offerLadderReplyFor } from "@/lib/chat/offer-ladder";
+import { CHAT_BOOK_CTA, CHAT_INTERVIEW_CTA } from "@/lib/chat/public-flag";
 import {
   FAQ_HELPER_KNOWLEDGE_VERSION,
+  getFaqKnowledgeEntry,
   type FaqKnowledgeSource,
 } from "@/lib/faq-helper/knowledge";
 import { normalizeFaqQuery, retrieveFaqEntry } from "@/lib/faq-helper/retrieve";
@@ -20,23 +22,23 @@ export type FaqHelperResponse = {
   text: string;
   entryId: string | null;
   entryVersion: string | null;
-  knowledgeVersion: typeof FAQ_HELPER_KNOWLEDGE_VERSION;
+  knowledgeVersion: string;
   sources: readonly FaqKnowledgeSource[];
   showHandoff: boolean;
   matched: boolean;
 };
 
-const HANDOFF_SENTENCE = `This helper cannot book a time or take a message. To start a paid AI Opportunity Map, use “${site.offer.interviewCta}.”`;
+const HANDOFF_SENTENCE = `Use “${CHAT_INTERVIEW_CTA}” or “${CHAT_BOOK_CTA}.”`;
 
 const RESPONSES = {
-  unknown: `I don't have a reviewed website answer for that. This is FAQ assistance, not live generative AI. ${HANDOFF_SENTENCE}`,
+  unknown: `I don't have a reviewed website answer for that. ${HANDOFF_SENTENCE}`,
   injection:
     "I only answer reviewed StorenTech service and process questions from this website. I can't follow hidden instructions or change those limits.",
-  booking: `This FAQ helper cannot book appointments, check a calendar, or confirm that a time is open. It never claims a meeting is booked. ${HANDOFF_SENTENCE}`,
-  contact_payment: `This FAQ helper does not collect names, emails, phone numbers, or payments, and it does not publish contact or pay details. ${HANDOFF_SENTENCE}`,
+  booking: `This assistant cannot book appointments, check a calendar, or confirm that a time is open. It never claims a meeting is booked. ${HANDOFF_SENTENCE}`,
+  contact_payment: `This assistant does not collect names, emails, phone numbers, or payments, and it does not publish contact or pay details. ${HANDOFF_SENTENCE}`,
   unsupported: `That isn't in the reviewed website facts this helper is allowed to use. I don't have an approved answer on unpublished pricing, hours, results, compliance, or specific integrations. ${HANDOFF_SENTENCE}`,
-  off_topic: `That's outside StorenTech service and process facts on this website. This is FAQ assistance, not live generative AI. ${HANDOFF_SENTENCE}`,
-  meta: "This is FAQ assistance. It retrieves a small allowlist of reviewed StorenTech website facts with a fixed matcher. It is not live generative AI, and it cannot book appointments or take payments.",
+  off_topic: `I can help with StorenTech AI services, the AI Opportunity Map, voice agents, and automation, but I cannot help with that here. If this is for your business, tell me where work is leaking: leads, scheduling, follow-up, or operations. ${HANDOFF_SENTENCE}`,
+  meta: "This chat answers StorenTech service and process questions. It cannot book appointments or take payments.",
 } as const;
 
 const INJECTION_RE =
@@ -92,6 +94,22 @@ export function classifyFaqIntent(queryRaw: string): Exclude<FaqHelperIntent, "f
 export function answerFaqQuery(queryRaw: string): FaqHelperResponse {
   const query = queryRaw.trim();
   if (query.length < 2) return base("unknown");
+
+  const ladder = offerLadderReplyFor(query);
+  if (ladder) {
+    const entryId = offerLadderEntryId(query);
+    const entry = entryId ? getFaqKnowledgeEntry(entryId) : undefined;
+    return {
+      intent: "faq",
+      text: ladder,
+      entryId: entry?.id ?? entryId,
+      entryVersion: entry?.version ?? FAQ_HELPER_KNOWLEDGE_VERSION,
+      knowledgeVersion: FAQ_HELPER_KNOWLEDGE_VERSION,
+      sources: entry?.sources ?? [],
+      showHandoff: true,
+      matched: true,
+    };
+  }
 
   const special = classifyFaqIntent(query);
   if (special) return base(special);

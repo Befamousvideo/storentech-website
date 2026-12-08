@@ -22,6 +22,9 @@
   width: min(calc(100vw - 1.5rem), 22.5rem);
   pointer-events: none;
   font-family: var(--font-sans);
+  text-transform: none;
+  font-variant: normal;
+  font-variant-caps: normal;
 }
 
 .root > * {
@@ -38,10 +41,8 @@
   border: 1px solid var(--navy);
   background: var(--navy);
   color: var(--cream);
-  font-size: 0.68rem;
+  font-size: 0.78rem;
   font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
   cursor: pointer;
 }
 
@@ -165,8 +166,6 @@
   display: block;
   font-size: 0.68rem;
   font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
   color: var(--gold);
   margin-bottom: 0.2rem;
 }
@@ -208,10 +207,8 @@
   border: 1px solid var(--navy);
   background: var(--navy);
   color: var(--cream);
-  font-size: 0.68rem;
+  font-size: 0.78rem;
   font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
   cursor: pointer;
 }
 
@@ -222,10 +219,26 @@
   outline-offset: 2px;
 }
 
+.handoffs {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-top: 0.7rem;
+}
+
 .handoff {
   display: inline-flex;
-  margin-top: 0.7rem;
   width: 100%;
+  text-transform: none;
+  letter-spacing: normal;
+  font-variant: normal;
+  font-variant-caps: normal;
+}
+
+.submit:disabled,
+.input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 @media (max-width: 640px) {

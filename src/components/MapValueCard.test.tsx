@@ -89,11 +89,14 @@ describe("price never appears without map value", () => {
     for (const file of files) {
       const text = readFileSync(file, "utf8");
       const label = relative(process.cwd(), file);
+      // Trap goldens quote published prices to prove the assistant refuses invented ones.
+      if (label.replaceAll("\\", "/").includes("/lib/chat/")) continue;
       expect(text, label).not.toMatch(/\$1k\b/i);
       if (!text.includes("$1,000")) continue;
       const hasValue =
         text.includes("MapValueCard") ||
         text.includes("mapValue") ||
+        text.includes("canonicalMapReply") ||
         text.includes("comprehensive deep-dive report");
       expect(hasValue, label).toBe(true);
     }

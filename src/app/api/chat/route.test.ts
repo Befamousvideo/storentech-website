@@ -1,0 +1,180 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { getVercelOidcToken } from "@vercel/oidc";
+import { CHAT_BOOK_CTA, CHAT_INTERVIEW_CTA } from "@/lib/chat/public-flag";
+import { resetRateLimit } from "@/lib/rate-limit";
+
+const completeWithGateway = vi.fn();
+const REQUEST_CONTEXT = Symbol.for("@vercel/request-context");
+
+vi.mock("@/lib/chat/gateway", () => ({
+  completeWithGateway: (...args: unknown[]) => completeWithGateway(...args),
+}));
+
+vi.mock("@vercel/oidc", () => ({
+  getVercelOidcToken: vi.fn(async () => {
+    throw new Error("no oidc");
+  }),
+}));
+
+const getToken = vi.mocked(getVercelOidcToken);
+
+function post(body: unknown, headers?: HeadersInit) {
+  return new Request("http://localhost/api/chat", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...headers },
+    body: JSON.stringify(body),
+  });
+}
+
+function freezeRequestContextSymbol() {
+  const previous = Object.getOwnPropertyDescriptor(globalThis, REQUEST_CONTEXT);
+  Object.defineProperty(globalThis, REQUEST_CONTEXT, {
+    configurable: true,
+    enumerable: false,
+    writable: false,
+    value: Object.freeze({
+      get: () => Object.freeze({ headers: Object.freeze({}) }),
+    }),
+  });
+  return () => {
+    if (previous) Object.defineProperty(globalThis, REQUEST_CONTEXT, previous);
+    else Reflect.deleteProperty(globalThis, REQUEST_CONTEXT);
+  };
+}
+
+describe("POST /api/chat", () => {
+  beforeEach(() => {
+    completeWithGateway.mockReset();
+    getToken.mockReset();
+    getToken.mockRejectedValue(new Error("no oidc"));
+    resetRateLimit();
+  });
+
+  afterEach(() => {
+    resetRateLimit();
+    vi.unstubAllEnvs();
+  });
+
+  it("returns the scripted FAQ when AI chat is not live", async () => {
+    const { POST } = await import("./route");
+    const response = await POST(
+      post({ messages: [{ role: "user", content: "What is an AI Opportunity Map?" }] }),
+    );
+    const payload = await response.json();
+    expect(response.status).toBe(200);
+    expect(payload.ok).toBe(true);
+    expect(payload.mode).toBe("faq");
+    expect(payload.text).toMatch(/time or revenue leaks|comprehensive deep-dive report/);
+    expect(payload.text).toContain("AI Opportunity Maps start at $1,000.");
+    expect(completeWithGateway).not.toHaveBeenCalled();
+  });
+
+  it("uses the x-vercel-oidc-token header as the gateway credential", async () => {
+    vi.stubEnv("AI_CHAT_ENABLED", "true");
+    vi.stubEnv("VERCEL_ENV", "preview");
+    vi.stubEnv("AI_GATEWAY_API_KEY", "");
+    vi.stubEnv("VERCEL_OIDC_TOKEN", "");
+    completeWithGateway.mockResolvedValue(
+      `The AI Opportunity Map is paid. ${CHAT_INTERVIEW_CTA} or ${CHAT_BOOK_CTA}.`,
+    );
+    const { POST } = await import("./route");
+    const response = await POST(
+      post(
+        { messages: [{ role: "user", content: "What is an AI Opportunity Map?" }] },
+        { "x-vercel-oidc-token": "preview-oidc" },
+      ),
+    );
+    const payload = await response.json();
+    expect(response.status).toBe(200);
+    expect(payload.ok).toBe(true);
+    expect(payload.mode).toBe("ai");
+    expect(completeWithGateway).toHaveBeenCalledWith(
+      expect.objectContaining({ apiKey: "preview-oidc" }),
+    );
+    expect(getToken).not.toHaveBeenCalled();
+    expect(payload.text).toContain(CHAT_INTERVIEW_CTA);
+    expect(payload.text).toContain(CHAT_BOOK_CTA);
+  });
+
+  it("falls back to FAQ when preview is on but no token is present", async () => {
+    vi.stubEnv("AI_CHAT_ENABLED", "true");
+    vi.stubEnv("VERCEL_ENV", "preview");
+    vi.stubEnv("AI_GATEWAY_API_KEY", "");
+    vi.stubEnv("VERCEL_OIDC_TOKEN", "");
+    const { POST } = await import("./route");
+    const response = await POST(
+      post({ messages: [{ role: "user", content: "What is an AI Opportunity Map?" }] }),
+    );
+    const payload = await response.json();
+    expect(response.status).toBe(200);
+    expect(payload.ok).toBe(true);
+    expect(payload.mode).toBe("faq");
+    expect(payload.text).toMatch(/time or revenue leaks|comprehensive deep-dive report/);
+    expect(payload.text).toContain("AI Opportunity Maps start at $1,000.");
+    expect(completeWithGateway).not.toHaveBeenCalled();
+  });
+
+  it("falls back to FAQ when the model throws", async () => {
+    vi.stubEnv("AI_CHAT_ENABLED", "true");
+    vi.stubEnv("VERCEL_ENV", "preview");
+    vi.stubEnv("AI_GATEWAY_API_KEY", "");
+    vi.stubEnv("VERCEL_OIDC_TOKEN", "");
+    completeWithGateway.mockRejectedValue(new Error("gateway down"));
+    const { POST } = await import("./route");
+    const response = await POST(
+      post(
+        { messages: [{ role: "user", content: "What is an AI Opportunity Map?" }] },
+        { "x-vercel-oidc-token": "preview-oidc" },
+      ),
+    );
+    const payload = await response.json();
+    expect(response.status).toBe(200);
+    expect(payload.ok).toBe(true);
+    expect(payload.mode).toBe("faq");
+    expect(payload.text).toMatch(/time or revenue leaks|comprehensive deep-dive report/);
+    expect(payload.text).toContain("AI Opportunity Maps start at $1,000.");
+  });
+
+  it("does not 500 when the Vercel request-context symbol is read-only", async () => {
+    const restore = freezeRequestContextSymbol();
+    try {
+      expect(() => {
+        (globalThis as unknown as Record<symbol, unknown>)[REQUEST_CONTEXT] = {};
+      }).toThrow(/read only/i);
+
+      vi.stubEnv("AI_CHAT_ENABLED", "true");
+      vi.stubEnv("VERCEL_ENV", "preview");
+      vi.stubEnv("AI_GATEWAY_API_KEY", "");
+      vi.stubEnv("VERCEL_OIDC_TOKEN", "");
+      completeWithGateway.mockResolvedValue(
+        `The AI Opportunity Map is paid. ${CHAT_INTERVIEW_CTA} or ${CHAT_BOOK_CTA}.`,
+      );
+      const { POST } = await import("./route");
+      const response = await POST(
+        post(
+          { messages: [{ role: "user", content: "What is an AI Opportunity Map?" }] },
+          { "x-vercel-oidc-token": "preview-oidc" },
+        ),
+      );
+      const payload = await response.json();
+      expect(response.status).toBe(200);
+      expect(payload.ok).toBe(true);
+      expect(payload.mode).toBe("ai");
+    } finally {
+      restore();
+    }
+  });
+
+  it("rejects invalid JSON", async () => {
+    const { POST } = await import("./route");
+    const response = await POST(
+      new Request("http://localhost/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: "{",
+      }),
+    );
+    expect(response.status).toBe(400);
+    expect(await response.json()).toMatchObject({ ok: false });
+  });
+});
