@@ -4,7 +4,7 @@ import { MapValueCard } from "@/components/MapValueCard";
 export const metadata: Metadata = {
   title: "About",
   description:
-    "StorenTech AI is a principal-led automation firm based in Orange County, California. The AI Opportunity Map is a comprehensive deep-dive report on your business — not a quick assessment or a generic checklist. Starting at $1,000.",
+    "StorenTech AI is a principal-led automation firm based in Orange County, California. The AI Opportunity Map is a comprehensive deep-dive report on your business — not a quick assessment or a generic checklist. AI Opportunity Maps start at $1,000.",
   alternates: { canonical: "/about" },
 };
 

@@ -69,15 +69,15 @@ export const offer = {
   ctaShort: "Start your map",
   interviewCta: "Start AI Opportunity Map interview",
   interviewCtaShort: "Start your map",
-  bookingCta: "Book a call",
-  priceLine: "Starting at $1,000.",
+  bookingCta: "Book a free 15-minute call",
+  priceLine: "AI Opportunity Maps start at $1,000.",
   capacity:
     "When AI takes the grind, your people get time back for the work that needs a human, so more gets done and the human touch stays where customers feel it.",
   services:
     "Map leaks first. Then the Build Plan — people still in the loop, out front with customers.",
 } as const;
 
-// Calendar booking. Secondary “Book a call” CTA.
+// Calendar booking. Secondary “Book a free 15-minute call” CTA.
 export const intakeUrl = resolveIntakeUrl(process.env.NEXT_PUBLIC_INTAKE_URL);
 
 // Start-your-map CTA: public ONB1 interview. Override with NEXT_PUBLIC_INTERVIEW_URL when it moves to a subdomain.
@@ -101,7 +101,7 @@ export const site = {
   brandLine:
     "StorenTech AI finds where time or revenue leaks, then fixes what pays — human touch stays. Ask Sarah anything.",
   description:
-    "Most operators can’t see the leaks until someone maps them. We find where time or revenue hides — then fix what pays. Human touch stays. AI Opportunity Map. The AI Opportunity Map is a comprehensive deep-dive report on your business — not a quick assessment or a generic checklist. Starting at $1,000. Ask Sarah anything.",
+    "Most operators can’t see the leaks until someone maps them. We find where time or revenue hides — then fix what pays. Human touch stays. AI Opportunity Map. The AI Opportunity Map is a comprehensive deep-dive report on your business — not a quick assessment or a generic checklist. AI Opportunity Maps start at $1,000. Ask Sarah anything.",
   offer,
   founder: {
     name: "Vincent Jackson",
@@ -128,7 +128,6 @@ export const site = {
   },
   prices: {
     analysisTypical: "$1,000",
-    analysisComplex: "$2,000–$3,000",
   },
   intakeUrl,
   intakeOnb1Url: ONB1_INTAKE_URL,
@@ -136,9 +135,66 @@ export const site = {
   interviewCtaHref,
 } as const;
 
+export const servicesNavItems = [
+  {
+    href: "/opportunity",
+    label: "AI Opportunity Map (start here)",
+    description:
+      "A paid deep-dive report that shows where time and money leak and what to fix first.",
+  },
+  {
+    href: "/services#voice-agents",
+    label: "Missed-call and voice agents",
+    description:
+      "Answer every call, take the details and pass them to the right person.",
+  },
+  {
+    href: "/services#website-chat",
+    label: "Website chat",
+    description:
+      "Answer visitors' questions and capture their details around the clock.",
+  },
+  {
+    href: "/services#follow-up",
+    label: "Follow-up and CRM automation",
+    description:
+      "Reply fast to every lead and keep your CRM current without retyping.",
+  },
+  {
+    href: "/services#booking",
+    label: "Booking and scheduling",
+    description:
+      "Put appointments on your real calendar using your own rules.",
+  },
+  {
+    href: "/services#admin",
+    label: "Admin and operations",
+    description:
+      "Inbox sorting, reminders, reports and a weekly summary for the owner.",
+  },
+  {
+    href: "/services#marketing",
+    label: "Marketing",
+    description:
+      "Website pages, blog posts, video, LinkedIn and email, planned around your offer and written in your voice, so the right people find you and know what to do next.",
+  },
+  {
+    href: "/services#advertising",
+    label: "Advertising",
+    description:
+      "Ad campaigns and creative for the right account, once your first automations are paying off and you know who is worth reaching.",
+  },
+  {
+    href: "/services#private-local-ai",
+    label: "Private and local AI (add-on, last)",
+    description:
+      "For when privacy matters, AI that runs on hardware we set up for you, available after the first automations are paying off.",
+  },
+] as const;
+
 export const nav = [
   { href: "/opportunity", label: "Opportunity Map" },
-  { href: "/services", label: "Services" },
+  { href: "/services", label: "Services", children: servicesNavItems },
   { href: "/work", label: "Work" },
   { href: "/how-it-works", label: "How it works" },
   { href: "/blog", label: "Blog" },
@@ -162,7 +218,7 @@ export const offerSteps = [
   {
     n: "01",
     title: site.offer.primaryTitle,
-    body: `${mapValue.lede} ${mapValue.bullets.join(" ")} Starting at ${site.prices.analysisTypical}. Written map of time/revenue/risk leaks vs their software, what to fix first. Clarity before spend. Paid. Never complimentary.`,
+    body: `${mapValue.lede} ${mapValue.bullets.join(" ")} ${site.offer.priceLine} Written map of time/revenue/risk leaks vs their software, what to fix first. Clarity before spend. Paid.`,
   },
   {
     n: "02",

@@ -4,7 +4,7 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { SiteChrome } from "@/components/SiteChrome";
-import { nav, site } from "@/lib/site";
+import { nav, servicesNavItems, site } from "@/lib/site";
 
 vi.mock("next/navigation", () => ({
   usePathname: vi.fn(() => "/"),
@@ -28,13 +28,28 @@ describe("SiteChrome FAQ helper mount", () => {
     const primary = screen.getByRole("navigation", { name: "Primary" });
     for (const item of nav) {
       expect(
-        within(primary).getByRole("link", { name: item.label }),
+        within(primary).getByRole("link", { name: new RegExp(`^${item.label}$`) }),
       ).toBeInTheDocument();
     }
-    expect(within(primary).getByRole("link", { name: "Services" })).toHaveAttribute(
-      "href",
-      "/services",
+    expect(
+      within(primary).getByRole("link", { name: /^Services$/ }),
+    ).toHaveAttribute("href", "/services");
+    expect(servicesNavItems).toHaveLength(9);
+    const servicesToggle = within(primary).getByRole("link", {
+      name: /^Services$/,
+    });
+    expect(servicesToggle).toHaveAttribute("aria-haspopup", "true");
+    const dropdown = primary.querySelector(".nav-dropdown");
+    expect(dropdown).not.toBeNull();
+    for (const child of servicesNavItems) {
+      const link = dropdown?.querySelector(`a[href="${child.href}"]`);
+      expect(link, child.href).not.toBeNull();
+      expect(link).toHaveTextContent(child.label);
+    }
+    expect(servicesNavItems[8].label).toBe(
+      "Private and local AI (add-on, last)",
     );
+    expect(servicesNavItems[8].label).not.toMatch(/Spark|NVIDIA|DGX/);
   });
 
   it("keeps primary nav available while the helper is open", async () => {

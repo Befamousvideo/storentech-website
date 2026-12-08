@@ -234,6 +234,80 @@ select {
   border-bottom-color: var(--gold);
 }
 
+.nav-item {
+  position: relative;
+}
+
+.nav-dropdown {
+  display: none;
+  position: absolute;
+  top: calc(100% + 0.35rem);
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 24rem;
+  max-width: 28rem;
+  margin: 0;
+  padding: 0.45rem 0;
+  list-style: none;
+  background: var(--cream);
+  border: 1px solid var(--line);
+  box-shadow: 0 16px 36px rgba(20, 24, 33, 0.08);
+  z-index: 50;
+}
+
+.nav-item:hover .nav-dropdown,
+.nav-item:focus-within .nav-dropdown,
+.nav-item.open .nav-dropdown {
+  display: block;
+}
+
+.nav-dropdown a {
+  display: block;
+  padding: 0.65rem 1rem;
+  text-transform: none;
+  letter-spacing: 0.01em;
+  font-size: 0.82rem;
+  font-weight: 600;
+  border-bottom: none;
+  line-height: 1.35;
+}
+
+.nav-dropdown a[aria-current="page"],
+.nav-desktop .nav-dropdown a[aria-current="page"] {
+  border-bottom: none;
+}
+
+.nav-dropdown a:hover,
+.nav-dropdown a:focus-visible {
+  background: var(--cream-deep);
+}
+
+.nav-dropdown-label {
+  display: block;
+}
+
+.nav-dropdown-desc {
+  display: block;
+  margin-top: 0.2rem;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.mobile-subnav {
+  display: grid;
+  padding: 0 0 0.4rem 0.85rem;
+}
+
+.mobile-subnav a {
+  text-transform: none;
+  letter-spacing: 0.03em;
+  font-size: 0.78rem;
+  padding: 0.4rem 0;
+}
+
 .header-actions {
   --header-action-h: calc(0.88rem * 2 + 0.68rem * 1.65 + 2px);
   display: flex;
@@ -459,6 +533,36 @@ select {
 .hero h1.home-headline {
   max-width: 18em;
   font-size: clamp(2.15rem, 6vw, 3.85rem);
+}
+
+.home-text-link {
+  margin-top: 0.9rem;
+}
+
+.home-text-link a {
+  color: var(--navy);
+  font-weight: 600;
+  text-underline-offset: 0.22em;
+}
+
+.home-map-list {
+  max-width: 42rem;
+  margin: 1.2rem 0 1.4rem;
+  padding-left: 1.2rem;
+}
+
+.home-map-list li {
+  margin: 0.55rem 0;
+  color: var(--muted);
+}
+
+.pill-row a.pill {
+  text-decoration: none;
+}
+
+.pill-row a.pill:hover,
+.pill-row a.pill:focus-visible {
+  border-color: var(--navy);
 }
 
 .home-proof-strip {

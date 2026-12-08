@@ -108,7 +108,7 @@ describe("/law landing page", () => {
       "AI Intake and Admin Help for Small Law Firms | StorenTech AI",
     );
     expect(LAW_COPY.meta.description).toBe(
-      "StorenTech AI helps small law firms find where intake and admin work slips, starting with a free conversation. Attorneys keep every legal decision.",
+      "StorenTech AI helps small law firms find where intake and admin work slips, starting with a free 15-minute conversation. Attorneys keep every legal decision.",
     );
     expect(LAW_COPY.hero.h1).toBe("Less of your firm's day on intake and admin");
     expect(LAW_COPY.hero.subhead).toBe(
@@ -156,7 +156,7 @@ describe("/law landing page", () => {
     expect(pageSource).toContain("LAW_ROOT_INDEX");
     expect(
       readFileSync(join(process.cwd(), "src/app/sitemap.ts"), "utf8"),
-    ).toContain("LAW_ROOT_INDEX.includeInSitemap");
+    ).toContain("LAW_CANONICAL_PATH");
     expect(
       readFileSync(join(process.cwd(), "next.config.ts"), "utf8"),
     ).toContain("LAW_ROOT_INDEX.sendNoindexHeader");
@@ -177,10 +177,7 @@ describe("/law landing page", () => {
     });
 
     const urls = sitemap().map((entry) => entry.url);
-    expect(urls.some((url) => url.endsWith("/law"))).toBe(
-      LAW_ROOT_INDEX.includeInSitemap,
-    );
-    expect(urls.some((url) => url.endsWith("/law"))).toBe(false);
+    expect(urls.some((url) => url.endsWith("/law"))).toBe(true);
     expect(urls.some((url) => url.includes("/law/"))).toBe(false);
 
     const headers = await nextConfig.headers?.();

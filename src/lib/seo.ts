@@ -4,6 +4,7 @@ import {
   CONTRACTORS_CANONICAL_URL,
   contractorsPage,
 } from "@/lib/contractors-page";
+import { HOME_JSON_LD_DESCRIPTION } from "@/lib/home";
 import { site } from "@/lib/site";
 
 /** Existing generated Open Graph image (`src/app/opengraph-image.tsx`). */
@@ -130,6 +131,19 @@ export function organizationLd(overrides?: { description?: string }) {
     logo: `${site.url}${site.brand.mark}`,
     image: `${site.url}${SITE_FALLBACK_OG_IMAGE.url}`,
     description: overrides?.description ?? site.description,
+  };
+}
+
+export function professionalServiceLd() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ProfessionalService",
+    name: site.name,
+    url: site.url,
+    description: HOME_JSON_LD_DESCRIPTION,
+    areaServed: "Orange County, California",
+    foundingDate: "2023",
+    sameAs: ["https://www.linkedin.com/company/storentechai"],
   };
 }
 

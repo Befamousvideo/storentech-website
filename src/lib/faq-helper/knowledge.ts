@@ -1,5 +1,5 @@
 import { mapValue, site } from "@/lib/site";
-import { siteFaqs as homepageFaqs } from "@/lib/site-faqs";
+import { siFaq } from "@/lib/site-faqs";
 
 export const FAQ_HELPER_KNOWLEDGE_VERSION = "2026-11-20.preview.1" as const;
 
@@ -19,7 +19,7 @@ export type FaqKnowledgeEntry = {
   requiredAny: readonly (readonly string[])[];
 };
 
-const SI_FAQ = homepageFaqs[0];
+const SI_FAQ = siFaq;
 
 export const FAQ_HELPER_HANDOFF = {
   label: site.offer.interviewCta,
@@ -32,7 +32,7 @@ export const faqKnowledgeEntries = [
     version: FAQ_HELPER_KNOWLEDGE_VERSION,
     question: "What does StorenTech AI do?",
     answer:
-      "StorenTech AI is a principal-led automation firm based in Orange County, California. We find where time or revenue leaks, then fix what pays — human touch stays.",
+      "StorenTech AI is an AI automation company in Orange County, California. We find where a small business loses calls, leads and hours, then build and run automations such as voice agents, website chat, follow-up and booking.",
     sources: [
       { path: "src/app/about/page.tsx", label: "About" },
       { path: "src/lib/site.ts", label: "Site copy" },
@@ -59,7 +59,7 @@ export const faqKnowledgeEntries = [
     id: "opportunity-map",
     version: FAQ_HELPER_KNOWLEDGE_VERSION,
     question: "What is an AI Opportunity Map?",
-    answer: `${mapValue.lede} ${mapValue.bullets.join(" ")} ${site.offer.primary} It is paid work, not a complimentary sales call.`,
+    answer: `${mapValue.lede} ${mapValue.bullets.join(" ")} ${site.offer.primary} It is paid work. ${site.offer.priceLine}`,
     sources: [
       { path: "src/lib/site.ts", label: "Site copy" },
       { path: "src/app/opportunity/page.tsx", label: "Opportunity Map" },
@@ -115,7 +115,7 @@ export const faqKnowledgeEntries = [
     id: "map-price",
     version: FAQ_HELPER_KNOWLEDGE_VERSION,
     question: "How much is an AI Opportunity Map?",
-    answer: `${mapValue.lede} ${mapValue.bullets.join(" ")} Starting at ${site.prices.analysisTypical}. ${site.prices.analysisComplex} when the operation is complex — multiple locations, a messy stack, or a wider catalog. This is paid work. It is not a complimentary sales call.`,
+    answer: `${site.offer.priceLine} Vincent confirms the final price once he understands your business.`,
     sources: [
       { path: "src/app/how-it-works/page.tsx", label: "How it works" },
       { path: "src/lib/site.ts", label: "Site copy" },

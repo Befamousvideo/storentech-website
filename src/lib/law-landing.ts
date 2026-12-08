@@ -8,7 +8,7 @@ export const LAW_COPY = {
   meta: {
     title: "AI Intake and Admin Help for Small Law Firms | StorenTech AI",
     description:
-      "StorenTech AI helps small law firms find where intake and admin work slips, starting with a free conversation. Attorneys keep every legal decision.",
+      "StorenTech AI helps small law firms find where intake and admin work slips, starting with a free 15-minute conversation. Attorneys keep every legal decision.",
     diagramAlt:
       "Illustrative workflow: a new inquiry is organized for staff, then reviewed by a person at the firm.",
   },
@@ -69,7 +69,7 @@ export const LAW_COPY = {
     steps: [
       {
         n: "1",
-        title: "Free initial conversation",
+        title: "Free 15-minute conversation",
         body: "A 15-minute conversation about how intake and admin work move through your firm today, and whether AI is likely to help. No cost and no commitment.",
       },
       {
@@ -159,7 +159,7 @@ export const LAW_COPY = {
   },
   faqs: [
     {
-      question: "What happens in the free initial conversation?",
+      question: "What happens in the free 15-minute conversation?",
       answer:
         "It's 15 minutes. We ask how calls, inquiries and follow-ups move through your firm today and tell you honestly whether AI is likely to help. There's no cost and no commitment.",
     },
@@ -190,10 +190,10 @@ export const LAW_COPY = {
     },
   ],
   faqHeading: "Common questions",
-  headerCtaLabel: "Free initial conversation",
-  headerCtaCompactLabel: "Free conversation",
+  headerCtaLabel: "Free 15-minute conversation",
+  headerCtaCompactLabel: "Free 15-minute conversation",
   closing: {
-    heading: "Start with a free initial conversation",
+    heading: "Start with a free 15-minute conversation",
     ctaLabel: "Find what to fix",
     note: "A short form, then a free 15-minute conversation. The AI Opportunity Map is a separate, paid report.",
   },

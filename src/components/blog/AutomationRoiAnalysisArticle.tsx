@@ -27,18 +27,18 @@ export function AutomationRoiAnalysisArticle({ post }: { post: BlogPost }) {
             AI Opportunity Map, a
             paid engagement that maps your workflows, quantifies time and revenue
             leaks with your real numbers, and ranks which AI employee to hire
-            first. It is not a complimentary sales call.
+            first. This is paid work.
           </p>
-          <MapValueCard showComplex />
+          <MapValueCard />
           <p>
-            That’s the whole pitch, stripped of the free-audit theater. Hire an
+            That’s the whole pitch, stripped of the sales-call theater. Hire an
             AI employee <strong>after the math, not before.</strong>
           </p>
         </div>
 
         <h2>What “the math” actually means</h2>
         <p>
-          Most “AI audits” show you a demo and ask for a retainer. An AI
+          Most AI sales calls show you a demo and ask for a retainer. An AI
           Opportunity Map starts the other way: with the numbers you already run
           the business on.
         </p>
@@ -109,49 +109,11 @@ export function AutomationRoiAnalysisArticle({ post }: { post: BlogPost }) {
           means in our language.
         </p>
 
-        <h2>Typical vs complex pricing</h2>
-        <MapValueCard compact showComplex />
-        <div className="blog-table-wrap">
-          <table className="blog-table">
-            <thead>
-              <tr>
-                <th>Scope</th>
-                <th>Fee</th>
-                <th>When it applies</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>
-                  <strong>Typical AI Opportunity Map</strong>
-                </td>
-                <td>
-                  <strong>$1,000</strong>
-                </td>
-                <td>
-                  Single location or focused front-of-house: phone, inbox,
-                  booking, CRM handoff
-                </td>
-              </tr>
-              <tr>
-                <td>
-                  <strong>Complex AI Opportunity Map</strong>
-                </td>
-                <td>
-                  <strong>$2,000–$3,000</strong>
-                </td>
-                <td>
-                  Multi-location, messy tech stack, wider than front-of-house, or
-                  several departments in scope
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        <h2>What it costs</h2>
+        <MapValueCard compact />
         <p>
-          It is <strong>never complimentary</strong>. A free “AI audit” is a
-          sales call with a checklist. You pay for a map you can act on — or
-          walk away from.
+          {site.offer.priceLine} You pay for a map you can act on — or walk
+          away from.
         </p>
 
         <h2>What happens after the analysis</h2>
@@ -197,9 +159,9 @@ export function AutomationRoiAnalysisArticle({ post }: { post: BlogPost }) {
           professional services, home services.
         </p>
         <p>
-          If you’re shopping free AI audits because the pitch sounded easy, this
-          isn’t that. If you want a go/no-go before you put an AI employee on
-          payroll, it is.
+          If you’re shopping a sales-call checklist because the pitch sounded
+          easy, this isn’t that. If you want a go/no-go before you put an AI
+          employee on payroll, it is.
         </p>
         <p>
           Home positioning: <Link href="/">Hire after the math</Link>.

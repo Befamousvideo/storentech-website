@@ -6,7 +6,7 @@ import {
   faqKnowledgeEntries,
 } from "@/lib/faq-helper/knowledge";
 import { site } from "@/lib/site";
-import { siteFaqs } from "@/lib/site-faqs";
+import { siFaq } from "@/lib/site-faqs";
 
 const PII = [
   "tel:",
@@ -39,15 +39,16 @@ describe("FAQ helper knowledge allowlist", () => {
 
   it("keeps the homepage Super Intelligence answer verbatim", () => {
     const entry = faqKnowledgeEntries.find((item) => item.id === "super-intelligence");
-    expect(entry?.question).toBe(siteFaqs[0].question);
-    expect(entry?.answer).toBe(siteFaqs[0].answer);
+    expect(entry?.question).toBe(siFaq.question);
+    expect(entry?.answer).toBe(siFaq.answer);
   });
 
   it("quotes only published Opportunity Map fees, not retainer amounts", () => {
     const price = faqKnowledgeEntries.find((item) => item.id === "map-price");
-    expect(price?.answer).toContain(site.prices.analysisTypical);
-    expect(price?.answer).toContain(site.prices.analysisComplex);
-    expect(price?.answer).toContain("not a complimentary sales call");
+    expect(price?.answer).toContain(site.offer.priceLine);
+    expect(price?.answer).toContain("Vincent confirms the final price");
+    expect(price?.answer).not.toContain("$2,000");
+    expect(price?.answer).not.toContain("complimentary");
 
     const retainers = faqKnowledgeEntries.find((item) => item.id === "retainers");
     expect(retainers?.answer).toContain("do not publish retainers");

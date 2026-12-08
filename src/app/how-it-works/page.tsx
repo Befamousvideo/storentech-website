@@ -18,7 +18,7 @@ const moves = [
   {
     n: "01",
     title: "AI Opportunity Map",
-    body: `When the operation is complex — multiple locations, a messy stack, or a wider catalog — the fee is ${site.prices.analysisComplex}. This is paid work. It is not a complimentary sales call.`,
+    body: `This is paid work. ${site.offer.priceLine}`,
   },
   {
     n: "02",
@@ -67,7 +67,7 @@ export default function HowItWorksPage() {
                 <div className="n">{move.n}</div>
                 <div>
                   <h3>{move.title}</h3>
-                  {move.n === "01" ? <MapValueCard showComplex /> : null}
+                  {move.n === "01" ? <MapValueCard /> : null}
                   <p>{move.body}</p>
                 </div>
               </article>

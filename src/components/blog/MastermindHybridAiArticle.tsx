@@ -27,9 +27,8 @@ function FaqAnswer({ item }: { item: BlogFaq }) {
     return (
       <p>
         Yes. <strong>StorenTech AI</strong> is a full-service AI agency. Every
-        client starts with a paid AI Opportunity Map — never a
-        complimentary sales call — then hire and retainer if the math holds.
-        See <Link href="/how-it-works">How it works</Link>.
+        client starts with a paid AI Opportunity Map, then hire and retainer if
+        the math holds. See <Link href="/how-it-works">How it works</Link>.
       </p>
     );
   }
@@ -99,9 +98,8 @@ export function MastermindHybridAiArticle({ post }: { post: BlogPost }) {
             <Link href="/blog/what-is-an-automation-roi-analysis">
               AI Opportunity Map
             </Link>{" "}
-            — never a complimentary sales call. Hybrid Mastermind is how we
-            design the stack <em>after</em> the math, not a hardware pitch
-            before it.
+            . Hybrid Mastermind is how we design the stack <em>after</em> the
+            math, not a hardware pitch before it.
           </p>
         </div>
 
@@ -328,7 +326,7 @@ export function MastermindHybridAiArticle({ post }: { post: BlogPost }) {
         </ul>
 
         <h2>Soft door: start with the AI Opportunity Map</h2>
-        <MapValueCard showComplex />
+        <MapValueCard />
         <p>
           Hybrid Mastermind is a <strong>design outcome</strong>, not a cold
           open. StorenTech starts every client with a paid{" "}

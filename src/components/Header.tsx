@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { InterviewLink } from "@/components/InterviewLink";
 import { SarahPhoneImage } from "@/components/SarahContact";
 import { LAW_COPY, LAW_CTA_ANCHOR } from "@/lib/law-landing";
-import { nav, offer } from "@/lib/site";
+import { nav, offer, servicesNavItems } from "@/lib/site";
 
 function isLawRoot(pathname: string) {
   return pathname === "/law";
@@ -46,7 +46,83 @@ function HeaderOfferCta({
 }
 
 function isCurrent(pathname: string, href: string) {
-  return pathname === href || pathname.startsWith(`${href}/`);
+  const path = href.split("#")[0] ?? href;
+  return pathname === path || pathname.startsWith(`${path}/`);
+}
+
+function hasChildren(
+  item: (typeof nav)[number],
+): item is (typeof nav)[number] & { children: typeof servicesNavItems } {
+  return "children" in item && Array.isArray(item.children);
+}
+
+function ServicesDropdown({
+  pathname,
+  onNavigate,
+}: {
+  pathname: string;
+  onNavigate?: () => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const menuId = useId();
+
+  useEffect(() => {
+    if (!open) return;
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      setOpen(false);
+    }
+    function onPointerDown(event: MouseEvent) {
+      if (!wrapRef.current?.contains(event.target as Node)) {
+        setOpen(false);
+      }
+    }
+    document.addEventListener("keydown", onKeyDown);
+    document.addEventListener("mousedown", onPointerDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("mousedown", onPointerDown);
+    };
+  }, [open]);
+
+  return (
+    <div
+      className={`nav-item${open ? " open" : ""}`}
+      ref={wrapRef}
+      onMouseEnter={() => setOpen(true)}
+      onMouseLeave={() => setOpen(false)}
+    >
+      <Link
+        href="/services"
+        aria-current={isCurrent(pathname, "/services") ? "page" : undefined}
+        aria-haspopup="true"
+        aria-expanded={open}
+        aria-controls={menuId}
+        onFocus={() => setOpen(true)}
+        onClick={onNavigate}
+      >
+        Services
+      </Link>
+      <ul className="nav-dropdown" id={menuId} role="list">
+        {servicesNavItems.map((child) => (
+          <li key={child.href}>
+            <Link
+              href={child.href}
+              onClick={() => {
+                setOpen(false);
+                onNavigate?.();
+              }}
+            >
+              <span className="nav-dropdown-label">{child.label}</span>
+              <span className="nav-dropdown-desc">{child.description}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
 }
 
 export function Header({
@@ -89,15 +165,22 @@ export function Header({
 
         {slim ? null : (
           <nav className="nav-desktop" aria-label="Primary">
-            {nav.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                aria-current={isCurrent(pathname, item.href) ? "page" : undefined}
-              >
-                {item.label}
-              </Link>
-            ))}
+            {nav.map((item) =>
+              hasChildren(item) ? (
+                <ServicesDropdown
+                  key={item.href}
+                  pathname={pathname}
+                />
+              ) : (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={isCurrent(pathname, item.href) ? "page" : undefined}
+                >
+                  {item.label}
+                </Link>
+              ),
+            )}
           </nav>
         )}
 
@@ -134,16 +217,41 @@ export function Header({
           className={`mobile-drawer wrap${open ? " open" : ""}`}
         >
           <nav aria-label="Mobile">
-            {nav.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                aria-current={isCurrent(pathname, item.href) ? "page" : undefined}
-                onClick={() => setOpen(false)}
-              >
-                {item.label}
-              </Link>
-            ))}
+            {nav.map((item) =>
+              hasChildren(item) ? (
+                <div className="mobile-nav-group" key={item.href}>
+                  <Link
+                    href={item.href}
+                    aria-current={
+                      isCurrent(pathname, item.href) ? "page" : undefined
+                    }
+                    onClick={() => setOpen(false)}
+                  >
+                    {item.label}
+                  </Link>
+                  <div className="mobile-subnav">
+                    {item.children.map((child) => (
+                      <Link
+                        key={child.href}
+                        href={child.href}
+                        onClick={() => setOpen(false)}
+                      >
+                        {child.label}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              ) : (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={isCurrent(pathname, item.href) ? "page" : undefined}
+                  onClick={() => setOpen(false)}
+                >
+                  {item.label}
+                </Link>
+              ),
+            )}
           </nav>
           {quiet ? null : (
             <div className="mobile-actions">
