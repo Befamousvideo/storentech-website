@@ -188,9 +188,12 @@ export function AiAgentCostControlsArticle({ post }: { post: BlogPost }) {
           <Link href="/blog/ai-security-for-ai-employees">
             AI Security for AI Employees
           </Link>
-          . For model choice and routing (simple jobs on cheaper models, harder
-          jobs on stronger ones), see OpenRouter in Your AI Stack once that post
-          is live.
+          .           For model choice and routing (simple jobs on cheaper models, harder
+          jobs on stronger ones), see{" "}
+          <Link href="/blog/what-ai-really-costs-per-task">
+            What AI Really Costs Per Task, and How to Keep It Predictable
+          </Link>
+          .
         </p>
 
         <h2>What getting started looks like</h2>

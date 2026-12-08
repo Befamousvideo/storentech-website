@@ -23,6 +23,10 @@ const slugPageSource = readFileSync(
   join(process.cwd(), "src/app/blog/[slug]/page.tsx"),
   "utf8",
 );
+const articleRegistrySource = readFileSync(
+  join(process.cwd(), "src/components/blog/BlogArticle.tsx"),
+  "utf8",
+);
 
 const post = getPost("ai-agent-cost-controls");
 const bannedVendor = ["gr", "ok"].join("");
@@ -160,7 +164,11 @@ describe("AI agent cost controls blog post", () => {
     expect(articleSource).not.toContain("tel:");
     expect(articleSource).not.toContain("mailto:");
     expect(articleSource).not.toContain("/blog/openrouter-ai-stack");
-    expect(articleSource).toContain("OpenRouter in Your AI Stack");
+    expect(articleSource).not.toContain("OpenRouter in Your AI Stack");
+    expect(articleSource).toContain("/blog/what-ai-really-costs-per-task");
+    expect(articleSource).toContain(
+      "What AI Really Costs Per Task, and How to Keep It Predictable",
+    );
     expect(articleSource).not.toMatch(/HowTo/);
     expect(corpus).not.toMatch(/ROIA/);
     expect(corpus).not.toMatch(/Blueprint/i);
@@ -171,7 +179,8 @@ describe("AI agent cost controls blog post", () => {
     expect(articleSource).toContain('href="/contact"');
     expect(articleSource).toContain('href="/how-it-works"');
     expect(blogSource).toContain('slug: "ai-agent-cost-controls"');
-    expect(slugPageSource).toContain("AiAgentCostControlsArticle");
+    expect(slugPageSource).toContain("BlogArticle");
+    expect(articleRegistrySource).toContain("AiAgentCostControlsArticle");
   });
 
   it("renders the body without forbidden strings or extra dollar figures", () => {
@@ -205,7 +214,11 @@ describe("AI agent cost controls blog post", () => {
       getByRole("heading", { level: 1 }).previousElementSibling?.textContent,
     ).toBe("Blog");
     expect(html).not.toContain("/blog/openrouter-ai-stack");
-    expect(text).toContain("OpenRouter in Your AI Stack");
+    expect(text).not.toContain("OpenRouter in Your AI Stack");
+    expect(html).toContain('href="/blog/what-ai-really-costs-per-task"');
+    expect(text).toContain(
+      "What AI Really Costs Per Task, and How to Keep It Predictable",
+    );
     expect(html).not.toMatch(/ROIA/);
     expect(html).not.toMatch(/HowTo/);
     expect(html).not.toMatch(/Blueprint/i);

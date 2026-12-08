@@ -36,6 +36,12 @@ const nextConfig: NextConfig = {
         source: "/contractors/:path+",
         headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
       },
+      {
+        source: "/llms-full.txt",
+        headers: [
+          { key: "Content-Type", value: "text/plain; charset=utf-8" },
+        ],
+      },
     ];
   },
   async redirects() {

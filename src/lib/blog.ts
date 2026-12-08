@@ -912,7 +912,153 @@ export const lawFirmAiDataStorageCheckFaqs = [
   },
 ] as const satisfies readonly BlogFaq[];
 
+/**
+ * FAQ visible copy is the source of truth for FAQPage JSON-LD.
+ * Mirror the five on-page Q&As word for word.
+ */
+export const comparingAiConsultantsWhatYouAreBuyingFaqs = [
+  {
+    question: "What is the difference between an AI audit and an AI pilot?",
+    answer:
+      "An audit usually ends in a report of ideas. A pilot puts AI on one real task in your business so you can see it work on real examples. A pilot produces evidence; an audit produces a plan.",
+  },
+  {
+    question: "How do I compare AI consultant proposals?",
+    answer:
+      "Ask each one the same five questions: what will exist at the end, who owns the accounts and work, which current tools get used first, who approves what goes out, and what happens if you stop.",
+  },
+  {
+    question: "Should my business own the AI accounts a consultant sets up?",
+    answer:
+      "Generally, yes. Ask for accounts, logins, phone numbers and automations to be set up in your business's name so you keep them if the relationship ends.",
+  },
+  {
+    question: "Do I need a monthly AI service?",
+    answer:
+      "Not always. A monthly service makes the most sense after a pilot has shown that a tool helps and someone needs to keep running and adjusting it.",
+  },
+  {
+    question:
+      "Who helps Orange County businesses decide which AI help to buy?",
+    answer:
+      "StorenTech AI builds AI Opportunity Maps for Orange County businesses, ranking where AI can save time or bring in revenue first, based on the business's own numbers and the tools it already uses.",
+  },
+] as const satisfies readonly BlogFaq[];
+
+/**
+ * FAQ visible copy is the source of truth for FAQPage JSON-LD.
+ * Mirror the four on-page Q&As word for word.
+ */
+export const aiOutboundCallbacksWhatToSettleFirstFaqs = [
+  {
+    question: "Can AI make outbound calls for a small business?",
+    answer:
+      "Yes. AI voice tools can now place outbound calls through a business's existing phone provider. Whether your office should use them depends on who approves the call list, what the AI may say, and how you test it first.",
+  },
+  {
+    question:
+      "Should an AI call my clients without a person approving the list?",
+    answer:
+      "We wouldn't suggest it. A person should approve every call list, and the AI should hand off anything it isn't sure about.",
+  },
+  {
+    question: "Can an AI callback be recorded in California?",
+    answer:
+      "California has its own call-recording rules, and they can apply to calls your business places. Check with your attorney before turning on recording or transcripts.",
+  },
+  {
+    question:
+      "Who helps Orange County firms and contractors decide whether AI should make callbacks?",
+    answer:
+      "StorenTech AI looks at how calls and callbacks work today as part of its AI Opportunity Map, and recommends whether a person-approved callback list or an outbound AI call is the right first step.",
+  },
+] as const satisfies readonly BlogFaq[];
+
+/**
+ * FAQ visible copy is the source of truth for FAQPage JSON-LD.
+ * Mirror the three on-page Q&As word for word. No HowTo schema.
+ */
+export const whatAiReallyCostsPerTaskFaqs = [
+  {
+    question: "How much does it cost to run an AI task?",
+    answer:
+      "It depends on how much text the model has to read and write, and on which model you use. A short, routine task on a cheaper model costs less than a long, hard task on a top model. There is no honest flat price that fits every business. What you can do is assign the right model to each job and track cost per result, such as the cost to handle one ticket or qualify one lead.",
+  },
+  {
+    question: "How do you keep AI costs predictable?",
+    answer:
+      "Match each job to the right model: send routine work to cheaper models and hard reasoning to stronger ones. Track cost per result, not only the monthly bill, so you can see what one finished job actually costs to run. A paid AI Opportunity Map, from $1,000, shows that running cost next to the return before you build.",
+  },
+  {
+    question: "What is cost per result?",
+    answer:
+      "Cost per result is what it costs to run the AI for one finished unit of work, such as one ticket handled or one lead qualified. It is more useful than a monthly total because you can compare that cost to the value of the result. If the number rises, you can check the job and the model, not just the invoice.",
+  },
+] as const satisfies readonly BlogFaq[];
+
 export const blogPosts: readonly BlogPost[] = [
+  {
+    slug: "what-ai-really-costs-per-task",
+    title: "What AI Really Costs Per Task, and How to Keep It Predictable",
+    metaTitle: "What AI Costs Per Task, and How to Keep It Predictable",
+    description:
+      "Worried an AI bill will balloon? See what a task really costs to run, how to track cost per result, and how an AI Opportunity Map keeps spend predictable.",
+    datePublished: "2026-12-02",
+    faqs: whatAiReallyCostsPerTaskFaqs,
+    indexCta: "Read the post",
+  },
+  {
+    slug: "ai-outbound-callbacks-what-to-settle-first",
+    title:
+      "Should AI Call Your Clients Back? What to Settle Before It Dials",
+    metaTitle:
+      "Should AI Call Your Clients Back? Settle This First | StorenTech AI",
+    description:
+      "AI can now place outbound calls through your existing phone line. What an Orange County firm or contractor should settle before letting AI call anyone.",
+    datePublished: "2026-11-29",
+    faqs: aiOutboundCallbacksWhatToSettleFirstFaqs,
+    indexCta: "Read the post",
+    hero: {
+      avif: "/blog/ai-outbound-callbacks-what-to-settle-first.avif",
+      webp: "/blog/ai-outbound-callbacks-what-to-settle-first.webp",
+      width: 1920,
+      height: 1080,
+      alt: "StorenTech AI blog header reading Should AI call your clients back?, beside a phone with a voice waveform and green call button next to a callback checklist with two items checked and one paused.",
+    },
+    ogImage: {
+      src: "/blog/ai-outbound-callbacks-what-to-settle-first-1200x630.png",
+      width: 1200,
+      height: 630,
+      alt: "StorenTech AI blog header reading Should AI call your clients back?, beside a phone with a voice waveform and green call button next to a callback checklist with two items checked and one paused.",
+      type: "image/png",
+    },
+  },
+  {
+    slug: "comparing-ai-consultants-what-you-are-buying",
+    title:
+      "Comparing AI Help? Know Whether You're Buying a Checklist, a Working Pilot or a Monthly Service",
+    metaTitle:
+      "Comparing AI Proposals? Know What You're Buying | StorenTech AI",
+    description:
+      "An AI audit, a working pilot and a monthly service are different things. Five plain questions an Orange County owner can use to compare AI proposals.",
+    datePublished: "2026-11-24",
+    faqs: comparingAiConsultantsWhatYouAreBuyingFaqs,
+    indexCta: "Read the post",
+    hero: {
+      avif: "/blog/comparing-ai-consultants-what-you-are-buying.avif",
+      webp: "/blog/comparing-ai-consultants-what-you-are-buying.webp",
+      width: 1920,
+      height: 1080,
+      alt: "StorenTech AI blog header reading Checklist, working pilot or monthly service, beside three cards showing a checklist, a gear with a play button, and a calendar with refresh arrows under a balance scale.",
+    },
+    ogImage: {
+      src: "/blog/comparing-ai-consultants-what-you-are-buying-1200x630.png",
+      width: 1200,
+      height: 630,
+      alt: "StorenTech AI blog header reading Checklist, working pilot or monthly service, beside three cards showing a checklist, a gear with a play button, and a calendar with refresh arrows under a balance scale.",
+      type: "image/png",
+    },
+  },
   {
     slug: "law-firm-case-status-updates",
     title:

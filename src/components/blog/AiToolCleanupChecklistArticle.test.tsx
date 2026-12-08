@@ -26,6 +26,10 @@ const slugPageSource = readFileSync(
   join(process.cwd(), "src/app/blog/[slug]/page.tsx"),
   "utf8",
 );
+const articleRegistrySource = readFileSync(
+  join(process.cwd(), "src/components/blog/BlogArticle.tsx"),
+  "utf8",
+);
 const llmsSource = readFileSync(join(process.cwd(), "public/llms.txt"), "utf8");
 
 const post = getPost("ai-tool-cleanup-checklist");
@@ -264,7 +268,8 @@ describe("AI tool cleanup checklist blog post", () => {
     expect(articleSource).toContain("/blog/what-is-an-automation-roi-analysis");
     expect(articleSource).toContain('href="/how-it-works"');
     expect(blogSource).toContain('slug: "ai-tool-cleanup-checklist"');
-    expect(slugPageSource).toContain("AiToolCleanupChecklistArticle");
+    expect(slugPageSource).toContain("BlogArticle");
+    expect(articleRegistrySource).toContain("AiToolCleanupChecklistArticle");
     for (const name of clientNames) {
       expect(articleSource).not.toContain(name);
     }

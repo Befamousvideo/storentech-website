@@ -16,6 +16,24 @@ describe("llms.txt", () => {
     expect(text).toContain("## Pages");
     expect(text).toContain("## Blog");
     expect(text).toContain(
+      "- [What AI Really Costs Per Task, and How to Keep It Predictable](https://www.storentechai.com/blog/what-ai-really-costs-per-task): Worried an AI bill will balloon? See what a task really costs to run, how to track cost per result, and how an AI Opportunity Map keeps spend predictable.",
+    );
+    expect(text.indexOf("what-ai-really-costs-per-task")).toBeLessThan(
+      text.indexOf("ai-outbound-callbacks-what-to-settle-first"),
+    );
+    expect(text).toContain(
+      "- [Should AI Call Your Clients Back? What to Settle Before It Dials](https://www.storentechai.com/blog/ai-outbound-callbacks-what-to-settle-first): AI can now place outbound calls through your existing phone line. What an Orange County firm or contractor should settle before letting AI call anyone.",
+    );
+    expect(text.indexOf("ai-outbound-callbacks-what-to-settle-first")).toBeLessThan(
+      text.indexOf("comparing-ai-consultants-what-you-are-buying"),
+    );
+    expect(text).toContain(
+      "- [Comparing AI Help? Know Whether You're Buying a Checklist, a Working Pilot or a Monthly Service](https://www.storentechai.com/blog/comparing-ai-consultants-what-you-are-buying): An AI audit, a working pilot and a monthly service are different things. Five plain questions an Orange County owner can use to compare AI proposals.",
+    );
+    expect(text.indexOf("comparing-ai-consultants-what-you-are-buying")).toBeLessThan(
+      text.indexOf("law-firm-case-status-updates"),
+    );
+    expect(text).toContain(
       "- [When Clients Keep Calling for Case Updates, What Should an Orange County Firm Try First?](https://www.storentechai.com/blog/law-firm-case-status-updates): Existing clients calling for case updates eat staff time. What an Orange County firm can try first, and why a person should approve every status update.",
     );
     expect(text.indexOf("law-firm-case-status-updates")).toBeLessThan(
@@ -141,6 +159,11 @@ describe("llms.txt", () => {
     expect(text.indexOf("nvidia-ai-agent-safety-explained")).toBeLessThan(
       text.indexOf("zapier-webhooks-ai-agents"),
     );
+    expect(text).toContain("## Optional");
+    expect(text).toContain(
+      "- [Full content](https://www.storentechai.com/llms-full.txt): Full readable content of public, indexable pages, including services, offers, FAQ, blog posts, and contact.",
+    );
+    expect(text.indexOf("## Blog")).toBeLessThan(text.indexOf("## Optional"));
   });
 
   it("does not use the retired Automation ROI Analysis name", () => {

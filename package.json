@@ -4,6 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "generate:llms-full": "node scripts/generate-llms-full.mjs",
+    "prebuild": "npm run generate:llms-full",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",

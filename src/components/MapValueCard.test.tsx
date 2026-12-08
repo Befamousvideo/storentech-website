@@ -2,7 +2,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import HomePage from "@/app/page";
+import OpportunityPage from "@/app/opportunity/page";
 import { MapValueCard } from "@/components/MapValueCard";
 import { mapValue, site } from "@/lib/site";
 
@@ -43,9 +43,9 @@ describe("MapValueCard", () => {
     expect(text.indexOf(mapValue.keepLine)).toBeLessThan(text.indexOf("$1,000"));
   });
 
-  it("keeps the homepage price behind the What you get card", () => {
-    const { container } = render(<HomePage />);
-    const hero = container.querySelector("section.hero");
+  it("keeps the Opportunity Map price behind the What you get card", () => {
+    const { container } = render(<OpportunityPage />);
+    const hero = container.querySelector("header.page-hero");
     const text = hero?.textContent ?? "";
     const firstValue = text.indexOf(mapValue.heading);
     const firstPrice = text.indexOf("$1,000");
@@ -54,7 +54,7 @@ describe("MapValueCard", () => {
     expect(firstPrice).toBeGreaterThan(firstValue);
     expect(hero?.querySelector(".map-value")).not.toBeNull();
     expect(
-      container.querySelector("section.hero .btn-row a.btn-solid"),
+      container.querySelector("header.page-hero .btn-row a.btn-solid"),
     ).toHaveTextContent(site.offer.interviewCta);
   });
 });
