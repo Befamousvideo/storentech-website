@@ -32,7 +32,7 @@ Environment:
 - `AI_CHAT_ENABLED` — preview-only. Set `true` on Vercel Preview to allow the floating FAQ widget to call the model. Forced off when `VERCEL_ENV=production`. If unset, or if no AI Gateway key is present, the widget keeps the scripted FAQ.
 - `NEXT_PUBLIC_AI_CHAT_ENABLED` — preview-only client flag. Set `true` on Preview builds so the widget posts to `/api/chat`. Leave unset in Production.
 - `AI_GATEWAY_API_KEY` — optional. Authenticates the AI SDK to Vercel AI Gateway. On Vercel Preview, Functions send OIDC as the `x-vercel-oidc-token` request header (not `VERCEL_OIDC_TOKEN`); that is enough, so do not buy a key.
-- `AI_CHAT_MODEL` or `AI_GATEWAY_MODEL` — optional Gateway model id (`provider/model`). Default `openai/gpt-4o-mini`.
+- `AI_CHAT_MODEL` or `AI_GATEWAY_MODEL` — optional Gateway model id (`provider/model`). Default `spacexai/grok-4.7`.
 
 ## Pages
 

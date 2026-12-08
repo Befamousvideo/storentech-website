@@ -2,7 +2,7 @@ import "server-only";
 
 import { getVercelOidcToken } from "@vercel/oidc";
 
-export const DEFAULT_AI_CHAT_MODEL = "openai/gpt-4o-mini" as const;
+export const DEFAULT_AI_CHAT_MODEL = "spacexai/grok-4.7" as const;
 export const OIDC_TOKEN_HEADER = "x-vercel-oidc-token";
 
 function isTruthy(value: string | undefined) {

@@ -58,6 +58,7 @@ describe("AI chat feature flag", () => {
     };
     expect(hasAiGatewayAccess(env)).toBe(true);
     expect(isAiChatLive(env)).toBe(true);
+    expect(DEFAULT_AI_CHAT_MODEL).toBe("spacexai/grok-4.7");
     expect(chatModelId(env)).toBe(DEFAULT_AI_CHAT_MODEL);
   });
 
