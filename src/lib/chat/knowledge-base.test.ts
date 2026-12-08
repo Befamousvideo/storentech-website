@@ -1,0 +1,67 @@
+import { describe, expect, it } from "vitest";
+import { CHAT_KNOWLEDGE_BASE, CHAT_KNOWLEDGE_VERSION } from "@/lib/chat/knowledge-base";
+import { GET_STARTED_LINE_1 } from "@/lib/chat/offer-ladder";
+import { faqKnowledgeEntries } from "@/lib/faq-helper/knowledge";
+import { site } from "@/lib/site";
+
+describe("ported chatbot knowledge", () => {
+  it("is versioned and includes reviewed site prices only", () => {
+    expect(CHAT_KNOWLEDGE_VERSION).toMatch(/preview/);
+    expect(CHAT_KNOWLEDGE_BASE).toContain(`start at ${site.prices.analysisTypical}`);
+    expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/Typical fee/);
+    expect(CHAT_KNOWLEDGE_BASE).toContain("do not publish retainer pricing");
+    expect(CHAT_KNOWLEDGE_BASE).not.toContain("$2,000");
+    expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/\$2,000/);
+    expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/\$3,000/);
+    expect(CHAT_KNOWLEDGE_BASE).toContain("AI Opportunity Map");
+    expect(CHAT_KNOWLEDGE_BASE).toContain("Automation ROI Analysis");
+    expect(CHAT_KNOWLEDGE_BASE).toContain("An AI Opportunity Map is a comprehensive deep-dive report");
+    expect(CHAT_KNOWLEDGE_BASE).toContain("Each Map includes an Automation ROI Analysis");
+    expect(CHAT_KNOWLEDGE_BASE).toContain("AI Opportunity Maps start at $1,000.");
+    expect(CHAT_KNOWLEDGE_BASE).toContain("usually exceeds 40 pages");
+    expect(CHAT_KNOWLEDGE_BASE).toContain("major cash and time savings");
+    expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/also called/i);
+    expect(CHAT_KNOWLEDGE_BASE).toContain("timing depends on the business");
+    expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/I will not guess/i);
+    expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/\bOpp\b/);
+    expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/\bROIA\b/);
+    expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/\$500/);
+    expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/\$99/);
+    expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/\$1,500/);
+    expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/\bHIPAA\b/);
+    expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/pci[-\s]?dss/i);
+    expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/\bSarah\b/i);
+    expect(CHAT_KNOWLEDGE_BASE).toContain(GET_STARTED_LINE_1);
+    expect(CHAT_KNOWLEDGE_BASE.split(GET_STARTED_LINE_1).join("")).not.toMatch(/\bVincent\b/i);
+    expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/\bVince\b/i);
+    expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/\bMary\b/i);
+    expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/,\s*Operator\b/);
+    expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/\bconsult(?:ation)?s?\b/i);
+    expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/\b15[- ]minute\b/i);
+    expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/\b1[- ]hour\b/i);
+    expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/free 15[- ]minute/i);
+    expect(CHAT_KNOWLEDGE_BASE).toContain("Automation builds are paid too");
+    expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/Never say complimentary, free, or typical fee/);
+  });
+
+  it("never states a DGX Spark inventory count", () => {
+    expect(CHAT_KNOWLEDGE_BASE).toMatch(/DGX Spark/);
+    expect(CHAT_KNOWLEDGE_BASE).toMatch(/Never state how many DGX Sparks/);
+    expect(CHAT_KNOWLEDGE_BASE).not.toMatch(
+      /\b(?:\d+|one|two|three|four|five)\s+DGX Sparks?\b/i,
+    );
+  });
+
+  it("covers the scripted FAQ allowlist topics", () => {
+    const blob = CHAT_KNOWLEDGE_BASE.toLowerCase();
+    for (const entry of faqKnowledgeEntries) {
+      expect(blob.length).toBeGreaterThan(40);
+      if (entry.id === "super-intelligence") {
+        expect(blob).toContain("super intelligence");
+      }
+      if (entry.id === "map-price") {
+        expect(blob).toContain("1,000");
+      }
+    }
+  });
+});

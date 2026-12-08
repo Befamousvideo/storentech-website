@@ -4,8 +4,11 @@ import { useEffect, useId, useRef, useState } from "react";
 import { IntakeLink } from "@/components/IntakeLink";
 import { InterviewLink } from "@/components/InterviewLink";
 import styles from "@/components/FaqHelper.module.css";
+import { CHAT_BOOK_CTA, PUBLIC_AI_CHAT_ENABLED } from "@/lib/chat/public-flag";
 import { answerFaqQuery, type FaqHelperResponse } from "@/lib/faq-helper";
 import { offer } from "@/lib/site";
+
+const ASK_A_QUESTION = "Ask a Question";
 
 const SUGGESTIONS = [
   "What is an AI Opportunity Map?",
@@ -13,10 +16,26 @@ const SUGGESTIONS = [
   "How much is the map?",
 ] as const;
 
+type HelperReply = FaqHelperResponse & { mode?: "faq" | "ai" };
+
 type Turn = {
   role: "user" | "helper";
   text: string;
-  reply?: FaqHelperResponse;
+  reply?: HelperReply;
+  pending?: boolean;
+};
+
+type ChatApiPayload = {
+  ok?: boolean;
+  mode?: "faq" | "ai";
+  text?: string;
+  intent?: FaqHelperResponse["intent"] | "ai";
+  entryId?: string | null;
+  knowledgeVersion?: string;
+  sources?: FaqHelperResponse["sources"];
+  matched?: boolean;
+  showHandoff?: boolean;
+  error?: string;
 };
 
 export function FaqHelper() {
@@ -25,6 +44,7 @@ export function FaqHelper() {
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState("");
   const [turns, setTurns] = useState<Turn[]>([]);
+  const [pending, setPending] = useState(false);
   const launcherRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const logRef = useRef<HTMLDivElement>(null);
@@ -68,16 +88,84 @@ export function FaqHelper() {
     if (log) log.scrollTop = log.scrollHeight;
   }, [open, turns]);
 
-  function ask(question: string) {
+  function localReply(question: string): HelperReply {
+    return { ...answerFaqQuery(question), mode: "faq" };
+  }
+
+  async function remoteReply(
+    question: string,
+    history: Turn[],
+  ): Promise<HelperReply> {
+    const messages = [
+      ...history
+        .filter((turn) => !turn.pending)
+        .map((turn) => ({
+          role: turn.role === "user" ? "user" : "assistant",
+          content: turn.text,
+        })),
+      { role: "user", content: question },
+    ];
+
+    const response = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ messages }),
+    });
+    const payload = (await response.json()) as ChatApiPayload;
+    if (!response.ok || !payload.ok || !payload.text) {
+      throw new Error(payload.error || "unavailable");
+    }
+    return {
+      mode: payload.mode === "ai" ? "ai" : "faq",
+      intent: payload.intent === "ai" ? "faq" : (payload.intent ?? "unknown"),
+      text: payload.text,
+      entryId: payload.entryId ?? null,
+      entryVersion: null,
+      knowledgeVersion:
+        payload.knowledgeVersion ?? localReply(question).knowledgeVersion,
+      sources: payload.sources ?? [],
+      showHandoff: payload.showHandoff ?? true,
+      matched: payload.matched ?? false,
+    };
+  }
+
+  async function ask(question: string) {
     const text = question.trim();
-    if (!text) return;
-    const reply = answerFaqQuery(text);
+    if (!text || pending) return;
+    setDraft("");
+    const userTurn: Turn = { role: "user", text };
+    setTurns((current) => [...current, userTurn]);
+
+    if (!PUBLIC_AI_CHAT_ENABLED) {
+      const reply = localReply(text);
+      setTurns((current) => [
+        ...current,
+        { role: "helper", text: reply.text, reply },
+      ]);
+      return;
+    }
+
+    setPending(true);
     setTurns((current) => [
       ...current,
-      { role: "user", text },
-      { role: "helper", text: reply.text, reply },
+      { role: "helper", text: "One moment.", pending: true },
     ]);
-    setDraft("");
+    try {
+      const history = turns;
+      const reply = await remoteReply(text, history);
+      setTurns((current) => [
+        ...current.filter((turn) => !turn.pending),
+        { role: "helper", text: reply.text, reply },
+      ]);
+    } catch {
+      const reply = localReply(text);
+      setTurns((current) => [
+        ...current.filter((turn) => !turn.pending),
+        { role: "helper", text: reply.text, reply },
+      ]);
+    } finally {
+      setPending(false);
+    }
   }
 
   function onSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -98,18 +186,14 @@ export function FaqHelper() {
           <div className={styles.header}>
             <div>
               <h2 id={titleId} className={styles.title}>
-                FAQ assistance
+                {ASK_A_QUESTION}
               </h2>
-              <p className={styles.disclaimer}>
-                Reviewed website facts only. Not live generative AI. Cannot book
-                appointments or take payments.
-              </p>
             </div>
             <button
               ref={closeRef}
               className={styles.close}
               type="button"
-              aria-label="Close FAQ assistance"
+              aria-label={`Close ${ASK_A_QUESTION}`}
               onClick={closePanel}
             >
               ×
@@ -119,13 +203,14 @@ export function FaqHelper() {
           <div ref={logRef} className={styles.log} aria-live="polite">
             {turns.length === 0 ? (
               <div className={styles.empty}>
-                Ask a service or process question. Unknowns stay unknown.
+                Ask a service or process question.
                 <div className={styles.suggestions}>
                   {SUGGESTIONS.map((item) => (
                     <button
                       key={item}
                       className={styles.chip}
                       type="button"
+                      disabled={pending}
                       onClick={() => ask(item)}
                     >
                       {item}
@@ -142,15 +227,9 @@ export function FaqHelper() {
                   }`}
                 >
                   <span className={styles.turnLabel}>
-                    {turn.role === "user" ? "You" : "FAQ assistance"}
+                    {turn.role === "user" ? "You" : ASK_A_QUESTION}
                   </span>
                   <p>{turn.text}</p>
-                  {turn.reply?.matched && turn.reply.sources[0] ? (
-                    <p className={styles.source}>
-                      Source: {turn.reply.sources.map((item) => item.label).join(", ")}{" "}
-                      · {turn.reply.knowledgeVersion}
-                    </p>
-                  ) : null}
                 </div>
               ))
             )}
@@ -167,19 +246,22 @@ export function FaqHelper() {
                 value={draft}
                 maxLength={500}
                 autoComplete="off"
+                disabled={pending}
                 onChange={(event) => setDraft(event.target.value)}
                 placeholder="Ask about services or process"
               />
-              <button className={styles.submit} type="submit">
-                Ask
+              <button className={styles.submit} type="submit" disabled={pending}>
+                {pending ? "Sending" : "Ask"}
               </button>
             </form>
-            <InterviewLink className={`btn btn-solid ${styles.handoff}`}>
-              {offer.interviewCta}
-            </InterviewLink>
-            <IntakeLink className={`btn ${styles.handoff}`}>
-              {offer.bookingCta}
-            </IntakeLink>
+            <div className={styles.handoffs}>
+              <InterviewLink className={`btn btn-solid ${styles.handoff}`}>
+                {offer.interviewCta}
+              </InterviewLink>
+              <IntakeLink className={`btn ${styles.handoff}`}>
+                {CHAT_BOOK_CTA}
+              </IntakeLink>
+            </div>
           </div>
         </section>
       ) : null}
@@ -191,9 +273,11 @@ export function FaqHelper() {
           type="button"
           aria-expanded={false}
           aria-controls={panelId}
+          aria-label={ASK_A_QUESTION}
+          title={ASK_A_QUESTION}
           onClick={openPanel}
         >
-          FAQ help
+          {ASK_A_QUESTION}
         </button>
       )}
     </div>

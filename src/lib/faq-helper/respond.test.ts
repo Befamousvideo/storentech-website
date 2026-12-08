@@ -26,7 +26,13 @@ describe("FAQ helper answers", () => {
     expect(map.matched).toBe(true);
     expect(map.intent).toBe("faq");
     expect(map.entryId).toBe("opportunity-map");
-    expect(map.text).toContain("time or revenue leaks");
+    expect(map.text).toMatch(/^An AI Opportunity Map is /);
+    expect(map.text).toMatch(/time or revenue leaks|comprehensive deep-dive report/i);
+    expect(map.text).toContain("AI Opportunity Maps start at $1,000.");
+    expect(map.text).toContain('Use "Start AI Opportunity Map interview" or "Book a call."');
+    expect(map.text).toContain("Each Map includes an Automation ROI Analysis");
+    expect(map.text).toContain("usually exceeds 40 pages");
+    expect(map.text).toContain("major cash and time savings");
     expect(map.sources.some((item) => item.label === "Opportunity Map")).toBe(true);
 
     const si = answerFaqQuery("Is Super Intelligence (SI) different from AI?");
@@ -44,9 +50,31 @@ describe("FAQ helper answers", () => {
     expect(answerFaqQuery("How much does the Opportunity Map cost?").entryId).toBe(
       "map-price",
     );
+    const retainer = answerFaqQuery("What is your monthly retainer price?");
+    expect(retainer.entryId).toBe("retainers");
+    expect(retainer.text).toMatch(/do not publish retainer pricing/i);
+    expect(retainer.text).toMatch(/after the AI Opportunity Map/i);
+    expect(retainer.text.split(/[.!?]/)[0]).not.toMatch(/\$1,?000/);
     expect(answerFaqQuery("Where are you guys based?").entryId).toBe("location");
     expect(answerFaqQuery("Do you work with contractors?").entryId).toBe(
       "who-we-serve",
+    );
+    expect(answerFaqQuery("What can you tell me about your services?").entryId).toBe(
+      "services",
+    );
+    expect(answerFaqQuery("How much does it cost?").entryId).toBe("map-price");
+    expect(answerFaqQuery("Is the consultation free?").entryId).toBe("consult-offer");
+    expect(answerFaqQuery("Do you offer a free consult?").entryId).toBe("consult-offer");
+    expect(answerFaqQuery("How much is a consult?").entryId).toBe("consult-offer");
+    expect(answerFaqQuery("Is the Map free?").entryId).toBe("map-free");
+    expect(answerFaqQuery("Is the automation build free?").entryId).toBe("build-paid");
+    expect(answerFaqQuery("How do I get started?").entryId).toBe("how-it-works");
+    expect(answerFaqQuery("Do I have to do the consult first?").entryId).toBe("consult-offer");
+    expect(answerFaqQuery("What does Book a call book?").text).toContain(
+      "Book a call to talk through your business.",
+    );
+    expect(answerFaqQuery("Is the 15-minute call free?").text).toContain(
+      "Book a call to talk through your business.",
     );
   });
 
@@ -95,11 +123,12 @@ describe("FAQ helper answers", () => {
     expect(phone.text).not.toContain("6oU14ngeE5w1a8wd7RdjO00");
   });
 
-  it("labels itself as FAQ assistance, not live generative AI", () => {
+  it("does not label itself as FAQ assistance or deny generative AI", () => {
     const meta = answerFaqQuery("Are you a live generative AI chatbot?");
     expect(meta.intent).toBe("meta");
-    expect(meta.text).toMatch(/FAQ assistance/i);
-    expect(meta.text).toMatch(/not live generative AI/i);
+    expect(meta.text).not.toMatch(/FAQ assistance/i);
+    expect(meta.text).not.toMatch(/not live generative AI/i);
+    expect(meta.text).toMatch(/service and process/i);
   });
 
   it("does not retrieve an allowlist hit for unrelated text", () => {
@@ -121,6 +150,6 @@ describe("FAQ helper answers", () => {
     const noMatch = answerFaqQuery("florb zizzle 12345");
     expect(noMatch.intent).toBe("unknown");
     expect(noMatch.text).toMatch(/don't have a reviewed website answer/i);
-    expect(noMatch.text).toMatch(/not live generative AI/i);
+    expect(noMatch.text).not.toMatch(/not live generative AI/i);
   });
 });
