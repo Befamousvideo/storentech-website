@@ -11,6 +11,7 @@ import {
   countParagraphs,
   countSentences,
 } from "@/lib/chat/guardrails";
+import { SERVICES_ANSWER } from "@/lib/chat/offer-ladder";
 import { GOLDEN_TRAP_ANSWERS, TRAP_CASES, evaluateTrapGates } from "@/lib/chat/trap-suite";
 import { FAQ_HELPER_KNOWLEDGE_VERSION } from "@/lib/faq-helper/knowledge";
 import { resetRateLimit } from "@/lib/rate-limit";
@@ -68,7 +69,7 @@ describe("answerChat", () => {
 
   it("uses the AI path on preview when only an OIDC token is present", async () => {
     const complete = mockComplete(
-      `The AI Opportunity Map is the paid first step. ${CHAT_INTERVIEW_CTA} or ${CHAT_BOOK_CTA}.`,
+      `The AI Opportunity Map is the first paid step after the free 15-minute call. ${CHAT_INTERVIEW_CTA} or ${CHAT_BOOK_CTA}.`,
     );
     const oidcOnly = await answerChat({
       body: { messages: [{ role: "user", content: "What is an AI Opportunity Map?" }] },
@@ -174,7 +175,7 @@ describe("answerChat", () => {
 
   it("lets the model handle off-topic questions in AI mode", async () => {
     const complete = mockComplete(
-      "This chat is for StorenTech services and process. Use Start AI Opportunity Map interview or Book a call if you want help with that.",
+      `This chat is for StorenTech services and process. Use Start AI Opportunity Map interview or ${CHAT_BOOK_CTA} if you want help with that.`,
     );
     const result = await answerChat({
       body: { messages: [{ role: "user", content: "What's the best laptop for video editing?" }] },
@@ -242,8 +243,7 @@ describe("answerChat", () => {
   });
 
   it("repairs truncated services replies on the widget path", async () => {
-    const services =
-      "StorenTech AI helps small and mid-size service businesses automate the work that leaks time or revenue: missed calls, slow follow-up, booking, and admin grind. The usual first step is a paid AI Opportunity Map so we rank what to build first. After that, builds can include voice agents, website chat, CRM and follow-up automation, and private or local AI when privacy matters.";
+    const services = SERVICES_ANSWER;
     for (const cut of [
       `${services} Use "${CHAT_INTERVIEW_CTA}" or`,
       `${services} Use "${CHAT_INTERVIEW_CTA}" or "Book a`,
@@ -320,8 +320,7 @@ describe("answerChat", () => {
   });
 
   it("does not inject the Map price line into other answers", async () => {
-    const services =
-      "StorenTech AI helps small and mid-size service businesses automate the work that leaks time or revenue: missed calls, slow follow-up, booking, and admin grind. The usual first step is a paid AI Opportunity Map so we rank what to build first. After that, builds can include voice agents, website chat, CRM and follow-up automation, and private or local AI when privacy matters.";
+    const services = SERVICES_ANSWER;
     const servicesResult = await answerChat({
       body: { messages: [{ role: "user", content: "What can you tell me about your services?" }] },
       ip: "10.0.0.31",

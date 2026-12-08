@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { IntakeLink } from "@/components/IntakeLink";
 import { InterviewLink } from "@/components/InterviewLink";
 import styles from "@/components/FaqHelper.module.css";
-import { PUBLIC_AI_CHAT_ENABLED } from "@/lib/chat/public-flag";
+import { CHAT_BOOK_CTA, PUBLIC_AI_CHAT_ENABLED } from "@/lib/chat/public-flag";
 import { answerFaqQuery, type FaqHelperResponse } from "@/lib/faq-helper";
 import { offer } from "@/lib/site";
 
@@ -259,7 +259,7 @@ export function FaqHelper() {
                 {offer.interviewCta}
               </InterviewLink>
               <IntakeLink className={`btn ${styles.handoff}`}>
-                {offer.bookingCta}
+                {CHAT_BOOK_CTA}
               </IntakeLink>
             </div>
           </div>

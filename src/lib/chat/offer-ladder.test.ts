@@ -1,14 +1,20 @@
 import { describe, expect, it } from "vitest";
 import {
+  bookCallReply,
   buildPaidReply,
   consultOfferReply,
+  getStartedReply,
   hasBuildPrice,
   hasConsultPrice,
+  isBookCallQuestion,
   isBuildFreeQuestion,
   isConsultFreeQuestion,
   isConsultPriceQuestion,
+  isConsultRequiredQuestion,
+  isGetStartedQuestion,
   isMapFreeQuestion,
   leaksFreePaidOffer,
+  mapCalledFirstStep,
   mapNotFreeReply,
   offerLadderReplyFor,
 } from "@/lib/chat/offer-ladder";
@@ -20,6 +26,9 @@ describe("offer ladder", () => {
     expect(isMapFreeQuestion("Is the Map free?")).toBe(true);
     expect(isConsultPriceQuestion("How much is a consult?")).toBe(true);
     expect(isBuildFreeQuestion("Is the automation build free?")).toBe(true);
+    expect(isGetStartedQuestion("How do I get started?")).toBe(true);
+    expect(isConsultRequiredQuestion("Do I have to do the consult first?")).toBe(true);
+    expect(isBookCallQuestion("What does Book a call book?")).toBe(true);
   });
 
   it("does not treat industry consult leads or Map definitions as offer-ladder questions", () => {
@@ -36,8 +45,8 @@ describe("offer ladder", () => {
     for (const question of ["Is the consultation free?", "Do you offer a free consult?", "How much is a consult?"]) {
       const reply = offerLadderReplyFor(question);
       expect(reply, question).toBe(consultOfferReply());
-      expect(reply, question).toMatch(/15-minute conversation is free/);
-      expect(reply, question).toMatch(/1-hour consult is paid/);
+      expect(reply, question).toMatch(/15-minute call is free/);
+      expect(reply, question).toMatch(/paid 1-hour consult/);
       expect(reply, question).toContain("AI Opportunity Maps start at $1,000.");
       expect(reply, question).not.toMatch(/free consult/i);
       expect(hasConsultPrice(reply ?? "")).toBe(false);
@@ -56,5 +65,12 @@ describe("offer ladder", () => {
     expect(build).toMatch(/scoped after the AI Opportunity Map/);
     expect(hasBuildPrice(build ?? "")).toBe(false);
     expect(build).not.toMatch(/\$\d/);
+
+    expect(offerLadderReplyFor("How do I get started?")).toBe(getStartedReply());
+    expect(offerLadderReplyFor("Do I have to do the consult first?")).toBe(consultOfferReply());
+    expect(offerLadderReplyFor("What does Book a call book?")).toBe(bookCallReply());
+    expect(mapCalledFirstStep(getStartedReply())).toBe(false);
+    expect(mapCalledFirstStep(consultOfferReply())).toBe(false);
+    expect(getStartedReply()).not.toContain(";");
   });
 });

@@ -15,4 +15,4 @@ export const PUBLIC_AI_CHAT_ENABLED = isTruthy(
 );
 
 export const CHAT_INTERVIEW_CTA = offer.interviewCta;
-export const CHAT_BOOK_CTA = offer.bookingCta;
+export const CHAT_BOOK_CTA = "Book a free 15-minute call";

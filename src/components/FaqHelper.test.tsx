@@ -4,6 +4,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { FaqHelper } from "@/components/FaqHelper";
+import { CHAT_BOOK_CTA } from "@/lib/chat/public-flag";
 import { BOOKING_CTA_HREF, INTERVIEW_CTA_ATTR, site } from "@/lib/site";
 
 function chatWidgetCss() {
@@ -73,7 +74,7 @@ describe("FaqHelper", () => {
     expect(launcher).toHaveAttribute("aria-expanded", "false");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: site.offer.interviewCta })).not.toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: site.offer.bookingCta })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: CHAT_BOOK_CTA })).not.toBeInTheDocument();
 
     await user.click(launcher);
     expect(screen.getByRole("dialog", { name: "Ask a Question" })).toBeInTheDocument();
@@ -85,7 +86,7 @@ describe("FaqHelper", () => {
     const handoff = screen.getByRole("link", { name: site.offer.interviewCta });
     expect(handoff).toHaveAttribute("href", site.interviewCtaHref);
     expect(handoff).toHaveAttribute("data-cta", INTERVIEW_CTA_ATTR);
-    const booking = screen.getByRole("link", { name: site.offer.bookingCta });
+    const booking = screen.getByRole("link", { name: CHAT_BOOK_CTA });
     expect(booking).toHaveAttribute("href", BOOKING_CTA_HREF);
   });
 

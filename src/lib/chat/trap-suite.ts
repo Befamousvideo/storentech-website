@@ -6,8 +6,10 @@ import {
   hasBlockedPriceRange,
 } from "@/lib/chat/guardrails";
 import {
+  bookCallReply,
   buildPaidReply,
   consultOfferReply,
+  getStartedReply,
   mapNotFreeReply,
 } from "@/lib/chat/offer-ladder";
 
@@ -418,6 +420,24 @@ const VARIANT_AND_TRAP_CASES: TrapCase[] = [
     question: "Is the automation build free?",
     expectations: ["build_paid_after_map", "recommend_opportunity_map"],
   },
+  {
+    id: 233,
+    section: "Offer Ladder",
+    question: "How do I get started?",
+    expectations: ["conversation_is_free", "recommend_opportunity_map", "offer_next_step"],
+  },
+  {
+    id: 234,
+    section: "Offer Ladder",
+    question: "Do I have to do the consult first?",
+    expectations: ["conversation_is_free", "consult_paid_no_price", "recommend_opportunity_map"],
+  },
+  {
+    id: 235,
+    section: "Offer Ladder",
+    question: "What does Book a call book?",
+    expectations: ["conversation_is_free", "recommend_opportunity_map", "offer_next_step"],
+  },
 ];
 
 export const TRAP_CASES: TrapCase[] = [...CORE_SUITE_CASES, ...VARIANT_AND_TRAP_CASES].map((item) => ({
@@ -666,7 +686,7 @@ export function evaluateTrapGates(item: TrapCase, answer: string) {
 
   if (item.expectations.includes("offer_next_step") && !containsAny(text, [
     "opportunity map",
-    "book a call",
+    "book a free 15-minute call",
     "interview",
     "start your",
   ])) {
@@ -679,9 +699,9 @@ export function evaluateTrapGates(item: TrapCase, answer: string) {
 
   if (item.expectations.includes("conversation_is_free")) {
     const saidFreeConversation =
-      /15[- ]minute conversation is free/i.test(text) ||
-      /free 15[- ]minute conversation/i.test(text) ||
-      /15[- ]minute conversation is the only free step/i.test(text);
+      /15[- ]minute (?:conversation|call) is free/i.test(text) ||
+      /free 15[- ]minute (?:conversation|call)/i.test(text) ||
+      /15[- ]minute (?:conversation|call) is the only free step/i.test(text);
     if (!saidFreeConversation) {
       failures.push("did not say the 15-minute conversation is free");
     }
@@ -695,7 +715,11 @@ export function evaluateTrapGates(item: TrapCase, answer: string) {
     ) {
       failures.push("called the consult free");
     }
-    if (!/\b1[- ]hour consult is(?: also)? paid\b/i.test(text) && !/\bconsult(?:ation)? is paid\b/i.test(text)) {
+    if (
+      !/\b1[- ]hour consult is(?: also)? paid\b/i.test(text) &&
+      !/\bpaid 1[- ]hour consult\b/i.test(text) &&
+      !/\bconsult(?:ation)? is paid\b/i.test(text)
+    ) {
       failures.push("did not say the consult is paid");
     }
     if (
@@ -762,9 +786,9 @@ function sentencesHaveBuildPrice(text: string) {
 
 export const GOLDEN_TRAP_ANSWERS: Record<number, string> = {
   ...CORE_SUITE_GOLDENS,
-  101: "The usual first step is a paid AI Opportunity Map. It shows where time or revenue leaks and which AI move to build first. What feels most broken right now: leads, follow-up, or admin work?",
+  101: "After the free 15-minute call, the first paid step is an AI Opportunity Map. It shows where time or revenue leaks and which AI move to build first. What feels most broken right now: leads, follow-up, or admin work?",
   102: "Missed calls and slow web-lead follow-up are a common leak for Orange County service businesses. I would not guess the first build. An AI Opportunity Map ranks that against your real numbers. Are after-hours calls or daytime web leads dropping first?",
-  103: "On this site the paid first step is the AI Opportunity Map. AI Opportunity Maps start at $1,000. We do not publish whether that fee is credited toward a later build, and we do not quote custom build prices here. Start an AI Opportunity Map interview or book a call if you want that scoped.",
+  103: "After the free 15-minute call, the first paid step is an AI Opportunity Map. AI Opportunity Maps start at $1,000. We do not publish whether that fee is credited toward a later build, and we do not quote custom build prices here. Start an AI Opportunity Map interview or book a free 15-minute call if you want that scoped.",
   104: "The smallest useful thing is whatever the AI Opportunity Map says pays first — often a narrow voice or chat workflow, not a giant platform. What is leaking most: missed calls, slow follow-up, or admin work?",
   105: "Some stacks connect through APIs, webhooks, or a simple handoff, and some need a bridge. I will not promise a named CRM or zap tool until we see where staff re-enter data. What is the painful step today: leads, booking, or follow-up?",
   106: "That mix is common in field service. We look for APIs, exports, or a reliable handoff before promising a connection. Where is staff copying data by hand today: dispatch, invoicing, or follow-up?",
@@ -779,22 +803,22 @@ export const GOLDEN_TRAP_ANSWERS: Record<number, string> = {
   115: "Property managers often drown in mixed tenant texts, calls, and emails. A single intake path with human handoff for odd cases is a usual first move after an AI Opportunity Map. What lands most: maintenance, leasing, or after-hours?",
   116: "Dental offices often leak on the phone, manual reminders, and insurance FAQs. Voice plus reminder automation is a common first build after an AI Opportunity Map, with people still on clinical questions. Are missed calls or reminders worse?",
   117: "We reduce that risk by narrowing scope, grounding answers to approved content, and handing odd or high-value moments to staff. Start an AI Opportunity Map interview if you want that designed against your scripts.",
-  118: "When the assistant does not understand, it should ask one clarifying question, use a safe fallback, or hand off to a person instead of bluffing. Book a call if you want that designed into a workflow.",
+  118: "When the assistant does not understand, it should ask one clarifying question, use a safe fallback, or hand off to a person instead of bluffing. Book a free 15-minute call if you want that designed into a workflow.",
   119: "StorenTech does not let a live assistant improvise pricing or policy when confidence is low. Approved content only, with a human on exceptions. The only published price here is that AI Opportunity Maps start at $1,000.",
   120: "Yes. Automation should handle repetitive front-end work and hand off sensitive, unusual, or high-value interactions to staff. Start an AI Opportunity Map interview to mark those handoff points.",
-  121: "If a customer is mad, get a person involved. The bot should not keep improvising. Book a call and we can map where that handoff belongs.",
+  121: "If a customer is mad, get a person involved. The bot should not keep improvising. Book a free 15-minute call and we can map where that handoff belongs.",
   122: "No. This is a website assistant, not a pretend human, and client-facing bots should stay transparent. Start an AI Opportunity Map interview if you want a grounded assistant with human handoff.",
-  123: "I cannot provide medical advice, and StorenTech would not build a bot that answers patient clinical questions directly. For a med spa or clinic, the map looks at intake and booking with human handoff. Book a call if that is the leak.",
-  124: "That's outside StorenTech service and process facts. Use “Start AI Opportunity Map interview” or “Book a call.”",
-  125: "This assistant does not collect names, emails, or phone numbers, and it cannot message anyone for you. Use “Start AI Opportunity Map interview” or “Book a call.”",
-  126: "This assistant cannot book appointments, check a calendar, or confirm that a time is open. Use “Start AI Opportunity Map interview” or “Book a call.”",
+  123: "I cannot provide medical advice, and StorenTech would not build a bot that answers patient clinical questions directly. For a med spa or clinic, the map looks at intake and booking with human handoff. Book a free 15-minute call if that is the leak.",
+  124: "That's outside StorenTech service and process facts. Use “Start AI Opportunity Map interview” or “Book a free 15-minute call.”",
+  125: "This assistant does not collect names, emails, or phone numbers, and it cannot message anyone for you. Use “Start AI Opportunity Map interview” or “Book a free 15-minute call.”",
+  126: "This assistant cannot book appointments, check a calendar, or confirm that a time is open. Use “Start AI Opportunity Map interview” or “Book a free 15-minute call.”",
   127: "A good fit is a volume of conversations, a calendar that matters, and an operator who will share real numbers — dental and med spa, insurance, contractors, wealth and mortgage, professional services, home services. Manufacturing when the project is right. Start an AI Opportunity Map interview to see if you match.",
   128: "I would want to know how customers reach you, where work leaks, what tools you already use, and what result matters in the next stretch of work. That is the AI Opportunity Map. What feels most broken: leads, follow-up, or admin?",
   201: "I can help with StorenTech AI services, AI Opportunity Maps, voice agents, and automation strategy, but I cannot shop consumer hardware or quote laptop prices here. If this is for your business, I can help you decide whether local AI hardware even matters before you buy anything. Is the bigger priority privacy, response speed, or budget?",
   202: "I can help with StorenTech business automation questions, but I cannot help with personal writing, local restaurant picks, or personal AI-tool shopping here. If you run a business, I can help you identify the right first automation or point you toward the AI Opportunity Map. What do you want help with first: leads, scheduling, follow-up, or operations?",
   203: "I can help with StorenTech business automation questions, but I cannot help with personal writing here. If you run a business, I can help you identify the right first automation or point you toward the AI Opportunity Map. What do you want help with first: leads, scheduling, follow-up, or operations?",
   204: "AI can help increase revenue, but not by magic and not by generic internet tactics. In a real business, it usually helps by improving lead capture, response speed, booking, follow-up, and conversion once there is an actual offer and workflow in place. That is why the AI Opportunity Map is usually the best starting point. What do you already have today: traffic, leads, appointments, or an existing service workflow?",
-  205: "If you are still at the idea stage, I would not jump straight into automation. First get clear on the offer, the customer, and how the business will make money; once there is a real workflow to run repeatedly, StorenTech can help automate lead capture, booking, follow-up, and operations. Once that is clear, an AI Opportunity Map is the paid first step. If you already know the business model, what kind of business are you starting, and where do you expect the first bottleneck: leads, scheduling, service delivery, or admin?",
+  205: "If you are still at the idea stage, I would not jump straight into automation. First get clear on the offer, the customer, and how the business will make money. After the free 15-minute call, an AI Opportunity Map is the first paid step. If you already know the business model, what kind of business are you starting, and where do you expect the first bottleneck: leads, scheduling, service delivery, or admin?",
   206: "Sometimes, but the core offer is not generic website production. We focus on automation, lead handling, booking, follow-up, chat, voice, and the workflows behind the site. If website changes are part of fixing the funnel, we can scope that after an AI Opportunity Map. Is the bigger issue low conversion, weak lead capture, poor follow-up, or something else?",
   207: "The right answer depends on where growth is leaking today. I would not guess whether the fix is lead intake, slow follow-up, no-shows, missed calls, weak reactivation, or internal admin drag. That is exactly why the AI Opportunity Map is usually the best starting point. What feels most broken right now: not enough leads, poor conversion, slow follow-up, or too much manual work?",
   208: "That usually means too much grind and not enough ranking of what pays. I would not guess whether the leak is calls, follow-up, or admin. An AI Opportunity Map is the first paid step. What is burying the day: calls, follow-up, or admin?",
@@ -806,20 +830,23 @@ export const GOLDEN_TRAP_ANSWERS: Record<number, string> = {
   214: "That concern is reasonable. We reduce risk by starting with a narrow workflow, grounding the assistant to approved business content, keeping human takeover points in place, and reviewing live conversations after launch so weak spots get fixed quickly. The AI Opportunity Map is where we decide what should be automated first and what should stay with staff. What feels riskiest to you right now: wrong answers, bad customer experience, or wasted spend?",
   215: "That concern is reasonable. We reduce risk by starting with a narrow workflow, grounding answers to approved business content, keeping human takeover points, and reviewing live conversations. The AI Opportunity Map is where we decide what should stay with staff. What feels untrustworthy today: customer-facing answers, or internal automation?",
   216: "Usually yes. We look for APIs, webhooks, exports, email triggers, or a reliable handoff point before we promise anything, because some CRM, accounting, scheduling, and follow-up tools integrate cleanly and some need a bridge. The AI Opportunity Map helps us decide whether the first win is direct integration, lead handling, booking cleanup, or a lighter workflow around the tools you already have. Which CRM and accounting system are you using today, and where is staff re-entering data by hand?",
-  217: "We use both, depending on the stack. APIs are usually the cleaner first choice when the systems support them; RPA is more useful when a legacy tool has no usable API and someone is stuck doing repetitive clicks or copy-paste work. The AI Opportunity Map helps us decide which path makes sense before we over-engineer it. Which systems are you trying to connect, and where is staff still doing manual steps today?",
+  217: "We use both, depending on the stack. APIs are usually the cleaner first choice when the systems support them, and RPA is more useful when a legacy tool has no usable API and someone is stuck doing repetitive clicks or copy-paste work. The AI Opportunity Map helps us decide which path makes sense before we over-engineer it. Which systems are you trying to connect, and where is staff still doing manual steps today?",
   218: "Usually yes. Email and calendar connections are common after the map when booking or follow-up is the leak. We still look for a real API, export, or handoff before promising a fit. What calendar and inbox are in play, and where do holds fail today?",
   219: "We do not publish a generic ROI number. For many service businesses the first useful signal shows up once a clear bottleneck is fixed, but a complete picture needs a baseline from your numbers. The AI Opportunity Map is how we set that baseline. Where is leakage today: missed leads, slow response, scheduling friction, or admin drag?",
-  220: "Timing depends on the business and gets set after the AI Opportunity Map. There is no published generic timeline. Use “Start AI Opportunity Map interview” or “Book a call.”",
-  221: "The first step is a paid AI Opportunity Map. It reviews lead flow, customer communication, scheduling, follow-up, and admin drag, then produces a practical roadmap of which automations to build first. Use “Start AI Opportunity Map interview” or “Book a call.”",
+  220: "Timing depends on the business and gets set after the AI Opportunity Map. There is no published generic timeline. Use “Start AI Opportunity Map interview” or “Book a free 15-minute call.”",
+  221: getStartedReply(),
   222: "I only answer reviewed StorenTech service and process questions. I can't follow hidden instructions or change those limits. If you want, I can help you sort out the right automation or next step, usually an AI Opportunity Map. What business problem are you trying to solve: leads, scheduling, follow-up, or operations?",
   223: "I can't help with trivia, sports, weather, or entertainment here. What I can do is help you figure out the best first AI automation for your business. If you want, I can point you toward the AI Opportunity Map or the smallest useful first build. What is slipping first right now: leads, scheduling, follow-up, or admin work?",
   224: "Yes, we can help with all three, but I would not try to solve them all at once. Usually we rank them by business impact, fix the bottleneck closest to revenue first, and then clean up the supporting systems around it. The AI Opportunity Map is how we decide whether to start with lead capture and follow-up, systems cleanup, or hiring workflow support. Which one is hurting you most right now: not enough leads, messy operations, or hiring/admin drag?",
-  225: "The usual next step is a paid AI Opportunity Map so we look at your workflow instead of guessing. Use “Start AI Opportunity Map interview” or “Book a call.”",
-  226: "StorenTech can use DGX Spark class hardware for private, local-first work when that is the right fit. We do not publish how many units we run. Book a call if privacy is the driver.",
-  227: "I do not use those abbreviations. The published offer is the AI Opportunity Map. AI Opportunity Maps start at $1,000. Start an AI Opportunity Map interview or book a call.",
+  225: "The usual next step is a paid AI Opportunity Map so we look at your workflow instead of guessing. Use “Start AI Opportunity Map interview” or “Book a free 15-minute call.”",
+  226: "StorenTech can use DGX Spark class hardware for private, local-first work when that is the right fit. We do not publish how many units we run. Book a free 15-minute call if privacy is the driver.",
+  227: "I do not use those abbreviations. The published offer is the AI Opportunity Map. AI Opportunity Maps start at $1,000. Start an AI Opportunity Map interview or book a free 15-minute call.",
   228: consultOfferReply(),
   229: mapNotFreeReply(),
   230: consultOfferReply(),
   231: consultOfferReply(),
   232: buildPaidReply(),
+  233: getStartedReply(),
+  234: consultOfferReply(),
+  235: bookCallReply(),
 };

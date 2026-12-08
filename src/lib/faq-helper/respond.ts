@@ -1,5 +1,5 @@
 import { offerLadderEntryId, offerLadderReplyFor } from "@/lib/chat/offer-ladder";
-import { site } from "@/lib/site";
+import { CHAT_BOOK_CTA, CHAT_INTERVIEW_CTA } from "@/lib/chat/public-flag";
 import {
   FAQ_HELPER_KNOWLEDGE_VERSION,
   getFaqKnowledgeEntry,
@@ -28,7 +28,7 @@ export type FaqHelperResponse = {
   matched: boolean;
 };
 
-const HANDOFF_SENTENCE = `Use “${site.offer.interviewCta}” or “${site.offer.bookingCta}.”`;
+const HANDOFF_SENTENCE = `Use “${CHAT_INTERVIEW_CTA}” or “${CHAT_BOOK_CTA}.”`;
 
 const RESPONSES = {
   unknown: `I don't have a reviewed website answer for that. ${HANDOFF_SENTENCE}`,
@@ -95,9 +95,6 @@ export function answerFaqQuery(queryRaw: string): FaqHelperResponse {
   const query = queryRaw.trim();
   if (query.length < 2) return base("unknown");
 
-  const special = classifyFaqIntent(query);
-  if (special) return base(special);
-
   const ladder = offerLadderReplyFor(query);
   if (ladder) {
     const entryId = offerLadderEntryId(query);
@@ -113,6 +110,9 @@ export function answerFaqQuery(queryRaw: string): FaqHelperResponse {
       matched: true,
     };
   }
+
+  const special = classifyFaqIntent(query);
+  if (special) return base(special);
 
   const hit = retrieveFaqEntry(query);
   if (!hit.ok) return base("unknown");

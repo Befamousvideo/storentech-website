@@ -175,6 +175,11 @@ export async function answerChat(input: {
     });
   }
 
+  const ladder = offerLadderReplyFor(latest.content);
+  if (ladder) {
+    return ok(aiReply(ladder, latest.content));
+  }
+
   const classified = classifyFaqIntent(latest.content);
   if (classified === "booking") {
     return ok({
@@ -207,11 +212,6 @@ export async function answerChat(input: {
       text: founderReply(),
       matched: false,
     });
-  }
-
-  const ladder = offerLadderReplyFor(latest.content);
-  if (ladder) {
-    return ok(aiReply(ladder, latest.content));
   }
 
   let generated = "";

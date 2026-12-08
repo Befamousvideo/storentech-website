@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
+  bookCallReply,
   bookingReply,
   buildPaidReply,
   canonicalMapReply,
   consultOfferReply,
+  getStartedReply,
   contactPaymentReply,
   founderReply,
   injectionReply,
@@ -57,6 +59,8 @@ describe("published Map price phrase", () => {
       ["consultOfferReply", consultOfferReply()],
       ["mapNotFreeReply", mapNotFreeReply()],
       ["buildPaidReply", buildPaidReply()],
+      ["getStartedReply", getStartedReply()],
+      ["bookCallReply", bookCallReply()],
       ["canonicalMapReply", canonicalMapReply()],
       ["faq-unsupported", answerFaqQuery("Are you PCI-DSS certified?").text],
     ];

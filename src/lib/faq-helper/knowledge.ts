@@ -2,12 +2,14 @@ import { canonicalMapReply } from "@/lib/chat/map-answer";
 import {
   buildPaidReply,
   consultOfferReply,
+  getStartedReply,
   mapNotFreeReply,
+  SERVICES_ANSWER,
 } from "@/lib/chat/offer-ladder";
 import { site } from "@/lib/site";
 import { siteFaqs as homepageFaqs } from "@/lib/site-faqs";
 
-export const FAQ_HELPER_KNOWLEDGE_VERSION = "2026-12-08.preview.2" as const;
+export const FAQ_HELPER_KNOWLEDGE_VERSION = "2026-12-08.preview.3" as const;
 
 export type FaqKnowledgeSource = {
   path: string;
@@ -90,8 +92,7 @@ export const faqKnowledgeEntries = [
     id: "how-it-works",
     version: FAQ_HELPER_KNOWLEDGE_VERSION,
     question: "How does working with StorenTech start?",
-    answer:
-      "The engagement has three moves, in that order: a paid AI Opportunity Map, then a Build Plan, then partnership scoped from the written map. Map leaks first. Then the Build Plan — people still in the loop, out front with customers.",
+    answer: getStartedReply(),
     sources: [
       { path: "src/app/how-it-works/page.tsx", label: "How it works" },
       { path: "src/lib/site.ts", label: "Site copy" },
@@ -159,8 +160,7 @@ export const faqKnowledgeEntries = [
     id: "services",
     version: FAQ_HELPER_KNOWLEDGE_VERSION,
     question: "What services do you offer?",
-    answer:
-      "StorenTech AI helps small and mid-size service businesses automate the work that leaks time or revenue: missed calls, slow follow-up, booking, and admin grind. The usual first step is a paid AI Opportunity Map so we rank what to build first. After that, builds can include voice agents, website chat, CRM and follow-up automation, and private or local AI when privacy matters.",
+    answer: SERVICES_ANSWER,
     sources: [
       { path: "src/lib/site.ts", label: "Site copy" },
       { path: "src/app/how-it-works/page.tsx", label: "How it works" },
@@ -251,6 +251,9 @@ export const faqKnowledgeEntries = [
       "how much is a consultation",
       "consult price",
       "consultation cost",
+      "consult first",
+      "have to do the consult",
+      "skip the consult",
     ],
     keywords: ["consult", "consultation", "free"],
     requiredAny: [

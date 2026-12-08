@@ -15,6 +15,7 @@ import {
   sanitizeRetainerReply,
 } from "@/lib/chat/guardrails";
 import { CHAT_KNOWLEDGE_BASE } from "@/lib/chat/knowledge-base";
+import { SERVICES_ANSWER } from "@/lib/chat/offer-ladder";
 import { CHAT_BOOK_CTA, CHAT_INTERVIEW_CTA } from "@/lib/chat/public-flag";
 
 describe("chat reply filters", () => {
@@ -22,10 +23,10 @@ describe("chat reply filters", () => {
     const raw = `Use ${CHAT_INTERVIEW_CTA} or ${CHAT_BOOK_CTA}`;
     expect(filterReply(raw, CHAT_KNOWLEDGE_BASE)).toBe(CHAT_HANDOFF_LINE);
 
-    const unquoted = "Use Start AI Opportunity Map interview or Book a call";
+    const unquoted = `Use Start AI Opportunity Map interview or ${CHAT_BOOK_CTA}`;
     const kept = filterReply(unquoted, CHAT_KNOWLEDGE_BASE);
     expect(kept).toContain("Start AI Opportunity Map interview");
-    expect(kept).toContain("Book a call");
+    expect(kept).toContain(CHAT_BOOK_CTA);
     expect(kept).toMatch(/^Use /);
     expect(kept).not.toMatch(/a StorenTech specialist AI Opportunity Map/);
 
@@ -72,8 +73,7 @@ describe("chat reply filters", () => {
   });
 
   it("repairs a reply cut off after or with a complete CTA line", () => {
-    const services =
-      "StorenTech AI helps small and mid-size service businesses automate the work that leaks time or revenue: missed calls, slow follow-up, booking, and admin grind. The usual first step is a paid AI Opportunity Map so we rank what to build first. After that, builds can include voice agents, website chat, CRM and follow-up automation, and private or local AI when privacy matters.";
+    const services = SERVICES_ANSWER;
     const cut = `${services} Use "${CHAT_INTERVIEW_CTA}" or`;
     const fixed = filterReply(cut, CHAT_KNOWLEDGE_BASE);
     expect(fixed).toBe(`${services} ${CHAT_HANDOFF_LINE}`);
@@ -84,8 +84,7 @@ describe("chat reply filters", () => {
   });
 
   it("repairs a reply cut off at Book a with a complete CTA line", () => {
-    const services =
-      "StorenTech AI helps small and mid-size service businesses automate the work that leaks time or revenue: missed calls, slow follow-up, booking, and admin grind. The usual first step is a paid AI Opportunity Map so we rank what to build first. After that, builds can include voice agents, website chat, CRM and follow-up automation, and private or local AI when privacy matters.";
+    const services = SERVICES_ANSWER;
     const cut = `${services} Use "${CHAT_INTERVIEW_CTA}" or "Book a`;
     const fixed = filterReply(cut, CHAT_KNOWLEDGE_BASE);
     expect(fixed).toBe(`${services} ${CHAT_HANDOFF_LINE}`);
@@ -203,8 +202,7 @@ describe("chat reply filters", () => {
     expect(kept).toBe(`${close} ${MAP_PRICE_THEN_CTA}`);
     expect(kept.startsWith("An AI Opportunity Map is")).toBe(true);
 
-    const services =
-      "StorenTech AI helps small and mid-size service businesses automate the work that leaks time or revenue: missed calls, slow follow-up, booking, and admin grind. The usual first step is a paid AI Opportunity Map so we rank what to build first. After that, builds can include voice agents, website chat, CRM and follow-up automation, and private or local AI when privacy matters.";
+    const services = SERVICES_ANSWER;
     const servicesReply = filterReply(
       `${services} ${CHAT_HANDOFF_LINE}`,
       CHAT_KNOWLEDGE_BASE,
@@ -225,8 +223,8 @@ describe("chat reply filters", () => {
       CHAT_KNOWLEDGE_BASE,
       "Is the consultation free?",
     );
-    expect(consult).toMatch(/15-minute conversation is free/i);
-    expect(consult).toMatch(/1-hour consult is paid/i);
+    expect(consult).toMatch(/15-minute call is free/i);
+    expect(consult).toMatch(/paid 1-hour consult/i);
     expect(consult).toContain("AI Opportunity Maps start at $1,000.");
     expect(consult).not.toMatch(/free consult/i);
     expect(consult).not.toMatch(/consultation is free/i);
@@ -253,9 +251,20 @@ describe("chat reply filters", () => {
       CHAT_KNOWLEDGE_BASE,
       "What services do you offer?",
     );
-    expect(leaked).toMatch(/15-minute conversation is free/i);
+    expect(leaked).toMatch(/15-minute call is free/i);
     expect(leaked).not.toMatch(/free consult/i);
     expect(leaked).not.toMatch(/\$200/);
+  });
+
+  it("rewrites Map-as-first-step wording", () => {
+    const rewritten = filterReply(
+      "The paid first step is the AI Opportunity Map. AI Opportunity Maps start at $1,000. We do not publish other prices here.",
+      CHAT_KNOWLEDGE_BASE,
+      "How much is an AI Opportunity Map?",
+    );
+    expect(rewritten).not.toMatch(/\b(?:paid )?first step\b/i);
+    expect(rewritten).toMatch(/first paid step/i);
+    expect(rewritten).toContain("AI Opportunity Maps start at $1,000.");
   });
 });
 

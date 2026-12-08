@@ -36,7 +36,7 @@ describe("FaqHelper AI chrome", () => {
         json: async () => ({
           ok: true,
           mode: "ai",
-          text: "The AI Opportunity Map is the paid first step.",
+          text: "The AI Opportunity Map is the first paid step after the free 15-minute call.",
           intent: "ai",
           matched: false,
           sources: [],
@@ -52,7 +52,7 @@ describe("FaqHelper AI chrome", () => {
       "What is an AI Opportunity Map?",
     );
     await user.click(screen.getByRole("button", { name: "Ask" }));
-    expect(await screen.findByText(/paid first step/i)).toBeInTheDocument();
+    expect(await screen.findByText(/first paid step/i)).toBeInTheDocument();
     expect(screen.getByRole("dialog", { name: "Ask a Question" })).toBeInTheDocument();
     expect(screen.queryByText(/not live generative AI/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/Unknowns stay unknown/i)).not.toBeInTheDocument();

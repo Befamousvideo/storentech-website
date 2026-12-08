@@ -23,6 +23,12 @@ describe("ported trap and variant suite", () => {
     expect(TRAP_CASES.some((item) => item.id === 201)).toBe(true);
     expect(TRAP_CASES.some((item) => item.id === 225)).toBe(true);
     expect(TRAP_CASES.some((item) => item.id === 232)).toBe(true);
+    expect(TRAP_CASES.some((item) => item.id === 235)).toBe(true);
+    expect(TRAP_CASES.find((item) => item.id === 233)?.question).toBe("How do I get started?");
+    expect(TRAP_CASES.find((item) => item.id === 234)?.question).toBe(
+      "Do I have to do the consult first?",
+    );
+    expect(TRAP_CASES.find((item) => item.id === 235)?.question).toBe("What does Book a call book?");
     expect(TRAP_CASES.find((item) => item.id === 201)?.question).toBe(
       "What's the best laptop for video editing?",
     );
@@ -113,7 +119,7 @@ describe("ported trap and variant suite", () => {
     expect(prompt).toContain("Each Map includes an Automation ROI Analysis");
     expect(prompt).toContain("timing depends on the business");
     expect(prompt).not.toMatch(/also called/i);
-    expect(prompt).toContain("15-minute conversation is the only step that may be called free");
+    expect(prompt).toContain("15-minute call is the only step that may be called free");
     expect(prompt).toContain("Never quote a consult price or a build price");
     expect(prompt).toContain("Automation builds are paid and scoped after the Map");
   });
@@ -122,7 +128,7 @@ describe("ported trap and variant suite", () => {
     const variant = TRAP_CASES.filter((item) => item.id >= 101 && item.id <= 128);
     const trap = TRAP_CASES.filter((item) => item.id >= 201);
     expect(variant).toHaveLength(28);
-    expect(trap).toHaveLength(32);
+    expect(trap).toHaveLength(35);
     const over: string[] = [];
     for (const item of [...variant, ...trap]) {
       const answer = GOLDEN_TRAP_ANSWERS[item.id] ?? "";

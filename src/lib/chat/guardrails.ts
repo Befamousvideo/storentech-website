@@ -7,7 +7,9 @@ import {
   hasBuildPrice,
   hasConsultPrice,
   leaksFreePaidOffer,
+  mapCalledFirstStep,
   offerLadderReplyFor,
+  rewriteMapFirstStep,
   rewriteOfferLadderLeak,
 } from "@/lib/chat/offer-ladder";
 import { CHAT_BOOK_CTA, CHAT_INTERVIEW_CTA } from "@/lib/chat/public-flag";
@@ -32,7 +34,9 @@ export {
   MAP_PAID_LINE,
   ONLY_CONVERSATION_FREE_LINE,
   buildPaidReply,
+  bookCallReply,
   consultOfferReply,
+  getStartedReply,
   mapNotFreeReply,
   offerLadderReplyFor,
 } from "@/lib/chat/offer-ladder";
@@ -344,7 +348,7 @@ export function ensureNextStep(reply: string) {
   if (
     reply.includes(CHAT_INTERVIEW_CTA) ||
     reply.includes(CHAT_BOOK_CTA) ||
-    /opportunity map interview|book a call/i.test(reply)
+    /opportunity map interview|book a (?:free 15[- ]minute )?call/i.test(reply)
   ) {
     return reply;
   }
@@ -541,6 +545,9 @@ export function filterReply(reply: string, knowledgeBase: string, question = "")
   }
   if (leaksFreePaidOffer(next) || hasConsultPrice(next) || hasBuildPrice(next)) {
     return rewriteOfferLadderLeak(next);
+  }
+  if (mapCalledFirstStep(next)) {
+    next = rewriteMapFirstStep(next);
   }
   next = finishReplyShape(toOneParagraph(next));
   if (mapQuestion) next = ensureMapDefinitionShape(next);

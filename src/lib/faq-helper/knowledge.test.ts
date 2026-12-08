@@ -22,7 +22,7 @@ const PII = [
 
 describe("FAQ helper knowledge allowlist", () => {
   it("stays small, versioned, and source-traced", () => {
-    expect(FAQ_HELPER_KNOWLEDGE_VERSION).toBe("2026-12-08.preview.2");
+    expect(FAQ_HELPER_KNOWLEDGE_VERSION).toBe("2026-12-08.preview.3");
     expect(faqKnowledgeEntries.length).toBeGreaterThanOrEqual(6);
     expect(faqKnowledgeEntries.length).toBeLessThanOrEqual(16);
 
@@ -56,8 +56,8 @@ describe("FAQ helper knowledge allowlist", () => {
     expect(retainers?.answer).not.toMatch(/\$\d/);
 
     const consult = faqKnowledgeEntries.find((item) => item.id === "consult-offer");
-    expect(consult?.answer).toMatch(/15-minute conversation is free/i);
-    expect(consult?.answer).toMatch(/1-hour consult is paid/i);
+    expect(consult?.answer).toMatch(/15-minute call is free/i);
+    expect(consult?.answer).toMatch(/paid 1-hour consult/i);
     expect(consult?.answer).toContain(site.prices.analysisTypical);
     expect(consult?.answer).not.toMatch(/free consult/i);
     expect(consult?.answer).not.toMatch(/free consultation/i);
