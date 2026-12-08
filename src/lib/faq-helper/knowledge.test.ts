@@ -24,7 +24,7 @@ describe("FAQ helper knowledge allowlist", () => {
   it("stays small, versioned, and source-traced", () => {
     expect(FAQ_HELPER_KNOWLEDGE_VERSION).toBe("2026-11-20.preview.1");
     expect(faqKnowledgeEntries.length).toBeGreaterThanOrEqual(6);
-    expect(faqKnowledgeEntries.length).toBeLessThanOrEqual(12);
+    expect(faqKnowledgeEntries.length).toBeLessThanOrEqual(14);
 
     for (const entry of faqKnowledgeEntries) {
       expect(entry.version).toBe(FAQ_HELPER_KNOWLEDGE_VERSION);
@@ -46,8 +46,9 @@ describe("FAQ helper knowledge allowlist", () => {
   it("quotes only published Opportunity Map fees, not retainer amounts", () => {
     const price = faqKnowledgeEntries.find((item) => item.id === "map-price");
     expect(price?.answer).toContain(site.prices.analysisTypical);
-    expect(price?.answer).toContain(site.prices.analysisComplex);
-    expect(price?.answer).toContain("not a complimentary sales call");
+    expect(price?.answer).not.toContain(site.prices.analysisComplex);
+    expect(price?.answer).not.toMatch(/complimentary/i);
+    expect(price?.answer).not.toMatch(/\$2,000/);
 
     const retainers = faqKnowledgeEntries.find((item) => item.id === "retainers");
     expect(retainers?.answer).toContain("do not publish retainer pricing");

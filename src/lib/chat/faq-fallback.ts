@@ -36,8 +36,8 @@ export function aiReply(text: string, fallbackQuery: string): ChatReply {
     intent: "ai",
     entryId: retrieved.matched ? retrieved.entryId : null,
     knowledgeVersion: CHAT_KNOWLEDGE_VERSION,
-    sources: retrieved.matched ? retrieved.sources : [],
-    matched: retrieved.matched,
+    sources: [],
+    matched: false,
     showHandoff: true,
   };
 }

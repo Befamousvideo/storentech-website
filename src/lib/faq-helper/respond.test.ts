@@ -26,7 +26,7 @@ describe("FAQ helper answers", () => {
     expect(map.matched).toBe(true);
     expect(map.intent).toBe("faq");
     expect(map.entryId).toBe("opportunity-map");
-    expect(map.text).toContain("time or revenue leaks");
+    expect(map.text).toMatch(/time or revenue leaks|time and money are leaking/i);
     expect(map.sources.some((item) => item.label === "Opportunity Map")).toBe(true);
 
     const si = answerFaqQuery("Is Super Intelligence (SI) different from AI?");
@@ -53,6 +53,10 @@ describe("FAQ helper answers", () => {
     expect(answerFaqQuery("Do you work with contractors?").entryId).toBe(
       "who-we-serve",
     );
+    expect(answerFaqQuery("What can you tell me about your services?").entryId).toBe(
+      "services",
+    );
+    expect(answerFaqQuery("How much does it cost?").entryId).toBe("map-price");
   });
 
   it("declines unpublished pricing, hours, results, compliance, and integrations", () => {
@@ -100,11 +104,12 @@ describe("FAQ helper answers", () => {
     expect(phone.text).not.toContain("6oU14ngeE5w1a8wd7RdjO00");
   });
 
-  it("labels itself as FAQ assistance, not live generative AI", () => {
+  it("does not label itself as FAQ assistance or deny generative AI", () => {
     const meta = answerFaqQuery("Are you a live generative AI chatbot?");
     expect(meta.intent).toBe("meta");
-    expect(meta.text).toMatch(/FAQ assistance/i);
-    expect(meta.text).toMatch(/not live generative AI/i);
+    expect(meta.text).not.toMatch(/FAQ assistance/i);
+    expect(meta.text).not.toMatch(/not live generative AI/i);
+    expect(meta.text).toMatch(/service and process/i);
   });
 
   it("does not retrieve an allowlist hit for unrelated text", () => {
@@ -126,6 +131,6 @@ describe("FAQ helper answers", () => {
     const noMatch = answerFaqQuery("florb zizzle 12345");
     expect(noMatch.intent).toBe("unknown");
     expect(noMatch.text).toMatch(/don't have a reviewed website answer/i);
-    expect(noMatch.text).toMatch(/not live generative AI/i);
+    expect(noMatch.text).not.toMatch(/not live generative AI/i);
   });
 });

@@ -41,7 +41,7 @@ describe("answerChat", () => {
     if (!off.ok) return;
     expect(off.reply.mode).toBe("faq");
     expect(off.reply.knowledgeVersion).toBe(FAQ_HELPER_KNOWLEDGE_VERSION);
-    expect(off.reply.text).toContain("time or revenue leaks");
+    expect(off.reply.text).toMatch(/time or revenue leaks|comprehensive deep-dive report/i);
     expect(complete).not.toHaveBeenCalled();
 
     const prod = await answerChat({
@@ -119,7 +119,7 @@ describe("answerChat", () => {
       expect(result.ok).toBe(true);
       if (!result.ok) return;
       expect(result.reply.mode).toBe("faq");
-      expect(result.reply.text).toContain("time or revenue leaks");
+      expect(result.reply.text).toMatch(/time or revenue leaks|comprehensive deep-dive report/i);
       expect(info).toHaveBeenCalledWith(
         expect.stringContaining('"outcome":"faq_fallback"'),
       );

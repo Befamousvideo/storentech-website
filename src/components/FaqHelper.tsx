@@ -228,12 +228,6 @@ export function FaqHelper() {
                     {turn.role === "user" ? "You" : "Ask a Question"}
                   </span>
                   <p>{turn.text}</p>
-                  {turn.reply?.matched && turn.reply.sources[0] ? (
-                    <p className={styles.source}>
-                      Source: {turn.reply.sources.map((item) => item.label).join(", ")}{" "}
-                      · {turn.reply.knowledgeVersion}
-                    </p>
-                  ) : null}
                 </div>
               ))
             )}

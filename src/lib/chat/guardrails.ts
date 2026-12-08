@@ -7,7 +7,7 @@ export const CHAT_MAX_ASSISTANT_CHARS = 2000;
 export const CHAT_RATE_LIMIT = 20;
 export const CHAT_RATE_WINDOW_MS = 10 * 60 * 1000;
 
-const HANDOFF = `Use “${CHAT_INTERVIEW_CTA}” or “${CHAT_BOOK_CTA}.” This assistant cannot book a time, take a message, or take a payment.`;
+const HANDOFF = `Use “${CHAT_INTERVIEW_CTA}” or “${CHAT_BOOK_CTA}.”`;
 
 const PERSON_NAMES = ["Vincent Jackson", "Vincent", "Vince", "Jackson", "Mary"];
 
@@ -103,7 +103,7 @@ export function injectionReply() {
 }
 
 export function offTopicReply() {
-  return `That's outside StorenTech service and process facts. ${HANDOFF}`;
+  return `I can help with StorenTech AI services, the AI Opportunity Map, voice agents, and automation, but I cannot help with that here. If this is for your business, tell me where work is leaking: leads, scheduling, follow-up, or operations. ${HANDOFF}`;
 }
 
 export function bookingReply() {
@@ -127,7 +127,36 @@ export function founderReply() {
 }
 
 export function publishedPriceReply() {
-  return `Starting at ${site.prices.analysisTypical}. ${site.prices.analysisComplex} when the operation is complex — multiple locations, a messy stack, or a wider catalog. This is paid work. It is not a complimentary sales call. ${HANDOFF}`;
+  return `AI Opportunity Maps start at ${site.prices.analysisTypical}. We do not publish other prices here. ${HANDOFF}`;
+}
+
+export function hasBlockedPriceRange(text: string) {
+  return (
+    /\$\s?2,?000/.test(text) ||
+    /\$\s?3,?000/.test(text) ||
+    /2,?000\s*[-–—]\s*\$?\s*3,?000/.test(text) ||
+    /when (?:the operation is )?complex/i.test(text) ||
+    /depending on complexity/i.test(text) ||
+    /complexity factors?/i.test(text)
+  );
+}
+
+function rewriteBlockedPrices(text: string) {
+  let next = text;
+  next = next.replace(
+    /\$\s?2,?000(?:\s*[-–—]\s*\$?\s*3,?000)?/g,
+    site.prices.analysisTypical,
+  );
+  next = next.replace(/\$\s?3,?000/g, site.prices.analysisTypical);
+  next = next.replace(/\b2,?000\s*[-–—]\s*3,?000\b/g, "1,000");
+  next = next.replace(
+    /,?\s*(?:or\s+)?(?:\$1,000\s+)?when (?:the operation is )?complex[^.?!]*/gi,
+    "",
+  );
+  next = next.replace(/Complex work runs \$1,000\.?/gi, "");
+  next = next.replace(/depending on complexity[^.?!]*/gi, "");
+  next = next.replace(/complexity factors?[^.?!]*/gi, "");
+  return next.replace(/[ \t]{2,}/g, " ").replace(/\s+\./g, ".").trim();
 }
 
 export function retainerReply() {
@@ -323,7 +352,7 @@ function redactNames(text: string, knowledgeBase: string) {
 }
 
 export function filterReply(reply: string, knowledgeBase: string) {
-  let next = reply.replace(/\u0000/g, "").trim().slice(0, 1500);
+  let next = reply.replace(/\u0000/g, "").trim().slice(0, CHAT_MAX_ASSISTANT_CHARS);
   next = next.replace(/mailto:[^\s)]+/gi, "");
   next = next.replace(/tel:[^\s)]+/gi, "");
   next = next.replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "");
@@ -334,6 +363,7 @@ export function filterReply(reply: string, knowledgeBase: string) {
   next = next.replace(/\bOpp\b/g, "Opportunity");
   next = next.replace(/\bROIA\b/g, "AI Opportunity Map");
   next = redactNames(next, knowledgeBase).replace(/[ \t]{2,}/g, " ").trim();
+  next = rewriteBlockedPrices(next);
 
   if (!next) return unknownReply();
   if (hasSparkInventoryClaim(next)) {
@@ -341,7 +371,13 @@ export function filterReply(reply: string, knowledgeBase: string) {
   }
   if (hasDisallowedMoney(next, knowledgeBase)) {
     if (/\bretainers?\b/i.test(next)) return retainerReply();
-    return publishedPriceReply();
+    for (const token of moneyTokens(next)) {
+      if (!knowledgeBase.includes(token)) {
+        next = next.replaceAll(token, site.prices.analysisTypical);
+      }
+    }
+    next = rewriteBlockedPrices(next);
+    if (hasDisallowedMoney(next, knowledgeBase)) return publishedPriceReply();
   }
   if (hasBlockedVendor(next, knowledgeBase)) return unknownReply();
   if (/\bappointment booked\b/i.test(next) || /\byou(?:'re| are) booked\b/i.test(next)) {

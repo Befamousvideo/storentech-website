@@ -42,10 +42,25 @@ describe("chat reply filters", () => {
     );
   });
 
-  it("uses Starting at for published Map prices, not typical cost wording", () => {
-    expect(publishedPriceReply()).toMatch(/^Starting at \$1,000/);
+  it("uses start at $1,000 only for published Map prices", () => {
+    expect(publishedPriceReply()).toMatch(/start at \$1,000/);
+    expect(publishedPriceReply()).not.toMatch(/\$2,000/);
+    expect(publishedPriceReply()).not.toMatch(/\$3,000/);
     expect(publishedPriceReply()).not.toMatch(/typically costs/i);
     expect(publishedPriceReply()).not.toMatch(/typical fee/i);
+    expect(publishedPriceReply()).not.toMatch(/complimentary/i);
+    expect(publishedPriceReply()).not.toMatch(/when complex/i);
+  });
+
+  it("rewrites leaked range pricing in place instead of flattening the whole answer", () => {
+    const rewritten = filterReply(
+      "Missed calls are the leak. Maps run $2,000–$3,000 when complex. What is dropping first?",
+      CHAT_KNOWLEDGE_BASE,
+    );
+    expect(rewritten).toMatch(/missed calls/i);
+    expect(rewritten).not.toMatch(/\$2,000/);
+    expect(rewritten).not.toMatch(/\$3,000/);
+    expect(rewritten).not.toMatch(/when complex/i);
   });
 
   it("does not treat the Map fee as a retainer price", () => {

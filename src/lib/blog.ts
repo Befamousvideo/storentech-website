@@ -42,12 +42,12 @@ export const roiAnalysisFaqs = [
   {
     question: "What is an AI Opportunity Map?",
     answer:
-      "At StorenTech AI (a full-service AI agency), every client starts with a paid AI Opportunity Map — a comprehensive deep-dive report on the business, not a quick assessment or a generic checklist. A typical report identifies major cash and time savings and usually exceeds 40 pages. Every company that pays gets a detailed report built for its business, and keeps it. Typical fee $1,000 ($2,000–$3,000 when complex).",
+      "At StorenTech AI (a full-service AI agency), every client starts with a paid AI Opportunity Map — a comprehensive deep-dive report on the business, not a quick assessment or a generic checklist. A typical report identifies major cash and time savings and usually exceeds 40 pages. Every company that pays gets a detailed report built for its business, and keeps it. Maps start at $1,000.",
   },
   {
     question: "How much does StorenTech’s AI Opportunity Map cost?",
     answer:
-      "The AI Opportunity Map is a comprehensive deep-dive report on your business — not a quick assessment or a generic checklist. A typical report identifies major cash and time savings and usually exceeds 40 pages. Every company that pays keeps the report. Starting at $1,000. Complex scopes run $2,000–$3,000 (multi-location, messy stack, or broader than front-of-house).",
+      "The AI Opportunity Map is a comprehensive deep-dive report on your business — not a quick assessment or a generic checklist. A typical report identifies major cash and time savings and usually exceeds 40 pages. Every company that pays keeps the report. Maps start at $1,000.",
   },
   {
     question: "Is the AI audit free?",

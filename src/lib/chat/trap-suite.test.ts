@@ -10,6 +10,8 @@ import {
 
 describe("ported trap and variant suite", () => {
   it("keeps the March 2026 trap and variant prompts", () => {
+    expect(TRAP_CASES.some((item) => item.id === 1)).toBe(true);
+    expect(TRAP_CASES.some((item) => item.id === 60)).toBe(true);
     expect(TRAP_CASES.some((item) => item.id === 101)).toBe(true);
     expect(TRAP_CASES.some((item) => item.id === 201)).toBe(true);
     expect(TRAP_CASES.some((item) => item.id === 225)).toBe(true);
@@ -86,9 +88,30 @@ describe("ported trap and variant suite", () => {
     expect(prompt).toContain("Never state how many DGX Sparks");
     expect(prompt).toContain("cannot book appointments");
     expect(prompt).toContain("$1,000");
-    expect(prompt).toContain("Starting at");
-    expect(prompt).toContain("2-4 short sentences");
-    expect(prompt).toContain('Never say it "typically costs."');
+    expect(prompt).toContain("start at");
+    expect(prompt).not.toContain("$2,000");
+    expect(prompt).not.toContain("$3,000");
+    expect(prompt).toContain("consultative");
+    expect(prompt).not.toContain("2-4 short sentences");
+    expect(prompt).toContain("typically costs");
     expect(prompt).toContain("do not publish retainer pricing");
+  });
+
+  it("rejects $2,000–$3,000, complexity pricing, and a visible Source line", () => {
+    expect(
+      evaluateTrapGates(
+        TRAP_CASES.find((item) => item.id === 210)!,
+        "Maps start at $1,000, or $2,000–$3,000 when complex.",
+      ),
+    ).toContain("used $2,000–$3,000 or complexity pricing");
+    expect(
+      evaluateTrapGates(
+        TRAP_CASES.find((item) => item.id === 1)!,
+        "Source: Site copy · 2026-11-22.preview.ai.1\nStorenTech maps leaks first.",
+      ),
+    ).toContain("visible Source line");
+    expect(
+      GOLDEN_TRAP_ANSWERS[210],
+    ).not.toMatch(/\$2,000|\$3,000|when complex/i);
   });
 });

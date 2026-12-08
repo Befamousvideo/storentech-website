@@ -226,9 +226,7 @@ describe("AI agent cost controls blog post", () => {
     expect(text).not.toMatch(/\(?\d{3}\)?[-.\s]\d{3}[-.\s]\d{4}/);
 
     const dollars = html.match(/\$[\d,]+(?:–\$[\d,]+)?/g) ?? [];
-    expect([...new Set(dollars)].sort()).toEqual(
-      ["$1,000", "$2,000–$3,000"].sort(),
-    );
+    expect([...new Set(dollars)].sort()).toEqual(["$1,000"]);
     expect(text).toContain(
       "We start with an AI Opportunity Map (our AI Opportunity Map).",
     );

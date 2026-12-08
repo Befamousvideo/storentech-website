@@ -6,10 +6,12 @@ import { site } from "@/lib/site";
 describe("ported chatbot knowledge", () => {
   it("is versioned and includes reviewed site prices only", () => {
     expect(CHAT_KNOWLEDGE_VERSION).toMatch(/preview/);
-    expect(CHAT_KNOWLEDGE_BASE).toContain(`Starting at ${site.prices.analysisTypical}`);
+    expect(CHAT_KNOWLEDGE_BASE).toContain(`start at ${site.prices.analysisTypical}`);
     expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/Typical fee/);
     expect(CHAT_KNOWLEDGE_BASE).toContain("do not publish retainer pricing");
-    expect(CHAT_KNOWLEDGE_BASE).toContain(site.prices.analysisComplex);
+    expect(CHAT_KNOWLEDGE_BASE).not.toContain(site.prices.analysisComplex);
+    expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/\$2,000/);
+    expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/\$3,000/);
     expect(CHAT_KNOWLEDGE_BASE).toContain("AI Opportunity Map");
     expect(CHAT_KNOWLEDGE_BASE).toContain("Automation ROI Analysis");
     expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/\bOpp\b/);

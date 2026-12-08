@@ -103,9 +103,7 @@ describe("Zapier + AI Agents blog post", () => {
     expect(html).not.toMatch(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i);
 
     const dollars = html.match(/\$[\d,]+(?:–\$[\d,]+)?/g) ?? [];
-    expect([...new Set(dollars)].sort()).toEqual(
-      ["$1,000", "$2,000–$3,000"].sort(),
-    );
+    expect([...new Set(dollars)].sort()).toEqual(["$1,000"]);
     expect(html).toContain(
       "We start with an AI Opportunity Map (our AI Opportunity Map).",
     );

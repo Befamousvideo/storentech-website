@@ -59,7 +59,7 @@ export const faqKnowledgeEntries = [
     id: "opportunity-map",
     version: FAQ_HELPER_KNOWLEDGE_VERSION,
     question: "What is an AI Opportunity Map?",
-    answer: `${mapValue.lede} ${mapValue.bullets.join(" ")} ${site.offer.primary} It is paid work, not a complimentary sales call.`,
+    answer: `${mapValue.lede} ${mapValue.bullets.join(" ")} ${mapValue.keepLine} ${site.offer.primary} It is the usual paid first step before a build.`,
     sources: [
       { path: "src/lib/site.ts", label: "Site copy" },
       { path: "src/app/opportunity/page.tsx", label: "Opportunity Map" },
@@ -115,7 +115,7 @@ export const faqKnowledgeEntries = [
     id: "map-price",
     version: FAQ_HELPER_KNOWLEDGE_VERSION,
     question: "How much is an AI Opportunity Map?",
-    answer: `${mapValue.lede} ${mapValue.bullets.join(" ")} Starting at ${site.prices.analysisTypical}. ${site.prices.analysisComplex} when the operation is complex — multiple locations, a messy stack, or a wider catalog. This is paid work. It is not a complimentary sales call.`,
+    answer: `AI Opportunity Maps start at ${site.prices.analysisTypical}. We do not publish build, retainer, or other project prices here. Exact scope is confirmed after we see your operation.`,
     sources: [
       { path: "src/app/how-it-works/page.tsx", label: "How it works" },
       { path: "src/lib/site.ts", label: "Site copy" },
@@ -124,6 +124,8 @@ export const faqKnowledgeEntries = [
     matchPhrases: [
       "how much is the map",
       "how much does the map",
+      "how much does it cost",
+      "how much is it",
       "map cost",
       "map fee",
       "opportunity map cost",
@@ -141,6 +143,36 @@ export const faqKnowledgeEntries = [
       ["analysis", "price"],
       ["opportunity", "cost"],
       ["opportunity", "price"],
+      ["how", "much"],
+      ["how", "cost"],
+      ["what", "cost"],
+      ["what", "price"],
+    ],
+  },
+  {
+    id: "services",
+    version: FAQ_HELPER_KNOWLEDGE_VERSION,
+    question: "What services do you offer?",
+    answer:
+      "StorenTech AI helps small and mid-size service businesses automate the work that leaks time or revenue: missed calls, slow follow-up, booking, and admin grind. The usual first step is a paid AI Opportunity Map so we rank what to build first. After that, builds can include voice agents, website chat, CRM and follow-up automation, and private or local AI when privacy matters.",
+    sources: [
+      { path: "src/lib/site.ts", label: "Site copy" },
+      { path: "src/app/how-it-works/page.tsx", label: "How it works" },
+      { path: "src/app/opportunity/page.tsx", label: "Opportunity Map" },
+    ],
+    matchPhrases: [
+      "your services",
+      "about your services",
+      "what services",
+      "what can you tell me about your services",
+      "tell me about your services",
+    ],
+    keywords: ["services", "service", "offer", "offers"],
+    requiredAny: [
+      ["your", "services"],
+      ["about", "services"],
+      ["what", "services"],
+      ["tell", "services"],
     ],
   },
   {

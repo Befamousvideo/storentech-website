@@ -391,9 +391,9 @@ The AI Opportunity Map is a comprehensive deep-dive report on your business — 
 
 The report is yours to keep. Shop it around, or hire StorenTech to build it. We'll confidently compete for your business.
 
-Starting at $1,000. Complex work runs $2,000–$3,000.
+Starting at $1,000.
 
-When the operation is complex — multiple locations, a messy stack, or a wider catalog — the fee is $2,000–$3,000. This is paid work. It is not a complimentary sales call.
+Starting at $1,000. This is paid work.
 
 02
 
@@ -3455,7 +3455,7 @@ The AI Opportunity Map is a comprehensive deep-dive report on your business — 
 
 The report is yours to keep. Shop it around, or hire StorenTech to build it. We'll confidently compete for your business.
 
-Starting at $1,000. Complex work runs $2,000–$3,000.
+Starting at $1,000.
 
 Every StorenTech client starts with a paid AI Opportunity Map. It's never a free sales call. We map your real workflows, find where handoffs break, and rank which job should be automated first—with usage and cost controls in the conversation from the start. If the math doesn't work, we'll tell you.
 
@@ -3653,7 +3653,7 @@ The AI Opportunity Map is a comprehensive deep-dive report on your business — 
 
 The report is yours to keep. Shop it around, or hire StorenTech to build it. We'll confidently compete for your business.
 
-Starting at $1,000. Complex work runs $2,000–$3,000.
+Starting at $1,000.
 
 We work with small and mid-size businesses across Orange County. [Book your AI Opportunity Map](https://www.storentechai.com/contact).
 
@@ -3809,7 +3809,7 @@ The AI Opportunity Map is a comprehensive deep-dive report on your business — 
 
 The report is yours to keep. Shop it around, or hire StorenTech to build it. We'll confidently compete for your business.
 
-Starting at $1,000. Complex work runs $2,000–$3,000.
+Starting at $1,000.
 
 Every StorenTech client starts with a paid AI Opportunity Map. It's never a free sales call. We map your real workflows, find where handoffs break, and rank which job should be automated first. If the math doesn't work, we'll tell you.
 
@@ -3963,7 +3963,7 @@ The AI Opportunity Map is a comprehensive deep-dive report on your business — 
 
 The report is yours to keep. Shop it around, or hire StorenTech to build it. We'll confidently compete for your business.
 
-Starting at $1,000. Complex work runs $2,000–$3,000.
+Starting at $1,000.
 
 Hybrid Mastermind is a design outcome, not a cold open. StorenTech starts every client with a paid AI Opportunity Map. That engagement maps your workflows, quantifies leaks with your numbers, and ranks which AI employee or automation lane to hire first — including whether a local/frontier hybrid (and any on-prem compute) belongs in the roadmap at all.
 
@@ -4129,7 +4129,7 @@ The AI Opportunity Map is a comprehensive deep-dive report on your business — 
 
 The report is yours to keep. Shop it around, or hire StorenTech to build it. We'll confidently compete for your business.
 
-Starting at $1,000. Complex work runs $2,000–$3,000.
+Starting at $1,000.
 
 Every StorenTech client starts with a paid AI Opportunity Map. The analysis is not only hours, response time, and after-hours leakage — it includes which vendors and models touch the workflow, what access they need, and whether the security posture fits the role. Diligence is inside the AI Opportunity Map, not a free add-on slide after you’ve already signed a retainer.
 
@@ -4227,7 +4227,7 @@ The AI Opportunity Map is a comprehensive deep-dive report on your business — 
 
 The report is yours to keep. Shop it around, or hire StorenTech to build it. We'll confidently compete for your business.
 
-Starting at $1,000. Complex work runs $2,000–$3,000.
+Starting at $1,000.
 
 That’s the whole pitch, stripped of the free-audit theater. Hire an AI employee after the math, not before.
 
@@ -4275,13 +4275,11 @@ The AI Opportunity Map is a comprehensive deep-dive report on your business — 
 
 The report is yours to keep. Shop it around, or hire StorenTech to build it. We'll confidently compete for your business.
 
-Starting at $1,000. Complex work runs $2,000–$3,000.
+Starting at $1,000.
 
 ScopeFeeWhen it applies
 
-Typical AI Opportunity Map$1,000Single location or focused front-of-house: phone, inbox, booking, CRM handoff
-
-Complex AI Opportunity Map$2,000–$3,000Multi-location, messy tech stack, wider than front-of-house, or several departments in scope
+AI Opportunity MapStarting at $1,000Paid written map of leaks and what to build first
 
 It is never complimentary. A free “AI audit” is a sales call with a checklist. You pay for a map you can act on — or walk away from.
 
@@ -4327,11 +4325,11 @@ Orange County, CA. Vincent Jackson, StorenTech AI. [Contact](https://www.storent
 
 ##### What is an AI Opportunity Map?
 
-At StorenTech AI (a full-service AI agency), every client starts with a paid AI Opportunity Map — a comprehensive deep-dive report on the business, not a quick assessment or a generic checklist. A typical report identifies major cash and time savings and usually exceeds 40 pages. Every company that pays gets a detailed report built for its business, and keeps it. Typical fee $1,000 ($2,000–$3,000 when complex).
+At StorenTech AI (a full-service AI agency), every client starts with a paid AI Opportunity Map — a comprehensive deep-dive report on the business, not a quick assessment or a generic checklist. A typical report identifies major cash and time savings and usually exceeds 40 pages. Every company that pays gets a detailed report built for its business, and keeps it. Maps start at $1,000.
 
 ##### How much does StorenTech’s AI Opportunity Map cost?
 
-The AI Opportunity Map is a comprehensive deep-dive report on your business — not a quick assessment or a generic checklist. A typical report identifies major cash and time savings and usually exceeds 40 pages. Every company that pays keeps the report. Starting at $1,000. Complex scopes run $2,000–$3,000 (multi-location, messy stack, or broader than front-of-house).
+The AI Opportunity Map is a comprehensive deep-dive report on your business — not a quick assessment or a generic checklist. A typical report identifies major cash and time savings and usually exceeds 40 pages. Every company that pays keeps the report. Maps start at $1,000.
 
 ##### Is the AI audit free?
 
