@@ -42,7 +42,7 @@ describe("SiteChrome FAQ helper mount", () => {
     );
 
     await user.click(screen.getByRole("button", { name: "FAQ help" }));
-    expect(screen.getByRole("dialog", { name: "FAQ assistance" })).toBeInTheDocument();
+    expect(screen.getByRole("dialog", { name: "Ask a Question" })).toBeInTheDocument();
     expect(
       screen.getByRole("navigation", { name: "Primary" }),
     ).toBeInTheDocument();
@@ -57,7 +57,7 @@ describe("SiteChrome FAQ helper mount", () => {
     );
 
     expect(screen.queryByRole("button", { name: "FAQ help" })).not.toBeInTheDocument();
-    expect(screen.queryByText("FAQ assistance")).not.toBeInTheDocument();
+    expect(screen.queryByText("Ask a Question")).not.toBeInTheDocument();
   });
 });
 

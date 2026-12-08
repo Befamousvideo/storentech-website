@@ -86,5 +86,9 @@ describe("ported trap and variant suite", () => {
     expect(prompt).toContain("Never state how many DGX Sparks");
     expect(prompt).toContain("cannot book appointments");
     expect(prompt).toContain("$1,000");
+    expect(prompt).toContain("Starting at");
+    expect(prompt).toContain("2-4 short sentences");
+    expect(prompt).toContain('Never say it "typically costs."');
+    expect(prompt).toContain("do not publish retainer pricing");
   });
 });

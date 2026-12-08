@@ -162,6 +162,43 @@ describe("answerChat", () => {
     expect(complete).not.toHaveBeenCalled();
   });
 
+  it("lets the model handle off-topic questions in AI mode", async () => {
+    const complete = mockComplete(
+      "This chat is for StorenTech services and process. Use Start AI Opportunity Map interview or Book a call if you want help with that.",
+    );
+    const result = await answerChat({
+      body: { messages: [{ role: "user", content: "What's the best laptop for video editing?" }] },
+      ip: "10.0.0.11",
+      complete,
+      env: liveEnv,
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(complete).toHaveBeenCalled();
+    expect(result.reply.mode).toBe("ai");
+    expect(result.reply.text).toMatch(/StorenTech/i);
+    expect(result.reply.text).not.toMatch(/That's outside StorenTech service and process facts\./);
+  });
+
+  it("does not open a retainer answer with the Map fee", async () => {
+    const complete = mockComplete(
+      "Starting at $1,000. We do not publish retainers after the map.",
+    );
+    const result = await answerChat({
+      body: { messages: [{ role: "user", content: "What is your monthly retainer price?" }] },
+      ip: "10.0.0.12",
+      complete,
+      env: liveEnv,
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(complete).toHaveBeenCalled();
+    expect(result.reply.text).toMatch(/do not publish retainer pricing/i);
+    expect(result.reply.text).toMatch(/after the AI Opportunity Map/i);
+    expect(result.reply.text.split(/[.!?]/)[0]).not.toMatch(/\$1,?000/);
+    expect(result.reply.text.split(/[.!?]/)[0]).not.toMatch(/starting at/i);
+  });
+
   it("rejects overlong input and rate-limits a noisy IP", async () => {
     const complete = mockComplete("ok");
     const long = await answerChat({

@@ -1,10 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import {
-  AI_CHAT_DISCLAIMER,
-  FAQ_CHAT_DISCLAIMER,
-} from "@/lib/chat/disclaimer";
 
 vi.mock("@/lib/chat/public-flag", async () => {
   const actual = await vi.importActual<typeof import("@/lib/chat/public-flag")>(
@@ -15,43 +11,23 @@ vi.mock("@/lib/chat/public-flag", async () => {
 
 import { FaqHelper } from "@/components/FaqHelper";
 
-describe("FaqHelper AI disclaimer", () => {
+describe("FaqHelper AI chrome", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
   });
 
-  it("keeps the FAQ disclaimer until the server returns mode:ai", async () => {
+  it("does not show the old disclaimer or unknowns line", async () => {
     const user = userEvent.setup();
     render(<FaqHelper />);
     await user.click(screen.getByRole("button", { name: "FAQ help" }));
-    expect(screen.getByText(FAQ_CHAT_DISCLAIMER)).toBeInTheDocument();
-
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async () => ({
-        ok: true,
-        json: async () => ({
-          ok: true,
-          mode: "faq",
-          text: "I don't have a reviewed website answer for that.",
-          intent: "unknown",
-          matched: false,
-          sources: [],
-          showHandoff: true,
-        }),
-      })),
-    );
-
-    await user.type(
-      screen.getByRole("textbox", { name: "Question" }),
-      "How many DGX Sparks do you have?",
-    );
-    await user.click(screen.getByRole("button", { name: "Ask" }));
-    expect(await screen.findByText(/don't have a reviewed website answer/i)).toBeInTheDocument();
-    expect(screen.getByText(FAQ_CHAT_DISCLAIMER)).toBeInTheDocument();
+    expect(screen.getByRole("dialog", { name: "Ask a Question" })).toBeInTheDocument();
+    expect(screen.queryByText(/Reviewed website facts only/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/not live generative AI/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Grounded on reviewed StorenTech/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Unknowns stay unknown/i)).not.toBeInTheDocument();
   });
 
-  it("switches to the AI disclaimer after a mode:ai reply", async () => {
+  it("keeps Ask a Question after a mode:ai reply", async () => {
     const user = userEvent.setup();
     vi.stubGlobal(
       "fetch",
@@ -77,7 +53,8 @@ describe("FaqHelper AI disclaimer", () => {
     );
     await user.click(screen.getByRole("button", { name: "Ask" }));
     expect(await screen.findByText(/paid first step/i)).toBeInTheDocument();
-    expect(screen.getByText(AI_CHAT_DISCLAIMER)).toBeInTheDocument();
+    expect(screen.getByRole("dialog", { name: "Ask a Question" })).toBeInTheDocument();
     expect(screen.queryByText(/not live generative AI/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Unknowns stay unknown/i)).not.toBeInTheDocument();
   });
 });

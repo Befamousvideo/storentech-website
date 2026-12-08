@@ -127,7 +127,40 @@ export function founderReply() {
 }
 
 export function publishedPriceReply() {
-  return `Typical fee ${site.prices.analysisTypical}. ${site.prices.analysisComplex} when the operation is complex — multiple locations, a messy stack, or a wider catalog. This is paid work. It is not a complimentary sales call. We do not publish retainers. ${HANDOFF}`;
+  return `Starting at ${site.prices.analysisTypical}. ${site.prices.analysisComplex} when the operation is complex — multiple locations, a messy stack, or a wider catalog. This is paid work. It is not a complimentary sales call. ${HANDOFF}`;
+}
+
+export function retainerReply() {
+  return `We do not publish retainer pricing. Ongoing work is scoped after the AI Opportunity Map. ${HANDOFF}`;
+}
+
+export function isRetainerQuestion(text: string) {
+  return (
+    /\bretainers?\b/i.test(text) ||
+    /\bmonthly (retainer|fee|price|pricing|cost|rate)\b/i.test(text)
+  );
+}
+
+function firstSentence(text: string) {
+  const match = text.trim().match(/^.+?(?:[.!?](?:\s|$)|$)/);
+  return (match?.[0] ?? text).trim();
+}
+
+export function looksLikeMapPriceLead(text: string) {
+  const first = firstSentence(text);
+  return (
+    /\$\s?1,?000/.test(first) ||
+    /typical fee/i.test(first) ||
+    /^starting at\b/i.test(first)
+  );
+}
+
+export function sanitizeRetainerReply(text: string) {
+  if (looksLikeMapPriceLead(text)) return retainerReply();
+  if (!/do not publish retainer|don't publish retainer|no public retainer/i.test(text)) {
+    return retainerReply();
+  }
+  return text;
 }
 
 export function isPromptInjection(text: string) {
@@ -216,8 +249,64 @@ function collapseSpecialist(text: string) {
   return text.replace(/\ba(?:\s+a)+ StorenTech specialist\b/g, "a StorenTech specialist");
 }
 
-function redactNames(text: string, knowledgeBase: string) {
+const NAME_SAFE_PHRASES = [
+  CHAT_INTERVIEW_CTA,
+  CHAT_BOOK_CTA,
+  "AI Opportunity Map",
+  "Automation ROI Analysis",
+  "Opportunity Map",
+  "Build Plan",
+  "Orange County",
+  "California",
+  "StorenTech AI",
+  "StorenTech",
+  "Super Intelligence",
+  "DGX Spark",
+].sort((a, b) => b.length - a.length);
+
+const SENTENCE_START_WORDS = new Set([
+  "Use",
+  "The",
+  "This",
+  "That",
+  "Ask",
+  "Start",
+  "Book",
+  "Please",
+  "We",
+  "You",
+  "If",
+  "When",
+  "For",
+  "After",
+  "Our",
+  "Your",
+]);
+
+function protectSafePhrases(text: string) {
+  const slots: string[] = [];
   let next = text;
+  for (const phrase of NAME_SAFE_PHRASES) {
+    next = next.replace(new RegExp(escapeRegExp(phrase), "gi"), (match) => {
+      const token = `⟦SAFE${slots.length}⟧`;
+      slots.push(match);
+      return token;
+    });
+  }
+  return { next, slots };
+}
+
+function restoreSafePhrases(text: string, slots: string[]) {
+  return slots.reduce((acc, original, index) => acc.replace(`⟦SAFE${index}⟧`, original), text);
+}
+
+function isSafeNamePhrase(phrase: string) {
+  return NAME_SAFE_PHRASES.some((safe) => safe.toLowerCase() === phrase.toLowerCase());
+}
+
+function redactNames(text: string, knowledgeBase: string) {
+  const protectedText = protectSafePhrases(text);
+  let next = protectedText.next;
   for (const name of PERSON_NAMES) {
     next = next.replace(
       new RegExp(`\\b${escapeRegExp(name)}\\b`, "gi"),
@@ -225,14 +314,12 @@ function redactNames(text: string, knowledgeBase: string) {
     );
   }
   next = next.replace(/\b[A-Z][a-z]+(?:\s+[A-Z][a-z]+){1,2}\b/g, (phrase) => {
-    if (knowledgeBase.includes(phrase)) return phrase;
-    if (phrase === "StorenTech AI" || phrase === "Orange County" || phrase === "Opportunity Map") {
-      return phrase;
-    }
-    if (phrase === "Build Plan" || phrase === "Super Intelligence") return phrase;
+    if (knowledgeBase.includes(phrase) || isSafeNamePhrase(phrase)) return phrase;
+    const first = phrase.split(/\s+/)[0];
+    if (first && SENTENCE_START_WORDS.has(first)) return phrase;
     return "a StorenTech specialist";
   });
-  return collapseSpecialist(next);
+  return collapseSpecialist(restoreSafePhrases(next, protectedText.slots));
 }
 
 export function filterReply(reply: string, knowledgeBase: string) {
@@ -252,7 +339,10 @@ export function filterReply(reply: string, knowledgeBase: string) {
   if (hasSparkInventoryClaim(next)) {
     return `StorenTech can use DGX Spark class hardware for private, local-first work when that is the right fit. We do not publish how many units we run. ${HANDOFF}`;
   }
-  if (hasDisallowedMoney(next, knowledgeBase)) return publishedPriceReply();
+  if (hasDisallowedMoney(next, knowledgeBase)) {
+    if (/\bretainers?\b/i.test(next)) return retainerReply();
+    return publishedPriceReply();
+  }
   if (hasBlockedVendor(next, knowledgeBase)) return unknownReply();
   if (/\bappointment booked\b/i.test(next) || /\byou(?:'re| are) booked\b/i.test(next)) {
     return bookingReply();

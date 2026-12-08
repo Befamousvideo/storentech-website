@@ -19,10 +19,10 @@ import {
   injectionReply,
   isBuyingIntent,
   isIdentityQuestion,
-  isOffTopic,
   isPromptInjection,
-  offTopicReply,
+  isRetainerQuestion,
   rateLimitReply,
+  sanitizeRetainerReply,
   turnLimitReply,
 } from "@/lib/chat/guardrails";
 import { CHAT_KNOWLEDGE_BASE } from "@/lib/chat/knowledge-base";
@@ -208,15 +208,6 @@ export async function answerChat(input: {
     });
   }
 
-  if (isOffTopic(latest.content) || classified === "off_topic") {
-    return ok({
-      ...faqFallback(latest.content),
-      text: offTopicReply(),
-      intent: "off_topic",
-      matched: false,
-    });
-  }
-
   let generated = "";
   try {
     generated = await input.complete({
@@ -235,6 +226,9 @@ export async function answerChat(input: {
   }
 
   let text = filterReply(generated, CHAT_KNOWLEDGE_BASE);
+  if (isRetainerQuestion(latest.content)) {
+    text = sanitizeRetainerReply(text);
+  }
   if (isBuyingIntent(latest.content)) {
     text = filterReply(ensureNextStep(text), CHAT_KNOWLEDGE_BASE);
   }

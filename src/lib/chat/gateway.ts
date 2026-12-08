@@ -14,7 +14,7 @@ export const completeWithGateway: ChatComplete = async ({
     model: gateway(chatModelId()),
     instructions,
     messages,
-    maxOutputTokens: 320,
+    maxOutputTokens: 220,
     temperature: 0.2,
   });
 

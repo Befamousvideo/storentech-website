@@ -5,7 +5,7 @@ import { FaqHelper } from "@/components/FaqHelper";
 import { BOOKING_CTA_HREF, INTERVIEW_CTA_ATTR, site } from "@/lib/site";
 
 describe("FaqHelper", () => {
-  it("stays closed until opened, then is labeled as FAQ assistance", async () => {
+  it("stays closed until opened, then is labeled Ask a Question", async () => {
     const user = userEvent.setup();
     render(<FaqHelper />);
 
@@ -16,9 +16,11 @@ describe("FaqHelper", () => {
     expect(screen.queryByRole("link", { name: site.offer.bookingCta })).not.toBeInTheDocument();
 
     await user.click(launcher);
-    expect(screen.getByRole("dialog", { name: "FAQ assistance" })).toBeInTheDocument();
-    expect(screen.getByText(/not live generative AI/i)).toBeInTheDocument();
-    expect(screen.getByText(/cannot book appointments/i)).toBeInTheDocument();
+    expect(screen.getByRole("dialog", { name: "Ask a Question" })).toBeInTheDocument();
+    expect(screen.queryByText(/not live generative AI/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/cannot book appointments or take payments/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Unknowns stay unknown/i)).not.toBeInTheDocument();
+    expect(screen.getByText("Ask a service or process question.")).toBeInTheDocument();
 
     const handoff = screen.getByRole("link", { name: site.offer.interviewCta });
     expect(handoff).toHaveAttribute("href", site.interviewCtaHref);

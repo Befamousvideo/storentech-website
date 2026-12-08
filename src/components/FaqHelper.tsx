@@ -4,7 +4,6 @@ import { useEffect, useId, useRef, useState } from "react";
 import { IntakeLink } from "@/components/IntakeLink";
 import { InterviewLink } from "@/components/InterviewLink";
 import styles from "@/components/FaqHelper.module.css";
-import { chatDisclaimer } from "@/lib/chat/disclaimer";
 import { PUBLIC_AI_CHAT_ENABLED } from "@/lib/chat/public-flag";
 import { answerFaqQuery, type FaqHelperResponse } from "@/lib/faq-helper";
 import { offer } from "@/lib/site";
@@ -172,10 +171,6 @@ export function FaqHelper() {
     ask(draft);
   }
 
-  const latestMode = [...turns]
-    .reverse()
-    .find((turn) => turn.reply)?.reply?.mode;
-
   return (
     <div className={styles.root}>
       {open ? (
@@ -189,15 +184,14 @@ export function FaqHelper() {
           <div className={styles.header}>
             <div>
               <h2 id={titleId} className={styles.title}>
-                FAQ assistance
+                Ask a Question
               </h2>
-              <p className={styles.disclaimer}>{chatDisclaimer(latestMode)}</p>
             </div>
             <button
               ref={closeRef}
               className={styles.close}
               type="button"
-              aria-label="Close FAQ assistance"
+              aria-label="Close Ask a Question"
               onClick={closePanel}
             >
               ×
@@ -207,7 +201,7 @@ export function FaqHelper() {
           <div ref={logRef} className={styles.log} aria-live="polite">
             {turns.length === 0 ? (
               <div className={styles.empty}>
-                Ask a service or process question. Unknowns stay unknown.
+                Ask a service or process question.
                 <div className={styles.suggestions}>
                   {SUGGESTIONS.map((item) => (
                     <button
@@ -231,7 +225,7 @@ export function FaqHelper() {
                   }`}
                 >
                   <span className={styles.turnLabel}>
-                    {turn.role === "user" ? "You" : "FAQ assistance"}
+                    {turn.role === "user" ? "You" : "Ask a Question"}
                   </span>
                   <p>{turn.text}</p>
                   {turn.reply?.matched && turn.reply.sources[0] ? (

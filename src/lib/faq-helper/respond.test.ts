@@ -44,6 +44,11 @@ describe("FAQ helper answers", () => {
     expect(answerFaqQuery("How much does the Opportunity Map cost?").entryId).toBe(
       "map-price",
     );
+    const retainer = answerFaqQuery("What is your monthly retainer price?");
+    expect(retainer.entryId).toBe("retainers");
+    expect(retainer.text).toMatch(/do not publish retainer pricing/i);
+    expect(retainer.text).toMatch(/after the AI Opportunity Map/i);
+    expect(retainer.text.split(/[.!?]/)[0]).not.toMatch(/\$1,?000/);
     expect(answerFaqQuery("Where are you guys based?").entryId).toBe("location");
     expect(answerFaqQuery("Do you work with contractors?").entryId).toBe(
       "who-we-serve",

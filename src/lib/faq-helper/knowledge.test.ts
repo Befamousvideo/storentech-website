@@ -50,7 +50,8 @@ describe("FAQ helper knowledge allowlist", () => {
     expect(price?.answer).toContain("not a complimentary sales call");
 
     const retainers = faqKnowledgeEntries.find((item) => item.id === "retainers");
-    expect(retainers?.answer).toContain("do not publish retainers");
+    expect(retainers?.answer).toContain("do not publish retainer pricing");
+    expect(retainers?.answer).toContain("after the AI Opportunity Map");
     expect(retainers?.answer).not.toMatch(/\$\d/);
   });
 

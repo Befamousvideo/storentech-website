@@ -170,7 +170,7 @@ export const faqKnowledgeEntries = [
     version: FAQ_HELPER_KNOWLEDGE_VERSION,
     question: "Do you publish retainer pricing?",
     answer:
-      "We do not publish retainers on this site. Ongoing work is scoped from the evidence in your analysis. Terms follow what the analysis shows. No public retainer menu on this site.",
+      "We do not publish retainer pricing. Ongoing work is scoped after the AI Opportunity Map. Terms follow what the analysis shows. No public retainer menu on this site.",
     sources: [
       { path: "src/app/about/page.tsx", label: "About" },
       { path: "src/app/how-it-works/page.tsx", label: "How it works" },
@@ -178,6 +178,9 @@ export const faqKnowledgeEntries = [
     ],
     matchPhrases: [
       "retainer",
+      "monthly retainer",
+      "monthly retainer price",
+      "retainer price",
       "monthly fee",
       "ongoing pricing",
       "partner after the map",
