@@ -23,7 +23,9 @@ export function leftoverFree(
   if (/\bno cost\b/i.test(stripped)) return "no cost";
   if (/\bcomplimentary\b/i.test(stripped)) return "complimentary";
   if (/\b1-hour\b/i.test(stripped)) return "1-hour";
-  if (/\bconsult(?:ation)?\b/i.test(stripped)) return "consult";
+  if (/\bconsultations?\b/i.test(stripped) || /\bconsult\b/i.test(stripped)) {
+    return "consult";
+  }
   if (stripped.includes("$2,000")) return "$2,000";
   if (stripped.includes("$3,000")) return "$3,000";
   if (/\$[\d,.]+\s*[–—-]\s*\$[\d,.]+/.test(stripped)) return "price range";

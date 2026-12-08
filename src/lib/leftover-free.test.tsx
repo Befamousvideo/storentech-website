@@ -51,7 +51,13 @@ describe("leftover-free", () => {
     );
     expect(leftoverFree("There's no cost")).toBe("no cost");
     expect(leftoverFree("free consultation")).toBe("consult");
+    expect(leftoverFree("consult")).toBe("consult");
     expect(leftoverFree("Book a paid 1-hour consult")).toBe("1-hour");
+    expect(leftoverFree("full service AI consultancy")).toBeNull();
+    expect(leftoverFree("AI consultants")).toBeNull();
+    expect(
+      leftoverFree("/blog/comparing-ai-consultants-what-you-are-buying"),
+    ).toBeNull();
     expect(leftoverFree("complimentary")).toBe("complimentary");
     expect(leftoverFree("$2,000")).toBe("$2,000");
     expect(leftoverFree("$3,000")).toBe("$3,000");
@@ -93,6 +99,13 @@ describe("leftover-free", () => {
     expect(blogText).not.toContain("$2,000");
     expect(blogText).not.toContain("$3,000");
     expect(blogText).toMatch(/paid/i);
+    expect(blogText).toContain("bookings, appointments, estimates, intakes");
+    expect(pageText(<LawLanding />)).toContain(
+      "Appointment requests and reminders",
+    );
+    expect(pageText(<LawLanding />)).not.toContain(
+      "Consultation requests and reminders",
+    );
   });
 
   it("drops (start here) from the Services dropdown Map label", () => {
@@ -114,7 +127,9 @@ describe("leftover-free", () => {
     expect(site.offer.bookingCta).toBe("Book a call");
     expect(leftoverFree(pageText(<ServicesPage />))).toBeNull();
     expect(
-      siteFaqs.some((item) => /consult|1-hour|\bfree\b/i.test(item.answer)),
+      siteFaqs.some((item) =>
+        /\bconsult(?:ation)?\b|1-hour|\bfree\b/i.test(item.answer),
+      ),
     ).toBe(false);
     expect(leftoverFree(pageText(<HowItWorksPage />))).toBeNull();
     expect(

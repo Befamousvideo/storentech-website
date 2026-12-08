@@ -146,7 +146,7 @@ export function AutomationRoiAnalysisArticle({ post }: { post: BlogPost }) {
             <strong>Conversation volume</strong> that actually moves revenue
           </li>
           <li>
-            <strong>A calendar that matters</strong> — bookings, consults,
+            <strong>A calendar that matters</strong> — bookings, appointments,
             estimates, intakes
           </li>
           <li>

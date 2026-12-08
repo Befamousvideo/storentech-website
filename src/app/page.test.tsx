@@ -168,6 +168,10 @@ describe("Home page positioning guards", () => {
       /Maps start at \$1,000/,
     );
     expect(text).toContain("Do my people stay in control?");
+    expect(
+      siteFaqs.find((item) => item.question === "Do my people stay in control?")
+        ?.answer,
+    ).toMatch(/^Yes\./);
     expect(text).toContain(
       "Important decisions still pass through a person.",
     );

@@ -52,7 +52,7 @@ export const LAW_COPY = {
       },
       {
         n: "04",
-        title: "Consultation requests and reminders",
+        title: "Appointment requests and reminders",
         body: "Requests and reminders can follow the rules your firm sets. Staff confirms the calendar and handles exceptions.",
       },
       {

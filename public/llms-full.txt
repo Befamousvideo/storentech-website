@@ -120,7 +120,7 @@ You decide. The report is yours to keep. You can build from it with us or take i
 
 ##### Do my people stay in control?
 
-No. It takes the repetitive work, like missed calls, follow-up and admin, so your people have time for customers. Important decisions still pass through a person.
+Yes. It takes the repetitive work, like missed calls, follow-up and admin, so your people have time for customers. Important decisions still pass through a person.
 
 ##### Is Super Intelligence (SI) different from AI?
 
@@ -389,7 +389,7 @@ The names your firm needs for a conflict check can be collected up front, follow
 
 04
 
-##### Consultation requests and reminders
+##### Appointment requests and reminders
 
 Requests and reminders can follow the rules your firm sets. Staff confirms the calendar and handles exceptions.
 
@@ -4679,7 +4679,7 @@ Operators who have:
 
 - Conversation volume that actually moves revenue
 
-- A calendar that matters — bookings, consults, estimates, intakes
+- A calendar that matters — bookings, appointments, estimates, intakes
 
 - Willingness to share real numbers — hours, response times, close rates, after-hours miss
 

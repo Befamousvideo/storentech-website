@@ -25,7 +25,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
 
   return (
     <>
-      {hideJsonLd(pathname) ? null : <JsonLd omitPricing={pathname === "/"} />}
+      {hideJsonLd(pathname) ? null : <JsonLd />}
       <Header quiet={quiet} />
       <main id="main">{children}</main>
       <Footer quiet={quiet} />

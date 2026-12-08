@@ -22,8 +22,14 @@ describe("site FAQs", () => {
       "Book a call so we can learn about your business. Next is an AI Opportunity Map, and AI Opportunity Maps start at $1,000. Then we build the automations that pay back first, scoped from the Map.",
     );
     expect(
-      siteFaqs.some((item) => /consult|1-hour|\bfree\b/i.test(item.answer)),
+      siteFaqs.some((item) =>
+        /\bconsult(?:ation)?\b|1-hour|\bfree\b/i.test(item.answer),
+      ),
     ).toBe(false);
+    expect(
+      siteFaqs.find((item) => item.question === "Do my people stay in control?")
+        ?.answer,
+    ).toMatch(/^Yes\./);
   });
 
   it("builds FAQPage JSON-LD from the same visible Q&As", () => {

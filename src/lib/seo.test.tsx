@@ -1,16 +1,29 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import type { ReactNode } from "react";
 import { render } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import AboutPage from "@/app/about/page";
 import BlogPostPage, { generateMetadata } from "@/app/blog/[slug]/page";
+import ContactPage from "@/app/contact/page";
+import FreeAiMapPage from "@/app/free-ai-map/page";
+import HowItWorksPage, {
+  metadata as howItWorksMetadata,
+} from "@/app/how-it-works/page";
+import LawPage from "@/app/law/page";
+import OpportunityPage, {
+  metadata as opportunityMetadata,
+} from "@/app/opportunity/page";
 import HomePage from "@/app/page";
-import { metadata as opportunityMetadata } from "@/app/opportunity/page";
 import { metadata as privacyMetadata } from "@/app/privacy/page";
+import ServicesPage from "@/app/services/page";
 import { metadata as termsMetadata } from "@/app/terms/page";
+import WorkPage from "@/app/work/page";
+import { ContractorsLanding } from "@/components/ContractorsLanding";
 import { usePathname } from "next/navigation";
 import { SiteChrome } from "@/components/SiteChrome";
 import { blogJsonLdDate, blogPosts, getPost, postPath, postUrl } from "@/lib/blog";
-import { HOME_JSON_LD_DESCRIPTION } from "@/lib/home";
+import { HOME_JSON_LD_DESCRIPTION, homeHowItWorks } from "@/lib/home";
 import {
   RELATED_POST_COUNT,
   SITE_FALLBACK_OG_IMAGE,
@@ -39,6 +52,7 @@ vi.mock("next/navigation", async () => {
   return {
     ...actual,
     usePathname: vi.fn(() => "/"),
+    useSearchParams: vi.fn(() => new URLSearchParams()),
   };
 });
 
@@ -116,27 +130,22 @@ describe("SEO-1: homepage canonical and Organization", () => {
     expect(JSON.stringify(jsonLdBlocks(container))).not.toContain("priceRange");
   });
 
-  it("fills LocalBusiness sameAs and omits address, telephone, and email", () => {
+  it("uses the homepage ProfessionalService block on inner pages, without LocalBusiness pricing", () => {
     vi.mocked(usePathname).mockReturnValue("/about");
     const { container } = render(
       <SiteChrome>
         <div />
       </SiteChrome>,
     );
-    const local = jsonLdBlocks(container).find((block) => {
-      const type = block["@type"];
-      return Array.isArray(type) && type.includes("LocalBusiness");
-    });
-
-    expect(local).toMatchObject({
-      "@type": ["LocalBusiness", "ProfessionalService"],
-      name: "StorenTech AI",
-      sameAs: ["https://www.linkedin.com/company/storentechai"],
-    });
-    expect(local).not.toHaveProperty("address");
-    expect(local).not.toHaveProperty("telephone");
-    expect(local).not.toHaveProperty("email");
-    assertNoPii("localbusiness json-ld", JSON.stringify(local));
+    const blocks = jsonLdBlocks(container);
+    expect(blocks).toEqual([professionalServiceLd()]);
+    expect(blocks[0]).not.toHaveProperty("priceRange");
+    expect(blocks[0]).not.toHaveProperty("price");
+    expect(blocks[0]).not.toHaveProperty("offers");
+    expect(blocks[0]).not.toHaveProperty("telephone");
+    expect(blocks[0]).not.toHaveProperty("email");
+    expect(JSON.stringify(blocks)).not.toContain("Ask Sarah anything");
+    assertNoPii("chrome json-ld", JSON.stringify(blocks));
   });
 });
 
@@ -165,6 +174,20 @@ describe("SEO-1: Open Graph images", () => {
     expect(String(opportunityMetadata.description)).not.toMatch(placeholderPattern);
     expect(String(privacyMetadata.description)).not.toMatch(placeholderPattern);
     expect(String(termsMetadata.description)).not.toMatch(placeholderPattern);
+  });
+
+  it("gives /how-it-works its own og:title, og:url, and twitter tags", () => {
+    expect(howItWorksMetadata.alternates?.canonical).toBe("/how-it-works");
+    expect(howItWorksMetadata.openGraph?.url).toBe("/how-it-works");
+    expect(howItWorksMetadata.openGraph?.title).toBe(
+      `${homeHowItWorks.heading} · StorenTech AI`,
+    );
+    expect(howItWorksMetadata.twitter?.title).toBe(
+      `${homeHowItWorks.heading} · StorenTech AI`,
+    );
+    expect(howItWorksMetadata.openGraph?.title).not.toBe(
+      "StorenTech AI — AI Opportunity Map",
+    );
   });
 });
 
@@ -306,5 +329,73 @@ describe("SEO: /contractors Service and BreadcrumbList", () => {
       "https://www.storentechai.com/contractors",
     );
     assertNoPii("contractors json-ld", JSON.stringify([service, crumbs]));
+  });
+});
+
+const BANNED_JSON_LD_KEYS = [
+  "priceRange",
+  "price",
+  "offers",
+  "telephone",
+  "email",
+] as const;
+
+function bannedJsonLdKeys(value: unknown, path = ""): string[] {
+  if (Array.isArray(value)) {
+    return value.flatMap((item, index) =>
+      bannedJsonLdKeys(item, `${path}[${index}]`),
+    );
+  }
+  if (value && typeof value === "object") {
+    return Object.entries(value).flatMap(([key, child]) => {
+      const here = path ? `${path}.${key}` : key;
+      if ((BANNED_JSON_LD_KEYS as readonly string[]).includes(key)) {
+        return [here];
+      }
+      return bannedJsonLdKeys(child, here);
+    });
+  }
+  return [];
+}
+
+describe("JSON-LD must not include price or contact fields", () => {
+  it("fails if any JSON-LD on any page contains priceRange, price, offers, telephone or email", async () => {
+    const pages: { path: string; node: ReactNode }[] = [
+      { path: "/", node: <HomePage /> },
+      { path: "/services", node: <ServicesPage /> },
+      { path: "/how-it-works", node: <HowItWorksPage /> },
+      { path: "/free-ai-map", node: <FreeAiMapPage /> },
+      { path: "/opportunity", node: <OpportunityPage /> },
+      { path: "/about", node: <AboutPage /> },
+      { path: "/contact", node: <ContactPage /> },
+      { path: "/work", node: <WorkPage /> },
+      { path: "/contractors", node: <ContractorsLanding /> },
+      { path: "/law", node: <LawPage /> },
+    ];
+
+    for (const page of pages) {
+      vi.mocked(usePathname).mockReturnValue(page.path);
+      const view = render(<SiteChrome>{page.node}</SiteChrome>);
+      expect(
+        bannedJsonLdKeys(jsonLdBlocks(view.container)),
+        page.path,
+      ).toEqual([]);
+      view.unmount();
+    }
+
+    const mapSlug = "what-is-an-automation-roi-analysis";
+    vi.mocked(usePathname).mockReturnValue(`/blog/${mapSlug}`);
+    const mapPage = await BlogPostPage({
+      params: Promise.resolve({ slug: mapSlug }),
+    });
+    const blogView = render(<SiteChrome>{mapPage}</SiteChrome>);
+    expect(
+      bannedJsonLdKeys(jsonLdBlocks(blogView.container)),
+      `/blog/${mapSlug}`,
+    ).toEqual([]);
+    expect(JSON.stringify(jsonLdBlocks(blogView.container))).not.toContain(
+      "Ask Sarah anything",
+    );
+    blogView.unmount();
   });
 });

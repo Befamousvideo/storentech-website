@@ -4,9 +4,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { BrandLogo } from "@/components/BrandLogo";
+import { IntakeLink } from "@/components/IntakeLink";
 import { InterviewLink } from "@/components/InterviewLink";
 import { SarahPhoneImage } from "@/components/SarahContact";
-import { LAW_COPY, LAW_CTA_ANCHOR } from "@/lib/law-landing";
+import { LAW_COPY } from "@/lib/law-landing";
 import { nav, offer, servicesNavItems } from "@/lib/site";
 
 function isLawRoot(pathname: string) {
@@ -26,15 +27,14 @@ function HeaderOfferCta({
 }) {
   if (isLawRoot(pathname)) {
     return (
-      <a
+      <IntakeLink
         className={`${className}${compact ? " header-law-cta" : " header-law-cta-drawer"}`}
-        href={`#${LAW_CTA_ANCHOR}`}
         onClick={onClick}
       >
         {compact
           ? LAW_COPY.headerCtaCompactLabel
           : LAW_COPY.headerCtaLabel}
-      </a>
+      </IntakeLink>
     );
   }
 

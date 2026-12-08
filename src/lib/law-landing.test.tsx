@@ -355,7 +355,7 @@ describe("/law landing page", () => {
     expect(cssSource).not.toMatch(/\.site-footer \.logo-ai \{[\s\S]*?#80623a/);
   });
 
-  it("on /law only, swaps the header map CTA for an in-page conversation anchor", () => {
+  it("on /law only, swaps the header map CTA for the site calendar booking link", () => {
     const { container } = render(
       <SiteChrome>
         <LawPage />
@@ -370,9 +370,10 @@ describe("/law landing page", () => {
     const drawerCta = header?.querySelector(".mobile-actions a.btn-solid");
     expect(compactCta).toHaveTextContent(LAW_COPY.headerCtaCompactLabel);
     expect(drawerCta).toHaveTextContent(LAW_COPY.headerCtaLabel);
-    expect(compactCta).toHaveAttribute("href", `#${LAW_CTA_ANCHOR}`);
-    expect(drawerCta).toHaveAttribute("href", `#${LAW_CTA_ANCHOR}`);
-    expect(header?.innerHTML).not.toContain("calendar.app.google");
+    expect(compactCta).toHaveAttribute("href", BOOKING_CTA_HREF);
+    expect(drawerCta).toHaveAttribute("href", BOOKING_CTA_HREF);
+    expect(compactCta).not.toHaveAttribute("href", `#${LAW_CTA_ANCHOR}`);
+    expect(drawerCta).not.toHaveAttribute("href", `#${LAW_CTA_ANCHOR}`);
     expect(header?.innerHTML).not.toContain("onb1-demo.vercel.app");
     expect(
       within(header as HTMLElement).queryByRole("link", {

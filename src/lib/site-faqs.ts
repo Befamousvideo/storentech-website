@@ -32,7 +32,7 @@ export const siteFaqs = [
   {
     question: "Do my people stay in control?",
     answer:
-      "No. It takes the repetitive work, like missed calls, follow-up and admin, so your people have time for customers. Important decisions still pass through a person.",
+      "Yes. It takes the repetitive work, like missed calls, follow-up and admin, so your people have time for customers. Important decisions still pass through a person.",
   },
   {
     question: "Is Super Intelligence (SI) different from AI?",

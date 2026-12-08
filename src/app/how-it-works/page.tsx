@@ -6,11 +6,23 @@ import { SarahPhoneImage } from "@/components/SarahContact";
 import { homeHowItWorks } from "@/lib/home";
 import { site } from "@/lib/site";
 
+const HOW_IT_WORKS_DESCRIPTION =
+  "Book a call so we can learn about your business. Then an AI Opportunity Map. AI Opportunity Maps start at $1,000. Then we build the automations that pay back first, scoped from the Map.";
+
 export const metadata: Metadata = {
   title: homeHowItWorks.heading,
-  description:
-    "Book a call so we can learn about your business. Then an AI Opportunity Map. AI Opportunity Maps start at $1,000. Then we build the automations that pay back first, scoped from the Map.",
+  description: HOW_IT_WORKS_DESCRIPTION,
   alternates: { canonical: "/how-it-works" },
+  openGraph: {
+    title: `${homeHowItWorks.heading} · StorenTech AI`,
+    description: HOW_IT_WORKS_DESCRIPTION,
+    url: "/how-it-works",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${homeHowItWorks.heading} · StorenTech AI`,
+    description: HOW_IT_WORKS_DESCRIPTION,
+  },
 };
 
 export default function HowItWorksPage() {
