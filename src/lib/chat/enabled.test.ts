@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { getVercelOidcToken } from "@vercel/oidc";
 import {
   DEFAULT_AI_CHAT_MODEL,
   chatModelId,
@@ -6,10 +7,22 @@ import {
   isAiChatLive,
   isAiChatRequested,
   isProductionDeployment,
+  oidcTokenFromHeaders,
+  resolveOidcToken,
 } from "@/lib/chat/enabled";
 
+vi.mock("@vercel/oidc", () => ({
+  getVercelOidcToken: vi.fn(),
+}));
+
+const getToken = vi.mocked(getVercelOidcToken);
+
 describe("AI chat feature flag", () => {
-  it("stays off in production even if requested", () => {
+  afterEach(() => {
+    getToken.mockReset();
+  });
+
+  it("stays off in production even if a key is present", () => {
     const env = {
       AI_CHAT_ENABLED: "true",
       VERCEL_ENV: "production",
@@ -18,6 +31,14 @@ describe("AI chat feature flag", () => {
     expect(isProductionDeployment(env)).toBe(true);
     expect(isAiChatRequested(env)).toBe(true);
     expect(isAiChatLive(env)).toBe(false);
+  });
+
+  it("stays off in production even with an OIDC header token", () => {
+    const env = {
+      AI_CHAT_ENABLED: "true",
+      VERCEL_ENV: "production",
+    };
+    expect(isAiChatLive(env, "preview-oidc")).toBe(false);
   });
 
   it("stays off without a gateway key or OIDC token", () => {
@@ -29,14 +50,51 @@ describe("AI chat feature flag", () => {
     expect(isAiChatLive(env)).toBe(false);
   });
 
-  it("is live only on preview or development with a key", () => {
+  it("is live on preview with an API key", () => {
     const env = {
       AI_CHAT_ENABLED: "true",
       VERCEL_ENV: "preview",
       AI_GATEWAY_API_KEY: "test-key",
     };
+    expect(hasAiGatewayAccess(env)).toBe(true);
     expect(isAiChatLive(env)).toBe(true);
     expect(chatModelId(env)).toBe(DEFAULT_AI_CHAT_MODEL);
+  });
+
+  it("is live on preview with only VERCEL_OIDC_TOKEN", () => {
+    const env = {
+      AI_CHAT_ENABLED: "true",
+      VERCEL_ENV: "preview",
+      VERCEL_OIDC_TOKEN: "env-oidc",
+    };
+    expect(hasAiGatewayAccess(env)).toBe(true);
+    expect(isAiChatLive(env)).toBe(true);
+  });
+
+  it("is live on preview with only the x-vercel-oidc-token header", () => {
+    const env = {
+      AI_CHAT_ENABLED: "true",
+      VERCEL_ENV: "preview",
+    };
+    expect(hasAiGatewayAccess(env, "header-oidc")).toBe(true);
+    expect(isAiChatLive(env, "header-oidc")).toBe(true);
+  });
+
+  it("reads the OIDC token from request headers", () => {
+    const headers = new Headers({ "x-vercel-oidc-token": " header-oidc " });
+    expect(oidcTokenFromHeaders(headers)).toBe("header-oidc");
+    expect(oidcTokenFromHeaders(new Headers())).toBe("");
+  });
+
+  it("resolves OIDC from the header, then env, then getVercelOidcToken", async () => {
+    getToken.mockResolvedValue("sdk-oidc");
+    expect(await resolveOidcToken("header-oidc")).toBe("header-oidc");
+    expect(
+      await resolveOidcToken("", { VERCEL_OIDC_TOKEN: "env-oidc" }),
+    ).toBe("env-oidc");
+    expect(await resolveOidcToken("")).toBe("sdk-oidc");
+    getToken.mockRejectedValue(new Error("missing"));
+    expect(await resolveOidcToken("")).toBe("");
   });
 
   it("accepts a custom model id", () => {

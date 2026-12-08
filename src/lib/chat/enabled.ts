@@ -1,6 +1,9 @@
 import "server-only";
 
+import { getVercelOidcToken } from "@vercel/oidc";
+
 export const DEFAULT_AI_CHAT_MODEL = "openai/gpt-4o-mini" as const;
+export const OIDC_TOKEN_HEADER = "x-vercel-oidc-token";
 
 function isTruthy(value: string | undefined) {
   const normalized = value?.trim().toLowerCase();
@@ -29,19 +32,57 @@ export function chatModelId(env: Env = process.env) {
   return `${provider}/${model}`;
 }
 
-export function hasAiGatewayAccess(env: Env = process.env) {
-  return Boolean(env.AI_GATEWAY_API_KEY?.trim() || env.VERCEL_OIDC_TOKEN?.trim());
+export function oidcTokenFromHeaders(
+  headers?: Headers | { get: (name: string) => string | null } | null,
+) {
+  return headers?.get(OIDC_TOKEN_HEADER)?.trim() || "";
+}
+
+export function hasAiGatewayAccess(
+  env: Env = process.env,
+  oidcToken = "",
+) {
+  return Boolean(
+    env.AI_GATEWAY_API_KEY?.trim() ||
+      env.VERCEL_OIDC_TOKEN?.trim() ||
+      oidcToken.trim(),
+  );
 }
 
 /**
  * Live generative answers only when explicitly enabled, never in production,
  * and only when AI Gateway credentials exist. Missing keys do not buy anything;
  * the scripted FAQ stays in place.
+ *
+ * On Vercel Functions the OIDC token is on `x-vercel-oidc-token`, not
+ * `process.env.VERCEL_OIDC_TOKEN`. Pass that header value as `oidcToken`.
  */
-export function isAiChatLive(env: Env = process.env) {
+export function isAiChatLive(
+  env: Env = process.env,
+  oidcToken = "",
+) {
   return (
     isAiChatRequested(env) &&
     !isProductionDeployment(env) &&
-    hasAiGatewayAccess(env)
+    hasAiGatewayAccess(env, oidcToken)
   );
+}
+
+/**
+ * Prefer an explicit API key, then the request header, then the env var
+ * used by `vercel env pull` / `vercel dev`, then `@vercel/oidc`.
+ */
+export async function resolveOidcToken(
+  headerToken = "",
+  env: Env = process.env,
+) {
+  const fromHeader = headerToken.trim();
+  if (fromHeader) return fromHeader;
+  const fromEnv = env.VERCEL_OIDC_TOKEN?.trim();
+  if (fromEnv) return fromEnv;
+  try {
+    return (await getVercelOidcToken()).trim();
+  } catch {
+    return "";
+  }
 }

@@ -1,5 +1,10 @@
 import { NextResponse } from "next/server";
 import { answerChat, type ChatComplete } from "@/lib/chat/answer";
+import {
+  oidcTokenFromHeaders,
+  resolveOidcToken,
+} from "@/lib/chat/enabled";
+import { bindOidcHeader } from "@/lib/chat/oidc-context";
 
 export function clientAddress(request: Request) {
   const forwarded = request.headers.get("x-forwarded-for");
@@ -20,11 +25,15 @@ export async function handleChatPost(request: Request, complete: ChatComplete) {
     return NextResponse.json({ ok: false, error: "Invalid JSON." }, { status: 400 });
   }
 
-  const result = await answerChat({
-    body,
-    ip: clientAddress(request),
-    complete,
-  });
+  const oidcToken = await resolveOidcToken(oidcTokenFromHeaders(request.headers));
+  const result = await bindOidcHeader(oidcToken, () =>
+    answerChat({
+      body,
+      ip: clientAddress(request),
+      complete,
+      oidcToken,
+    }),
+  );
 
   if (!result.ok) {
     return NextResponse.json(

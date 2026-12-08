@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { IntakeLink } from "@/components/IntakeLink";
 import { InterviewLink } from "@/components/InterviewLink";
 import styles from "@/components/FaqHelper.module.css";
+import { chatDisclaimer } from "@/lib/chat/disclaimer";
 import { PUBLIC_AI_CHAT_ENABLED } from "@/lib/chat/public-flag";
 import { answerFaqQuery, type FaqHelperResponse } from "@/lib/faq-helper";
 import { offer } from "@/lib/site";
@@ -14,15 +15,18 @@ const SUGGESTIONS = [
   "How much is the map?",
 ] as const;
 
+type HelperReply = FaqHelperResponse & { mode?: "faq" | "ai" };
+
 type Turn = {
   role: "user" | "helper";
   text: string;
-  reply?: FaqHelperResponse;
+  reply?: HelperReply;
   pending?: boolean;
 };
 
 type ChatApiPayload = {
   ok?: boolean;
+  mode?: "faq" | "ai";
   text?: string;
   intent?: FaqHelperResponse["intent"] | "ai";
   entryId?: string | null;
@@ -83,14 +87,14 @@ export function FaqHelper() {
     if (log) log.scrollTop = log.scrollHeight;
   }, [open, turns]);
 
-  function localReply(question: string): FaqHelperResponse {
-    return answerFaqQuery(question);
+  function localReply(question: string): HelperReply {
+    return { ...answerFaqQuery(question), mode: "faq" };
   }
 
   async function remoteReply(
     question: string,
     history: Turn[],
-  ): Promise<FaqHelperResponse> {
+  ): Promise<HelperReply> {
     const messages = [
       ...history
         .filter((turn) => !turn.pending)
@@ -111,6 +115,7 @@ export function FaqHelper() {
       throw new Error(payload.error || "unavailable");
     }
     return {
+      mode: payload.mode === "ai" ? "ai" : "faq",
       intent: payload.intent === "ai" ? "faq" : (payload.intent ?? "unknown"),
       text: payload.text,
       entryId: payload.entryId ?? null,
@@ -167,6 +172,10 @@ export function FaqHelper() {
     ask(draft);
   }
 
+  const latestMode = [...turns]
+    .reverse()
+    .find((turn) => turn.reply)?.reply?.mode;
+
   return (
     <div className={styles.root}>
       {open ? (
@@ -182,11 +191,7 @@ export function FaqHelper() {
               <h2 id={titleId} className={styles.title}>
                 FAQ assistance
               </h2>
-              <p className={styles.disclaimer}>
-                {PUBLIC_AI_CHAT_ENABLED
-                  ? "Grounded on reviewed StorenTech website facts. Cannot book appointments or take payments. If it is unknown, it stays unknown."
-                  : "Reviewed website facts only. Not live generative AI. Cannot book appointments or take payments."}
-              </p>
+              <p className={styles.disclaimer}>{chatDisclaimer(latestMode)}</p>
             </div>
             <button
               ref={closeRef}

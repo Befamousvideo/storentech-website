@@ -56,6 +56,38 @@ describe("answerChat", () => {
     expect(complete).not.toHaveBeenCalled();
   });
 
+  it("uses the AI path on preview when only an OIDC token is present", async () => {
+    const complete = mockComplete(
+      `The AI Opportunity Map is the paid first step. ${CHAT_INTERVIEW_CTA} or ${CHAT_BOOK_CTA}.`,
+    );
+    const oidcOnly = await answerChat({
+      body: { messages: [{ role: "user", content: "What is an AI Opportunity Map?" }] },
+      ip: "10.0.0.6",
+      complete,
+      env: { AI_CHAT_ENABLED: "true", VERCEL_ENV: "preview" },
+      oidcToken: "preview-oidc",
+    });
+    expect(oidcOnly.ok).toBe(true);
+    if (!oidcOnly.ok) return;
+    expect(complete).toHaveBeenCalled();
+    expect(oidcOnly.reply.mode).toBe("ai");
+    expect(oidcOnly.reply.text).toContain(CHAT_INTERVIEW_CTA);
+    expect(oidcOnly.reply.text).toContain(CHAT_BOOK_CTA);
+
+    const prodComplete = mockComplete("I should never be called.");
+    const prodOidc = await answerChat({
+      body: { messages: [{ role: "user", content: "What is an AI Opportunity Map?" }] },
+      ip: "10.0.0.7",
+      complete: prodComplete,
+      env: { AI_CHAT_ENABLED: "true", VERCEL_ENV: "production" },
+      oidcToken: "preview-oidc",
+    });
+    expect(prodOidc.ok).toBe(true);
+    if (!prodOidc.ok) return;
+    expect(prodOidc.reply.mode).toBe("faq");
+    expect(prodComplete).not.toHaveBeenCalled();
+  });
+
   it("falls back to the scripted FAQ when the model throws", async () => {
     const complete: ChatComplete = vi.fn(async () => {
       throw new Error("gateway down");

@@ -61,6 +61,7 @@ export async function answerChat(input: {
   complete: ChatComplete;
   now?: number;
   env?: Record<string, string | undefined>;
+  oidcToken?: string;
 }): Promise<ChatAnswerResult> {
   const record = asRecord(input.body);
   const rawMessages = record?.messages;
@@ -140,7 +141,7 @@ export async function answerChat(input: {
     });
   }
 
-  const live = isAiChatLive(input.env ?? process.env);
+  const live = isAiChatLive(input.env ?? process.env, input.oidcToken);
   if (!live) {
     logChat({ outcome: "faq", userTurns, userChars });
     return ok(faqFallback(latest.content));
