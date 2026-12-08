@@ -1,8 +1,21 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { FaqHelper } from "@/components/FaqHelper";
 import { BOOKING_CTA_HREF, INTERVIEW_CTA_ATTR, site } from "@/lib/site";
+
+function chatWidgetCss() {
+  return readFileSync(join(process.cwd(), "src/components/FaqHelper.module.css"), "utf8");
+}
+
+function expectNormalCase(element: HTMLElement) {
+  const style = getComputedStyle(element);
+  expect(style.textTransform).not.toBe("uppercase");
+  expect(style.textTransform).not.toBe("capitalize");
+  expect(style.fontVariant).not.toMatch(/small-caps/i);
+}
 
 describe("FaqHelper", () => {
   it("locks launcher and panel labels to exactly Ask a Question", async () => {
@@ -13,7 +26,7 @@ describe("FaqHelper", () => {
     expect(launcher.textContent).toBe("Ask a Question");
     expect(launcher).toHaveAttribute("aria-label", "Ask a Question");
     expect(launcher).toHaveAttribute("title", "Ask a Question");
-    expect(getComputedStyle(launcher).textTransform).not.toBe("uppercase");
+    expectNormalCase(launcher);
     expect(container.textContent).not.toMatch(/FAQ/i);
 
     await user.click(launcher);
@@ -21,11 +34,35 @@ describe("FaqHelper", () => {
     const heading = screen.getByRole("heading", { level: 2, name: "Ask a Question" });
     expect(heading.textContent).toBe("Ask a Question");
     expect(heading.getAttribute("aria-label")).toBeNull();
+    expectNormalCase(heading);
     const dialog = screen.getByRole("dialog", { name: "Ask a Question" });
     expect(dialog).toHaveAccessibleName("Ask a Question");
     expect(dialog.textContent).not.toMatch(/FAQ/i);
     expect(screen.queryByText(/FAQ help/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/FAQ assistance/i)).not.toBeInTheDocument();
+
+    const ask = screen.getByRole("button", { name: "Ask" });
+    expect(ask.textContent).toBe("Ask");
+    expectNormalCase(ask);
+
+    await user.type(
+      screen.getByRole("textbox", { name: "Question" }),
+      "What is an AI Opportunity Map?",
+    );
+    await user.click(ask);
+    const you = screen.getByText("You");
+    const helper = screen.getAllByText("Ask a Question").find((node) => node.tagName === "SPAN");
+    expect(you.textContent).toBe("You");
+    expect(helper?.textContent).toBe("Ask a Question");
+    expectNormalCase(you);
+    expectNormalCase(helper!);
+  });
+
+  it("does not set uppercase or small-caps in the chat widget CSS module", () => {
+    const css = chatWidgetCss();
+    expect(css).not.toMatch(/text-transform\s*:\s*uppercase/i);
+    expect(css).not.toMatch(/font-variant(?:-caps)?\s*:\s*small-caps/i);
+    expect(css).not.toMatch(/letter-spacing\s*:\s*0\.1[0-9]*em/);
   });
 
   it("stays closed until opened, then is labeled Ask a Question", async () => {
