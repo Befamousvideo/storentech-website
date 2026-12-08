@@ -2,6 +2,8 @@ import type { ReactElement } from "react";
 import { notFound } from "next/navigation";
 import { AfterHoursCallsContractorsArticle } from "@/components/blog/AfterHoursCallsContractorsArticle";
 import { AiAgentCostControlsArticle } from "@/components/blog/AiAgentCostControlsArticle";
+import { AiAgentsTookOver2026FiveEverydayJobs2027Article } from "@/components/blog/AiAgentsTookOver2026FiveEverydayJobs2027Article";
+import { AiGot84PercentCheaperIn2026Article } from "@/components/blog/AiGot84PercentCheaperIn2026Article";
 import { AiModelRetirementNov30BusinessChecklistArticle } from "@/components/blog/AiModelRetirementNov30BusinessChecklistArticle";
 import { AiOutboundCallbacksWhatToSettleFirstArticle } from "@/components/blog/AiOutboundCallbacksWhatToSettleFirstArticle";
 import { AiPhoneAgentChangedOvernightArticle } from "@/components/blog/AiPhoneAgentChangedOvernightArticle";
@@ -24,6 +26,7 @@ import { OfficeProceduresAiInstructionsArticle } from "@/components/blog/OfficeP
 import { PickFirstAiProjectArticle } from "@/components/blog/PickFirstAiProjectArticle";
 import { QuestionsBeforeHiringAiDeveloperArticle } from "@/components/blog/QuestionsBeforeHiringAiDeveloperArticle";
 import { WeeklyReportDownloadRebuildArticle } from "@/components/blog/WeeklyReportDownloadRebuildArticle";
+import { UseMoreAiPayTheSameOrLessArticle } from "@/components/blog/UseMoreAiPayTheSameOrLessArticle";
 import { WhatAiReallyCostsPerTaskArticle } from "@/components/blog/WhatAiReallyCostsPerTaskArticle";
 import { WhatShouldYourBusinessAiBeAllowedToDoArticle } from "@/components/blog/WhatShouldYourBusinessAiBeAllowedToDoArticle";
 import { WhenAiAgentsDontStopArticle } from "@/components/blog/WhenAiAgentsDontStopArticle";
@@ -32,6 +35,14 @@ import type { BlogPost } from "@/lib/blog";
 
 export function blogArticleElement(post: BlogPost): ReactElement | null {
   switch (post.slug) {
+    case "ai-got-84-percent-cheaper-in-2026":
+      return <AiGot84PercentCheaperIn2026Article post={post} />;
+    case "ai-agents-took-over-2026-five-everyday-jobs-2027":
+      return (
+        <AiAgentsTookOver2026FiveEverydayJobs2027Article post={post} />
+      );
+    case "use-more-ai-pay-the-same-or-less":
+      return <UseMoreAiPayTheSameOrLessArticle post={post} />;
     case "what-ai-really-costs-per-task":
       return <WhatAiReallyCostsPerTaskArticle post={post} />;
     case "ai-outbound-callbacks-what-to-settle-first":

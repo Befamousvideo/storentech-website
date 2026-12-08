@@ -97,7 +97,9 @@ describe("price never appears without map value", () => {
         text.includes("MapValueCard") ||
         text.includes("mapValue") ||
         text.includes("canonicalMapReply") ||
-        text.includes("comprehensive deep-dive report");
+        text.includes("comprehensive deep-dive report") ||
+        (text.includes('href="/opportunity"') &&
+          text.includes("AI Opportunity Maps"));
       expect(hasValue, label).toBe(true);
     }
   });

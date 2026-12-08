@@ -14,6 +14,9 @@
 - [Contractors](https://www.storentechai.com/contractors): StorenTech AI sets up AI phone agents and automations for Southern California contractors.
 
 ## Blog
+- [AI Got 84% Cheaper in 2026: What That Means for Your Business](https://www.storentechai.com/blog/ai-got-84-percent-cheaper-in-2026): OpenRouter's State of AI 2026 report shows the average price of a million AI tokens fell 84% this year. Here is what that means for your business.
+- [2026 Was the Year AI Agents Took Over: 5 Everyday Jobs an Agent Can Handle in 2027](https://www.storentechai.com/blog/ai-agents-took-over-2026-five-everyday-jobs-2027): AI agents sent 79% of tokens on OpenRouter in November 2026. Here is what an agent is and five everyday jobs one can handle in 2027.
+- [Use More AI, Pay the Same (or Less)](https://www.storentechai.com/blog/use-more-ai-pay-the-same-or-less): In OpenRouter's 2026 report, 57% of enterprise accounts used more AI in November than June, and 31% of those spent the same or less.
 - [What AI Really Costs Per Task, and How to Keep It Predictable](https://www.storentechai.com/blog/what-ai-really-costs-per-task): Worried an AI bill will balloon? See what a task really costs to run, how to track cost per result, and how an AI Opportunity Map keeps spend predictable.
 - [Should AI Call Your Clients Back? What to Settle Before It Dials](https://www.storentechai.com/blog/ai-outbound-callbacks-what-to-settle-first): AI can now place outbound calls through your existing phone line. What an Orange County firm or contractor should settle before letting AI call anyone.
 - [Comparing AI Help? Know Whether You're Buying a Checklist, a Working Pilot or a Monthly Service](https://www.storentechai.com/blog/comparing-ai-consultants-what-you-are-buying): An AI audit, a working pilot and a monthly service are different things. Five plain questions an Orange County owner can use to compare AI proposals.

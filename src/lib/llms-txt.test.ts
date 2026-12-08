@@ -16,6 +16,24 @@ describe("llms.txt", () => {
     expect(text).toContain("## Pages");
     expect(text).toContain("## Blog");
     expect(text).toContain(
+      "- [AI Got 84% Cheaper in 2026: What That Means for Your Business](https://www.storentechai.com/blog/ai-got-84-percent-cheaper-in-2026): OpenRouter's State of AI 2026 report shows the average price of a million AI tokens fell 84% this year. Here is what that means for your business.",
+    );
+    expect(text.indexOf("ai-got-84-percent-cheaper-in-2026")).toBeLessThan(
+      text.indexOf("ai-agents-took-over-2026-five-everyday-jobs-2027"),
+    );
+    expect(text).toContain(
+      "- [2026 Was the Year AI Agents Took Over: 5 Everyday Jobs an Agent Can Handle in 2027](https://www.storentechai.com/blog/ai-agents-took-over-2026-five-everyday-jobs-2027): AI agents sent 79% of tokens on OpenRouter in November 2026. Here is what an agent is and five everyday jobs one can handle in 2027.",
+    );
+    expect(
+      text.indexOf("ai-agents-took-over-2026-five-everyday-jobs-2027"),
+    ).toBeLessThan(text.indexOf("use-more-ai-pay-the-same-or-less"));
+    expect(text).toContain(
+      "- [Use More AI, Pay the Same (or Less)](https://www.storentechai.com/blog/use-more-ai-pay-the-same-or-less): In OpenRouter's 2026 report, 57% of enterprise accounts used more AI in November than June, and 31% of those spent the same or less.",
+    );
+    expect(text.indexOf("use-more-ai-pay-the-same-or-less")).toBeLessThan(
+      text.indexOf("what-ai-really-costs-per-task"),
+    );
+    expect(text).toContain(
       "- [What AI Really Costs Per Task, and How to Keep It Predictable](https://www.storentechai.com/blog/what-ai-really-costs-per-task): Worried an AI bill will balloon? See what a task really costs to run, how to track cost per result, and how an AI Opportunity Map keeps spend predictable.",
     );
     expect(text.indexOf("what-ai-really-costs-per-task")).toBeLessThan(
