@@ -310,6 +310,8 @@ describe("answerChat", () => {
       expect(result.reply.text, question).toContain(`${MAP_PRICE_LINE} ${CHAT_HANDOFF_LINE}`);
       expect(result.reply.text.endsWith(MAP_PRICE_THEN_CTA), question).toBe(true);
       expect(countSentences(result.reply.text), question).toBe(4);
+      expect(result.reply.text, question).toMatch(/^An AI Opportunity Map is /);
+      expect(result.reply.text, question).not.toMatch(/^Each Map includes an Automation ROI Analysis:/);
       expect(result.reply.text, question).toContain("Each Map includes an Automation ROI Analysis");
       expect(result.reply.text, question).toContain("usually exceeds 40 pages");
       expect(result.reply.text, question).toContain("major cash and time savings");

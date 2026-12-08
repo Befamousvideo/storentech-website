@@ -4,10 +4,10 @@ import { site } from "@/lib/site";
 export const MAP_PRICE_LINE = `AI Opportunity Maps start at ${site.prices.analysisTypical}.`;
 
 export const MAP_WHAT_SENTENCE_1 =
-  "Each Map includes an Automation ROI Analysis: the AI Opportunity Map is a comprehensive deep-dive report on your business — not a quick assessment or a generic checklist.";
+  "An AI Opportunity Map is a comprehensive deep-dive report on your business, not a quick assessment or a generic checklist.";
 
 export const MAP_WHAT_SENTENCE_2 =
-  "A typical report identifies major cash and time savings and usually exceeds 40 pages, and you leave with where time and money are leaking and which automations pay back first.";
+  "Each Map includes an Automation ROI Analysis, and a typical report identifies major cash and time savings and usually exceeds 40 pages.";
 
 export const MAP_CTA_LINE = `Use "${CHAT_INTERVIEW_CTA}" or "${CHAT_BOOK_CTA}."`;
 
@@ -38,6 +38,19 @@ function isPriceLikeSentence(sentence: string) {
   );
 }
 
+function rewriteMapOpening(sentence: string) {
+  const match = sentence.match(/^(?:The |An )?AI Opportunity Map is\b(.*)$/i);
+  if (!match) return null;
+  return `An AI Opportunity Map is${match[1]}`;
+}
+
+function isMapIncludesSentence(sentence: string) {
+  return (
+    /Each Map includes an Automation ROI Analysis/i.test(sentence) &&
+    !/:\s*(?:the |an )?AI Opportunity Map is/i.test(sentence)
+  );
+}
+
 export function isMapDefinitionQuestion(question: string) {
   const q = question.trim().toLowerCase().replace(/['’]/g, "'");
   if (!q) return false;
@@ -58,6 +71,9 @@ export function ensureMapDefinitionShape(text: string) {
   const what = splitSentences(text).filter(
     (sentence) => !isCtaSentence(sentence) && !isPriceLikeSentence(sentence),
   );
-  const filled = [...what, MAP_WHAT_SENTENCE_1, MAP_WHAT_SENTENCE_2].slice(0, 2);
-  return `${filled[0]} ${filled[1]} ${MAP_PRICE_THEN_CTA}`;
+  const first =
+    what.map(rewriteMapOpening).find((sentence): sentence is string => Boolean(sentence)) ??
+    MAP_WHAT_SENTENCE_1;
+  const second = what.find((sentence) => isMapIncludesSentence(sentence)) ?? MAP_WHAT_SENTENCE_2;
+  return `${first} ${second} ${MAP_PRICE_THEN_CTA}`;
 }

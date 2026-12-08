@@ -26,7 +26,8 @@ describe("FAQ helper answers", () => {
     expect(map.matched).toBe(true);
     expect(map.intent).toBe("faq");
     expect(map.entryId).toBe("opportunity-map");
-    expect(map.text).toMatch(/time or revenue leaks|time and money are leaking/i);
+    expect(map.text).toMatch(/^An AI Opportunity Map is /);
+    expect(map.text).toMatch(/time or revenue leaks|comprehensive deep-dive report/i);
     expect(map.text).toContain("AI Opportunity Maps start at $1,000.");
     expect(map.text).toContain('Use "Start AI Opportunity Map interview" or "Book a call."');
     expect(map.text).toContain("Each Map includes an Automation ROI Analysis");

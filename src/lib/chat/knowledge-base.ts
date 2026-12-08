@@ -12,7 +12,7 @@ import { mapValue, site } from "@/lib/site";
  * aligned to this site's published names and the two firm rules:
  * Maps start at $1,000 only; never show a Source line.
  */
-export const CHAT_KNOWLEDGE_VERSION = "2026-12-08.preview.march.4" as const;
+export const CHAT_KNOWLEDGE_VERSION = "2026-12-08.preview.march.5" as const;
 
 export const CHAT_KNOWLEDGE_BASE = `
 # StorenTech AI — website assistant knowledge (preview)
@@ -51,7 +51,7 @@ Website work is not the core offer. If site changes are part of fixing the funne
 ## AI Opportunity Map
 When asked what an AI Opportunity Map is, answer in exactly 4 sentences, in this order:
 ${MAP_WHAT_SENTENCE_1} ${MAP_WHAT_SENTENCE_2} ${MAP_PRICE_LINE} ${MAP_CTA_LINE}
-Keep “Each Map includes an Automation ROI Analysis” and that a typical report identifies major cash and time savings and usually exceeds 40 pages in the first two sentences. Do not use any other price wording on this answer.
+The first sentence must open with “An AI Opportunity Map is”. Close wording of that sentence is fine. Do not use any other price wording on this answer.
 Other Map facts (not for that 4-sentence definition answer):
 ${mapValue.keepLine}
 ${site.offer.primary} It is the usual paid first step before a build.

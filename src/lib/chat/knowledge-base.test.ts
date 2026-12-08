@@ -14,6 +14,7 @@ describe("ported chatbot knowledge", () => {
     expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/\$3,000/);
     expect(CHAT_KNOWLEDGE_BASE).toContain("AI Opportunity Map");
     expect(CHAT_KNOWLEDGE_BASE).toContain("Automation ROI Analysis");
+    expect(CHAT_KNOWLEDGE_BASE).toContain("An AI Opportunity Map is a comprehensive deep-dive report");
     expect(CHAT_KNOWLEDGE_BASE).toContain("Each Map includes an Automation ROI Analysis");
     expect(CHAT_KNOWLEDGE_BASE).toContain("AI Opportunity Maps start at $1,000.");
     expect(CHAT_KNOWLEDGE_BASE).toContain("usually exceeds 40 pages");
