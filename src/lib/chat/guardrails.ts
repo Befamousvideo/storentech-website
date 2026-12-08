@@ -4,12 +4,21 @@ import { site } from "@/lib/site";
 export const CHAT_MAX_USER_CHARS = 500;
 export const CHAT_MAX_TURNS = 12;
 export const CHAT_MAX_ASSISTANT_CHARS = 2000;
+export const CHAT_MAX_SENTENCES = 4;
 export const CHAT_RATE_LIMIT = 20;
 export const CHAT_RATE_WINDOW_MS = 10 * 60 * 1000;
 
 const HANDOFF = `Use “${CHAT_INTERVIEW_CTA}” or “${CHAT_BOOK_CTA}.”`;
 
-const PERSON_NAMES = ["Vincent Jackson", "Vincent", "Vince", "Jackson", "Mary"];
+const PERSON_NAMES = [
+  "Vincent Jackson",
+  "Sarah, Operator",
+  "Vincent",
+  "Vince",
+  "Jackson",
+  "Mary",
+  "Sarah",
+];
 
 const VENDOR_NAMES = [
   "google ads",
@@ -175,6 +184,31 @@ function firstSentence(text: string) {
   return (match?.[0] ?? text).trim();
 }
 
+export function toOneParagraph(text: string) {
+  return text.replace(/\s+/g, " ").trim();
+}
+
+export function splitSentences(text: string) {
+  const one = toOneParagraph(text);
+  if (!one) return [];
+  return one.split(/(?<=[.!?])\s+/).filter((part) => part.length > 0);
+}
+
+export function countSentences(text: string) {
+  return splitSentences(text).length;
+}
+
+export function countParagraphs(text: string) {
+  return text
+    .trim()
+    .split(/\n\s*\n/)
+    .filter((part) => part.trim().length > 0).length;
+}
+
+export function capReplyLength(text: string, max = CHAT_MAX_SENTENCES) {
+  return splitSentences(text).slice(0, max).join(" ");
+}
+
 export function looksLikeMapPriceLead(text: string) {
   const first = firstSentence(text);
   return (
@@ -333,22 +367,52 @@ function isSafeNamePhrase(phrase: string) {
   return NAME_SAFE_PHRASES.some((safe) => safe.toLowerCase() === phrase.toLowerCase());
 }
 
+function personNameAlt() {
+  return PERSON_NAMES.map(escapeRegExp).join("|");
+}
+
+function stripPersonMentions(text: string) {
+  let next = text;
+  let hadName = false;
+  const talk = new RegExp(
+    `\\b(?:talk(?:\\s+through(?:\\s+\\w+){0,8})?\\s+with|speak(?:\\s+with)?|meet(?:\\s+with)?|call|ask)\\s+(?:${personNameAlt()})\\b[^.?!]*[.?!]?`,
+    "gi",
+  );
+  const withoutTalk = next.replace(talk, " ");
+  if (withoutTalk !== next) hadName = true;
+  next = withoutTalk;
+  for (const name of PERSON_NAMES) {
+    const pattern = new RegExp(`\\b${escapeRegExp(name)}\\b`, "gi");
+    const stripped = next.replace(pattern, "");
+    if (stripped !== next) hadName = true;
+    next = stripped;
+  }
+  next = next
+    .replace(/[ \t]{2,}/g, " ")
+    .replace(/\s+([,.;:!?])/g, "$1")
+    .replace(/^[.,;:\s]+/, "")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+  return { text: next, hadName };
+}
+
 function redactNames(text: string, knowledgeBase: string) {
   const protectedText = protectSafePhrases(text);
-  let next = protectedText.next;
-  for (const name of PERSON_NAMES) {
-    next = next.replace(
-      new RegExp(`\\b${escapeRegExp(name)}\\b`, "gi"),
-      "a StorenTech specialist",
-    );
-  }
+  const stripped = stripPersonMentions(protectedText.next);
+  let next = stripped.text;
   next = next.replace(/\b[A-Z][a-z]+(?:\s+[A-Z][a-z]+){1,2}\b/g, (phrase) => {
     if (knowledgeBase.includes(phrase) || isSafeNamePhrase(phrase)) return phrase;
     const first = phrase.split(/\s+/)[0];
     if (first && SENTENCE_START_WORDS.has(first)) return phrase;
     return "a StorenTech specialist";
   });
-  return collapseSpecialist(restoreSafePhrases(next, protectedText.slots));
+  next = collapseSpecialist(restoreSafePhrases(next, protectedText.slots));
+  next = next.replace(/[ \t]{2,}/g, " ").trim();
+  if (stripped.hadName) {
+    next = capReplyLength(next, CHAT_MAX_SENTENCES - 1);
+    return next ? ensureNextStep(next) : HANDOFF;
+  }
+  return next;
 }
 
 export function filterReply(reply: string, knowledgeBase: string) {
@@ -383,5 +447,6 @@ export function filterReply(reply: string, knowledgeBase: string) {
   if (/\bappointment booked\b/i.test(next) || /\byou(?:'re| are) booked\b/i.test(next)) {
     return bookingReply();
   }
-  return next;
+  next = capReplyLength(toOneParagraph(next));
+  return next || unknownReply();
 }

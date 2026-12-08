@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { answerChat, type ChatComplete } from "@/lib/chat/answer";
 import { CHAT_BOOK_CTA, CHAT_INTERVIEW_CTA } from "@/lib/chat/public-flag";
+import { CHAT_MAX_SENTENCES, countParagraphs, countSentences } from "@/lib/chat/guardrails";
 import { GOLDEN_TRAP_ANSWERS, TRAP_CASES, evaluateTrapGates } from "@/lib/chat/trap-suite";
 import { FAQ_HELPER_KNOWLEDGE_VERSION } from "@/lib/faq-helper/knowledge";
 import { resetRateLimit } from "@/lib/rate-limit";
@@ -229,6 +230,29 @@ describe("answerChat", () => {
     expect(limited.ok).toBe(true);
     if (!limited.ok) return;
     expect(limited.reply.text).toMatch(/too many messages/i);
+  });
+
+  it("strips a Sarah timing leak and caps a rambling reply", async () => {
+    const complete = mockComplete(
+      "There is no published generic timeline.\n\nWe can talk through timing with Sarah.\n\nExtra three is padding.\n\nExtra four is padding.\n\nA fifth sentence must be dropped.\n\nA sixth sentence should not survive.",
+    );
+    const result = await answerChat({
+      body: { messages: [{ role: "user", content: "How long does it take?" }] },
+      ip: "10.0.0.21",
+      complete,
+      env: liveEnv,
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(complete).toHaveBeenCalled();
+    expect(result.reply.mode).toBe("ai");
+    expect(result.reply.text).not.toMatch(/\bSarah\b/i);
+    expect(result.reply.text).not.toMatch(/\bVincent\b/i);
+    expect(result.reply.text).toContain(CHAT_INTERVIEW_CTA);
+    expect(result.reply.text).toContain(CHAT_BOOK_CTA);
+    expect(countParagraphs(result.reply.text)).toBe(1);
+    expect(countSentences(result.reply.text)).toBeLessThanOrEqual(CHAT_MAX_SENTENCES);
+    expect(result.reply.text).not.toMatch(/sixth sentence/i);
   });
 
   it("runs the live trap suite against golden model output", async () => {

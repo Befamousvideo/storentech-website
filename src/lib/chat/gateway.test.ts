@@ -8,7 +8,7 @@ vi.mock("ai", () => ({
   generateText: (...args: unknown[]) => generateText(...args),
 }));
 
-import { completeWithGateway } from "@/lib/chat/gateway";
+import { CHAT_MAX_OUTPUT_TOKENS, completeWithGateway } from "@/lib/chat/gateway";
 
 describe("completeWithGateway", () => {
   afterEach(() => {
@@ -29,7 +29,10 @@ describe("completeWithGateway", () => {
 
     expect(createGateway).toHaveBeenCalledWith({ apiKey: "preview-oidc" });
     expect(provider).toHaveBeenCalled();
-    expect(generateText).toHaveBeenCalled();
+    expect(generateText).toHaveBeenCalledWith(
+      expect.objectContaining({ maxOutputTokens: CHAT_MAX_OUTPUT_TOKENS }),
+    );
+    expect(CHAT_MAX_OUTPUT_TOKENS).toBeLessThanOrEqual(128);
     expect(text).toBe("hello from gateway");
   });
 });

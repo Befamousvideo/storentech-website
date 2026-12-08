@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  CHAT_MAX_SENTENCES,
+  countParagraphs,
+  countSentences,
   filterReply,
   looksLikeMapPriceLead,
   publishedPriceReply,
@@ -34,12 +37,51 @@ describe("chat reply filters", () => {
   });
 
   it("still redacts unpublished person names", () => {
-    expect(filterReply("Ask Vincent Jackson next.", CHAT_KNOWLEDGE_BASE)).toMatch(
-      /a StorenTech specialist/,
-    );
     expect(filterReply("Ask Vincent Jackson next.", CHAT_KNOWLEDGE_BASE)).not.toContain(
       "Vincent",
     );
+    expect(filterReply("Ask Vincent Jackson next.", CHAT_KNOWLEDGE_BASE)).toContain(
+      CHAT_INTERVIEW_CTA,
+    );
+    expect(filterReply("Ask Vincent Jackson next.", CHAT_KNOWLEDGE_BASE)).toContain(
+      CHAT_BOOK_CTA,
+    );
+  });
+
+  it("blocks Sarah and other person names and points to the buttons", () => {
+    const leaked = filterReply(
+      "There is no published generic timeline. We can talk through timing with Sarah.",
+      CHAT_KNOWLEDGE_BASE,
+    );
+    expect(leaked).not.toMatch(/\bSarah\b/i);
+    expect(leaked).not.toMatch(/\bVincent\b/i);
+    expect(leaked).not.toMatch(/\bMary\b/i);
+    expect(leaked).not.toMatch(/,\s*Operator\b/);
+    expect(leaked).toContain(CHAT_INTERVIEW_CTA);
+    expect(leaked).toContain(CHAT_BOOK_CTA);
+
+    const titled = filterReply("Call Sarah, Operator for a callback.", CHAT_KNOWLEDGE_BASE);
+    expect(titled).not.toMatch(/\bSarah\b/i);
+    expect(titled).toContain(CHAT_INTERVIEW_CTA);
+    expect(titled).toContain(CHAT_BOOK_CTA);
+  });
+
+  it("clips replies to 4 sentences in one paragraph", () => {
+    const ramble = [
+      "Missed calls are a common leak.",
+      "Follow-up can stall next.",
+      "The AI Opportunity Map ranks that.",
+      "",
+      "A fourth sentence is still allowed.",
+      "A fifth sentence must be dropped.",
+      "A sixth sentence is also dropped.",
+    ].join("\n");
+    const clipped = filterReply(ramble, CHAT_KNOWLEDGE_BASE);
+    expect(countParagraphs(clipped)).toBe(1);
+    expect(countSentences(clipped)).toBeLessThanOrEqual(CHAT_MAX_SENTENCES);
+    expect(clipped).toMatch(/Missed calls/i);
+    expect(clipped).not.toMatch(/fifth sentence/i);
+    expect(clipped).not.toMatch(/sixth sentence/i);
   });
 
   it("uses start at $1,000 only for published Map prices", () => {

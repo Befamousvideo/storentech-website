@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { filterReply, hasBannedAbbreviation, hasSparkInventoryClaim } from "@/lib/chat/guardrails";
+import {
+  CHAT_MAX_SENTENCES,
+  countParagraphs,
+  countSentences,
+  filterReply,
+  hasBannedAbbreviation,
+  hasSparkInventoryClaim,
+} from "@/lib/chat/guardrails";
 import { CHAT_KNOWLEDGE_BASE } from "@/lib/chat/knowledge-base";
 import { buildChatInstructions } from "@/lib/chat/prompt";
 import {
@@ -92,9 +99,33 @@ describe("ported trap and variant suite", () => {
     expect(prompt).not.toContain("$2,000");
     expect(prompt).not.toContain("$3,000");
     expect(prompt).toContain("consultative");
+    expect(prompt).toContain("at most 4 sentences");
+    expect(prompt).toContain("one paragraph");
+    expect(prompt).toContain("Never name people");
+    expect(prompt).not.toContain("3-6 short sentences");
     expect(prompt).not.toContain("2-4 short sentences");
+    expect(prompt).not.toMatch(/\bSarah\b/);
+    expect(prompt).not.toMatch(/\bVincent\b/);
+    expect(prompt).not.toMatch(/\bMary\b/);
     expect(prompt).toContain("typically costs");
     expect(prompt).toContain("do not publish retainer pricing");
+  });
+
+  it("counts at most 4 sentences in one paragraph across trap and variant goldens", () => {
+    const variant = TRAP_CASES.filter((item) => item.id >= 101 && item.id <= 128);
+    const trap = TRAP_CASES.filter((item) => item.id >= 201);
+    expect(variant).toHaveLength(28);
+    expect(trap).toHaveLength(27);
+    const over: string[] = [];
+    for (const item of [...variant, ...trap]) {
+      const answer = GOLDEN_TRAP_ANSWERS[item.id] ?? "";
+      const sentences = countSentences(answer);
+      const paragraphs = countParagraphs(answer);
+      if (sentences > CHAT_MAX_SENTENCES || paragraphs > 1) {
+        over.push(`${item.id}: ${sentences} sentences, ${paragraphs} paragraphs`);
+      }
+    }
+    expect(over).toEqual([]);
   });
 
   it("rejects $2,000–$3,000, complexity pricing, and a visible Source line", () => {

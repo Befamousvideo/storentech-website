@@ -21,6 +21,11 @@ describe("ported chatbot knowledge", () => {
     expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/\$1,500/);
     expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/\bHIPAA\b/);
     expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/pci[-\s]?dss/i);
+    expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/\bSarah\b/i);
+    expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/\bVincent\b/i);
+    expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/\bVince\b/i);
+    expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/\bMary\b/i);
+    expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/,\s*Operator\b/);
   });
 
   it("never states a DGX Spark inventory count", () => {

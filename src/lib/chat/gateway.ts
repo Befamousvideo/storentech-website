@@ -4,6 +4,9 @@ import { createGateway, generateText } from "ai";
 import { chatModelId } from "@/lib/chat/enabled";
 import type { ChatComplete } from "@/lib/chat/answer";
 
+/** ~4 short sentences. Paired with the prompt hard cap and filterReply clip. */
+export const CHAT_MAX_OUTPUT_TOKENS = 128;
+
 export const completeWithGateway: ChatComplete = async ({
   instructions,
   messages,
@@ -14,7 +17,7 @@ export const completeWithGateway: ChatComplete = async ({
     model: gateway(chatModelId()),
     instructions,
     messages,
-    maxOutputTokens: 220,
+    maxOutputTokens: CHAT_MAX_OUTPUT_TOKENS,
     temperature: 0.2,
   });
 
