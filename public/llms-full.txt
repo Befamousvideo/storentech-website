@@ -1333,6 +1333,8 @@ If you looked at an AI idea for your business in January and decided it cost too
 
 The short answer: OpenRouter's State of AI 2026 report says a million paid tokens cost users an average of $0.88 in the first full week of January 2026. By the week of November 23, the same million tokens cost $0.14, a drop of 84% (Fig. V.1). Tokens are the small pieces of text an AI reads and writes, so a lower price per token means the same AI work costs less than it did at the start of the year.
 
+#### Video
+
 #### Where the 84% comes from
 
 OpenRouter is a service that lets developers and companies use AI models from many labs through one connection. Its report covers 3.13 quadrillion tokens and 209 billion requests from December 2025 through November 2026.

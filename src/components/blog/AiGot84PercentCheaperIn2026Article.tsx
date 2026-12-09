@@ -3,6 +3,10 @@ import type { BlogPost } from "@/lib/blog";
 import { BOOKING_CTA_HREF } from "@/lib/site";
 
 const OPENROUTER_REPORT_URL = "https://openrouter.ai/state-of-ai/2026";
+export const BUNNY_STREAM_EMBED_SRC =
+  "https://iframe.mediadelivery.net/embed/776621/bfbe0f22-e35a-42bf-b07d-128da3568046";
+const BUNNY_STREAM_EMBED_TITLE =
+  "Video: AI got 84% cheaper in 2026, and what that means for your business";
 
 export function AiGot84PercentCheaperIn2026Article({
   post,
@@ -38,6 +42,20 @@ export function AiGot84PercentCheaperIn2026Article({
             less than it did at the start of the year.
           </p>
         </div>
+
+        <section className="blog-video-section" aria-labelledby="video-heading">
+          <h2 id="video-heading">Video</h2>
+          <div className="blog-video-embed">
+            <iframe
+              src={BUNNY_STREAM_EMBED_SRC}
+              title={BUNNY_STREAM_EMBED_TITLE}
+              allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture"
+              allowFullScreen
+              loading="lazy"
+              {...{ playsInline: true }}
+            />
+          </div>
+        </section>
 
         <h2>Where the 84% comes from</h2>
         <p>

@@ -5,7 +5,10 @@ import { describe, expect, it } from "vitest";
 import BlogIndexPage from "@/app/blog/page";
 import BlogPostPage, { generateMetadata } from "@/app/blog/[slug]/page";
 import sitemap from "@/app/sitemap";
-import { AiGot84PercentCheaperIn2026Article } from "@/components/blog/AiGot84PercentCheaperIn2026Article";
+import {
+  AiGot84PercentCheaperIn2026Article,
+  BUNNY_STREAM_EMBED_SRC,
+} from "@/components/blog/AiGot84PercentCheaperIn2026Article";
 import {
   aiGot84PercentCheaperIn2026Faqs,
   blogJsonLdDate,
@@ -29,6 +32,10 @@ const articleSource = readFileSync(
     process.cwd(),
     "src/components/blog/AiGot84PercentCheaperIn2026Article.tsx",
   ),
+  "utf8",
+);
+const cssSource = readFileSync(
+  join(process.cwd(), "src/app/globals.css"),
   "utf8",
 );
 const llmsSource = readFileSync(join(process.cwd(), "public/llms.txt"), "utf8");
@@ -142,6 +149,7 @@ describe("AI got 84% cheaper in 2026 blog post", () => {
     const text = (container.textContent ?? "").replace(/\s+/g, " ");
 
     expect(getByRole("heading", { level: 1, name: title })).toBeInTheDocument();
+    expect(getByRole("heading", { level: 2, name: "Video" })).toBeInTheDocument();
     expect(
       getByRole("heading", { level: 2, name: "Quick answers" }),
     ).toBeInTheDocument();
@@ -181,5 +189,35 @@ describe("AI got 84% cheaper in 2026 blog post", () => {
       expect(text).toContain(item.question);
       expect(text).toContain(item.answer);
     }
+  });
+
+  it("embeds a lazy 16:9 Bunny Stream player after the intro, without autoplay", () => {
+    expect(post).toBeDefined();
+    const { container, getByTitle } = render(
+      <AiGot84PercentCheaperIn2026Article post={post!} />,
+    );
+    const lead = container.querySelector(".blog-lead");
+    const video = container.querySelector(".blog-video-section");
+    const nextHeading = container.querySelector("h2#video-heading")
+      ?.parentElement?.nextElementSibling;
+    expect(lead?.nextElementSibling).toBe(video);
+    expect(nextHeading?.tagName).toBe("H2");
+    expect(nextHeading?.textContent).toBe("Where the 84% comes from");
+
+    const iframe = getByTitle(
+      "Video: AI got 84% cheaper in 2026, and what that means for your business",
+    );
+    expect(iframe.tagName).toBe("IFRAME");
+    expect(iframe).toHaveAttribute("src", BUNNY_STREAM_EMBED_SRC);
+    expect(iframe.getAttribute("src")).not.toMatch(/autoplay=true/i);
+    expect(iframe).toHaveAttribute(
+      "allow",
+      "accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture",
+    );
+    expect(iframe).toHaveAttribute("allowfullscreen");
+    expect(iframe).toHaveAttribute("loading", "lazy");
+    expect(iframe).toHaveAttribute("playsinline");
+
+    expect(cssSource).toMatch(/\.blog-video-embed\s*\{[^}]*aspect-ratio:\s*16\s*\/\s*9/);
   });
 });
