@@ -893,6 +893,30 @@ Blog
 
 Notes from a full-service AI agency. Every client starts with a paid AI Opportunity Map.
 
+2026-12-08
+
+#### [AI Got 84% Cheaper in 2026: What That Means for Your Business](https://www.storentechai.com/blog/ai-got-84-percent-cheaper-in-2026)
+
+OpenRouter's State of AI 2026 report shows the average price of a million AI tokens fell 84% this year. Here is what that means for your business.
+
+[Read the post](https://www.storentechai.com/blog/ai-got-84-percent-cheaper-in-2026)
+
+2026-12-08
+
+#### [2026 Was the Year AI Agents Took Over: 5 Everyday Jobs an Agent Can Handle in 2027](https://www.storentechai.com/blog/ai-agents-took-over-2026-five-everyday-jobs-2027)
+
+AI agents sent 79% of tokens on OpenRouter in November 2026. Here is what an agent is and five everyday jobs one can handle in 2027.
+
+[Read the post](https://www.storentechai.com/blog/ai-agents-took-over-2026-five-everyday-jobs-2027)
+
+2026-12-08
+
+#### [Use More AI, Pay the Same (or Less)](https://www.storentechai.com/blog/use-more-ai-pay-the-same-or-less)
+
+In OpenRouter's 2026 report, 57% of enterprise accounts used more AI in November than June, and 31% of those spent the same or less.
+
+[Read the post](https://www.storentechai.com/blog/use-more-ai-pay-the-same-or-less)
+
 2026-12-02
 
 #### [What AI Really Costs Per Task, and How to Keep It Predictable](https://www.storentechai.com/blog/what-ai-really-costs-per-task)
@@ -1292,6 +1316,304 @@ We may update these terms from time to time. The revised version will be posted 
 Questions about these terms should go through our [contact form](https://www.storentechai.com/contact). StorenTech AI is based in Orange County, California.
 
 ## Blog
+
+### [AI Got 84% Cheaper in 2026: What That Means for Your Business](https://www.storentechai.com/blog/ai-got-84-percent-cheaper-in-2026)
+
+https://www.storentechai.com/blog/ai-got-84-percent-cheaper-in-2026
+
+OpenRouter's State of AI 2026 report shows the average price of a million AI tokens fell 84% this year. Here is what that means for your business.
+
+Published: 2026-12-08
+
+[Blog](https://www.storentechai.com/blog)
+
+### AI Got 84% Cheaper in 2026: What That Means for Your Business
+
+If you looked at an AI idea for your business in January and decided it cost too much, look again. The price moved a lot this year.
+
+The short answer: OpenRouter's State of AI 2026 report says a million paid tokens cost users an average of $0.88 in the first full week of January 2026. By the week of November 23, the same million tokens cost $0.14, a drop of 84% (Fig. V.1). Tokens are the small pieces of text an AI reads and writes, so a lower price per token means the same AI work costs less than it did at the start of the year.
+
+#### Video
+
+#### Where the 84% comes from
+
+OpenRouter is a service that lets developers and companies use AI models from many labs through one connection. Its report covers 3.13 quadrillion tokens and 209 billion requests from December 2025 through November 2026.
+
+The people in that data are developers, AI startups and large organizations. It is not a study of small businesses. Read it as a look at what companies using AI are paying, not as a price list for your business. The report also says it plainly: "OpenRouter isn't the whole market."
+
+#### What happened to the price
+
+The report states it this way: "In the first full week of January 2026, a million paid tokens on OpenRouter cost users an average of $0.88. By the week of November 23, that same million tokens cost $0.14, a drop of 84%." (Part V, Fig. V.1)
+
+It did not fall in a straight line. Per the report, prices "hovered between $0.60 and $0.80 through the spring, then broke sharply downward in mid-summer, falling from $0.57 in the week of July 13 to $0.28 by early September before grinding down to $0.14 by late November."
+
+#### Why it got cheaper
+
+You might guess that AI labs simply cut their prices. The report says that was not the main story. Three changes in how AI was used did "almost all of the work" (Fig. V.2):
+
+- Prompt caching: 33 percentage points of the decline. The cached share of paid input jumped from 28% to 85%. In plain words, the AI stopped paying full price to re-read text it had already seen.
+
+- Traffic moving to open-weight models: 28 points. These are models whose weights are published. The report notes open-weight models started out much cheaper.
+
+- A more input-heavy mix: 16 points. More of the work was reading text than writing it, and reading is cheaper.
+
+Newer models launching at lower prices "shaved just 3 points off the total."
+
+#### What everyday work costs now
+
+The report also looked at price by type of work (Fig. V.9). "Most high-volume text work clusters in a tight band between $0.07 and $0.28 per million tokens." Examples it gives:
+
+- Classification and tagging, the second largest task at 16% of classified tokens, averaged $0.10.
+
+- Software implementation, the largest task at 18%, averaged $0.15.
+
+- Debugging averaged $0.12.
+
+In plain terms, classification and tagging is sorting and labeling things, like incoming messages or documents. That is our reading of the term, not the report's wording.
+
+Pictures, video and audio are a different story. The report lists image generation at $3.15 per million tokens and video generation at $6.32. Media "accounted for 12% of classified spend despite generating barely 1% of tokens."
+
+#### A lower price does not shrink your bill on its own
+
+Here is the catch. From early January to late November, the report says paid tokens grew 52×, price per token fell 84%, and total paid spend climbed 8.4× (Fig. V.11). When AI gets cheaper, companies find more jobs to hand it. The report calls the first nine months of 2026 "a textbook case of the Jevons paradox": as prices fell, people used more.
+
+So cheaper AI does not mean a smaller bill. It means each job costs less, and you choose how many jobs to run.
+
+#### What to check in your business
+
+This part is our view, not a finding from the report. Jobs that did not pay off in January may be worth pricing again if they are repetitive and mostly text:
+
+- Sorting incoming emails, forms or requests
+
+- Tagging and filing documents
+
+- Drafting a first reply for a person to review
+
+- Summarizing notes or call logs after the fact
+
+- Answering the same customer questions again and again
+
+For each one, write down how often it happens, how long it takes a person, and what a mistake would cost. Start with a job where a person can check the result.
+
+#### What the report does not tell you
+
+- It covers one platform, OpenRouter, through November 30, 2026.
+
+- The $0.14 figure is an average across all paid use on that platform. Your cost depends on the tools and models you pick.
+
+- It has no small-business segment, so no figure here is a small-business number.
+
+#### Quick answers
+
+##### How much cheaper did AI get in 2026?
+
+Per OpenRouter's report, the average price per million paid tokens fell 84%, from $0.88 to $0.14, between the first full week of January and the week of November 23.
+
+##### Will my business pay 84% less?
+
+Not automatically. That is an average across the platform. Your cost depends on the job, the model and how often you run it.
+
+##### What drove the drop?
+
+Mostly prompt caching, a shift to open-weight models, and a more input-heavy mix of work, per Fig. V.2.
+
+#### Find the jobs worth automating
+
+The AI Opportunity Map from StorenTech AI shows which jobs in your business are worth automating now, and which are not. [AI Opportunity Maps](https://www.storentechai.com/opportunity) start at $1,000. [Book a call](https://calendar.app.google/7KkoctujrZtnzhjU7).
+
+Data: OpenRouter, State of AI 2026 (published December 2026, data through 2026-11-30), [https://openrouter.ai/state-of-ai/2026](https://openrouter.ai/state-of-ai/2026).
+
+[Start your AI Opportunity Map](https://www.storentechai.com/opportunity)[Book a call](https://calendar.app.google/7KkoctujrZtnzhjU7)
+
+### [2026 Was the Year AI Agents Took Over: 5 Everyday Jobs an Agent Can Handle in 2027](https://www.storentechai.com/blog/ai-agents-took-over-2026-five-everyday-jobs-2027)
+
+https://www.storentechai.com/blog/ai-agents-took-over-2026-five-everyday-jobs-2027
+
+AI agents sent 79% of tokens on OpenRouter in November 2026. Here is what an agent is and five everyday jobs one can handle in 2027.
+
+Published: 2026-12-08
+
+[Blog](https://www.storentechai.com/blog)
+
+### 2026 Was the Year AI Agents Took Over: 5 Everyday Jobs an Agent Can Handle in 2027
+
+Think about the jobs in your business that people do over and over: chase the quote, sort the inbox, get the file ready before the appointment. In 2026, that kind of multi-step work is exactly what AI learned to do on its own.
+
+The short answer: OpenRouter's State of AI 2026 report says "79% of tokens came from agentic API keys in Nov" (Part III), up from 19% in December 2025. An agent is an AI that works through a task in many steps, using tools along the way, instead of answering one question and stopping. Below are five everyday jobs where that approach could help in 2027.
+
+#### What the report found
+
+OpenRouter is a service that lets developers and companies use AI models from many labs through one connection. Its figures describe companies using AI on that platform. They are not small-business numbers, and the report has no small-business segment.
+
+Here is what it says about agents:
+
+- The crossover. "February 6 may hold a special place in the history of AI: the first day agents used more tokens than humans." (Fig. III.1)
+
+- The gap now. The agent-to-human token gap "surged forward in the fall, reaching 8.3× in the week of November 23." (Fig. III.1)
+
+- The share. "By November, agentic API keys were sending 79% of tokens, up from 19% in December 2025." (Part I)
+
+- Spend. Agentic keys accounted for 79% of tokens and 54% of spend in November, "all while making just 21% of request generations." (Fig. III.3)
+
+#### What is an AI agent?
+
+The report describes the difference this way: agents "will often call a model many times to finish one task, employing a number of different tools along the way." Someone typing into a chat window asks a question and gets an answer.
+
+The numbers show how different the two behave. In October, "agentic keys averaged 112 turns per conversation, compared with 6 for human keys. They used a tool in 80% of requests, compared with 1% for human keys." (Fig. III.2)
+
+In plain words: a chat is a question and an answer. An agent is closer to a helper who takes a job, uses several tools to do it, and moves on to the next step.
+
+One caution from the report: the labels "describe how a key behaves, not specifically who or what is behind it. A person could be closely supervising an agentic key, for example." Also, agents are especially common in software work, so much of this growth is coding. The five jobs below are our view of where the same approach carries over, not findings from the report.
+
+#### 5 everyday jobs an agent can handle in 2027
+
+For each job, keep a person in charge of anything that goes to a customer until you trust the results.
+
+1. Following up on quotes and invoices. An agent can check which quotes have gone quiet, look up the customer's history, and draft a polite nudge for you to approve.
+
+2. Sorting new inquiries. When a form or email arrives, an agent can read it, tag it by type, pull the details into your system, and draft a first reply.
+
+3. Triaging the inbox. An agent can sort messages into "needs you today," "can wait," and "handled," and prepare short summaries of long threads.
+
+4. Getting ready for appointments. Before a visit or meeting, an agent can gather the customer's past orders, open questions and notes into one page.
+
+5. Filing and tagging documents. Receipts, contracts and forms can be read, labeled and filed in the right place. The report prices classification and tagging at an average of $0.10 per million tokens (Fig. V.9), one of the lower-cost kinds of work it measured.
+
+#### What agents cost to run
+
+Agents read a lot. In October, the average agentic request carried 86,200 tokens, compared with about 3,500 for human keys, "a gap of about 24×" (Part I). Input tokens made up 99% of agentic usage (Fig. III.4).
+
+Agents also got much cheaper to run. In the first week of January, agentic keys paid $1.00 per million tokens. By November, they were "down 88% to $0.12" (Fig. V.8). Part of that is caching: by the week of November 9, 91% of agentic input tokens were read from cache, up from 55% in the week of December 1, 2025 (Fig. III.5). Prices are for the platform as a whole, so your cost will differ.
+
+#### What to ask before you hand a job to an agent
+
+- Is the job a series of steps that follow the same pattern each time?
+
+- Can a person check the result before it reaches a customer?
+
+- What does a mistake cost?
+
+- What tools or accounts would the agent need access to, and who controls that access?
+
+If the answers are "yes, yes, small, and limited," it is a good candidate.
+
+#### Limits of this data
+
+- The data covers one platform through November 30, 2026.
+
+- The 79% figure is a classification estimate based on how keys behave.
+
+- The report notes some traffic labeled human "is really software handling simpler tasks," so the agent share could be even larger.
+
+#### Quick answers
+
+##### How much of AI use was agents in 2026?
+
+On OpenRouter, agentic keys sent 79% of tokens in November 2026, up from 19% in December 2025.
+
+##### When did agents pass humans?
+
+The report says February 6.
+
+##### Do agents replace people?
+
+The report does not say that. Its finding is about how much work agents do on the platform, not about jobs.
+
+#### Find the right jobs for an agent
+
+Not every job fits. The AI Opportunity Map from StorenTech AI helps you find which jobs in your business could be handed to an agent first, and what to leave alone. [AI Opportunity Maps](https://www.storentechai.com/opportunity) start at $1,000. [Book a call](https://calendar.app.google/7KkoctujrZtnzhjU7).
+
+Data: OpenRouter, State of AI 2026 (published December 2026, data through 2026-11-30), [https://openrouter.ai/state-of-ai/2026](https://openrouter.ai/state-of-ai/2026).
+
+[Start your AI Opportunity Map](https://www.storentechai.com/opportunity)[Book a call](https://calendar.app.google/7KkoctujrZtnzhjU7)
+
+### [Use More AI, Pay the Same (or Less)](https://www.storentechai.com/blog/use-more-ai-pay-the-same-or-less)
+
+https://www.storentechai.com/blog/use-more-ai-pay-the-same-or-less
+
+In OpenRouter's 2026 report, 57% of enterprise accounts used more AI in November than June, and 31% of those spent the same or less.
+
+Published: 2026-12-08
+
+[Blog](https://www.storentechai.com/blog)
+
+### Use More AI, Pay the Same (or Less)
+
+Most owners expect that more AI means a bigger bill. A look at how companies using AI behaved this year says that does not have to be true.
+
+The short answer: In OpenRouter's State of AI 2026 report, 57% of tracked enterprise accounts "sent more tokens per day in November than they did in June. Yet 31% of those growing accounts spent the same or less to do it." (Fig. VII.2) Usage went up, and for those companies, the bill did not.
+
+#### What the report measured
+
+OpenRouter is a service that lets developers and companies use AI models from many labs through one connection. For Fig. VII.2, it tracked 2,734 enterprise accounts, meaning managed accounts and organizations with 500+ employees. The report calls this "a more narrow experiment." To be included, an account had to:
+
+- spend at least $100 in June,
+
+- still be paying in November, and
+
+- move its daily paid token volume by at least 10% in either direction.
+
+So this is not every company, and it is not a study of small businesses. It is a snapshot of larger companies using AI. Read the percentages that way: 31% is the share of the growing accounts, not of all accounts.
+
+Startups showed a similar pattern. The report says "52% sent more tokens in November than in June, and a third of those growing startups spent the same or less."
+
+#### Why the bill can stay flat while use grows
+
+The report's own explanation is short: "This is the payoff of a competitive multi-model market: AI usage can grow substantially while spend growth slows or even reverses." Three things stand out in the data.
+
+1. Prices fell. The average price of a million paid tokens went from $0.88 in the first full week of January 2026 to $0.14 by the week of November 23, a drop of 84% (Fig. V.1). Most of that came from prompt caching (33 percentage points) and a shift to open-weight models (28 points), per Fig. V.2.
+
+2. Companies use more than one model. The average paid account went from 3.2 models in January to 4.6 in November (Part VII). The report describes a "hub-and-spoke approach, where one model serves as the 'daily driver' and others fan out to specific workloads," which "applies to about 60% of the organizations on OpenRouter today." (Fig. VII.1) In plain words: one main tool for most work, and specialists for particular jobs.
+
+3. Spend limits act like a safety fuse. 43% of the 247,000 guardrails on OpenRouter set a spend limit. "95% of spend-limited API keys stayed below 80% of their ceiling and only 2% actually hit it." The report's read is that limits "are acting like circuit breakers. They exist to prevent unintended worst-case failures without throttling normal production traffic." (Fig. VII.4)
+
+#### Tokens up, spend up less
+
+The same pattern shows up across the platform. From early January to late November, paid tokens grew 52× while paid spend grew 8.4× (Fig. V.11). The report adds that since early October, weekly spend "has not kept pace with increased token usage," and suggests a possible reason: "a distinct possibility that developers and businesses simply got more disciplined about AI budgets after months of rapid expansion." It is a possibility, not a proven cause.
+
+#### Four habits to copy
+
+This section is our view, drawn from the ideas above. It is not a set of findings from the report.
+
+- Match the tool to the job. Routine sorting and tagging does not need the most expensive option. The report puts classification and tagging at an average of $0.10 per million tokens (Fig. V.9).
+
+- Set a spend limit before you scale. Most limits in the report never got hit. They are cheap insurance.
+
+- Ask how repeated text is handled. Re-reading the same material at full price costs several times more than reading it from cache. Ask any provider you use whether they cache.
+
+- Review monthly. Look at what you spent, which jobs ran, and what each one saved. Add a job only when the last one earned its place.
+
+#### What this does not prove
+
+- It does not say your spend will stay flat if you use more AI. 31% of the growing accounts spent the same or less; the rest spent more.
+
+- It does not cover small businesses.
+
+- The accounts were filtered. Accounts whose volume barely moved were left out.
+
+- It covers one platform, through November 30, 2026.
+
+#### Quick answers
+
+##### Can a company use more AI without paying more?
+
+In OpenRouter's data, 31% of growing enterprise accounts spent the same or less in November than in June while sending more tokens.
+
+##### How many accounts grew their usage?
+
+57% of the 2,734 tracked enterprise accounts sent more tokens per day in November than in June.
+
+##### Is this true for small businesses?
+
+The report does not say. It has no small-business segment.
+
+#### See where your AI spend could work harder
+
+If you are using AI already, or thinking about it, the AI Opportunity Map from StorenTech AI shows where your spend would pay off and where it would not. [AI Opportunity Maps](https://www.storentechai.com/opportunity) start at $1,000. [Book a call](https://calendar.app.google/7KkoctujrZtnzhjU7).
+
+Data: OpenRouter, State of AI 2026 (published December 2026, data through 2026-11-30), [https://openrouter.ai/state-of-ai/2026](https://openrouter.ai/state-of-ai/2026).
+
+[Start your AI Opportunity Map](https://www.storentechai.com/opportunity)[Book a call](https://calendar.app.google/7KkoctujrZtnzhjU7)
 
 ### [What AI Really Costs Per Task, and How to Keep It Predictable](https://www.storentechai.com/blog/what-ai-really-costs-per-task)
 

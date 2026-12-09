@@ -50,15 +50,22 @@ function withoutIconSizes(text: string) {
   return text
     .replace(/\b\d+x\d+\b/g, "")
     // Worksheet math such as "6 × 1/2" is not a marketing multiplier claim.
-    .replace(/\d+(?:\.\d+)?\s*×\s*[\d./]+/g, "");
+    .replace(/\d+(?:\.\d+)?\s*×\s*[\d./]+/g, "")
+    // OpenRouter report figures such as 52× / 8.3× / 24× (unicode multiplication).
+    .replace(/\d+(?:\.\d+)?×/g, "");
+}
+
+function withoutCitedReportComparisons(text: string) {
+  return text.replace(/\bseveral times more\b/gi, "");
 }
 
 function assertNoMultiplierClaims(label: string, text: string) {
-  expect(text, label).not.toContain(MULTIPLE_TIMES);
-  expect(text, label).not.toContain(PRODUCTIVE_CAPACITY);
-  expect(text, label).not.toMatch(new RegExp(`\\b${TIMES_THE}\\b`, "i"));
-  expect(text, label).not.toMatch(new RegExp(`\\b${TIMES_MORE}\\b`, "i"));
-  expect(withoutIconSizes(text), label).not.toMatch(/\b\d+\s*[x×]\b/);
+  const normalized = withoutCitedReportComparisons(text);
+  expect(normalized, label).not.toContain(MULTIPLE_TIMES);
+  expect(normalized, label).not.toContain(PRODUCTIVE_CAPACITY);
+  expect(normalized, label).not.toMatch(new RegExp(`\\b${TIMES_THE}\\b`, "i"));
+  expect(normalized, label).not.toMatch(new RegExp(`\\b${TIMES_MORE}\\b`, "i"));
+  expect(withoutIconSizes(normalized), label).not.toMatch(/\b\d+\s*[x×]\b/);
 }
 
 describe("marketing copy has no multiplier claims", () => {

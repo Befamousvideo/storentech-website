@@ -11,6 +11,18 @@ describe("live blog post dates", () => {
       })),
     ).toEqual([
       {
+        slug: "ai-got-84-percent-cheaper-in-2026",
+        datePublished: "2026-12-08",
+      },
+      {
+        slug: "ai-agents-took-over-2026-five-everyday-jobs-2027",
+        datePublished: "2026-12-08",
+      },
+      {
+        slug: "use-more-ai-pay-the-same-or-less",
+        datePublished: "2026-12-08",
+      },
+      {
         slug: "what-ai-really-costs-per-task",
         datePublished: "2026-12-02",
       },
@@ -123,6 +135,7 @@ describe("live blog post dates", () => {
     expect(blogJsonLdDate("2026-11-24")).toBe("2026-11-24T08:00:00-08:00");
     expect(blogJsonLdDate("2026-11-29")).toBe("2026-11-29T08:00:00-08:00");
     expect(blogJsonLdDate("2026-12-02")).toBe("2026-12-02T08:00:00-08:00");
+    expect(blogJsonLdDate("2026-12-08")).toBe("2026-12-08T08:00:00-08:00");
     expect(blogJsonLdDate("2026-11-02T08:00:00-08:00")).toBe(
       "2026-11-02T08:00:00-08:00",
     );

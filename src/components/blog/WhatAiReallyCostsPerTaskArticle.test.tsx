@@ -62,7 +62,7 @@ describe("What AI really costs per task blog post", () => {
     expect(post?.datePublished).toBe("2026-12-02");
     expect(post?.faqs).toEqual(whatAiReallyCostsPerTaskFaqs);
     expect(post?.faqs).toHaveLength(3);
-    expect(blogPosts[0]?.slug).toBe(slug);
+    expect(blogPosts[3]?.slug).toBe(slug);
     expect(postPath(slug)).toBe("/blog/what-ai-really-costs-per-task");
     expect(post?.hero).toBeUndefined();
     expect(post?.ogImage).toBeUndefined();

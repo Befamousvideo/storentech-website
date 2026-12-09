@@ -996,7 +996,102 @@ export const whatAiReallyCostsPerTaskFaqs = [
   },
 ] as const satisfies readonly BlogFaq[];
 
+/**
+ * FAQ visible copy is the source of truth for FAQPage JSON-LD.
+ * Mirror the three on-page Quick answers word for word.
+ */
+export const aiGot84PercentCheaperIn2026Faqs = [
+  {
+    question: "How much cheaper did AI get in 2026?",
+    answer:
+      "Per OpenRouter's report, the average price per million paid tokens fell 84%, from $0.88 to $0.14, between the first full week of January and the week of November 23.",
+  },
+  {
+    question: "Will my business pay 84% less?",
+    answer:
+      "Not automatically. That is an average across the platform. Your cost depends on the job, the model and how often you run it.",
+  },
+  {
+    question: "What drove the drop?",
+    answer:
+      "Mostly prompt caching, a shift to open-weight models, and a more input-heavy mix of work, per Fig. V.2.",
+  },
+] as const satisfies readonly BlogFaq[];
+
+/**
+ * FAQ visible copy is the source of truth for FAQPage JSON-LD.
+ * Mirror the three on-page Quick answers word for word.
+ */
+export const aiAgentsTookOver2026FiveEverydayJobs2027Faqs = [
+  {
+    question: "How much of AI use was agents in 2026?",
+    answer:
+      "On OpenRouter, agentic keys sent 79% of tokens in November 2026, up from 19% in December 2025.",
+  },
+  {
+    question: "When did agents pass humans?",
+    answer: "The report says February 6.",
+  },
+  {
+    question: "Do agents replace people?",
+    answer:
+      "The report does not say that. Its finding is about how much work agents do on the platform, not about jobs.",
+  },
+] as const satisfies readonly BlogFaq[];
+
+/**
+ * FAQ visible copy is the source of truth for FAQPage JSON-LD.
+ * Mirror the three on-page Quick answers word for word.
+ */
+export const useMoreAiPayTheSameOrLessFaqs = [
+  {
+    question: "Can a company use more AI without paying more?",
+    answer:
+      "In OpenRouter's data, 31% of growing enterprise accounts spent the same or less in November than in June while sending more tokens.",
+  },
+  {
+    question: "How many accounts grew their usage?",
+    answer:
+      "57% of the 2,734 tracked enterprise accounts sent more tokens per day in November than in June.",
+  },
+  {
+    question: "Is this true for small businesses?",
+    answer: "The report does not say. It has no small-business segment.",
+  },
+] as const satisfies readonly BlogFaq[];
+
 export const blogPosts: readonly BlogPost[] = [
+  {
+    slug: "ai-got-84-percent-cheaper-in-2026",
+    title: "AI Got 84% Cheaper in 2026: What That Means for Your Business",
+    metaTitle: "AI Got 84% Cheaper in 2026: What It Means for Your Business",
+    description:
+      "OpenRouter's State of AI 2026 report shows the average price of a million AI tokens fell 84% this year. Here is what that means for your business.",
+    datePublished: "2026-12-08",
+    faqs: aiGot84PercentCheaperIn2026Faqs,
+    indexCta: "Read the post",
+  },
+  {
+    slug: "ai-agents-took-over-2026-five-everyday-jobs-2027",
+    title:
+      "2026 Was the Year AI Agents Took Over: 5 Everyday Jobs an Agent Can Handle in 2027",
+    metaTitle: "2026: The Year AI Agents Took Over, and 5 Jobs for 2027",
+    description:
+      "AI agents sent 79% of tokens on OpenRouter in November 2026. Here is what an agent is and five everyday jobs one can handle in 2027.",
+    datePublished: "2026-12-08",
+    faqs: aiAgentsTookOver2026FiveEverydayJobs2027Faqs,
+    indexCta: "Read the post",
+  },
+  {
+    slug: "use-more-ai-pay-the-same-or-less",
+    title: "Use More AI, Pay the Same (or Less)",
+    metaTitle: "Use More AI, Pay the Same or Less: What 2026 Data Shows",
+    description:
+      "In OpenRouter's 2026 report, 57% of enterprise accounts used more AI in November than June, and 31% of those spent the same or less.",
+    datePublished: "2026-12-08",
+    faqs: useMoreAiPayTheSameOrLessFaqs,
+    indexCta: "Read the post",
+  },
   {
     slug: "what-ai-really-costs-per-task",
     title: "What AI Really Costs Per Task, and How to Keep It Predictable",
