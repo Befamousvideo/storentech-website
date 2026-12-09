@@ -23,7 +23,7 @@ export function getStartedReply() {
 }
 
 export function callTalkReply() {
-  return `${CALL_TALK_LINE} ${MAP_PAID_WITH_PRICE_LINE} ${BUILDS_SCOPED_LINE} ${MAP_CTA_LINE}`;
+  return `${CALL_TALK_LINE} The AI Opportunity Map is the first paid step. ${BUILDS_SCOPED_LINE} ${MAP_CTA_LINE}`;
 }
 
 export function bookCallReply() {
@@ -35,7 +35,7 @@ export function mapNotFreeReply() {
 }
 
 export function buildPaidReply() {
-  return `${BUILD_PAID_LINE} ${BUILD_NO_PRICE_LINE} ${MAP_PRICE_LINE} ${MAP_CTA_LINE}`;
+  return `${BUILD_PAID_LINE} ${BUILD_NO_PRICE_LINE} ${MAP_CTA_LINE}`;
 }
 
 export function isBuildFreeQuestion(text: string) {

@@ -117,9 +117,21 @@ describe("llms-full.txt", () => {
     expect(text).not.toContain(`${ORIGIN}/law/`);
     expect(text).not.toContain(`${ORIGIN}/contractors/`);
     expect(text).not.toContain(`${ORIGIN}/ai-opportunity-map`);
+    expect(text).not.toContain(`${ORIGIN}/free-ai-map`);
+    expect(text).toContain(`${ORIGIN}${FREE_AI_MAP_PATH}`);
     expect(text).not.toContain(`${ORIGIN}/roia`);
     expect(text).not.toContain(`${ORIGIN}/map`);
     expect(text).not.toContain("https://storentech.com");
+    expect(text).not.toMatch(/\bfree\b/i);
+    expect(text).not.toContain(
+      "AI Opportunity Maps start at $1,000.AI Opportunity Maps start at $1,000.",
+    );
+    const leftover = text
+      .split("AI Opportunity Maps start at $1,000.")
+      .join("");
+    expect(leftover).not.toMatch(/\$\s?1,?000/);
+    expect(leftover).not.toMatch(/from \$\s?[\d,]+/i);
+    expect(leftover).not.toMatch(/\$\s?2,?000|\$\s?3,?000/);
   });
 
   it("is written to public/llms-full.txt and served as UTF-8 plain text", async () => {

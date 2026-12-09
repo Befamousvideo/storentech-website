@@ -50,14 +50,28 @@ const OPPORTUNITY_ALIASES = new Set([
   "/roia/",
 ]);
 
+const MAP_PROMPT_PATH = "/ai-map-prompt";
+
 function isOpportunityAlias(pathname: string) {
   return OPPORTUNITY_ALIASES.has(pathname);
+}
+
+function isLegacyFreeAiMapPath(pathname: string) {
+  return pathname === "/free-ai-map" || pathname.startsWith("/free-ai-map/");
 }
 
 function opportunityRedirect(request: NextRequest) {
   const dest = isPayHost(request)
     ? new URL("https://www.storentechai.com/opportunity")
     : new URL("/opportunity", request.nextUrl);
+  dest.search = request.nextUrl.search;
+  return NextResponse.redirect(dest, 301);
+}
+
+function mapPromptRedirect(request: NextRequest) {
+  const dest = isPayHost(request)
+    ? new URL(`https://www.storentechai.com${MAP_PROMPT_PATH}`)
+    : new URL(MAP_PROMPT_PATH, request.nextUrl);
   dest.search = request.nextUrl.search;
   return NextResponse.redirect(dest, 301);
 }
@@ -76,9 +90,12 @@ export function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
 
   // Beat Next.js trailing-slash 308s and the pay-host catch-all so
-  // each alias is a single 301 to /opportunity, query string kept.
+  // each alias is a single 301, query string kept.
   if (isOpportunityAlias(pathname)) {
     return opportunityRedirect(request);
+  }
+  if (isLegacyFreeAiMapPath(pathname)) {
+    return mapPromptRedirect(request);
   }
 
   // Must run before the pay-host homepage catch-all below.

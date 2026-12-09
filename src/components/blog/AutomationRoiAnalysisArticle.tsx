@@ -32,8 +32,8 @@ export function AutomationRoiAnalysisArticle({ post }: { post: BlogPost }) {
           </p>
           <MapValueCard />
           <p>
-            That’s the whole pitch, stripped of the sales-call theater. Hire an
-            AI employee <strong>after the math, not before.</strong>
+            That’s the process, without the sales-call theater. Hire an AI
+            employee <strong>after the math, not before.</strong>
           </p>
         </div>
 
@@ -43,7 +43,7 @@ export function AutomationRoiAnalysisArticle({ post }: { post: BlogPost }) {
           Opportunity Map starts the other way: with the numbers you already run
           the business on.
         </p>
-        <p>We work from inputs you can verify — not vibes:</p>
+        <p>We work from inputs you can verify — not guesses:</p>
         <ul>
           <li>
             <strong>Labor hours</strong> — who answers the phone, inbox, and
@@ -112,10 +112,7 @@ export function AutomationRoiAnalysisArticle({ post }: { post: BlogPost }) {
 
         <h2>What it costs</h2>
         <MapValueCard compact />
-        <p>
-          {site.offer.priceLine} You pay for a map you can act on — or walk
-          away from.
-        </p>
+        <p>You pay for a map you can act on — or walk away from.</p>
 
         <h2>What happens after the analysis</h2>
         <p>If the math holds:</p>

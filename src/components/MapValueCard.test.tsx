@@ -90,7 +90,9 @@ describe("price never appears without map value", () => {
       const text = readFileSync(file, "utf8");
       const label = relative(process.cwd(), file);
       // Trap goldens quote published prices to prove the assistant refuses invented ones.
-      if (label.replaceAll("\\", "/").includes("/lib/chat/")) continue;
+      // leftover-free.ts is the detector for those phrases, not visitor copy.
+      const rel = label.replaceAll("\\", "/");
+      if (rel.includes("/lib/chat/") || rel.endsWith("/lib/leftover-free.ts")) continue;
       expect(text, label).not.toMatch(/\$1k\b/i);
       if (!text.includes("$1,000")) continue;
       const hasValue =

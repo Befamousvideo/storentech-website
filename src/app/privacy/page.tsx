@@ -76,7 +76,7 @@ export default function PrivacyPage() {
               may record basic request logs, such as the page requested, time,
               and general browser or device information. We use Google
               Analytics and Vercel Analytics to understand site traffic.
-              Google Analytics sets cookies. Vercel Analytics is cookie-free:
+              Google Analytics sets cookies. Vercel Analytics does not use cookies:
               Vercel derives a temporary visitor hash from incoming requests,
               which resets daily and does not track visitors across days or
               websites. You can opt out of Google Analytics with{" "}

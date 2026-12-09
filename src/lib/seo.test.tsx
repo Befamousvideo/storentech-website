@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import AboutPage from "@/app/about/page";
 import BlogPostPage, { generateMetadata } from "@/app/blog/[slug]/page";
 import ContactPage from "@/app/contact/page";
-import FreeAiMapPage from "@/app/free-ai-map/page";
+import FreeAiMapPage from "@/app/ai-map-prompt/page";
 import HowItWorksPage, {
   metadata as howItWorksMetadata,
 } from "@/app/how-it-works/page";
@@ -364,7 +364,7 @@ describe("JSON-LD must not include price or contact fields", () => {
       { path: "/", node: <HomePage /> },
       { path: "/services", node: <ServicesPage /> },
       { path: "/how-it-works", node: <HowItWorksPage /> },
-      { path: "/free-ai-map", node: <FreeAiMapPage /> },
+      { path: "/ai-map-prompt", node: <FreeAiMapPage /> },
       { path: "/opportunity", node: <OpportunityPage /> },
       { path: "/about", node: <AboutPage /> },
       { path: "/contact", node: <ContactPage /> },

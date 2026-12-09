@@ -22,7 +22,7 @@ const PII = [
 
 describe("FAQ helper knowledge allowlist", () => {
   it("stays small, versioned, and source-traced", () => {
-    expect(FAQ_HELPER_KNOWLEDGE_VERSION).toBe("2026-12-08.preview.4");
+    expect(FAQ_HELPER_KNOWLEDGE_VERSION).toBe("2026-12-08.preview.5");
     expect(faqKnowledgeEntries.length).toBeGreaterThanOrEqual(6);
     expect(faqKnowledgeEntries.length).toBeLessThanOrEqual(16);
 
@@ -57,8 +57,8 @@ describe("FAQ helper knowledge allowlist", () => {
 
     const consult = faqKnowledgeEntries.find((item) => item.id === "consult-offer");
     expect(consult?.answer).toContain("Book a call to talk through your business.");
-    expect(consult?.answer).toContain(site.prices.analysisTypical);
-    expect(consult?.answer).toContain("AI Opportunity Maps start at $1,000.");
+    expect(consult?.answer).toContain("The AI Opportunity Map is the first paid step.");
+    expect(consult?.answer).not.toContain("AI Opportunity Maps start at $1,000.");
     expect(consult?.answer).not.toMatch(/\bconsult(?:ation)?s?\b/i);
     expect(consult?.answer).not.toMatch(/\bfree\b/i);
     expect(consult?.answer).not.toMatch(/\b15[- ]minute\b/i);
@@ -73,8 +73,8 @@ describe("FAQ helper knowledge allowlist", () => {
     const build = faqKnowledgeEntries.find((item) => item.id === "build-paid");
     expect(build?.answer).toMatch(/Automation builds are paid/i);
     expect(build?.answer).toMatch(/scoped after the AI Opportunity Map/i);
-    expect(build?.answer).toContain("AI Opportunity Maps start at $1,000.");
-    expect(build?.answer.split("AI Opportunity Maps start at $1,000.").join("")).not.toMatch(/\$\d/);
+    expect(build?.answer).not.toContain("AI Opportunity Maps start at $1,000.");
+    expect(build?.answer).not.toMatch(/\$\d/);
   });
 
   it("does not ship scrapeable contact, pay, or secret material", () => {

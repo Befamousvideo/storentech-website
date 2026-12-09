@@ -205,6 +205,11 @@ describe("What AI really costs per task blog post", () => {
     expect(articleSource).not.toMatch(/href=\{[^}]*OpenRouter/);
     expect(articleSource).not.toContain("https://opencode");
     expect(opportunitySource).toContain("Predictable AI costs");
+    expect(opportunitySource).toContain("{site.offer.priceLine}");
+    expect(opportunitySource).not.toMatch(/from\s+\$\s?1,?000/i);
+    expect(opportunitySource).not.toMatch(/paid engagement from/i);
+    expect(articleSource).not.toMatch(/from\s+\$\s?1,?000/i);
+    expect(articleSource).not.toMatch(/paid work,\s*from/i);
     expect(opportunitySource).toContain('href="/blog/what-ai-really-costs-per-task"');
   });
 

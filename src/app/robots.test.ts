@@ -34,7 +34,8 @@ describe("robots disallow list", () => {
     expect(urls.some((url) => url.endsWith("/map"))).toBe(false);
     expect(urls).toContain(`${CANONICAL_ORIGIN}/opportunity`);
     expect(urls).toContain(`${CANONICAL_ORIGIN}/services`);
-    expect(urls).toContain(`${CANONICAL_ORIGIN}/free-ai-map`);
+    expect(urls).toContain(`${CANONICAL_ORIGIN}/ai-map-prompt`);
+    expect(urls).not.toContain(`${CANONICAL_ORIGIN}/free-ai-map`);
     expect(urls).toContain(`${CANONICAL_ORIGIN}/law`);
   });
 

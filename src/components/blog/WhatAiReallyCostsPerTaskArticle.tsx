@@ -143,10 +143,11 @@ export function WhatAiReallyCostsPerTaskArticle({
         </p>
         <p>
           StorenTech starts with a paid{" "}
-          <Link href="/opportunity">AI Opportunity Map</Link>, from $1,000. It
-          looks at real work in your business and ranks which automations are
-          worth doing first. It also shows what an automation will cost to run
-          next to its return, so you can see both sides before you build.
+          <Link href="/opportunity">AI Opportunity Map</Link>.{" "}
+          {site.offer.priceLine} It looks at real work in your business and
+          ranks which automations are worth doing first. It also shows what an
+          automation will cost to run next to its return, so you can see both
+          sides before you build.
         </p>
         <p>That is how cost stays a business decision instead of a surprise.</p>
         <p>
@@ -169,8 +170,8 @@ export function WhatAiReallyCostsPerTaskArticle({
         <p>
           <InterviewLink>{site.offer.interviewCta}</InterviewLink> or{" "}
           <IntakeLink>{site.offer.bookingCta}</IntakeLink>. The{" "}
-          <Link href="/opportunity">AI Opportunity Map</Link> is paid work, from
-          $1,000. You keep the report.
+          <Link href="/opportunity">AI Opportunity Map</Link> is paid work. You
+          keep the report.
         </p>
 
         <section className="blog-faq" aria-labelledby="faq-heading">

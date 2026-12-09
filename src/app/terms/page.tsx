@@ -111,7 +111,8 @@ export default function TermsPage() {
             extent permitted by law, we disclaim all warranties, express or
             implied, including merchantability, fitness for a particular
             purpose, and non-infringement. We do not warrant that the site
-            will be uninterrupted, error-free, or free of harmful components.
+            will be uninterrupted, without errors, or without harmful
+            components.
           </p>
 
           <h2>Limitation of liability</h2>

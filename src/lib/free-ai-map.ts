@@ -1,7 +1,9 @@
 /**
- * /free-ai-map prompt page. Keep the URL. Do not pair "Free" with the Map.
+ * Prompt page for a first-pass AI Opportunity Map sketch.
+ * Public slug has no "free". Legacy /free-ai-map URLs 301 here.
  */
-export const FREE_AI_MAP_PATH = "/free-ai-map";
+export const FREE_AI_MAP_LEGACY_PATH = "/free-ai-map";
+export const FREE_AI_MAP_PATH = "/ai-map-prompt";
 
 export const FREE_AI_MAP_HEADLINE =
   "AI Opportunity Map Prompt for Business Owners";
@@ -48,7 +50,7 @@ export const FREE_AI_MAP_SUBMIT_CTA = "Show me the prompt";
 
 export const FREE_AI_MAP_CONSENT_TEXT_VERSION = "mary-ai-ideas-privacy-v1";
 
-export const FREE_AI_MAP_PROMPT = `You are helping a small-business owner sketch a rough, first-pass look at where AI could help their team — not replace people. Ask exactly these six questions, ONE AT A TIME. Wait for each answer before asking the next. Do not skip ahead. Do not invent numbers the owner did not give you.
+export const FREE_AI_MAP_PROMPT = `You are helping a small-business owner sketch a rough, first-pass look at where AI could help their team — not replace people. Ask exactly these six questions, one at a time. Wait for each answer before asking the next. Do not skip ahead. Do not invent numbers the owner did not give you.
 
 Questions (ask in this order, one per turn):
 1. What kind of business do you run, and what do you sell or deliver?

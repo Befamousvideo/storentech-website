@@ -42,17 +42,17 @@ export const roiAnalysisFaqs = [
   {
     question: "What is an AI Opportunity Map?",
     answer:
-      "At StorenTech AI (a full-service AI agency), book a call so we can learn about your business. From there, a paid AI Opportunity Map is a comprehensive deep-dive report on the business, not a quick assessment or a generic checklist. A typical report identifies major cash and time savings and usually exceeds 40 pages. Every company that pays gets a detailed report built for its business, and keeps it. AI Opportunity Maps start at $1,000. Builds after the Map are paid and scoped from that report.",
+      "A comprehensive deep-dive report on your business, not a quick assessment or a generic checklist. A typical report identifies major cash and time savings and usually exceeds 40 pages. Every company that pays gets a detailed report built for its business, and keeps it. AI Opportunity Maps start at $1,000. Builds after the Map are paid and scoped from that report.",
   },
   {
     question: "How much does StorenTech’s AI Opportunity Map cost?",
     answer:
-      "The AI Opportunity Map is a comprehensive deep-dive report on your business — not a quick assessment or a generic checklist. A typical report identifies major cash and time savings and usually exceeds 40 pages. Every company that pays keeps the report. AI Opportunity Maps start at $1,000.",
+      "AI Opportunity Maps start at $1,000. Every company that pays keeps the report.",
   },
   {
     question: "Is the AI Opportunity Map a sales call?",
     answer:
-      "No. AI Opportunity Maps start at $1,000. You pay for a map you can act on.",
+      "No. You pay for a map you can act on. AI Opportunity Maps start at $1,000.",
   },
   {
     question: "What happens if the numbers don’t work?",
@@ -168,7 +168,7 @@ export const zapierWebhooksAiAgentsFaqs = [
   {
     question: "Is Zapier expensive? Do I need a paid plan?",
     answer:
-      "Zapier has a Free plan, but the webhook feature we use to connect apps instantly isn't on it. Zapier lists that feature on its paid plans (Professional, Team, and Enterprise). Zapier's plans and pricing change, so check their current plan page. We'll tell you which plan your setup needs during the AI Opportunity Map.",
+      "Zapier's webhook feature is on its paid plans, not its starter plan. Zapier lists that feature on Professional, Team, and Enterprise. Zapier's plans and pricing change, so check their current plan page. We'll tell you which plan your setup needs during the AI Opportunity Map.",
   },
   {
     question: "Will the AI send emails on its own?",
@@ -987,7 +987,7 @@ export const whatAiReallyCostsPerTaskFaqs = [
   {
     question: "How do you keep AI costs predictable?",
     answer:
-      "Match each job to the right model: send routine work to cheaper models and hard reasoning to stronger ones. Track cost per result, not only the monthly bill, so you can see what one finished job actually costs to run. A paid AI Opportunity Map, from $1,000, shows that running cost next to the return before you build.",
+      "Match each job to the right model: send routine work to cheaper models and hard reasoning to stronger ones. Track cost per result, not only the monthly bill, so you can see what one finished job actually costs to run. A paid AI Opportunity Map shows that running cost next to the return before you build. AI Opportunity Maps start at $1,000.",
   },
   {
     question: "What is cost per result?",

@@ -36,6 +36,21 @@
       "statusCode": 301
     },
     {
+      "source": "/free-ai-map",
+      "destination": "/ai-map-prompt",
+      "statusCode": 301
+    },
+    {
+      "source": "/free-ai-map/",
+      "destination": "/ai-map-prompt",
+      "statusCode": 301
+    },
+    {
+      "source": "/free-ai-map/:path*",
+      "destination": "/ai-map-prompt",
+      "statusCode": 301
+    },
+    {
       "source": "/ceo",
       "destination": "https://www.storentechai.com/",
       "permanent": true

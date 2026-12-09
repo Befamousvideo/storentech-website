@@ -22,7 +22,7 @@ export const siteFaqs = [
   {
     question: "What does it cost?",
     answer:
-      "AI Opportunity Maps start at $1,000. Vincent confirms the final price once he understands your business.",
+      "AI Opportunity Maps start at $1,000. The final price is confirmed once we understand your business.",
   },
   {
     question: "What happens after the Map?",

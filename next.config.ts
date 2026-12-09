@@ -5,7 +5,7 @@ const homepage = "https://www.storentechai.com/";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
-  // So /ai-opportunity-map/, /map/, and /roia/ can 301 to /opportunity
+  // So /ai-opportunity-map/, /map/, /roia/, and /free-ai-map/ can 301
   // in one hop instead of Next.js 308ing away the slash first.
   skipTrailingSlashRedirect: true,
   async headers() {
@@ -79,6 +79,21 @@ const nextConfig: NextConfig = {
       {
         source: "/roia/",
         destination: "/opportunity",
+        statusCode: 301,
+      },
+      {
+        source: "/free-ai-map",
+        destination: "/ai-map-prompt",
+        statusCode: 301,
+      },
+      {
+        source: "/free-ai-map/",
+        destination: "/ai-map-prompt",
+        statusCode: 301,
+      },
+      {
+        source: "/free-ai-map/:path*",
+        destination: "/ai-map-prompt",
         statusCode: 301,
       },
       // Retired interview and /redo routes first so they beat pay-host catch-alls.

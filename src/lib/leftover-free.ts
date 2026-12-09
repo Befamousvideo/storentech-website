@@ -1,12 +1,41 @@
 /**
- * Vincent 9:01 PT: site page copy must not say "free" or "at no cost",
- * and must not mention a 1-hour consult, complimentary, or a second price.
- * A blog negation that the Map or builds are paid should avoid the word
- * "free" when possible.
+ * Public copy must not say "free" or "at no cost", and must not mention a
+ * 1-hour consult, complimentary, or a second price. Hyphenated compounds
+ * such as cookie-free still match \bfree\b and fail.
+ *
+ * The only public price wording is PUBLISHED_MAP_PRICE. Variants such as
+ * "from $1,000" or a bare "$1,000" fail leftoverPrices().
  */
 export type LeftoverFreeOptions = {
   allowNotFree?: boolean;
 };
+
+export const PUBLISHED_MAP_PRICE = "AI Opportunity Maps start at $1,000.";
+
+const FORBIDDEN_PRICE_VARIANTS: Array<[RegExp, string]> = [
+  [/from\s+\$\s?1,?000/i, "from $1,000"],
+  [/from\s+\$\s?1000\b/i, "from $1000"],
+  [/paid engagement from\s+\$/i, "paid engagement from $"],
+  [/paid work,\s*from\s+\$/i, "paid work from $"],
+  [/a paid (?:AI )?Opportunity Map,\s*from/i, "paid map from"],
+  [/\bstarting at\s+\$\s?1,?000/i, "starting at $1,000"],
+];
+
+export function leftoverPrices(text: string): string[] {
+  const leftover = text.split(PUBLISHED_MAP_PRICE).join("");
+  const hits: string[] = [];
+  for (const [pattern, label] of FORBIDDEN_PRICE_VARIANTS) {
+    if (pattern.test(text)) hits.push(label);
+  }
+  if (/\$\s?1,?000/.test(leftover)) hits.push("$1,000");
+  if (/\$\s?1000\b/.test(leftover)) hits.push("$1000");
+  if (/\$\s?2,?000/.test(leftover)) hits.push("$2,000");
+  if (/\$\s?3,?000/.test(leftover)) hits.push("$3,000");
+  if (/from \$\s?[\d,]+/i.test(leftover) && !hits.includes("from $1,000")) {
+    hits.push("from $");
+  }
+  return hits;
+}
 
 export function leftoverFree(
   text: string,
@@ -29,6 +58,8 @@ export function leftoverFree(
   if (stripped.includes("$2,000")) return "$2,000";
   if (stripped.includes("$3,000")) return "$3,000";
   if (/\$[\d,.]+\s*[–—-]\s*\$[\d,.]+/.test(stripped)) return "price range";
+  const priceHits = leftoverPrices(stripped);
+  if (priceHits.length > 0) return priceHits[0];
   if (/\bfree\b/i.test(stripped)) return "free";
   return null;
 }

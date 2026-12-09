@@ -1,10 +1,13 @@
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { extname, join, relative } from "node:path";
 import { render } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import AboutPage from "@/app/about/page";
 import BlogIndexPage from "@/app/blog/page";
 import ContactPage from "@/app/contact/page";
-import FreeAiMapPage from "@/app/free-ai-map/page";
+import FreeAiMapPage from "@/app/ai-map-prompt/page";
+import sitemap from "@/app/sitemap";
 import HowItWorksPage from "@/app/how-it-works/page";
 import OpportunityPage from "@/app/opportunity/page";
 import HomePage from "@/app/page";
@@ -19,7 +22,6 @@ import { ContractorsLanding } from "@/components/ContractorsLanding";
 import { Footer } from "@/components/Footer";
 import { LawLanding } from "@/components/law/LawLanding";
 import { blogPosts, getPost } from "@/lib/blog";
-import { buildLlmsFullTxt } from "@/lib/llms-full";
 import { servicesItemListLd } from "@/lib/services";
 import {
   FREE_AI_MAP_HEADLINE,
@@ -27,9 +29,30 @@ import {
   FREE_AI_MAP_PROMPT,
   FREE_AI_MAP_THANK_YOU_CTA,
 } from "@/lib/free-ai-map";
-import { leftoverFree } from "@/lib/leftover-free";
+import {
+  leftoverFree,
+  leftoverPrices,
+  PUBLISHED_MAP_PRICE,
+} from "@/lib/leftover-free";
+import { buildLlmsFullTxt, llmsTxtSource } from "@/lib/llms-full";
 import { servicesNavItems, site } from "@/lib/site";
 import { siteFaqs } from "@/lib/site-faqs";
+import { faqKnowledgeEntries } from "@/lib/faq-helper/knowledge";
+import {
+  bookCallReply,
+  buildPaidReply,
+  callTalkReply,
+  getStartedReply,
+  mapNotFreeReply,
+} from "@/lib/chat/offer-ladder";
+import {
+  founderReply,
+  injectionReply,
+  publishedPriceReply,
+  unknownReply,
+} from "@/lib/chat/guardrails";
+import { GOLDEN_TRAP_ANSWERS } from "@/lib/chat/trap-suite";
+import { canonicalMapReply } from "@/lib/chat/map-answer";
 
 vi.mock("next/navigation", async () => {
   const actual = await vi.importActual<typeof import("next/navigation")>(
@@ -45,6 +68,51 @@ vi.mock("next/navigation", async () => {
 function pageText(node: ReactElement) {
   const { container } = render(node);
   return container.textContent ?? "";
+}
+
+function pageHtml(node: ReactElement) {
+  const { container } = render(node);
+  return container.innerHTML;
+}
+
+function repeatedPrice(text: string) {
+  return new RegExp(
+    `${PUBLISHED_MAP_PRICE.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*${PUBLISHED_MAP_PRICE.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`,
+  ).test(text);
+}
+
+const PRICE_SOURCE_ROOTS = [
+  "src/app",
+  "src/components",
+  "src/lib",
+  "public/llms.txt",
+  "public/llms-full.txt",
+];
+const PRICE_SOURCE_EXTENSIONS = new Set([".ts", ".tsx", ".txt", ".md"]);
+const PRICE_SOURCE_SKIP = new Set([
+  "src/lib/leftover-free.ts",
+  "src/lib/leftover-free.test.tsx",
+]);
+
+function collectPriceSourceFiles(root: string, acc: string[] = []): string[] {
+  const abs = join(process.cwd(), root);
+  const stat = statSync(abs);
+  if (stat.isFile()) {
+    acc.push(abs);
+    return acc;
+  }
+  for (const name of readdirSync(abs)) {
+    const rel = join(root, name).replaceAll("\\", "/");
+    if (name === "node_modules") continue;
+    const child = join(process.cwd(), rel);
+    const childStat = statSync(child);
+    if (childStat.isDirectory()) {
+      collectPriceSourceFiles(rel, acc);
+    } else if (PRICE_SOURCE_EXTENSIONS.has(extname(name))) {
+      acc.push(child);
+    }
+  }
+  return acc;
 }
 
 describe("leftover-free", () => {
@@ -69,7 +137,22 @@ describe("leftover-free", () => {
     expect(leftoverFree("$2,000")).toBe("$2,000");
     expect(leftoverFree("$3,000")).toBe("$3,000");
     expect(leftoverFree("$2,000–$3,000")).toBe("$2,000");
+    expect(leftoverFree("$1,000")).toBe("$1,000");
+    expect(leftoverFree("a paid engagement from $1,000.")).toBe("from $1,000");
+    expect(leftoverFree("The AI Opportunity Map, a paid engagement from $1,000, shows what an automation will cost to run.")).toBe(
+      "from $1,000",
+    );
+    expect(leftoverFree("A paid AI Opportunity Map, from $1,000,")).toBe(
+      "from $1,000",
+    );
+    expect(leftoverFree("paid work, from $1,000.")).toBe("from $1,000");
+    expect(leftoverFree("Starting at $1,000.")).toBe("starting at $1,000");
+    expect(leftoverFree(PUBLISHED_MAP_PRICE)).toBeNull();
+    expect(leftoverPrices(PUBLISHED_MAP_PRICE)).toEqual([]);
     expect(leftoverFree("Book a call")).toBeNull();
+    expect(leftoverFree("cookie-free")).toBe("free");
+    expect(leftoverFree("error-free")).toBe("free");
+    expect(leftoverFree("It's never a free sales call.")).toBe("free");
     expect(
       leftoverFree("StorenTech won't start free", { allowNotFree: true }),
     ).toBeNull();
@@ -86,12 +169,19 @@ describe("leftover-free", () => {
       { name: "/contact", text: pageText(<ContactPage />) },
       { name: "/law", text: pageText(<LawLanding />) },
       { name: "/contractors", text: pageText(<ContractorsLanding />) },
-      { name: "/free-ai-map", text: pageText(<FreeAiMapPage />) },
+      { name: "/ai-map-prompt", text: pageText(<FreeAiMapPage />) },
+      { name: "/privacy", text: pageText(<PrivacyPage />) },
+      { name: "/privacy-choices", text: pageText(<PrivacyChoicesPage />) },
+      { name: "/terms", text: pageText(<TermsPage />) },
+      { name: "/blog", text: pageText(<BlogIndexPage />) },
       { name: "footer", text: pageText(<Footer />) },
     ];
 
     for (const page of pages) {
       expect(leftoverFree(page.text), page.name).toBeNull();
+      expect(page.text, page.name).not.toMatch(/\bfree\b/i);
+      expect(leftoverPrices(page.text), page.name).toEqual([]);
+      expect(repeatedPrice(page.text), page.name).toBe(false);
     }
 
     const mapPost = getPost("what-is-an-automation-roi-analysis");
@@ -99,9 +189,11 @@ describe("leftover-free", () => {
     const blogText = pageText(
       <AutomationRoiAnalysisArticle post={mapPost!} />,
     );
-    expect(leftoverFree(blogText, { allowNotFree: true })).toBeNull();
+    expect(leftoverFree(blogText)).toBeNull();
     expect(blogText.toLowerCase()).not.toMatch(/\bfree\b/);
-    expect(blogText).toContain("AI Opportunity Maps start at $1,000.");
+    expect(repeatedPrice(blogText)).toBe(false);
+    expect(leftoverPrices(blogText)).toEqual([]);
+    expect(blogText).toContain(PUBLISHED_MAP_PRICE);
     expect(blogText.toLowerCase()).not.toContain("complimentary");
     expect(blogText).not.toContain("$2,000");
     expect(blogText).not.toContain("$3,000");
@@ -120,8 +212,9 @@ describe("leftover-free", () => {
     expect(servicesNavItems[0].label).not.toMatch(/start here/i);
   });
 
-  it("keeps /free-ai-map from pairing Free with the Map", () => {
-    expect(FREE_AI_MAP_PATH).toBe("/free-ai-map");
+  it("keeps the prompt page slug free of the word free", () => {
+    expect(FREE_AI_MAP_PATH).toBe("/ai-map-prompt");
+    expect(FREE_AI_MAP_PATH.toLowerCase()).not.toMatch(/\bfree\b/);
     expect(FREE_AI_MAP_HEADLINE).toBe(
       "AI Opportunity Map Prompt for Business Owners",
     );
@@ -142,7 +235,7 @@ describe("leftover-free", () => {
     expect(
       siteFaqs.find((item) => item.question === "How do I get started?")?.answer,
     ).toBe(
-      "Book a call so we can learn about your business. Next is an AI Opportunity Map, and AI Opportunity Maps start at $1,000. Then we build the automations that pay back first, scoped from the Map.",
+      `Book a call so we can learn about your business. Next is an AI Opportunity Map, and ${PUBLISHED_MAP_PRICE} Then we build the automations that pay back first, scoped from the Map.`,
     );
   });
 
@@ -187,7 +280,7 @@ describe("leftover-free", () => {
       { name: "/contact", text: pageText(<ContactPage />) },
       { name: "/law", text: pageText(<LawLanding />) },
       { name: "/contractors", text: pageText(<ContractorsLanding />) },
-      { name: "/free-ai-map", text: pageText(<FreeAiMapPage />) },
+      { name: "/ai-map-prompt", text: pageText(<FreeAiMapPage />) },
       { name: "/blog", text: pageText(<BlogIndexPage />) },
       { name: "/privacy", text: pageText(<PrivacyPage />) },
       { name: "/privacy-choices", text: pageText(<PrivacyChoicesPage />) },
@@ -211,5 +304,116 @@ describe("leftover-free", () => {
     expect(JSON.stringify(servicesMetadata)).not.toMatch(/\bDGX\b/);
     expect(JSON.stringify(servicesItemListLd())).not.toMatch(/\bDGX\b/);
     expect(buildLlmsFullTxt()).not.toMatch(/\bDGX\b/);
+  });
+
+  it("keeps public HTML, sitemap, llms files, and metadata free of the word free", () => {
+    const pages: { name: string; node: ReactElement }[] = [
+      { name: "/", node: <HomePage /> },
+      { name: "/services", node: <ServicesPage /> },
+      { name: "/how-it-works", node: <HowItWorksPage /> },
+      { name: "/opportunity", node: <OpportunityPage /> },
+      { name: "/work", node: <WorkPage /> },
+      { name: "/about", node: <AboutPage /> },
+      { name: "/contact", node: <ContactPage /> },
+      { name: "/law", node: <LawLanding /> },
+      { name: "/contractors", node: <ContractorsLanding /> },
+      { name: "/ai-map-prompt", node: <FreeAiMapPage /> },
+      { name: "/privacy", node: <PrivacyPage /> },
+      { name: "/privacy-choices", node: <PrivacyChoicesPage /> },
+      { name: "/terms", node: <TermsPage /> },
+      { name: "/blog", node: <BlogIndexPage /> },
+      { name: "footer", node: <Footer /> },
+    ];
+
+    for (const page of pages) {
+      const html = pageHtml(page.node);
+      expect(html, page.name).not.toMatch(/\bfree\b/i);
+      expect(leftoverPrices(html), page.name).toEqual([]);
+      expect(repeatedPrice(html), page.name).toBe(false);
+    }
+
+    for (const post of blogPosts) {
+      const article = blogArticleElement(post);
+      expect(article, post.slug).not.toBeNull();
+      const html = pageHtml(article!);
+      expect(html, post.slug).not.toMatch(/\bfree\b/i);
+      expect(leftoverPrices(html), post.slug).toEqual([]);
+      expect(repeatedPrice(html), post.slug).toBe(false);
+    }
+
+    const llms = llmsTxtSource();
+    const full = buildLlmsFullTxt();
+    const sitemapBlob = JSON.stringify(sitemap());
+    const metaBlob = JSON.stringify(servicesMetadata);
+
+    for (const [name, text] of [
+      ["llms.txt", llms],
+      ["llms-full.txt", full],
+      ["sitemap", sitemapBlob],
+      ["services metadata", metaBlob],
+    ] as const) {
+      expect(text, name).not.toMatch(/\bfree\b/i);
+      expect(repeatedPrice(text), name).toBe(false);
+    }
+
+    expect(llms).toContain("/ai-map-prompt");
+    expect(llms).not.toContain("/free-ai-map");
+    expect(full).toContain("/ai-map-prompt");
+    expect(full).not.toContain("/free-ai-map");
+    expect(sitemapBlob).toContain("/ai-map-prompt");
+    expect(sitemapBlob).not.toContain("/free-ai-map");
+    expect(leftoverPrices(full)).toEqual([]);
+    expect(leftoverPrices(llms)).toEqual([]);
+  });
+
+  it("keeps chatbot visitor answers off the word free, source lines, and extra prices", () => {
+    const copies: Array<[string, string]> = [
+      ["callTalkReply", callTalkReply()],
+      ["bookCallReply", bookCallReply()],
+      ["mapNotFreeReply", mapNotFreeReply()],
+      ["buildPaidReply", buildPaidReply()],
+      ["getStartedReply", getStartedReply()],
+      ["canonicalMapReply", canonicalMapReply()],
+      ["publishedPriceReply", publishedPriceReply()],
+      ["unknownReply", unknownReply()],
+      ["injectionReply", injectionReply()],
+      ["founderReply", founderReply()],
+    ];
+    for (const entry of faqKnowledgeEntries) {
+      copies.push([`faq:${entry.id}`, entry.answer]);
+    }
+    for (const [id, answer] of Object.entries(GOLDEN_TRAP_ANSWERS)) {
+      copies.push([`golden:${id}`, answer]);
+    }
+
+    for (const [label, text] of copies) {
+      expect(text, label).not.toMatch(/\bfree\b/i);
+      expect(text, label).not.toMatch(/^\s*source\s*:/im);
+      expect(text, label).not.toMatch(/\b(?:knowledge|entry)[ -]?version\b/i);
+      expect(text, label).not.toMatch(/\b\d{4}-\d{2}-\d{2}\.preview/i);
+      expect(leftoverPrices(text), label).toEqual([]);
+      expect(repeatedPrice(text), label).toBe(false);
+      expect(text, label).not.toMatch(/\bDGX\b/);
+      expect(text, label).not.toMatch(/\bOpp\b/);
+      expect(text, label).not.toMatch(/\bROIA\b/);
+    }
+  });
+
+  it("fails source copy that uses from $1,000 instead of the published price phrase", () => {
+    const files = PRICE_SOURCE_ROOTS.flatMap((root) =>
+      collectPriceSourceFiles(root),
+    );
+    expect(files.length).toBeGreaterThan(10);
+
+    for (const file of files) {
+      const label = relative(process.cwd(), file).replaceAll("\\", "/");
+      if (PRICE_SOURCE_SKIP.has(label)) continue;
+      const text = readFileSync(file, "utf8");
+      expect(text, label).not.toMatch(/from\s+\$\s?1,?000/i);
+      expect(text, label).not.toMatch(/from\s+\$\s?1000\b/i);
+      expect(text, label).not.toMatch(/paid engagement from\s+\$/i);
+      expect(text, label).not.toMatch(/paid work,\s*from\s+\$/i);
+      expect(text, label).not.toMatch(/a paid (?:AI )?Opportunity Map,\s*from/i);
+    }
   });
 });

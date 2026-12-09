@@ -64,7 +64,8 @@ describe("offer ladder", () => {
       expect(reply, question).toBe(callTalkReply());
       expect(reply, question).toBe(bookCallReply());
       expect(reply, question).toContain("Book a call to talk through your business.");
-      expect(reply, question).toContain("The AI Opportunity Map is paid, and AI Opportunity Maps start at $1,000.");
+      expect(reply, question).toContain("The AI Opportunity Map is the first paid step.");
+      expect(reply, question).not.toContain("AI Opportunity Maps start at $1,000.");
       expect(reply, question).toContain("Automation builds are scoped from the Map.");
       expect(reply, question).toContain(`Use "Start AI Opportunity Map interview" or "${CHAT_BOOK_CTA}."`);
       expect(reply, question).not.toMatch(/\bconsult(?:ation)?s?\b/i);
@@ -87,8 +88,8 @@ describe("offer ladder", () => {
     expect(build).toMatch(/Automation builds are paid/);
     expect(build).toMatch(/scoped after the AI Opportunity Map/);
     expect(hasBuildPrice(build ?? "")).toBe(false);
-    expect(build).toContain("AI Opportunity Maps start at $1,000.");
-    expect((build ?? "").split("AI Opportunity Maps start at $1,000.").join("")).not.toMatch(/\$\d/);
+    expect(build).not.toContain("AI Opportunity Maps start at $1,000.");
+    expect(build).not.toMatch(/\$\d/);
 
     const started = offerLadderReplyFor("How do I get started?");
     expect(started).toBe(getStartedReply());

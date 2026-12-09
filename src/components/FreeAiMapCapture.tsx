@@ -127,9 +127,9 @@ export function FreeAiMapCapture() {
 
   if (status === "ok" && prompt) {
     return (
-      <div className="free-map-result" ref={resultRef}>
+      <div className="map-prompt-result" ref={resultRef}>
         <p className="kicker">How to use</p>
-        <ol className="free-map-steps">
+        <ol className="map-prompt-steps">
           {FREE_AI_MAP_PROMPT_STEPS.map((step) => (
             <li key={step}>{step}</li>
           ))}
@@ -142,7 +142,7 @@ export function FreeAiMapCapture() {
         <div className="prompt-box">
           <pre tabIndex={0}>{prompt}</pre>
         </div>
-        <div className="free-map-after">
+        <div className="map-prompt-after">
           <ThankYouCta />
         </div>
       </div>
@@ -150,9 +150,9 @@ export function FreeAiMapCapture() {
   }
 
   return (
-    <div className="free-map-capture">
+    <div className="map-prompt-capture">
       <p className="kicker">How to use</p>
-      <ol className="free-map-steps">
+      <ol className="map-prompt-steps">
         {FREE_AI_MAP_PAGE_STEPS.map((step) => (
           <li key={step}>{step}</li>
         ))}

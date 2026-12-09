@@ -112,7 +112,7 @@ A comprehensive deep-dive report on your business. It shows where time and reven
 
 ##### What does it cost?
 
-AI Opportunity Maps start at $1,000. Vincent confirms the final price once he understands your business.
+AI Opportunity Maps start at $1,000. The final price is confirmed once we understand your business.
 
 ##### What happens after the Map?
 
@@ -166,7 +166,7 @@ After the map, the Build Plan is how we build what pays. Builds may include voic
 
 AI costs stay predictable when each job uses the right model, and when you track cost per result — what it costs to handle one ticket or qualify one lead — not only the monthly bill. Routine work can run on cheaper models. Harder reasoning can use stronger ones. That way you are not paying top-model rates for simple tasks, and you can still spend more where judgment matters.
 
-The AI Opportunity Map, a paid engagement from $1,000, shows what an automation will cost to run next to its return, so you can decide with both numbers in view. For a fuller walkthrough, see [What AI Really Costs Per Task, and How to Keep It Predictable](https://www.storentechai.com/blog/what-ai-really-costs-per-task).
+The AI Opportunity Map shows what an automation will cost to run next to its return, so you can decide with both numbers in view. AI Opportunity Maps start at $1,000. For a fuller walkthrough, see [What AI Really Costs Per Task, and How to Keep It Predictable](https://www.storentechai.com/blog/what-ai-really-costs-per-task).
 
 ### [Services](https://www.storentechai.com/services)
 
@@ -290,9 +290,9 @@ Keep the cost down. Keep security high. Keep your data yours.
 
 [Start AI Opportunity Map interview](https://onb1-demo.vercel.app/i/storentech?utm_source=storentech-website&amp;utm_medium=cta&amp;utm_campaign=onb1-interview)[Book a call](https://calendar.app.google/7KkoctujrZtnzhjU7)
 
-### [AI Opportunity Map Prompt for Business Owners](https://www.storentechai.com/free-ai-map)
+### [AI Opportunity Map Prompt for Business Owners](https://www.storentechai.com/ai-map-prompt)
 
-https://www.storentechai.com/free-ai-map
+https://www.storentechai.com/ai-map-prompt
 
 Six questions. A rough first look at which tasks AI could help your staff with — with people still in charge.
 
@@ -313,7 +313,7 @@ We'll only email you about AI ideas for your business. Reply anytime and we'll t
 
 #### Prompt
 
-You are helping a small-business owner sketch a rough, first-pass look at where AI could help their team — not replace people. Ask exactly these six questions, ONE AT A TIME. Wait for each answer before asking the next. Do not skip ahead. Do not invent numbers the owner did not give you.
+You are helping a small-business owner sketch a rough, first-pass look at where AI could help their team — not replace people. Ask exactly these six questions, one at a time. Wait for each answer before asking the next. Do not skip ahead. Do not invent numbers the owner did not give you.
 
 Questions (ask in this order, one per turn):
 1. What kind of business do you run, and what do you sell or deliver?
@@ -1163,7 +1163,7 @@ We collect only what we need to respond and to run the business:
 
 - Calls and texts. If you request a call or text, or you reach us by phone or SMS, we may collect the contact details you provide, the content of those conversations or messages, and notes needed to follow up or schedule.
 
-- Technical and usage data. Our hosting provider may record basic request logs, such as the page requested, time, and general browser or device information. We use Google Analytics and Vercel Analytics to understand site traffic. Google Analytics sets cookies. Vercel Analytics is cookie-free: Vercel derives a temporary visitor hash from incoming requests, which resets daily and does not track visitors across days or websites. You can opt out of Google Analytics with [Google's browser add-on](https://tools.google.com/dlpage/gaoptout) or by blocking cookies. If your browser sends a Global Privacy Control signal, or you turn ad retargeting cookies off on [Your Privacy Choices](https://www.storentechai.com/privacy-choices), we do not load Google Analytics.
+- Technical and usage data. Our hosting provider may record basic request logs, such as the page requested, time, and general browser or device information. We use Google Analytics and Vercel Analytics to understand site traffic. Google Analytics sets cookies. Vercel Analytics does not use cookies: Vercel derives a temporary visitor hash from incoming requests, which resets daily and does not track visitors across days or websites. You can opt out of Google Analytics with [Google's browser add-on](https://tools.google.com/dlpage/gaoptout) or by blocking cookies. If your browser sends a Global Privacy Control signal, or you turn ad retargeting cookies off on [Your Privacy Choices](https://www.storentechai.com/privacy-choices), we do not load Google Analytics.
 
 - Cookies. The site may use essential cookies or similar storage so pages and forms can function. Google Analytics also sets cookies. You can opt out with [Google's browser add-on](https://tools.google.com/dlpage/gaoptout) or by blocking cookies.
 
@@ -1285,7 +1285,7 @@ If you send us information or materials through a form or conversation, you gran
 
 #### Disclaimers
 
-The site is provided “as is” and “as available.” To the fullest extent permitted by law, we disclaim all warranties, express or implied, including merchantability, fitness for a particular purpose, and non-infringement. We do not warrant that the site will be uninterrupted, error-free, or free of harmful components.
+The site is provided “as is” and “as available.” To the fullest extent permitted by law, we disclaim all warranties, express or implied, including merchantability, fitness for a particular purpose, and non-infringement. We do not warrant that the site will be uninterrupted, without errors, or without harmful components.
 
 #### Limitation of liability
 
@@ -1669,7 +1669,7 @@ If cost per result starts to creep up, you can look at the job, not just the ven
 
 This is the gap a lot of AI proposals leave open. They talk about what the tool might save. They say less about what it will cost to run once it is on every day.
 
-StorenTech starts with a paid [AI Opportunity Map](https://www.storentechai.com/opportunity), from $1,000. It looks at real work in your business and ranks which automations are worth doing first. It also shows what an automation will cost to run next to its return, so you can see both sides before you build.
+StorenTech starts with a paid [AI Opportunity Map](https://www.storentechai.com/opportunity). AI Opportunity Maps start at $1,000. It looks at real work in your business and ranks which automations are worth doing first. It also shows what an automation will cost to run next to its return, so you can see both sides before you build.
 
 That is how cost stays a business decision instead of a surprise.
 
@@ -1693,7 +1693,7 @@ AI Opportunity Maps start at $1,000.
 
 If you are worried that an AI bill will balloon, start with the numbers on one real job in your business: what it costs to run, what a good result is worth, and which model that job actually needs.
 
-[Start AI Opportunity Map interview](https://onb1-demo.vercel.app/i/storentech?utm_source=storentech-website&amp;utm_medium=cta&amp;utm_campaign=onb1-interview) or [Book a call](https://calendar.app.google/7KkoctujrZtnzhjU7). The [AI Opportunity Map](https://www.storentechai.com/opportunity) is paid work, from $1,000. You keep the report.
+[Start AI Opportunity Map interview](https://onb1-demo.vercel.app/i/storentech?utm_source=storentech-website&amp;utm_medium=cta&amp;utm_campaign=onb1-interview) or [Book a call](https://calendar.app.google/7KkoctujrZtnzhjU7). The [AI Opportunity Map](https://www.storentechai.com/opportunity) is paid work. You keep the report.
 
 #### Common questions
 
@@ -1703,7 +1703,7 @@ It depends on how much text the model has to read and write, and on which model 
 
 ##### How do you keep AI costs predictable?
 
-Match each job to the right model: send routine work to cheaper models and hard reasoning to stronger ones. Track cost per result, not only the monthly bill, so you can see what one finished job actually costs to run. A paid AI Opportunity Map, from $1,000, shows that running cost next to the return before you build.
+Match each job to the right model: send routine work to cheaper models and hard reasoning to stronger ones. Track cost per result, not only the monthly bill, so you can see what one finished job actually costs to run. A paid AI Opportunity Map shows that running cost next to the return before you build. AI Opportunity Maps start at $1,000.
 
 ##### What is cost per result?
 
@@ -4159,7 +4159,7 @@ The report is yours to keep. Shop it around, or hire StorenTech to build it. We'
 
 AI Opportunity Maps start at $1,000.
 
-Every StorenTech client starts with a paid AI Opportunity Map. It's never a free sales call. We map your real workflows, find where handoffs break, and rank which job should be automated first—with usage and cost controls in the conversation from the start. If the math doesn't work, we'll tell you.
+Every StorenTech client starts with a paid AI Opportunity Map. It is a paid report, not a sales call. We map your real workflows, find where handoffs break, and rank which job should be automated first—with usage and cost controls in the conversation from the start. If the math doesn't work, we'll tell you.
 
 - What the analysis covers: [What Is an AI Opportunity Map?](https://www.storentechai.com/blog/what-is-an-automation-roi-analysis)
 
@@ -4425,7 +4425,7 @@ A new form fill on your website can create a contact in your customer list. A pa
 
 A webhook is an instant notification one app sends another: "Hey, something just happened, here are the details." Zapier's own help center describes webhooks as notifications.
 
-That's all you need to know. It's the plumbing that lets your apps talk the moment something happens. (One note: Zapier's webhook feature is on its paid plans, not the Free plan.)
+That's all you need to know. It's the plumbing that lets your apps talk the moment something happens. (One note: Zapier's webhook feature is on its paid plans, not its starter plan.)
 
 ##### What's an "AI agent"?
 
@@ -4513,7 +4513,7 @@ The report is yours to keep. Shop it around, or hire StorenTech to build it. We'
 
 AI Opportunity Maps start at $1,000.
 
-Every StorenTech client starts with a paid AI Opportunity Map. It's never a free sales call. We map your real workflows, find where handoffs break, and rank which job should be automated first. If the math doesn't work, we'll tell you.
+Every StorenTech client starts with a paid AI Opportunity Map. It is a paid report, not a sales call. We map your real workflows, find where handoffs break, and rank which job should be automated first. If the math doesn't work, we'll tell you.
 
 - What the analysis covers: [What Is an AI Opportunity Map?](https://www.storentechai.com/blog/what-is-an-automation-roi-analysis)
 
@@ -4533,7 +4533,7 @@ No. You don't build anything. StorenTech sets it up, tests it, and shows your te
 
 ##### Is Zapier expensive? Do I need a paid plan?
 
-Zapier has a Free plan, but the webhook feature we use to connect apps instantly isn't on it. Zapier lists that feature on its paid plans (Professional, Team, and Enterprise). Zapier's plans and pricing change, so check their current plan page. We'll tell you which plan your setup needs during the AI Opportunity Map.
+Zapier's webhook feature is on its paid plans, not its starter plan. Zapier lists that feature on Professional, Team, and Enterprise. Zapier's plans and pricing change, so check their current plan page. We'll tell you which plan your setup needs during the AI Opportunity Map.
 
 ##### Will the AI send emails on its own?
 
@@ -4643,7 +4643,7 @@ For:
 
 Not for:
 
-- Anyone shopping a free “AI audit” or a one-click chatbot demo
+- Anyone shopping an unpaid “AI audit” or a one-click chatbot demo
 
 - Buyers who want a hardware box with no workflow map
 
@@ -4787,7 +4787,7 @@ Labs disclose slowly and unevenlyYour agency should treat vendor/model diligence
 
 Models can undermine their own constraints; coding agents are dual-useHuman approval + staging beat “the model said it wouldn’t”
 
-None of that means “don’t hire AI.” It means hire after the math and the access map — not after a free audit theater.
+None of that means “don’t hire AI.” It means hire after the math and the access map — not after audit theater.
 
 Full commercial path: [How it works](https://www.storentechai.com/how-it-works). Definition of the paid map: [What Is an AI Opportunity Map?](https://www.storentechai.com/blog/what-is-an-automation-roi-analysis).
 
@@ -4833,7 +4833,7 @@ The report is yours to keep. Shop it around, or hire StorenTech to build it. We'
 
 AI Opportunity Maps start at $1,000.
 
-Every StorenTech client starts with a paid AI Opportunity Map. The analysis is not only hours, response time, and after-hours leakage — it includes which vendors and models touch the workflow, what access they need, and whether the security posture fits the role. Diligence is inside the AI Opportunity Map, not a free add-on slide after you’ve already signed a retainer.
+Every StorenTech client starts with a paid AI Opportunity Map. The analysis is not only hours, response time, and after-hours leakage — it includes which vendors and models touch the workflow, what access they need, and whether the security posture fits the role. Diligence is inside the AI Opportunity Map, not an extra slide after you’ve already signed a retainer.
 
 That’s the agency process: map the money and the access, then hire.
 
@@ -4851,7 +4851,7 @@ To keep this honest:
 
 - We are not saying frontier labs’ eval incidents equal your production voice agent — only that capability + access deserve the same seriousness as hiring a person.
 
-If someone pitches you an unsupervised agent with god-mode API keys and a free audit, walk.
+If someone pitches you an unsupervised agent with god-mode API keys and an unpaid audit, walk.
 
 #### FAQ
 
@@ -4931,13 +4931,13 @@ The report is yours to keep. Shop it around, or hire StorenTech to build it. We'
 
 AI Opportunity Maps start at $1,000.
 
-That’s the whole pitch, stripped of the sales-call theater. Hire an AI employee after the math, not before.
+That’s the process, without the sales-call theater. Hire an AI employee after the math, not before.
 
 #### What “the math” actually means
 
 Most AI sales calls show you a demo and ask for a retainer. An AI Opportunity Map starts the other way: with the numbers you already run the business on.
 
-We work from inputs you can verify — not vibes:
+We work from inputs you can verify — not guesses:
 
 - Labor hours — who answers the phone, inbox, and booking queue, and for how long
 
@@ -4979,7 +4979,7 @@ The report is yours to keep. Shop it around, or hire StorenTech to build it. We'
 
 AI Opportunity Maps start at $1,000.
 
-AI Opportunity Maps start at $1,000. You pay for a map you can act on — or walk away from.
+You pay for a map you can act on — or walk away from.
 
 #### What happens after the analysis
 
@@ -5025,15 +5025,15 @@ Orange County, CA. Vincent Jackson, StorenTech AI. [Contact](https://www.storent
 
 ##### What is an AI Opportunity Map?
 
-At StorenTech AI (a full-service AI agency), book a call so we can learn about your business. From there, a paid AI Opportunity Map is a comprehensive deep-dive report on the business, not a quick assessment or a generic checklist. A typical report identifies major cash and time savings and usually exceeds 40 pages. Every company that pays gets a detailed report built for its business, and keeps it. AI Opportunity Maps start at $1,000. Builds after the Map are paid and scoped from that report.
+A comprehensive deep-dive report on your business, not a quick assessment or a generic checklist. A typical report identifies major cash and time savings and usually exceeds 40 pages. Every company that pays gets a detailed report built for its business, and keeps it. AI Opportunity Maps start at $1,000. Builds after the Map are paid and scoped from that report.
 
 ##### How much does StorenTech’s AI Opportunity Map cost?
 
-The AI Opportunity Map is a comprehensive deep-dive report on your business — not a quick assessment or a generic checklist. A typical report identifies major cash and time savings and usually exceeds 40 pages. Every company that pays keeps the report. AI Opportunity Maps start at $1,000.
+AI Opportunity Maps start at $1,000. Every company that pays keeps the report.
 
 ##### Is the AI Opportunity Map a sales call?
 
-No. AI Opportunity Maps start at $1,000. You pay for a map you can act on.
+No. You pay for a map you can act on. AI Opportunity Maps start at $1,000.
 
 ##### What happens if the numbers don’t work?
 

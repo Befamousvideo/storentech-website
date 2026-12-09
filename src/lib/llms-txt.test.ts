@@ -216,10 +216,13 @@ describe("llms.txt", () => {
       expect(href.startsWith(`${ORIGIN}/`)).toBe(true);
     }
     expect(text).toContain(`${ORIGIN}/opportunity`);
+    expect(text).toContain(`${ORIGIN}/ai-map-prompt`);
+    expect(text).not.toContain(`${ORIGIN}/free-ai-map`);
     expect(text).not.toContain(`${ORIGIN}/ai-opportunity-map`);
     expect(text).not.toContain(`${ORIGIN}/roia`);
     expect(text).not.toContain(`${ORIGIN}/map`);
     expect(text).not.toContain("https://storentech.com");
+    expect(text).not.toMatch(/\bfree\b/i);
   });
 
   it("keeps private, payment, and API paths out of the file", () => {
@@ -241,8 +244,11 @@ describe("llms.txt", () => {
     const withoutMapPath = text.replaceAll(`${ORIGIN}/opportunity`, "");
     expect(withoutMapPath).not.toMatch(/\bROIA\b/i);
     expect(text).toContain(`${ORIGIN}/opportunity`);
+    expect(text).toContain(`${ORIGIN}/ai-map-prompt`);
+    expect(text).not.toContain(`${ORIGIN}/free-ai-map`);
     expect(text).not.toContain(`${ORIGIN}/ai-opportunity-map`);
     expect(text).not.toContain(`${ORIGIN}/roia`);
     expect(text).not.toContain(`${ORIGIN}/map`);
+    expect(text).not.toMatch(/\bfree\b/i);
   });
 });

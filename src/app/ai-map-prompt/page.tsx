@@ -42,10 +42,10 @@ export default function FreeAiMapPage() {
     <article className="ad-landing">
       <header className="page-hero">
         <div className="wrap-narrow">
-          <h1 className="free-map-title">{FREE_AI_MAP_HEADLINE}</h1>
+          <h1 className="map-prompt-title">{FREE_AI_MAP_HEADLINE}</h1>
           <hr className="rule" />
           <p className="lede">{FREE_AI_MAP_SUBHEAD}</p>
-          <ul className="free-map-points">
+          <ul className="map-prompt-points">
             {FREE_AI_MAP_BULLETS.map((item) => (
               <li key={item}>{item}</li>
             ))}

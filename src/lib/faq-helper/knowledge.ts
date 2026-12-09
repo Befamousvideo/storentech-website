@@ -9,7 +9,7 @@ import {
 import { site } from "@/lib/site";
 import { siFaq } from "@/lib/site-faqs";
 
-export const FAQ_HELPER_KNOWLEDGE_VERSION = "2026-12-08.preview.4" as const;
+export const FAQ_HELPER_KNOWLEDGE_VERSION = "2026-12-08.preview.5" as const;
 
 export type FaqKnowledgeSource = {
   path: string;

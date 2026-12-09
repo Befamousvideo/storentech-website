@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { blogPosts, postPath } from "@/lib/blog";
 import { CONTRACTORS_PATH } from "@/lib/contractors-page";
+import { FREE_AI_MAP_PATH } from "@/lib/free-ai-map";
 import { LAW_CANONICAL_PATH } from "@/lib/law-landing";
 import { site } from "@/lib/site";
 
@@ -9,7 +10,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "",
     "/opportunity",
     "/services",
-    "/free-ai-map",
+    FREE_AI_MAP_PATH,
     LAW_CANONICAL_PATH,
     CONTRACTORS_PATH,
     "/work",

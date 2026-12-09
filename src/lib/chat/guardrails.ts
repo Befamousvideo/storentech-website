@@ -507,11 +507,22 @@ function redactNames(text: string, knowledgeBase: string) {
   return next;
 }
 
+function stripSourceAndVersionLines(text: string) {
+  return text
+    .replace(/^\s*source\s*:.*$/gim, "")
+    .replace(/\b(?:knowledge|entry)[ -]?version\s*[:=]?\s*[\w.-]+/gi, "")
+    .replace(/\b\d{4}-\d{2}-\d{2}(?:\.preview(?:\.[a-z0-9]+)*)+/gi, "")
+    .replace(/[ \t]{2,}/g, " ")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
 export function filterReply(reply: string, knowledgeBase: string, question = "") {
   const ladder = offerLadderReplyFor(question);
   if (ladder) return ladder;
   const mapQuestion = isMapDefinitionQuestion(question);
   let next = reply.replace(/\u0000/g, "").trim().slice(0, CHAT_MAX_ASSISTANT_CHARS);
+  next = stripSourceAndVersionLines(next);
   next = next.replace(/mailto:[^\s)]+/gi, "");
   next = next.replace(/tel:[^\s)]+/gi, "");
   next = next.replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "");
@@ -526,7 +537,7 @@ export function filterReply(reply: string, knowledgeBase: string, question = "")
 
   if (!next) return mapQuestion ? canonicalMapReply() : unknownReply();
   if (hasSparkInventoryClaim(next)) {
-    return `StorenTech can use DGX Spark class hardware for private, local-first work when that is the right fit. We do not publish how many units we run. ${HANDOFF}`;
+    return `StorenTech can use private local hardware when that is the right fit. We do not publish how many units we run. ${HANDOFF}`;
   }
   if (hasDisallowedMoney(next, knowledgeBase)) {
     if (/\bretainers?\b/i.test(next)) return retainerReply();

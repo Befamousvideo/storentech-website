@@ -56,7 +56,8 @@ describe("/privacy advertising and retargeting", () => {
     expect(
       screen.getAllByRole("link", { name: "Google's browser add-on" })[0],
     ).toHaveAttribute("href", "https://tools.google.com/dlpage/gaoptout");
-    expect(container.textContent).toMatch(/cookie-free/i);
+    expect(container.textContent).toMatch(/does not use cookies/i);
+    expect(container.textContent).not.toMatch(/\bfree\b/i);
     expect(container.textContent).toMatch(/Vercel Analytics/i);
     expect(container.textContent).not.toMatch(
       /does not currently load a third-party analytics or advertising pixel/i,
