@@ -1,3 +1,5 @@
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { extname, join, relative } from "node:path";
 import { render } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -27,7 +29,11 @@ import {
   FREE_AI_MAP_PROMPT,
   FREE_AI_MAP_THANK_YOU_CTA,
 } from "@/lib/free-ai-map";
-import { leftoverFree } from "@/lib/leftover-free";
+import {
+  leftoverFree,
+  leftoverPrices,
+  PUBLISHED_MAP_PRICE,
+} from "@/lib/leftover-free";
 import { buildLlmsFullTxt, llmsTxtSource } from "@/lib/llms-full";
 import { servicesNavItems, site } from "@/lib/site";
 import { siteFaqs } from "@/lib/site-faqs";
@@ -69,22 +75,44 @@ function pageHtml(node: ReactElement) {
   return container.innerHTML;
 }
 
-const PRICE_PHRASE = "AI Opportunity Maps start at $1,000.";
-
-function leftoverPrices(text: string) {
-  const leftover = text.split(PRICE_PHRASE).join("");
-  const hits: string[] = [];
-  if (/\$\s?1,?000/.test(leftover)) hits.push("$1,000");
-  if (/\$\s?2,?000/.test(leftover)) hits.push("$2,000");
-  if (/\$\s?3,?000/.test(leftover)) hits.push("$3,000");
-  if (/from \$\s?[\d,]+/i.test(leftover)) hits.push("from $");
-  return hits;
-}
-
 function repeatedPrice(text: string) {
   return new RegExp(
-    `${PRICE_PHRASE.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*${PRICE_PHRASE.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`,
+    `${PUBLISHED_MAP_PRICE.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*${PUBLISHED_MAP_PRICE.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`,
   ).test(text);
+}
+
+const PRICE_SOURCE_ROOTS = [
+  "src/app",
+  "src/components",
+  "src/lib",
+  "public/llms.txt",
+  "public/llms-full.txt",
+];
+const PRICE_SOURCE_EXTENSIONS = new Set([".ts", ".tsx", ".txt", ".md"]);
+const PRICE_SOURCE_SKIP = new Set([
+  "src/lib/leftover-free.ts",
+  "src/lib/leftover-free.test.tsx",
+]);
+
+function collectPriceSourceFiles(root: string, acc: string[] = []): string[] {
+  const abs = join(process.cwd(), root);
+  const stat = statSync(abs);
+  if (stat.isFile()) {
+    acc.push(abs);
+    return acc;
+  }
+  for (const name of readdirSync(abs)) {
+    const rel = join(root, name).replaceAll("\\", "/");
+    if (name === "node_modules") continue;
+    const child = join(process.cwd(), rel);
+    const childStat = statSync(child);
+    if (childStat.isDirectory()) {
+      collectPriceSourceFiles(rel, acc);
+    } else if (PRICE_SOURCE_EXTENSIONS.has(extname(name))) {
+      acc.push(child);
+    }
+  }
+  return acc;
 }
 
 describe("leftover-free", () => {
@@ -109,6 +137,18 @@ describe("leftover-free", () => {
     expect(leftoverFree("$2,000")).toBe("$2,000");
     expect(leftoverFree("$3,000")).toBe("$3,000");
     expect(leftoverFree("$2,000–$3,000")).toBe("$2,000");
+    expect(leftoverFree("$1,000")).toBe("$1,000");
+    expect(leftoverFree("a paid engagement from $1,000.")).toBe("from $1,000");
+    expect(leftoverFree("The AI Opportunity Map, a paid engagement from $1,000, shows what an automation will cost to run.")).toBe(
+      "from $1,000",
+    );
+    expect(leftoverFree("A paid AI Opportunity Map, from $1,000,")).toBe(
+      "from $1,000",
+    );
+    expect(leftoverFree("paid work, from $1,000.")).toBe("from $1,000");
+    expect(leftoverFree("Starting at $1,000.")).toBe("starting at $1,000");
+    expect(leftoverFree(PUBLISHED_MAP_PRICE)).toBeNull();
+    expect(leftoverPrices(PUBLISHED_MAP_PRICE)).toEqual([]);
     expect(leftoverFree("Book a call")).toBeNull();
     expect(leftoverFree("cookie-free")).toBe("free");
     expect(leftoverFree("error-free")).toBe("free");
@@ -153,7 +193,7 @@ describe("leftover-free", () => {
     expect(blogText.toLowerCase()).not.toMatch(/\bfree\b/);
     expect(repeatedPrice(blogText)).toBe(false);
     expect(leftoverPrices(blogText)).toEqual([]);
-    expect(blogText).toContain("AI Opportunity Maps start at $1,000.");
+    expect(blogText).toContain(PUBLISHED_MAP_PRICE);
     expect(blogText.toLowerCase()).not.toContain("complimentary");
     expect(blogText).not.toContain("$2,000");
     expect(blogText).not.toContain("$3,000");
@@ -195,7 +235,7 @@ describe("leftover-free", () => {
     expect(
       siteFaqs.find((item) => item.question === "How do I get started?")?.answer,
     ).toBe(
-      "Book a call so we can learn about your business. Next is an AI Opportunity Map, and AI Opportunity Maps start at $1,000. Then we build the automations that pay back first, scoped from the Map.",
+      `Book a call so we can learn about your business. Next is an AI Opportunity Map, and ${PUBLISHED_MAP_PRICE} Then we build the automations that pay back first, scoped from the Map.`,
     );
   });
 
@@ -356,6 +396,24 @@ describe("leftover-free", () => {
       expect(text, label).not.toMatch(/\bDGX\b/);
       expect(text, label).not.toMatch(/\bOpp\b/);
       expect(text, label).not.toMatch(/\bROIA\b/);
+    }
+  });
+
+  it("fails source copy that uses from $1,000 instead of the published price phrase", () => {
+    const files = PRICE_SOURCE_ROOTS.flatMap((root) =>
+      collectPriceSourceFiles(root),
+    );
+    expect(files.length).toBeGreaterThan(10);
+
+    for (const file of files) {
+      const label = relative(process.cwd(), file).replaceAll("\\", "/");
+      if (PRICE_SOURCE_SKIP.has(label)) continue;
+      const text = readFileSync(file, "utf8");
+      expect(text, label).not.toMatch(/from\s+\$\s?1,?000/i);
+      expect(text, label).not.toMatch(/from\s+\$\s?1000\b/i);
+      expect(text, label).not.toMatch(/paid engagement from\s+\$/i);
+      expect(text, label).not.toMatch(/paid work,\s*from\s+\$/i);
+      expect(text, label).not.toMatch(/a paid (?:AI )?Opportunity Map,\s*from/i);
     }
   });
 });

@@ -21,21 +21,17 @@ import { CHAT_KNOWLEDGE_BASE } from "@/lib/chat/knowledge-base";
 import { MAP_PRICE_LINE } from "@/lib/chat/map-answer";
 import { buildChatInstructions } from "@/lib/chat/prompt";
 import { GOLDEN_TRAP_ANSWERS } from "@/lib/chat/trap-suite";
+import { leftoverPrices, PUBLISHED_MAP_PRICE } from "@/lib/leftover-free";
 import { faqKnowledgeEntries } from "@/lib/faq-helper/knowledge";
 import { answerFaqQuery } from "@/lib/faq-helper/respond";
 
-const EXACT_MAP_PRICE = "AI Opportunity Maps start at $1,000.";
-
 function strayThousandLines(label: string, text: string) {
-  const leftover = text.split(EXACT_MAP_PRICE).join("");
-  return (leftover.match(/[^\n]*\$\s?1,?000[^\n]*/g) ?? []).map(
-    (line) => `${label}: ${line.trim()}`,
-  );
+  return leftoverPrices(text).map((hit) => `${label}: ${hit}`);
 }
 
 describe("published Map price phrase", () => {
   it("is the exact MAP_PRICE_LINE", () => {
-    expect(MAP_PRICE_LINE).toBe(EXACT_MAP_PRICE);
+    expect(MAP_PRICE_LINE).toBe(PUBLISHED_MAP_PRICE);
   });
 
   it("fails if any scripted FAQ or guard answer or KB line uses $1,000 without the exact phrase", () => {
