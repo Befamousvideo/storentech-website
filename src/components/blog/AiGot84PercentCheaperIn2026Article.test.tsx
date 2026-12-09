@@ -209,6 +209,7 @@ describe("AI got 84% cheaper in 2026 blog post", () => {
     );
     expect(iframe.tagName).toBe("IFRAME");
     expect(iframe).toHaveAttribute("src", BUNNY_STREAM_EMBED_SRC);
+    expect(iframe.getAttribute("src")).toContain("autoplay=false");
     expect(iframe.getAttribute("src")).not.toMatch(/autoplay=true/i);
     expect(iframe).toHaveAttribute(
       "allow",
@@ -216,6 +217,7 @@ describe("AI got 84% cheaper in 2026 blog post", () => {
     );
     expect(iframe).toHaveAttribute("allowfullscreen");
     expect(iframe).toHaveAttribute("loading", "lazy");
+    expect(iframe).toHaveAttribute("referrerpolicy", "no-referrer");
     expect(iframe).toHaveAttribute("playsinline");
 
     expect(cssSource).toMatch(/\.blog-video-embed\s*\{[^}]*aspect-ratio:\s*16\s*\/\s*9/);

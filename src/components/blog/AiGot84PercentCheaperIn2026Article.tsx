@@ -4,7 +4,7 @@ import { BOOKING_CTA_HREF } from "@/lib/site";
 
 const OPENROUTER_REPORT_URL = "https://openrouter.ai/state-of-ai/2026";
 export const BUNNY_STREAM_EMBED_SRC =
-  "https://iframe.mediadelivery.net/embed/776621/bfbe0f22-e35a-42bf-b07d-128da3568046";
+  "https://iframe.mediadelivery.net/embed/776621/bfbe0f22-e35a-42bf-b07d-128da3568046?autoplay=false";
 const BUNNY_STREAM_EMBED_TITLE =
   "Video: AI got 84% cheaper in 2026, and what that means for your business";
 
@@ -52,6 +52,7 @@ export function AiGot84PercentCheaperIn2026Article({
               allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture"
               allowFullScreen
               loading="lazy"
+              referrerPolicy="no-referrer"
               {...{ playsInline: true }}
             />
           </div>
