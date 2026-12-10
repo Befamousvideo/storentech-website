@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
+  CHATGPT_BUSINESS_PROFILE_VERIFICATION,
   GOOGLE_SITE_VERIFICATION,
   verificationMetadata,
 } from "@/lib/verification";
@@ -58,5 +59,18 @@ describe("search engine verification metadata", () => {
     );
     expect(layoutSource).toContain("google: GOOGLE_SITE_VERIFICATION");
     expect(layoutSource).toContain("GOOGLE_SITE_VERIFICATION");
+  });
+
+  it("always emits the ChatGPT business-profile-verification tag from root metadata.other", () => {
+    expect(CHATGPT_BUSINESS_PROFILE_VERIFICATION).toBe(
+      "Zxxn-TYd2mpK6QTa5Z5MijvRFhq24HV6eHu8ed7nX7E",
+    );
+    const layoutSource = readFileSync(
+      join(process.cwd(), "src/app/layout.tsx"),
+      "utf8",
+    );
+    expect(layoutSource).toContain(
+      '"business-profile-verification": CHATGPT_BUSINESS_PROFILE_VERIFICATION',
+    );
   });
 });

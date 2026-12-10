@@ -4,6 +4,10 @@ import type { Metadata } from "next";
 export const GOOGLE_SITE_VERIFICATION =
   "m3sRVHUbt4NXci2D6GVEdVM76iQR7IKbeEI8rtEk-vQ" as const;
 
+/** Always emitted as business-profile-verification (ChatGPT business profile). */
+export const CHATGPT_BUSINESS_PROFILE_VERIFICATION =
+  "Zxxn-TYd2mpK6QTa5Z5MijvRFhq24HV6eHu8ed7nX7E" as const;
+
 function nonEmpty(value: string | undefined) {
   const trimmed = value?.trim();
   return trimmed ? trimmed : undefined;
