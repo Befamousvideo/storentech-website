@@ -7,6 +7,7 @@ import { SiteChrome } from "@/components/SiteChrome";
 import { isProductionAnalyticsEnv } from "@/lib/analytics";
 import { site } from "@/lib/site";
 import {
+  CHATGPT_BUSINESS_PROFILE_VERIFICATION,
   GOOGLE_SITE_VERIFICATION,
   verificationMetadata,
 } from "@/lib/verification";
@@ -71,6 +72,9 @@ export const metadata: Metadata = {
   verification: {
     ...(verification ?? {}),
     google: GOOGLE_SITE_VERIFICATION,
+  },
+  other: {
+    "business-profile-verification": CHATGPT_BUSINESS_PROFILE_VERIFICATION,
   },
   // Vince locked brand mark: Orbit v4 (clean).
   icons: {
