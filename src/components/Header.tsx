@@ -6,12 +6,19 @@ import { useEffect, useId, useRef, useState } from "react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { IntakeLink } from "@/components/IntakeLink";
 import { InterviewLink } from "@/components/InterviewLink";
+import { RestaurantsCallCta } from "@/components/restaurants/RestaurantsCallCta";
 import { SarahPhoneImage } from "@/components/SarahContact";
 import { LAW_COPY } from "@/lib/law-landing";
+import { restaurantsCallLabel } from "@/lib/restaurants-call";
+import { RESTAURANTS_COPY } from "@/lib/restaurants-copy";
 import { nav, offer, servicesNavItems } from "@/lib/site";
 
 function isLawRoot(pathname: string) {
   return pathname === "/law";
+}
+
+function isRestaurantsRoot(pathname: string) {
+  return pathname === "/restaurants";
 }
 
 function HeaderOfferCta({
@@ -25,6 +32,31 @@ function HeaderOfferCta({
   onClick?: () => void;
   compact?: boolean;
 }) {
+  if (isRestaurantsRoot(pathname)) {
+    return (
+      <RestaurantsCallCta
+        className={`${className}${compact ? " header-law-cta" : " header-law-cta-drawer"}`}
+        callLabel={
+          compact
+            ? RESTAURANTS_COPY.headerCtaCompactLabel
+            : restaurantsCallLabel()
+        }
+        contactLabel={
+          compact
+            ? RESTAURANTS_COPY.headerContactCtaCompactLabel
+            : RESTAURANTS_COPY.headerContactCtaLabel
+        }
+        noteId={
+          compact
+            ? "restaurants-header-cta-hold"
+            : "restaurants-drawer-cta-hold"
+        }
+        wrap={false}
+        onClick={onClick}
+      />
+    );
+  }
+
   if (isLawRoot(pathname)) {
     return (
       <IntakeLink
@@ -134,6 +166,8 @@ export function Header({
 }) {
   const pathname = usePathname() ?? "";
   const lawHeader = isLawRoot(pathname);
+  const restaurantsHeader = isRestaurantsRoot(pathname);
+  const landingHeader = lawHeader || restaurantsHeader;
   const [open, setOpen] = useState(false);
   const menuToggleRef = useRef<HTMLButtonElement>(null);
 
@@ -151,7 +185,7 @@ export function Header({
 
   return (
     <header
-      className={`site-header${lawHeader ? " site-header-law" : ""}`}
+      className={`site-header${landingHeader ? " site-header-law" : ""}`}
     >
       <div className={`wrap header-inner${slim ? " header-inner-slim" : ""}`}>
         <Link
@@ -189,7 +223,7 @@ export function Header({
             {lawHeader && !quiet ? (
               <SarahPhoneImage className="sarah-phone header-sarah-phone" />
             ) : null}
-            {lawHeader && !quiet ? (
+            {landingHeader && !quiet ? (
               <HeaderOfferCta
                 pathname={pathname}
                 className="btn btn-solid"

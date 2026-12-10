@@ -37,6 +37,7 @@ describe("robots disallow list", () => {
     expect(urls).toContain(`${CANONICAL_ORIGIN}/ai-map-prompt`);
     expect(urls).not.toContain(`${CANONICAL_ORIGIN}/free-ai-map`);
     expect(urls).toContain(`${CANONICAL_ORIGIN}/law`);
+    expect(urls).toContain(`${CANONICAL_ORIGIN}/restaurants`);
   });
 
   it("does not disallow /for and does not list /for pages in the sitemap", () => {
