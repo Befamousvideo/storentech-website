@@ -14,6 +14,7 @@ import {
   htmlToMarkdown,
   shiftMarkdownHeadings,
 } from "@/lib/html-to-text";
+import { leftoverPrices } from "@/lib/leftover-free";
 import {
   buildLlmsFullTxt,
   indexableSitemapPaths,
@@ -127,10 +128,9 @@ describe("llms-full.txt", () => {
     expect(text).not.toContain(
       "AI Opportunity Maps start at $1,000.AI Opportunity Maps start at $1,000.",
     );
-    const leftover = text
-      .split("AI Opportunity Maps start at $1,000.")
-      .join("");
-    expect(leftover).not.toMatch(/\$\s?1,?000/);
+    const leftover = leftoverPrices(text).join("");
+    expect(leftover).toBe("");
+    expect(leftoverPrices(text)).toEqual([]);
     expect(leftover).not.toMatch(/from \$\s?[\d,]+/i);
     expect(leftover).not.toMatch(/\$\s?2,?000|\$\s?3,?000/);
   });

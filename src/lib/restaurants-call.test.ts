@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { BOOKING_CTA_HREF } from "@/lib/site";
 import {
-  RESTAURANTS_BOOKING_HREF_PLACEHOLDER,
+  RESTAURANTS_CALL_DISPLAY,
   RESTAURANTS_CALL_NUMBER_ENV,
-  RESTAURANTS_CALL_NUMBER_PLACEHOLDER,
+  RESTAURANTS_TEL_HREF,
   restaurantsBookingHref,
   restaurantsCallLabel,
   restaurantsCallNumber,
@@ -11,22 +11,19 @@ import {
 } from "@/lib/restaurants-call";
 
 describe("restaurants call and booking config", () => {
-  it("defaults the phone to a visible placeholder, not a guessed number", () => {
+  it("defaults the phone to the published operator line without an env var", () => {
     expect(RESTAURANTS_CALL_NUMBER_ENV).toBe(
       "NEXT_PUBLIC_RESTAURANTS_CALL_NUMBER",
     );
-    expect(restaurantsCallNumber(undefined)).toBe(
-      RESTAURANTS_CALL_NUMBER_PLACEHOLDER,
-    );
-    expect(restaurantsCallNumber("  ")).toBe(
-      RESTAURANTS_CALL_NUMBER_PLACEHOLDER,
-    );
-    expect(RESTAURANTS_CALL_NUMBER_PLACEHOLDER).toBe("[PHONE NUMBER]");
-    expect(restaurantsCallLabel()).toBe("Call [PHONE NUMBER]");
-    expect(restaurantsTelHref()).toBe("tel:[PHONE NUMBER]");
+    expect(restaurantsCallNumber(undefined)).toBe(RESTAURANTS_CALL_DISPLAY);
+    expect(restaurantsCallNumber("  ")).toBe(RESTAURANTS_CALL_DISPLAY);
+    expect(RESTAURANTS_CALL_DISPLAY).toBe("(714) 613-8557");
+    expect(restaurantsCallLabel()).toBe("Call (714) 613-8557");
+    expect(restaurantsTelHref()).toBe("tel:+17146138557");
+    expect(restaurantsTelHref()).toBe(RESTAURANTS_TEL_HREF);
   });
 
-  it("builds tel: from the same constant so a real number starts working", () => {
+  it("builds tel: from an override so a tracking number still works", () => {
     expect(restaurantsCallNumber("+1 (555) 010-0199")).toBe("+1 (555) 010-0199");
     expect(restaurantsTelHref("+1 (555) 010-0199")).toBe("tel:+15550100199");
     expect(restaurantsCallLabel("+1 (555) 010-0199")).toBe(
@@ -40,7 +37,6 @@ describe("restaurants call and booking config", () => {
     expect(BOOKING_CTA_HREF).toBe(
       "https://calendar.app.google/7KkoctujrZtnzhjU7",
     );
-    expect(RESTAURANTS_BOOKING_HREF_PLACEHOLDER).toBe("[BOOKING LINK]");
     expect(
       restaurantsBookingHref("https://calendar.app.google/custom"),
     ).toBe("https://calendar.app.google/custom");

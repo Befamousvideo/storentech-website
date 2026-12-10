@@ -1,26 +1,30 @@
 /**
- * /restaurants landing copy — Tony, Draft 1. Stored as data so the page
- * cannot drift. Do not rewrite, embellish, or add FAQ/extra sections.
- * Never call the offer free, complimentary, or an AI-led audit.
+ * /restaurants landing copy — Vincent-approved Draft 1 (12/9/2026).
+ * Stored as data so the page cannot drift. Do not rewrite or add sections.
  */
+export const RESTAURANTS_PROMO_PRICE =
+  "$500 Shift-Handoff Assessment (half off the regular $1,000 price when ordered before December 31, 2026)" as const;
+
+export const RESTAURANTS_META_PRICE =
+  "$500 Shift-Handoff Assessment, half off the regular $1,000 price before Dec. 31, 2026." as const;
+
 export const RESTAURANTS_COPY = {
   meta: {
     title: "OC Restaurants Lose Tickets Between Shifts",
-    description:
-      "Tickets, prep notes, 86'd items and to-dos get lost between shifts. The $400 Shift-Handoff Assessment is a first step for independent OC restaurants.",
+    description: `Tickets, prep notes, 86'd items and to-dos get lost between shifts. ${RESTAURANTS_META_PRICE}`,
     llmsSummary:
       "Tickets, prep notes, 86'd items and to-dos get lost between shifts. A Shift-Handoff Assessment is a first step for independent OC restaurants.",
   },
   offer: {
     name: "Shift-Handoff Assessment",
-    price: "$400",
-    fullName: "$400 Shift-Handoff Assessment",
+    price: "$500",
+    fullName: RESTAURANTS_PROMO_PRICE,
   },
   hero: {
     h1: "Between shifts, tickets, prep notes and 86'd items get lost.",
     subhead: [
       "The next crew should start with a complete picture — what's 86'd, what's left on the prep list, which tickets are still open, and what still needs doing. When that lives in someone's head or on a scrap of paper, it walks out the door with the last shift.",
-      "The $400 Shift-Handoff Assessment is a first step for independent Orange County restaurants.",
+      `The ${RESTAURANTS_PROMO_PRICE} is a first step for independent Orange County restaurants.`,
     ],
   },
   whatYouGet: {
@@ -38,14 +42,14 @@ export const RESTAURANTS_COPY = {
   },
   firstStep: {
     heading: "First step",
-    body: "Call or book a call to start the $400 Shift-Handoff Assessment.",
+    body: "Call or book a call to start the $500 Shift-Handoff Assessment.",
     callPrefix: "Call",
     bookLabel: "Book a call",
     contactCtaLabel: "Use the contact form",
-    formSubmitLabel: "Start the $400 Shift-Handoff Assessment",
+    formSubmitLabel: "Start the $500 Shift-Handoff Assessment",
     formSuccess: "Received. We will reply from the office.",
   },
-  headerCtaLabel: "Call [PHONE NUMBER]",
+  headerCtaLabel: "Call (714) 613-8557",
   headerCtaCompactLabel: "Call",
   headerContactCtaLabel: "Use the contact form",
   headerContactCtaCompactLabel: "Contact form",

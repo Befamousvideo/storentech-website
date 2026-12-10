@@ -85,18 +85,26 @@ describe("/restaurants landing page", () => {
       "OC Restaurants Lose Tickets Between Shifts",
     );
     expect(RESTAURANTS_COPY.meta.description).toBe(
-      "Tickets, prep notes, 86'd items and to-dos get lost between shifts. The $400 Shift-Handoff Assessment is a first step for independent OC restaurants.",
+      "Tickets, prep notes, 86'd items and to-dos get lost between shifts. $500 Shift-Handoff Assessment, half off the regular $1,000 price before Dec. 31, 2026.",
     );
     expect(RESTAURANTS_COPY.hero.h1).toBe(
       "Between shifts, tickets, prep notes and 86'd items get lost.",
     );
     expect(RESTAURANTS_COPY.offer.fullName).toBe(
-      "$400 Shift-Handoff Assessment",
+      "$500 Shift-Handoff Assessment (half off the regular $1,000 price when ordered before December 31, 2026)",
+    );
+    expect(RESTAURANTS_COPY.hero.subhead[1]).toBe(
+      "The $500 Shift-Handoff Assessment (half off the regular $1,000 price when ordered before December 31, 2026) is a first step for independent Orange County restaurants.",
     );
     const visitorCopy = JSON.stringify(RESTAURANTS_COPY);
     expect(visitorCopy).not.toMatch(/\bfree\b/i);
     expect(visitorCopy).not.toMatch(/complimentary/i);
-    expect(visitorCopy).not.toMatch(/AI[- ]led audit/i);
+    expect(visitorCopy).not.toMatch(/ROIA/i);
+    expect(visitorCopy).not.toMatch(new RegExp("AI ass" + "essment", "i"));
+    expect(visitorCopy).not.toMatch(/\bFAQ\b/i);
+    expect(visitorCopy).not.toMatch(/\bconsult/i);
+    expect(visitorCopy).not.toContain("[PHONE NUMBER]");
+    expect(visitorCopy).not.toContain("$400");
     expect(pageSource).not.toContain("TODO");
   });
 
@@ -148,7 +156,7 @@ describe("/restaurants landing page", () => {
     expect(copySource).not.toContain("faqs");
   });
 
-  it("shows a live tel: call button from the placeholder constant and a working book link", async () => {
+  it("shows a live tel: call button and a working book link", async () => {
     const user = userEvent.setup();
     render(<RestaurantsPage />);
 
@@ -157,8 +165,10 @@ describe("/restaurants landing page", () => {
     });
     expect(callButtons.length).toBeGreaterThanOrEqual(1);
     for (const button of callButtons) {
+      expect(button).toHaveAttribute("href", "tel:+17146138557");
       expect(button).toHaveAttribute("href", restaurantsTelHref());
       expect(button).not.toHaveAttribute("aria-disabled");
+      expect(button.textContent).toBe("Call (714) 613-8557");
     }
 
     const bookButtons = screen.getAllByRole("link", { name: "Book a call" });
@@ -277,7 +287,23 @@ describe("/restaurants landing page", () => {
       "- [Restaurants](https://www.storentechai.com/restaurants): Tickets, prep notes, 86'd items and to-dos get lost between shifts. A Shift-Handoff Assessment is a first step for independent OC restaurants.",
     );
     expect(llmsSource).not.toContain("$400");
+    expect(llmsSource).not.toContain("$500");
     expect(llmsSource).not.toContain("tel:");
+    expect(llmsSource).not.toContain("[PHONE NUMBER]");
+  });
+
+  it("keeps the live phone and $500 promo in llms-full without placeholders", () => {
+    const full = readFileSync(
+      join(process.cwd(), "public/llms-full.txt"),
+      "utf8",
+    );
+    expect(full).toContain("Call (714) 613-8557");
+    expect(full).toContain("tel:+17146138557");
+    expect(full).toContain(
+      "$500 Shift-Handoff Assessment (half off the regular $1,000 price when ordered before December 31, 2026)",
+    );
+    expect(full).not.toContain("[PHONE NUMBER]");
+    expect(full).not.toContain("$400");
   });
 });
 

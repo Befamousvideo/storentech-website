@@ -21,6 +21,7 @@ import { blogArticleElement } from "@/components/blog/BlogArticle";
 import { ContractorsLanding } from "@/components/ContractorsLanding";
 import { Footer } from "@/components/Footer";
 import { LawLanding } from "@/components/law/LawLanding";
+import { RestaurantsLanding } from "@/components/restaurants/RestaurantsLanding";
 import { blogPosts, getPost } from "@/lib/blog";
 import { servicesItemListLd } from "@/lib/services";
 import {
@@ -34,6 +35,10 @@ import {
   leftoverPrices,
   PUBLISHED_MAP_PRICE,
 } from "@/lib/leftover-free";
+import {
+  RESTAURANTS_META_PRICE,
+  RESTAURANTS_PROMO_PRICE,
+} from "@/lib/restaurants-copy";
 import { buildLlmsFullTxt, llmsTxtSource } from "@/lib/llms-full";
 import { servicesNavItems, site } from "@/lib/site";
 import { siteFaqs } from "@/lib/site-faqs";
@@ -149,6 +154,9 @@ describe("leftover-free", () => {
     expect(leftoverFree("Starting at $1,000.")).toBe("starting at $1,000");
     expect(leftoverFree(PUBLISHED_MAP_PRICE)).toBeNull();
     expect(leftoverPrices(PUBLISHED_MAP_PRICE)).toEqual([]);
+    expect(leftoverPrices(RESTAURANTS_PROMO_PRICE)).toEqual([]);
+    expect(leftoverPrices(RESTAURANTS_META_PRICE)).toEqual([]);
+    expect(leftoverFree(`The ${RESTAURANTS_PROMO_PRICE} is a first step.`)).toBeNull();
     expect(leftoverFree("Book a call")).toBeNull();
     expect(leftoverFree("cookie-free")).toBe("free");
     expect(leftoverFree("error-free")).toBe("free");
@@ -169,6 +177,7 @@ describe("leftover-free", () => {
       { name: "/contact", text: pageText(<ContactPage />) },
       { name: "/law", text: pageText(<LawLanding />) },
       { name: "/contractors", text: pageText(<ContractorsLanding />) },
+      { name: "/restaurants", text: pageText(<RestaurantsLanding />) },
       { name: "/ai-map-prompt", text: pageText(<FreeAiMapPage />) },
       { name: "/privacy", text: pageText(<PrivacyPage />) },
       { name: "/privacy-choices", text: pageText(<PrivacyChoicesPage />) },
@@ -280,6 +289,7 @@ describe("leftover-free", () => {
       { name: "/contact", text: pageText(<ContactPage />) },
       { name: "/law", text: pageText(<LawLanding />) },
       { name: "/contractors", text: pageText(<ContractorsLanding />) },
+      { name: "/restaurants", text: pageText(<RestaurantsLanding />) },
       { name: "/ai-map-prompt", text: pageText(<FreeAiMapPage />) },
       { name: "/blog", text: pageText(<BlogIndexPage />) },
       { name: "/privacy", text: pageText(<PrivacyPage />) },
@@ -317,6 +327,7 @@ describe("leftover-free", () => {
       { name: "/contact", node: <ContactPage /> },
       { name: "/law", node: <LawLanding /> },
       { name: "/contractors", node: <ContractorsLanding /> },
+      { name: "/restaurants", node: <RestaurantsLanding /> },
       { name: "/ai-map-prompt", node: <FreeAiMapPage /> },
       { name: "/privacy", node: <PrivacyPage /> },
       { name: "/privacy-choices", node: <PrivacyChoicesPage /> },
