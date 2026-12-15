@@ -11,6 +11,9 @@ import { resetRateLimit } from "@/lib/rate-limit";
 const QUESTIONS = [
   "What other services do you provide?",
   "can you help a commercial real estate firm?",
+  "Where would AI help a CRE brokerage?",
+  "Can you analyze deals/acquisitions?",
+  "I'm a CRE investor. Can you help with buy and sell analysis?",
   "what do you do for property managers?",
   "we manage 40 office buildings, where would AI help?",
   "can you handle tenant maintenance requests?",

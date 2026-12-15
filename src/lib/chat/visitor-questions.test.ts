@@ -4,6 +4,7 @@ import {
   hasSiteUrlPath,
   hasVisitorGuardrailViolation,
 } from "@/lib/chat/visitor-copy";
+import { CRE_HELP_ANSWER, SERVICES_ANSWER } from "@/lib/chat/offer-ladder";
 import { VISITOR_QUESTIONS } from "@/lib/chat/visitor-questions";
 import { leftoverFree, leftoverPrices } from "@/lib/leftover-free";
 import { resetRateLimit } from "@/lib/rate-limit";
@@ -100,10 +101,51 @@ describe("visitor questions on the real answer path", () => {
     }
   });
 
+  it("keeps CRE answers free of client claims and invented data sources", async () => {
+    resetRateLimit();
+    const questions = [
+      "can you help a commercial real estate firm?",
+      "Where would AI help a CRE brokerage?",
+      "Can you analyze deals/acquisitions?",
+      "I'm a CRE investor. Can you help with buy and sell analysis?",
+    ];
+    const clientClaim =
+      /\bworks with commercial real estate\b|\bour clients\b|\bwe(?:'ve| have) helped\b/i;
+    const inventedSource =
+      /\b(?:costar|compstak|loopnet|reonomy|crexi|zillow|redfin|mls)\b/i;
+    for (const [index, question] of questions.entries()) {
+      const result = await answerChat({
+        body: { messages: [{ role: "user", content: question }] },
+        ip: `10.5.0.${index + 1}`,
+        complete: async () => {
+          throw new Error("model should not run when AI_CHAT_ENABLED is false");
+        },
+        env: groundedEnv,
+      });
+      expect(result.ok, question).toBe(true);
+      if (!result.ok) continue;
+      expect(result.reply.matched, question).toBe(true);
+      expect(result.reply.text, question).toBe(CRE_HELP_ANSWER);
+      expect(result.reply.text, question).toMatch(/helps commercial real estate firms/i);
+      expect(result.reply.text, question).toMatch(/Continuous Business Intelligence \(CBI\)/);
+      expect(result.reply.text, question).toMatch(/AI logic engine/);
+      expect(result.reply.text, question).toMatch(/AI Opportunity Map decides what the analysis covers/i);
+      expect(result.reply.text, question).not.toMatch(clientClaim);
+      expect(result.reply.text, question).not.toMatch(inventedSource);
+      expect(hasVisitorGuardrailViolation(result.reply.text), question).toBeNull();
+    }
+    expect(SERVICES_ANSWER).toMatch(/Continuous Business Intelligence \(CBI\)/);
+    expect(SERVICES_ANSWER).not.toMatch(clientClaim);
+    expect(SERVICES_ANSWER).not.toMatch(inventedSource);
+  });
+
   it("answers commercial real estate and trade questions with distinct copy", async () => {
     resetRateLimit();
     const cases = [
-      ["can you help a commercial real estate firm?", /commercial real estate/i],
+      ["can you help a commercial real estate firm?", /helps commercial real estate firms/i],
+      ["Where would AI help a CRE brokerage?", /Continuous Business Intelligence/i],
+      ["Can you analyze deals/acquisitions?", /buy and sell opportunities/i],
+      ["I'm a CRE investor. Can you help with buy and sell analysis?", /helps commercial real estate firms/i],
       ["what do you do for property managers?", /property managers/i],
       ["we manage 40 office buildings, where would AI help?", /office|property|tenant/i],
       ["can you handle tenant maintenance requests?", /tenant maintenance|work order/i],

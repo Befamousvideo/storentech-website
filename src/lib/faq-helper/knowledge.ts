@@ -4,13 +4,14 @@ import {
   callTalkReply,
   getStartedReply,
   mapNotFreeReply,
+  CRE_HELP_ANSWER,
   SERVICES_ANSWER,
   TIMELINE_ANSWER,
 } from "@/lib/chat/offer-ladder";
 import { BOOKING_CTA_HREF, site } from "@/lib/site";
 import { siFaq } from "@/lib/site-faqs";
 
-export const FAQ_HELPER_KNOWLEDGE_VERSION = "2026-12-15.preview.grounded.2" as const;
+export const FAQ_HELPER_KNOWLEDGE_VERSION = "2026-12-15.preview.grounded.3" as const;
 
 export type FaqKnowledgeSource = {
   path: string;
@@ -641,15 +642,28 @@ export const faqKnowledgeEntries = [
     id: "commercial-real-estate",
     version: FAQ_HELPER_KNOWLEDGE_VERSION,
     question: "Can you help a commercial real estate firm?",
-    answer:
-      "Yes. For a commercial real estate firm we typically answer listing and tour inquiries fast, put tenant or buyer questions on website chat, and follow up on cold leads so nothing sits in a shared inbox. Book a call.",
+    answer: CRE_HELP_ANSWER,
     sources: [
       { path: "src/app/about/page.tsx", label: "About" },
       { path: "src/lib/chat/knowledge-base.ts", label: "Chat knowledge" },
     ],
-    matchPhrases: ["commercial real estate", "real estate firm"],
-    keywords: ["commercial", "estate", "cre"],
-    requiredAny: [["real", "estate"], ["commercial"]],
+    matchPhrases: [
+      "commercial real estate",
+      "real estate firm",
+      "cre brokerage",
+      "analyze deals",
+      "acquisitions",
+      "buy and sell",
+    ],
+    keywords: ["commercial", "estate", "cre", "deals", "acquisitions", "broker"],
+    requiredAny: [
+      ["real", "estate"],
+      ["commercial"],
+      ["cre"],
+      ["deals"],
+      ["acquisitions"],
+      ["buy", "sell"],
+    ],
   },
   {
     id: "property-managers",

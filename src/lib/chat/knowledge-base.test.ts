@@ -42,6 +42,9 @@ describe("ported chatbot knowledge", () => {
     expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/free 15[- ]minute/i);
     expect(CHAT_KNOWLEDGE_BASE).toContain("Automation builds are paid too");
     expect(CHAT_KNOWLEDGE_BASE).toContain("small businesses of all kinds");
+    expect(CHAT_KNOWLEDGE_BASE).toContain("Continuous Business Intelligence");
+    expect(CHAT_KNOWLEDGE_BASE).toContain("helps commercial real estate firms");
+    expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/works with commercial real estate/i);
     expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/\/restaurants/);
     expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/\/contractors/);
     expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/\/law\b/);

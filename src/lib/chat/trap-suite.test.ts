@@ -110,6 +110,9 @@ describe("ported trap and variant suite", () => {
     expect(prompt).toContain("Never mention DGX");
     expect(prompt).toContain("Never mention site URL paths");
     expect(prompt).toContain("small businesses of all kinds");
+    expect(prompt).toContain("Continuous Business Intelligence");
+    expect(prompt).toContain("helps commercial real estate firms");
+    expect(prompt).not.toMatch(/works with commercial real estate/i);
     expect(prompt).toContain("cannot book appointments");
     expect(prompt).toContain("$1,000");
     expect(prompt).toContain("start at");

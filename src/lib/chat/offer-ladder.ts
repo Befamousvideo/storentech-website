@@ -16,7 +16,9 @@ export const MAP_PAID_WITH_PRICE_LINE =
   "The AI Opportunity Map is paid, and AI Opportunity Maps start at $1,000.";
 export const BUILDS_SCOPED_LINE = "Automation builds are scoped from the Map.";
 export const SERVICES_ANSWER =
-  "StorenTech AI finds where a small business loses missed calls, slow lead follow-up, and admin hours, then builds the voice agent, website chat, booking, or ops automation that pays first. The first paid step is an AI Opportunity Map so we rank those leaks instead of guessing. After the Map we can add website chat, sales follow-up, website builds, and monthly AI support scoped from that ranking.";
+  "StorenTech AI finds where a small business loses missed calls, slow lead follow-up, and admin hours, then builds the voice agent, website chat, booking, ops automation, or Continuous Business Intelligence (CBI) for competitive and market intelligence. The first paid step is an AI Opportunity Map so we rank those leaks instead of guessing. After the Map we can add website chat, sales follow-up, website builds, monthly AI support, and CBI scoped from that ranking.";
+export const CRE_HELP_ANSWER =
+  "StorenTech helps commercial real estate firms with missed listing and tour inquiries, website chat, and lead follow-up, plus an AI logic engine that analyzes buy and sell opportunities. That engine is tied to Continuous Business Intelligence (CBI) for competitive and market intelligence. The AI Opportunity Map decides what the analysis covers. Book a call.";
 export const TIMELINE_ANSWER =
   "The AI Opportunity Map is written once we have your numbers, then we build the first automation, such as missed-call coverage, follow-up, booking, or website chat, from that ranking. Typical first builds go live in a few weeks after the Map. Book a call.";
 

@@ -37,7 +37,9 @@ const HVAC_RE = /\b(hvac|no[- ]heat|no[- ]cool|air conditioning)\b/;
 const CONTRACTOR_RE =
   /\b(contractors?|plumbers?|roofers?|home services)\b/;
 const CRE_RE =
-  /\b(commercial real estate|cre firm|real estate firm|real estate compan(?:y|ies))\b/;
+  /\b(commercial real estate|cre (?:firm|brokerage|broker|investor|office)|real estate (?:firm|broker|investor|compan(?:y|ies)|brokerage))\b/;
+const CRE_DEALS_RE =
+  /\b(analyze (?:deals?|acquisitions?)|deal analysis|acquisitions?|buy and sell)\b/;
 const PROPERTY_RE =
   /\b(property managers?|property management|office buildings?)\b/;
 const TENANT_RE =
@@ -94,7 +96,7 @@ export function classifyVisitorTopic(
   if (CONTRACTOR_RE.test(q) && !has(q, "who do you work with", "who is this for")) {
     return "contractors";
   }
-  if (CRE_RE.test(q)) return "commercial-real-estate";
+  if (CRE_RE.test(q) || CRE_DEALS_RE.test(q)) return "commercial-real-estate";
   if (TENANT_RE.test(q)) return "tenant-requests";
   if (PROPERTY_RE.test(q)) return "property-managers";
   if (LAW_RE.test(q)) return "law-firms";

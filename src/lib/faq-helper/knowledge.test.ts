@@ -22,7 +22,7 @@ const PII = [
 
 describe("FAQ helper knowledge allowlist", () => {
   it("stays small, versioned, and source-traced", () => {
-    expect(FAQ_HELPER_KNOWLEDGE_VERSION).toBe("2026-12-15.preview.grounded.2");
+    expect(FAQ_HELPER_KNOWLEDGE_VERSION).toBe("2026-12-15.preview.grounded.3");
     expect(faqKnowledgeEntries.length).toBeGreaterThanOrEqual(6);
     expect(faqKnowledgeEntries.length).toBeLessThanOrEqual(48);
 

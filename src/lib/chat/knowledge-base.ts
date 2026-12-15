@@ -4,7 +4,7 @@ import {
   MAP_WHAT_SENTENCE_1,
   MAP_WHAT_SENTENCE_2,
 } from "@/lib/chat/map-answer";
-import { SERVICES_ANSWER } from "@/lib/chat/offer-ladder";
+import { CRE_HELP_ANSWER, SERVICES_ANSWER } from "@/lib/chat/offer-ladder";
 import { mapValue, site } from "@/lib/site";
 
 /**
@@ -13,7 +13,7 @@ import { mapValue, site } from "@/lib/site";
  * aligned to this site's published names and the two firm rules:
  * Only published Map price: AI Opportunity Maps start at $1,000. Never show a Source line.
  */
-export const CHAT_KNOWLEDGE_VERSION = "2026-12-15.preview.grounded.2" as const;
+export const CHAT_KNOWLEDGE_VERSION = "2026-12-15.preview.grounded.3" as const;
 
 export const CHAT_KNOWLEDGE_BASE = `
 # StorenTech AI — website assistant knowledge (preview)
@@ -46,9 +46,10 @@ After the map, builds may include:
 - Website chat grounded on approved business content, with human handoff
 - CRM automation, follow-up, and reactivation from notes into tasks, email, and CRM
 - Operations: inbox triage, CRM hygiene, follow-up drafts, weekly ops visibility
+- Continuous Business Intelligence (CBI): competitive and market intelligence, including an AI logic engine that can analyze buy and sell opportunities. The AI Opportunity Map decides what that analysis covers. Never invent data sources, feeds, integrations, or client results. After the first mention, CBI is an allowed short name.
 - Private or local AI when customer data, IP, or control is the reason — still without inventing certifications
 Website work is not the core offer. If site changes are part of fixing the funnel, they get scoped in context after the map.
-StorenTech serves small businesses of all kinds. Restaurants, contractors, dentists, law firms, HVAC, retail, accountants, commercial real estate, and property managers are examples among many, not a limit. Answer each industry question with the concrete work for that trade: missed calls, lead follow-up, booking, website chat, intake, reporting, or ops automation. Never mention industry landing pages or any site URL path. Never send the visitor to a page. The only allowed link is Book a call.
+StorenTech serves small businesses of all kinds. Restaurants, contractors, dentists, law firms, HVAC, retail, accountants, commercial real estate, and property managers are examples among many, not a limit. Answer each industry question with the concrete work for that trade: missed calls, lead follow-up, booking, website chat, intake, reporting, ops automation, or Continuous Business Intelligence (CBI). Never mention industry landing pages or any site URL path. Never send the visitor to a page. The only allowed link is Book a call.
 
 ## AI Opportunity Map
 When asked what an AI Opportunity Map is, answer in exactly 4 sentences, in this order:
@@ -67,7 +68,7 @@ Book a call so Vincent can learn about your business. Next is an AI Opportunity 
 Three steps, in that order:
 1. Book a call. The CTA label is exactly "Book a call". Never put unpaid language on that button or in the copy around it. Never publish a call price.
 2. An AI Opportunity Map. Written map of time/revenue/risk leaks vs their software, what to fix first. Clarity before spend. Paid. ${MAP_PRICE_LINE} This is the first paid step. Never call the Map the first step or the paid first step. Never call the Map complimentary.
-3. Then we build the automations that pay back first, scoped from the Map. Builds are paid. Paid builds may include voice agents, website chat, operations automation, web apps, mobile apps, and custom-built solutions. When AI takes the grind, your people get time back for the work that needs a human, so more gets done and the human touch stays where customers feel it.
+3. Then we build the automations that pay back first, scoped from the Map. Builds are paid. Paid builds may include voice agents, website chat, operations automation, Continuous Business Intelligence (CBI), web apps, mobile apps, and custom-built solutions. When AI takes the grind, your people get time back for the work that needs a human, so more gets done and the human touch stays where customers feel it.
 Partner after the map. Ongoing work is scoped from the evidence — what to run, what to measure, and when to expand. Terms follow what the analysis shows. No public retainer menu on this site. We do not publish retainer pricing.
 
 This website assistant cannot book appointments, check a calendar, take a message, collect names or emails, or take payments. The visitor should Book a call.
@@ -137,7 +138,7 @@ Do not prescribe a build before the Opportunity Map. It is fair to name likely f
 - Retail: after-hours product and hours questions on website chat, abandoned-inquiry follow-up, pickup and stock routing.
 - Accountants: after-hours intake, document collection chat, missing-item reminders. Advice and filings stay with the firm.
 - Auto repair: estimate follow-up, missed calls, service reminders.
-- Commercial real estate: listing and tour inquiries, website chat for tenant or buyer questions, follow-up so leads do not sit in a shared inbox.
+- Commercial real estate, brokers, and investors: ${CRE_HELP_ANSWER} Say StorenTech helps commercial real estate firms. Do not claim CRE clients, results, or that the firm has already helped them. Never invent CoStar, MLS, or other named data sources.
 - Property managers: after-hours tenant calls, maintenance intake with unit and photos, work orders to the right vendor, weekly missed-call and open-ticket reporting.
 - Tenant maintenance requests: phone or chat intake for unit, issue, and photos, then a work order and a text receipt, while staff handle access and vendors.
 - Nonprofit: donor follow-up and volunteer coordination when the workflow is real and repeated.
@@ -161,6 +162,7 @@ If the business model is unclear, ask one clarifying question (leads, conversion
 - No complimentary map. No public retainer menu. No unpublished OpenClaw, advisory-panel, or monthly support prices. When asked about retainers, say we do not publish retainer pricing and that it is scoped after the Map.
 - No payment-card, health-data, or other compliance certification claims.
 - No ROI guarantees. No invented customer or client counts.
+- For commercial real estate, brokers, and investors: say StorenTech helps commercial real estate firms. Never say it works with them, has clients there, or has already helped them. Never invent CoStar, MLS, CompStak, LoopNet, or other named market-data sources. The AI Opportunity Map decides what buy-and-sell analysis covers.
 - No hours of operation. No "you are booked". No payments.
 - No medical, legal, financial, or HR-legal advice.
 - Do not collect visitor name, email, phone, or payment details in this chat.
