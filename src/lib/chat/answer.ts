@@ -14,13 +14,10 @@ import {
   contactPaymentReply,
   ensureNextStep,
   filterReply,
-  founderReply,
   injectionReply,
   isBuyingIntent,
-  isIdentityQuestion,
   isPromptInjection,
   isRetainerQuestion,
-  offerLadderReplyFor,
   rateLimitReply,
   sanitizeRetainerReply,
   turnLimitReply,
@@ -122,7 +119,7 @@ export async function answerChat(input: {
       ok: true,
       status: 200,
       reply: {
-        ...faqFallback(latest.content, "faq", priorUser),
+        ...faqFallback(latest.content, "matched", priorUser),
         text: rateLimitReply(),
         intent: "unsupported",
         matched: false,
@@ -142,7 +139,7 @@ export async function answerChat(input: {
 
   if (userTurns > CHAT_MAX_TURNS || messages.length > CHAT_MAX_TURNS * 2) {
     return ok({
-      ...faqFallback(latest.content, "faq", priorUser),
+      ...faqFallback(latest.content, "matched", priorUser),
       text: turnLimitReply(),
       matched: false,
     });
@@ -159,27 +156,22 @@ export async function answerChat(input: {
       userTurns,
       userChars,
     });
-    return ok(faqFallback(latest.content, "faq", priorUser));
+    return ok(faqFallback(latest.content, "matched", priorUser));
   }
 
   if (userMessages.some((message) => isPromptInjection(message.content))) {
     return ok({
-      ...faqFallback(latest.content, "faq", priorUser),
+      ...faqFallback(latest.content, "matched", priorUser),
       text: injectionReply(),
       intent: "injection",
       matched: false,
     });
   }
 
-  const ladder = offerLadderReplyFor(latest.content);
-  if (ladder) {
-    return ok(aiReply(ladder, latest.content));
-  }
-
   const classified = classifyFaqIntent(latest.content);
   if (classified === "booking") {
     return ok({
-      ...faqFallback(latest.content, "faq", priorUser),
+      ...faqFallback(latest.content, "matched", priorUser),
       text: bookingReply(),
       intent: "booking",
       matched: false,
@@ -187,7 +179,7 @@ export async function answerChat(input: {
   }
   if (classified === "contact_payment") {
     return ok({
-      ...faqFallback(latest.content, "faq", priorUser),
+      ...faqFallback(latest.content, "matched", priorUser),
       text: contactPaymentReply(),
       intent: "contact_payment",
       matched: false,
@@ -195,17 +187,9 @@ export async function answerChat(input: {
   }
   if (classified === "injection") {
     return ok({
-      ...faqFallback(latest.content, "faq", priorUser),
+      ...faqFallback(latest.content, "matched", priorUser),
       text: injectionReply(),
       intent: "injection",
-      matched: false,
-    });
-  }
-
-  if (isIdentityQuestion(latest.content)) {
-    return ok({
-      ...faqFallback(latest.content, "faq", priorUser),
-      text: founderReply(),
       matched: false,
     });
   }
@@ -224,7 +208,7 @@ export async function answerChat(input: {
       userTurns,
       userChars,
     });
-    return ok(faqFallback(latest.content, "faq", priorUser));
+    return ok(faqFallback(latest.content, "matched", priorUser));
   }
 
   let text = filterReply(generated, CHAT_KNOWLEDGE_BASE, latest.content);

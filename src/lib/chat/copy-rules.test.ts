@@ -119,6 +119,12 @@ describe("chat copy rules", () => {
         hits.push(`${label}:version`);
       }
       if (/\bDGX\b/.test(text)) hits.push(`${label}:dgx`);
+      if (
+        /\/(?:restaurants|contractors|law|for)\b/i.test(text) ||
+        /https?:\/\/(?:www\.)?storentechai\.com/i.test(text)
+      ) {
+        hits.push(`${label}:url-path`);
+      }
     }
     expect(hits).toEqual([]);
   });

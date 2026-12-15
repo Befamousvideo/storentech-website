@@ -63,7 +63,8 @@ describe("POST /api/chat", () => {
     const payload = await response.json();
     expect(response.status).toBe(200);
     expect(payload.ok).toBe(true);
-    expect(payload.mode).toBe("faq");
+    expect(payload.mode).toBe("matched");
+    expect(response.headers.get("X-Chat-Mode")).toBe("matched");
     expect(payload.text).toMatch(/time or revenue leaks|comprehensive deep-dive report/);
     expect(payload.text).toContain("AI Opportunity Maps start at $1,000.");
     expect(completeWithGateway).not.toHaveBeenCalled();
@@ -88,6 +89,7 @@ describe("POST /api/chat", () => {
     expect(response.status).toBe(200);
     expect(payload.ok).toBe(true);
     expect(payload.mode).toBe("ai");
+    expect(response.headers.get("X-Chat-Mode")).toBe("ai");
     expect(completeWithGateway).toHaveBeenCalledWith(
       expect.objectContaining({ apiKey: "preview-oidc" }),
     );
@@ -96,11 +98,14 @@ describe("POST /api/chat", () => {
     expect(payload.text).toContain(CHAT_BOOK_CTA);
   });
 
-  it("falls back to FAQ when preview is on but no token is present", async () => {
+  it("uses the AI Gateway path on preview even without a readable token", async () => {
     vi.stubEnv("AI_CHAT_ENABLED", "true");
     vi.stubEnv("VERCEL_ENV", "preview");
     vi.stubEnv("AI_GATEWAY_API_KEY", "");
     vi.stubEnv("VERCEL_OIDC_TOKEN", "");
+    completeWithGateway.mockResolvedValue(
+      `The first paid step is an AI Opportunity Map. ${CHAT_BOOK_CTA}.`,
+    );
     const { POST } = await import("./route");
     const response = await POST(
       post({ messages: [{ role: "user", content: "What is an AI Opportunity Map?" }] }),
@@ -108,10 +113,10 @@ describe("POST /api/chat", () => {
     const payload = await response.json();
     expect(response.status).toBe(200);
     expect(payload.ok).toBe(true);
-    expect(payload.mode).toBe("faq");
-    expect(payload.text).toMatch(/time or revenue leaks|comprehensive deep-dive report/);
-    expect(payload.text).toContain("AI Opportunity Maps start at $1,000.");
-    expect(completeWithGateway).not.toHaveBeenCalled();
+    expect(payload.mode).toBe("ai");
+    expect(response.headers.get("X-Chat-Mode")).toBe("ai");
+    expect(completeWithGateway).toHaveBeenCalled();
+    expect(payload.text).toContain(CHAT_BOOK_CTA);
   });
 
   it("falls back to FAQ when the model throws", async () => {
@@ -130,7 +135,7 @@ describe("POST /api/chat", () => {
     const payload = await response.json();
     expect(response.status).toBe(200);
     expect(payload.ok).toBe(true);
-    expect(payload.mode).toBe("faq");
+    expect(payload.mode).toBe("matched");
     expect(payload.text).toMatch(/time or revenue leaks|comprehensive deep-dive report/);
     expect(payload.text).toContain("AI Opportunity Maps start at $1,000.");
   });

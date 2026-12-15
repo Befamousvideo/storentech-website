@@ -12,7 +12,9 @@ export const completeWithGateway: ChatComplete = async ({
   messages,
   apiKey,
 }) => {
-  const gateway = createGateway({ apiKey });
+  const gateway = apiKey.trim()
+    ? createGateway({ apiKey: apiKey.trim() })
+    : createGateway();
   const { text } = await generateText({
     model: gateway(chatModelId()),
     instructions,

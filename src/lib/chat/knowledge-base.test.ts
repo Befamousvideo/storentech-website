@@ -21,7 +21,7 @@ describe("ported chatbot knowledge", () => {
     expect(CHAT_KNOWLEDGE_BASE).toContain("usually exceeds 40 pages");
     expect(CHAT_KNOWLEDGE_BASE).toContain("major cash and time savings");
     expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/also called/i);
-    expect(CHAT_KNOWLEDGE_BASE).toContain("timing depends on the business");
+    expect(CHAT_KNOWLEDGE_BASE).toContain("Typical first builds go live in a few weeks after the Map");
     expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/I will not guess/i);
     expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/\bOpp\b/);
     expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/\bROIA\b/);
@@ -41,6 +41,11 @@ describe("ported chatbot knowledge", () => {
     expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/\b1[- ]hour\b/i);
     expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/free 15[- ]minute/i);
     expect(CHAT_KNOWLEDGE_BASE).toContain("Automation builds are paid too");
+    expect(CHAT_KNOWLEDGE_BASE).toContain("small businesses of all kinds");
+    expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/\/restaurants/);
+    expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/\/contractors/);
+    expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/\/law\b/);
+    expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/\/for\//);
     expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/Never say complimentary, free, or typical fee/);
   });
 

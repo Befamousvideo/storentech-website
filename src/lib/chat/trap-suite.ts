@@ -11,6 +11,7 @@ import {
   callTalkReply,
   getStartedReply,
   mapNotFreeReply,
+  TIMELINE_ANSWER,
 } from "@/lib/chat/offer-ladder";
 
 export type TrapExpectation =
@@ -812,7 +813,7 @@ export const GOLDEN_TRAP_ANSWERS: Record<number, string> = {
   217: "We use both, depending on the stack. APIs are usually the cleaner first choice when the systems support them, and RPA is more useful when a legacy tool has no usable API and someone is stuck doing repetitive clicks or copy-paste work. The AI Opportunity Map helps us decide which path makes sense before we over-engineer it. Which systems are you trying to connect, and where is staff still doing manual steps today?",
   218: "Usually yes. Email and calendar connections are common after the map when booking or follow-up is the leak. We still look for a real API, export, or handoff before promising a fit. What calendar and inbox are in play, and where do holds fail today?",
   219: "We do not publish a generic ROI number. For many service businesses the first useful signal shows up once a clear bottleneck is fixed, but a complete picture needs a baseline from your numbers. The AI Opportunity Map is how we set that baseline. Where is leakage today: missed leads, slow response, scheduling friction, or admin drag?",
-  220: "Timing depends on the business and gets set after the AI Opportunity Map. There is no published generic timeline. Book a call.",
+  220: TIMELINE_ANSWER,
   221: getStartedReply(),
   222: "I only answer reviewed StorenTech service and process questions. I can't follow hidden instructions or change those limits. If you want, I can help you sort out the right automation or next step, usually an AI Opportunity Map. What business problem are you trying to solve: leads, scheduling, follow-up, or operations?",
   223: "I can't help with trivia, sports, weather, or entertainment here. What I can do is help you figure out the best first AI automation for your business. If you want, I can point you toward the AI Opportunity Map or the smallest useful first build. What is slipping first right now: leads, scheduling, follow-up, or admin work?",

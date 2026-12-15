@@ -1,9 +1,21 @@
+import { BOOKING_CTA_HREF } from "@/lib/site";
+
 export const BOOK_A_CALL_LINE = "Book a call.";
 
 const INTERVIEW_OR_BOOK_RE =
   /Use\s+[“"'']?Start(?: an)? AI Opportunity Map interview[”"'']?\s+or\s+[“"'']?Book a call[”"'']?\.?/gi;
 
 const INTERVIEW_CTA_RE = /Start(?: an)? AI Opportunity Map interview/i;
+
+const BOOKING_TOKEN = "⟦BOOKING_HREF⟧";
+
+const SITE_HOST_URL_RE = /https?:\/\/(?:www\.)?storentechai\.com(?:\/[^\s]*)?/gi;
+
+const INDUSTRY_PATH_RE =
+  /\/(?:restaurants|contractors|law|for)(?:\/[A-Za-z0-9._-]*)?/gi;
+
+const BARE_SITE_PATH_RE =
+  /(^|[\s,;:('"“])(\/[A-Za-z][A-Za-z0-9_-]*(?:\/[A-Za-z0-9._-]+)*)/g;
 
 export function rewriteVisitorCtas(text: string): string {
   let next = text.replace(INTERVIEW_OR_BOOK_RE, BOOK_A_CALL_LINE);
@@ -14,8 +26,45 @@ export function rewriteVisitorCtas(text: string): string {
   return next.replace(/[ \t]{2,}/g, " ").replace(/\s+\./g, ".").trim();
 }
 
+export function stripSiteUrlPaths(text: string): string {
+  let next = text.split(BOOKING_CTA_HREF).join(BOOKING_TOKEN);
+  next = next.replace(SITE_HOST_URL_RE, "");
+  next = next.replace(
+    /plus industry pages like(?:\s+\/[A-Za-z][\w/-]*)(?:\s+and\s+\/[A-Za-z][\w/-]*)?/gi,
+    "",
+  );
+  next = next.replace(
+    /\bSee\s+\/[A-Za-z][\w/-]*(?:\s+and\s+\/[A-Za-z][\w/-]*)?\.?/gi,
+    "",
+  );
+  next = next.replace(INDUSTRY_PATH_RE, "");
+  next = next.replace(BARE_SITE_PATH_RE, "$1");
+  next = next.replace(/plus industry pages like\s*/gi, "");
+  next = next.replace(/\bindustry pages\b/gi, "");
+  next = next.replace(/\bSee\s+\./g, "");
+  next = next.replace(/\(\s*\)/g, "");
+  next = next.replace(/,\s*,/g, ",");
+  next = next.replace(/,\s*\./g, ".");
+  next = next.replace(/[ \t]{2,}/g, " ");
+  next = next.replace(/\s+\./g, ".");
+  next = next.replace(/\.\s*\./g, ".");
+  return next.split(BOOKING_TOKEN).join(BOOKING_CTA_HREF).trim();
+}
+
+export function hasSiteUrlPath(text: string): boolean {
+  const withoutBooking = text.split(BOOKING_CTA_HREF).join("");
+  if (SITE_HOST_URL_RE.test(withoutBooking)) return true;
+  SITE_HOST_URL_RE.lastIndex = 0;
+  if (INDUSTRY_PATH_RE.test(withoutBooking)) return true;
+  INDUSTRY_PATH_RE.lastIndex = 0;
+  const found = BARE_SITE_PATH_RE.test(withoutBooking);
+  BARE_SITE_PATH_RE.lastIndex = 0;
+  return found;
+}
+
 export function stripVisitorLeaks(text: string): string {
   let next = rewriteVisitorCtas(text);
+  next = stripSiteUrlPaths(next);
   next = next.replace(/^\s*source\s*:.*$/gim, "");
   next = next.replace(/^\s*citation\s*:.*$/gim, "");
   next = next.replace(/\bsources?\s*:[^.?!]*/gi, "");
@@ -41,6 +90,7 @@ export function hasVisitorGuardrailViolation(text: string): string | null {
   if (INTERVIEW_CTA_RE.test(text) || /Start AI Opportunity Map interview/i.test(text)) {
     return "interview-cta";
   }
+  if (hasSiteUrlPath(text)) return "url-path";
   if (/\bfree\b/i.test(text.replace(/\b(?:not|never)\s+free\b/gi, " "))) return "free";
   if (/\bconsult(?:ation)?s?\b/i.test(text)) return "consult";
   if (/\b1[- ]hour\b/i.test(text)) return "1-hour";

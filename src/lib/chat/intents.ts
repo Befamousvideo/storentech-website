@@ -33,22 +33,34 @@ const CONTACT_RE =
 const LOCATION_RE =
   /\b(where (?:are|is) you|located|are you local|orange county|\boc\b|based in|california|do you serve orange)\b/;
 const RESTAURANT_RE = /\brestaurants?\b/;
+const HVAC_RE = /\b(hvac|no[- ]heat|no[- ]cool|air conditioning)\b/;
 const CONTRACTOR_RE =
-  /\b(contractors?|hvac|plumbers?|roofers?|home services)\b/;
+  /\b(contractors?|plumbers?|roofers?|home services)\b/;
+const CRE_RE =
+  /\b(commercial real estate|cre firm|real estate firm|real estate compan(?:y|ies))\b/;
+const PROPERTY_RE =
+  /\b(property managers?|property management|office buildings?)\b/;
+const TENANT_RE =
+  /\b(tenant maintenance|maintenance requests?|tenant requests?)\b/;
+const LAW_RE = /\b(law firms?|attorneys?|law offices?)\b/;
+const DENTAL_RE = /\b(dentists?|dental offices?|dental practices?|dental)\b/;
+const RETAIL_RE = /\b(retail|storefront)\b/;
+const ACCOUNTANT_RE =
+  /\b(accountants?|accounting firms?|cpa firms?|bookkeepers?)\b/;
 const CHATBOT_RE =
   /\b(chatbots?|chat bot|website chat|chat on (?:my|our|the) site|add a chat)\b/;
 const WEBSITE_RE =
   /\b(websites?|web apps?|web sites?|build (?:a |me )?sites?|do you build websites)\b/;
 const FOLLOW_UP_RE = /\b(follow[ -]?ups?|sales follow|crm)\b/;
 const MISSED_CALL_RE =
-  /\b(missed calls?|voice agents?|phone agents?|after[- ]hours|handle missed)\b/;
+  /\b(missed calls?|voice agents?|phone agents?|after[- ]hours|handle missed|answer my phones)\b/;
 const AUTOMATION_RE = /\b(automations?|automate)\b/;
 const ONGOING_RE =
   /\b(ongoing|monthly (?:plan|support|retainer)|support plan|retainer)\b/;
 const AFTER_MAP_RE =
   /\b(after the map|happens after|build plan|after i buy a map|included after)\b/;
 const WHO_RE =
-  /\b(who (?:is this|are (?:you|these)|do you work) for|who do you (?:work with|serve|help)|who is this for|industries|law firms?|attorneys?|dentists?|do you work with (?:dentists?|law)|who we (?:serve|help))\b/;
+  /\b(who (?:is this|are (?:you|these)|do you work) for|who do you (?:work with|serve|help)|who is this for|industries|who we (?:serve|help))\b/;
 const SERVICES_RE =
   /\b(services|what (?:do you|can you) (?:guys )?(?:do|provide|offer|help)|what (?:else|other)|what can you help|tell me about your services|what do you (?:guys )?do)\b/;
 const COMPANY_RE =
@@ -78,9 +90,17 @@ export function classifyVisitorTopic(
     return "confidentiality";
   }
   if (RESTAURANT_RE.test(q)) return "restaurants";
+  if (HVAC_RE.test(q)) return "hvac";
   if (CONTRACTOR_RE.test(q) && !has(q, "who do you work with", "who is this for")) {
     return "contractors";
   }
+  if (CRE_RE.test(q)) return "commercial-real-estate";
+  if (TENANT_RE.test(q)) return "tenant-requests";
+  if (PROPERTY_RE.test(q)) return "property-managers";
+  if (LAW_RE.test(q)) return "law-firms";
+  if (DENTAL_RE.test(q)) return "dental";
+  if (RETAIL_RE.test(q)) return "retail";
+  if (ACCOUNTANT_RE.test(q)) return "accountants";
   if (CHATBOT_RE.test(q)) return "chatbot";
   if (WEBSITE_RE.test(q)) return "websites";
   if (FOLLOW_UP_RE.test(q)) return "follow-up";
@@ -97,7 +117,8 @@ export function classifyVisitorTopic(
   if (GET_STARTED_RE.test(q) || HOW_IT_WORKS_RE.test(q)) return "how-it-works";
   if (WHO_RE.test(q)) return "who-we-serve";
   if (COMPANY_RE.test(q)) return "who-we-are";
-  if (AUTOMATION_RE.test(q) || SERVICES_RE.test(q)) return "services";
+  if (AUTOMATION_RE.test(q)) return "automations";
+  if (SERVICES_RE.test(q)) return "services";
 
   return null;
 }

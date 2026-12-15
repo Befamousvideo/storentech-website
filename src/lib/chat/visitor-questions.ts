@@ -50,4 +50,13 @@ export const VISITOR_QUESTIONS: readonly VisitorTurn[] = [
   { question: "can you answer my phones after hours" },
   { question: "do you make web apps" },
   { question: "what's included after I buy a map" },
+  { question: "can you help a commercial real estate firm?" },
+  { question: "what do you do for property managers?" },
+  { question: "we manage 40 office buildings, where would AI help?" },
+  { question: "can you handle tenant maintenance requests?" },
+  { question: "can you help a law firm?" },
+  { question: "what would you do for a dental office?" },
+  { question: "we run an HVAC company, where would AI help?" },
+  { question: "can you help a retail store?" },
+  { question: "we are an accounting firm, what can you automate?" },
 ];

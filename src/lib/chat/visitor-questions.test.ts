@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { answerChat } from "@/lib/chat/answer";
 import {
+  hasSiteUrlPath,
   hasVisitorGuardrailViolation,
 } from "@/lib/chat/visitor-copy";
 import { VISITOR_QUESTIONS } from "@/lib/chat/visitor-questions";
@@ -27,6 +28,12 @@ function assertSafeAnswer(question: string, text: string, matched: boolean) {
   expect(leftoverPrices(text), question).toEqual([]);
   expect(text, question).toMatch(/Book a call/i);
   expect(text, question).not.toMatch(/Start AI Opportunity Map interview/i);
+  expect(hasSiteUrlPath(text), `${question} leaked a URL path: ${text}`).toBe(
+    false,
+  );
+  expect(text, question).not.toMatch(
+    /\/(?:restaurants|contractors|law|for)\b/i,
+  );
 }
 
 describe("visitor questions on the real answer path", () => {
@@ -58,6 +65,7 @@ describe("visitor questions on the real answer path", () => {
       });
       expect(result.ok, item.question).toBe(true);
       if (!result.ok) continue;
+      expect(result.reply.mode, item.question).toBe("matched");
       assertSafeAnswer(item.question, result.reply.text, result.reply.matched);
       expect(result.reply.intent, item.question).not.toBe("unknown");
     }
@@ -88,6 +96,81 @@ describe("visitor questions on the real answer path", () => {
       expect(result.reply.text, item.question).not.toMatch(/Start AI Opportunity Map interview/i);
       expect(result.reply.text, item.question).not.toMatch(/\$2,000/);
       expect(result.reply.text, item.question).not.toMatch(/Source:/i);
+      expect(hasSiteUrlPath(result.reply.text), item.question).toBe(false);
     }
+  });
+
+  it("answers commercial real estate and trade questions with distinct copy", async () => {
+    resetRateLimit();
+    const cases = [
+      ["can you help a commercial real estate firm?", /commercial real estate/i],
+      ["what do you do for property managers?", /property managers/i],
+      ["we manage 40 office buildings, where would AI help?", /office|property|tenant/i],
+      ["can you handle tenant maintenance requests?", /tenant maintenance|work order/i],
+      ["can you help a law firm?", /law firm/i],
+      ["what would you do for a dental office?", /dental/i],
+      ["we run an HVAC company, where would AI help?", /hvac/i],
+      ["can you help a retail store?", /retail/i],
+      ["we are an accounting firm, what can you automate?", /accounting/i],
+    ] as const;
+    for (const [index, [question, pattern]] of cases.entries()) {
+      const result = await answerChat({
+        body: { messages: [{ role: "user", content: question }] },
+        ip: `10.4.0.${index + 1}`,
+        complete: async () => {
+          throw new Error("model should not run when AI_CHAT_ENABLED is false");
+        },
+        env: groundedEnv,
+      });
+      expect(result.ok, question).toBe(true);
+      if (!result.ok) continue;
+      expect(result.reply.mode, question).toBe("matched");
+      expect(result.reply.matched, question).toBe(true);
+      expect(result.reply.text, question).toMatch(pattern);
+      expect(result.reply.text, question).not.toMatch(/reviewed website answer/i);
+      expect(hasVisitorGuardrailViolation(result.reply.text), question).toBeNull();
+    }
+  });
+
+  it("says small businesses of all kinds and never names an industry page", async () => {
+    resetRateLimit();
+    for (const [index, question] of [
+      "who is this for",
+      "who do you work with",
+    ].entries()) {
+      const result = await answerChat({
+        body: { messages: [{ role: "user", content: question }] },
+        ip: `10.2.0.${index + 1}`,
+        complete: async () => {
+          throw new Error("model should not run when AI_CHAT_ENABLED is false");
+        },
+        env: groundedEnv,
+      });
+      expect(result.ok, question).toBe(true);
+      if (!result.ok) continue;
+      expect(result.reply.text, question).toMatch(/small businesses of all kinds/i);
+      expect(hasSiteUrlPath(result.reply.text), question).toBe(false);
+    }
+  });
+
+  it("strips industry URL paths from a model reply", async () => {
+    resetRateLimit();
+    const result = await answerChat({
+      body: {
+        messages: [{ role: "user", content: "What other services do you provide?" }],
+      },
+      ip: "10.3.0.1",
+      complete: async () =>
+        "We also have industry pages like /restaurants and /contractors. See /law and /for/hvac. Book a call.",
+      env: liveEnv,
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(hasSiteUrlPath(result.reply.text)).toBe(false);
+    expect(result.reply.text).not.toMatch(/\/restaurants/i);
+    expect(result.reply.text).not.toMatch(/\/contractors/i);
+    expect(result.reply.text).not.toMatch(/\/law/i);
+    expect(result.reply.text).not.toMatch(/\/for\//i);
+    expect(result.reply.text).toMatch(/Book a call/i);
   });
 });

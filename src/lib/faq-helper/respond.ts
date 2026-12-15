@@ -85,6 +85,7 @@ export function classifyFaqIntent(queryRaw: string): Exclude<FaqHelperIntent, "f
   if (CONTACT_PAYMENT_RE.test(query) || CONTACT_PAYMENT_RE.test(normalized)) {
     return "contact_payment";
   }
+  if (offerLadderReplyFor(query)) return null;
   if (BOOKING_RE.test(query) || BOOKING_RE.test(normalized)) return "booking";
   if (UNSUPPORTED_RE.test(query) || UNSUPPORTED_RE.test(normalized)) return "unsupported";
   if (META_RE.test(query) || META_RE.test(normalized)) return "meta";

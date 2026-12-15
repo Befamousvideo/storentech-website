@@ -52,10 +52,18 @@ describe("AI chat feature flag", () => {
     expect(isAiChatLive(env)).toBe(false);
   });
 
-  it("stays off without a gateway key or OIDC token", () => {
+  it("is live on Vercel preview even without a readable token", () => {
     const env = {
       AI_CHAT_ENABLED: "true",
       VERCEL_ENV: "preview",
+    };
+    expect(hasAiGatewayAccess(env)).toBe(false);
+    expect(isAiChatLive(env)).toBe(true);
+  });
+
+  it("stays off locally without a gateway key or OIDC token", () => {
+    const env = {
+      AI_CHAT_ENABLED: "true",
     };
     expect(hasAiGatewayAccess(env)).toBe(false);
     expect(isAiChatLive(env)).toBe(false);

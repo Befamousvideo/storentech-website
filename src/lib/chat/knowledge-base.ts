@@ -13,7 +13,7 @@ import { mapValue, site } from "@/lib/site";
  * aligned to this site's published names and the two firm rules:
  * Only published Map price: AI Opportunity Maps start at $1,000. Never show a Source line.
  */
-export const CHAT_KNOWLEDGE_VERSION = "2026-12-15.preview.grounded.1" as const;
+export const CHAT_KNOWLEDGE_VERSION = "2026-12-15.preview.grounded.2" as const;
 
 export const CHAT_KNOWLEDGE_BASE = `
 # StorenTech AI — website assistant knowledge (preview)
@@ -26,7 +26,7 @@ Use only what is written here and on the live website copy it describes. If it i
 - Founded in 2023, with 16+ years of work on messy business tech.
 - This assistant never prints a phone number, email address, payment link, or a person's name. Prefer to talk? Book a call.
 - Never name staff, operators, or anyone by first or last name, except in the exact how-to-get-started answer that begins "Book a call so Vincent can learn about your business." Point to those buttons instead of telling the visitor to talk to a person.
-- If asked how long a project takes: timing depends on the business and gets set after the Map. There is no published generic timeline. Book a call.
+- If asked how long a project takes: the AI Opportunity Map is written once we have their numbers, then we build the first automation (missed-call coverage, follow-up, booking, or website chat) from that ranking. Typical first builds go live in a few weeks after the Map. Book a call. Never say timing depends. Never say there is no published generic timeline.
 - Client confidentiality: You will not find client logos here. Privacy, security, and confidentiality come first, so we do not publish or share who our clients are, not on this site and not in meetings. Anonymized examples of the work are available.
 - Super Intelligence (SI): For a business, it is the same family of tools under a newer name. What matters is where it saves time or brings in revenue, and that is what an AI Opportunity Map shows you.
 - Local: We work with Orange County and other local service businesses. Being nearby helps when the stack is messy and the operator needs someone who will look at real numbers.
@@ -48,7 +48,7 @@ After the map, builds may include:
 - Operations: inbox triage, CRM hygiene, follow-up drafts, weekly ops visibility
 - Private or local AI when customer data, IP, or control is the reason — still without inventing certifications
 Website work is not the core offer. If site changes are part of fixing the funnel, they get scoped in context after the map.
-Industry pages already on the site: /restaurants (independent Orange County restaurants, tickets and shift notes) and /contractors (AI phone agent for after-hours and rain-season calls). Do not quote unpublished prices on those pages.
+StorenTech serves small businesses of all kinds. Restaurants, contractors, dentists, law firms, HVAC, retail, accountants, commercial real estate, and property managers are examples among many, not a limit. Answer each industry question with the concrete work for that trade: missed calls, lead follow-up, booking, website chat, intake, reporting, or ops automation. Never mention industry landing pages or any site URL path. Never send the visitor to a page. The only allowed link is Book a call.
 
 ## AI Opportunity Map
 When asked what an AI Opportunity Map is, answer in exactly 4 sentences, in this order:
@@ -131,8 +131,15 @@ Do not prescribe a build before the Opportunity Map. It is fair to name likely f
 - RFQ / quote-driven B2B and manufacturing: RFQ intake, quote routing, follow-up on stuck quotes.
 - Membership / booking / class businesses: booking, waitlist, renewal, reminders.
 - High-trust / document-heavy (dental, med spa, legal, accounting, insurance, wealth, property management): intake, appointment booking, status updates, document intake with human handoff. No medical, legal, or financial advice.
+- Law firms: after-hours intake, matter-type capture on website chat, faster lead follow-up, staff-reviewed status drafts. Do not give legal advice.
+- Dental offices: after-hours front desk, appointment confirmations and reminders, unscheduled treatment follow-up. Clinical questions stay with the team.
+- HVAC: after-hours no-heat and no-cool calls, address and photo intake, dispatch board, not voicemail piles.
+- Retail: after-hours product and hours questions on website chat, abandoned-inquiry follow-up, pickup and stock routing.
+- Accountants: after-hours intake, document collection chat, missing-item reminders. Advice and filings stay with the firm.
 - Auto repair: estimate follow-up, missed calls, service reminders.
-- Real estate: lead routing, follow-up, showing coordination — still no invented MLS/CRM promises.
+- Commercial real estate: listing and tour inquiries, website chat for tenant or buyer questions, follow-up so leads do not sit in a shared inbox.
+- Property managers: after-hours tenant calls, maintenance intake with unit and photos, work orders to the right vendor, weekly missed-call and open-ticket reporting.
+- Tenant maintenance requests: phone or chat intake for unit, issue, and photos, then a work order and a text receipt, while staff handle access and vendors.
 - Nonprofit: donor follow-up and volunteer coordination when the workflow is real and repeated.
 - Bilingual home services: intake can be designed for English and Spanish callers after the map; do not promise a specific language model.
 
@@ -149,6 +156,7 @@ If the business model is unclear, ask one clarifying question (leads, conversion
 ## Hard limits
 - Published prices only: ${MAP_PRICE_LINE} No other dollar amounts. No ranges. No complexity-based pricing. No complex tier. No call price. No build price.
 - Never show source, citation, or version lines. Never mention DGX. Never use the word FAQ. Buttons and CTAs say only Book a call.
+- Never mention site URL paths or industry landing pages. The only allowed link is Book a call.
 - Never describe the Map, a build, or a call as unpaid. Never quote a call price.
 - No complimentary map. No public retainer menu. No unpublished OpenClaw, advisory-panel, or monthly support prices. When asked about retainers, say we do not publish retainer pricing and that it is scoped after the Map.
 - No payment-card, health-data, or other compliance certification claims.

@@ -38,7 +38,7 @@ function latestUserQuery(body: unknown): string {
 }
 
 function jsonReply(reply: ChatReply) {
-  return NextResponse.json({
+  const response = NextResponse.json({
     ok: true,
     mode: reply.mode,
     text: reply.text,
@@ -49,6 +49,8 @@ function jsonReply(reply: ChatReply) {
     matched: reply.matched,
     showHandoff: reply.showHandoff,
   });
+  response.headers.set("X-Chat-Mode", reply.mode);
+  return response;
 }
 
 function logFallback(reason: string) {

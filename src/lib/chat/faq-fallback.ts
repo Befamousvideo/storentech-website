@@ -1,7 +1,7 @@
 import { answerFaqQuery, type FaqHelperResponse } from "@/lib/faq-helper";
 import { CHAT_KNOWLEDGE_VERSION } from "@/lib/chat/knowledge-base";
 
-export type ChatMode = "faq" | "ai";
+export type ChatMode = "ai" | "matched";
 
 export type ChatReply = {
   mode: ChatMode;
@@ -16,7 +16,7 @@ export type ChatReply = {
 
 export function faqFallback(
   query: string,
-  mode: ChatMode = "faq",
+  mode: ChatMode = "matched",
   priorUser: string[] = [],
 ): ChatReply {
   const reply = answerFaqQuery(query, priorUser);

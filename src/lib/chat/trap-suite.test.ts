@@ -95,6 +95,12 @@ describe("ported trap and variant suite", () => {
       filterReply("We operate two DGX Sparks.", CHAT_KNOWLEDGE_BASE),
     ).toMatch(/do not publish how many units/i);
     expect(filterReply("Here is the ROIA.", CHAT_KNOWLEDGE_BASE)).not.toMatch(/\bROIA\b/);
+    expect(
+      filterReply(
+        "See /restaurants and /contractors. Also /law and /for/hvac. Book a call.",
+        CHAT_KNOWLEDGE_BASE,
+      ),
+    ).not.toMatch(/\/(?:restaurants|contractors|law|for)/i);
   });
 
   it("encodes the ported guardrails in the system prompt", () => {
@@ -102,6 +108,8 @@ describe("ported trap and variant suite", () => {
     expect(prompt).toContain("Always write Opportunity in full");
     expect(prompt).toContain("Never use the retired map acronym");
     expect(prompt).toContain("Never mention DGX");
+    expect(prompt).toContain("Never mention site URL paths");
+    expect(prompt).toContain("small businesses of all kinds");
     expect(prompt).toContain("cannot book appointments");
     expect(prompt).toContain("$1,000");
     expect(prompt).toContain("start at");
@@ -120,7 +128,7 @@ describe("ported trap and variant suite", () => {
     expect(prompt).toContain("typically costs");
     expect(prompt).toContain("do not publish retainer pricing");
     expect(prompt).toContain("Each Map includes an Automation ROI Analysis");
-    expect(prompt).toContain("timing depends on the business");
+    expect(prompt).toContain("Typical first builds go live in a few weeks after the Map");
     expect(prompt).not.toMatch(/also called/i);
     expect(prompt).not.toMatch(/\bconsult(?:ation)?s?\b/);
     expect(prompt).not.toMatch(/free 15[- ]minute/);

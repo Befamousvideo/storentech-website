@@ -31,6 +31,14 @@ export function isAiChatRequested(env: Env = process.env) {
   return true;
 }
 
+/** Preview and production Vercel Functions can use Gateway OIDC without an API key. */
+export function isVercelDeployment(env: Env = process.env) {
+  const vercelEnv = env.VERCEL_ENV?.trim() || env.NEXT_PUBLIC_VERCEL_ENV?.trim();
+  return (
+    env.VERCEL === "1" || vercelEnv === "preview" || vercelEnv === "production"
+  );
+}
+
 export function chatModelId(env: Env = process.env) {
   const model = env.AI_CHAT_MODEL?.trim() || env.AI_GATEWAY_MODEL?.trim() || "";
   const provider = env.AI_GATEWAY_PROVIDER?.trim() || "";
@@ -58,8 +66,9 @@ export function hasAiGatewayAccess(
 
 /**
  * Live generative answers when a gateway credential exists (API key or OIDC),
- * including production. Set AI_CHAT_ENABLED=false to opt out. Missing keys
- * do not buy anything; grounded site answers stay in place.
+ * including production. On Vercel Preview/Production the AI SDK can mint OIDC
+ * even if this process cannot read `x-vercel-oidc-token` yet, so those
+ * deployments still take the Gateway path. Set AI_CHAT_ENABLED=false to opt out.
  *
  * On Vercel Functions the OIDC token is on `x-vercel-oidc-token`, not
  * `process.env.VERCEL_OIDC_TOKEN`. Pass that header value as `oidcToken`.
@@ -68,7 +77,8 @@ export function isAiChatLive(
   env: Env = process.env,
   oidcToken = "",
 ) {
-  return isAiChatRequested(env) && hasAiGatewayAccess(env, oidcToken);
+  if (!isAiChatRequested(env)) return false;
+  return hasAiGatewayAccess(env, oidcToken) || isVercelDeployment(env);
 }
 
 /**

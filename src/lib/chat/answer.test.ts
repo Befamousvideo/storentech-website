@@ -51,7 +51,7 @@ describe("answerChat", () => {
     });
     expect(off.ok).toBe(true);
     if (!off.ok) return;
-    expect(off.reply.mode).toBe("faq");
+    expect(off.reply.mode).toBe("matched");
     expect(off.reply.knowledgeVersion).toBe(FAQ_HELPER_KNOWLEDGE_VERSION);
     expect(off.reply.text).toMatch(/time or revenue leaks|comprehensive deep-dive report/i);
     expect(complete).not.toHaveBeenCalled();
@@ -60,11 +60,11 @@ describe("answerChat", () => {
       body: { messages: [{ role: "user", content: "What is an AI Opportunity Map?" }] },
       ip: "10.0.0.2",
       complete,
-      env: { VERCEL_ENV: "production" },
+      env: { AI_CHAT_ENABLED: "true" },
     });
     expect(missing.ok).toBe(true);
     if (!missing.ok) return;
-    expect(missing.reply.mode).toBe("faq");
+    expect(missing.reply.mode).toBe("matched");
     expect(complete).not.toHaveBeenCalled();
   });
 
@@ -120,8 +120,10 @@ describe("answerChat", () => {
     expect(prodComplete).toHaveBeenCalled();
   });
 
-  it("falls back to the scripted FAQ when preview has no credential", async () => {
-    const complete = mockComplete("I should never be called.");
+  it("uses the AI path on preview even without a readable credential", async () => {
+    const complete = mockComplete(
+      "An AI Opportunity Map is a comprehensive deep-dive report on your business, not a quick assessment or a generic checklist.",
+    );
     const result = await answerChat({
       body: { messages: [{ role: "user", content: "What is an AI Opportunity Map?" }] },
       ip: "10.0.0.8",
@@ -130,8 +132,10 @@ describe("answerChat", () => {
     });
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    expect(result.reply.mode).toBe("faq");
-    expect(complete).not.toHaveBeenCalled();
+    expect(result.reply.mode).toBe("ai");
+    expect(complete).toHaveBeenCalledWith(
+      expect.objectContaining({ apiKey: "" }),
+    );
   });
 
   it("falls back to the scripted FAQ when the model throws", async () => {
@@ -148,7 +152,7 @@ describe("answerChat", () => {
       });
       expect(result.ok).toBe(true);
       if (!result.ok) return;
-      expect(result.reply.mode).toBe("faq");
+      expect(result.reply.mode).toBe("matched");
       expect(result.reply.text).toMatch(/time or revenue leaks|comprehensive deep-dive report/i);
       expect(info).toHaveBeenCalledWith(
         expect.stringContaining('"outcome":"faq_fallback"'),
