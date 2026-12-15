@@ -476,7 +476,9 @@ function asksClarifyingQuestion(answer: string) {
     lowered.includes("what feels") ||
     lowered.includes("which of") ||
     lowered.includes("where is") ||
-    lowered.includes("where are")
+    lowered.includes("where are") ||
+    lowered.includes("where do") ||
+    lowered.includes("how many")
   ) {
     return true;
   }

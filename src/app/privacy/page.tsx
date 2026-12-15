@@ -71,6 +71,7 @@ export default function PrivacyPage() {
               details you provide, the content of those conversations or
               messages, and notes needed to follow up or schedule.
             </li>
+            {/* LEGAL REVIEW: website-chat collection copy. Do not treat as final. */}
             <li>
               <strong>Website chat.</strong> The Ask a Question widget saves
               the questions and answers in your visit, the page you were on,
@@ -127,6 +128,7 @@ export default function PrivacyPage() {
             <Link href="/contact">contact form</Link>.
           </p>
 
+          {/* LEGAL REVIEW: website chat transcript copy. Do not treat as final. */}
           <h2>Website chat transcripts</h2>
           <p>
             Ask a Question chats are saved even if you never leave a name or

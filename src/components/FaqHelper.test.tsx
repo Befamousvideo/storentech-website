@@ -123,9 +123,9 @@ describe("FaqHelper", () => {
     expect(screen.queryByText(/cannot book appointments or take payments/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/Unknowns stay unknown/i)).not.toBeInTheDocument();
     expect(screen.getByText(CHAT_PERSONA.greeting)).toBeInTheDocument();
+    expect(screen.getAllByText("Sarah").length).toBeGreaterThan(0);
     expect(screen.getAllByText(CHAT_PERSONA.name).length).toBeGreaterThan(0);
     expect(screen.getByText(CHAT_PERSONA.roleLine)).toBeInTheDocument();
-    expect(screen.queryByText("Sarah")).not.toBeInTheDocument();
     for (const chip of DEFAULT_CHIPS) {
       expect(screen.getByRole("button", { name: chip })).toBeInTheDocument();
     }

@@ -90,6 +90,14 @@ describe("chat reply filters", () => {
     expect(titled).not.toMatch(/\bSarah\b/i);
     expect(titled).not.toContain(CHAT_INTERVIEW_CTA);
     expect(titled).toContain(CHAT_BOOK_CTA);
+
+    const phone = filterReply(
+      "Call 714-613-8557 and ask for Sarah.",
+      CHAT_KNOWLEDGE_BASE,
+    );
+    expect(phone).not.toMatch(/714/);
+    expect(phone).not.toContain("tel:");
+    expect(phone).not.toMatch(/\bSarah\b/i);
   });
 
   it("repairs a reply cut off after or with a complete CTA line", () => {
@@ -243,8 +251,8 @@ describe("chat reply filters", () => {
       CHAT_KNOWLEDGE_BASE,
       "Is the consultation free?",
     );
-    expect(consult).toContain("Book a call to talk through your business.");
-    expect(consult).toContain("The AI Opportunity Map is the first paid step.");
+    expect(consult).toContain("The first call costs nothing to book.");
+    expect(consult).toContain("the AI Opportunity Map is the first paid step.");
     expect(consult).not.toContain("AI Opportunity Maps start at $1,000.");
     expect(consult).not.toMatch(/\bconsult(?:ation)?s?\b/i);
     expect(consult).not.toMatch(/\bfree\b/i);
@@ -273,10 +281,9 @@ describe("chat reply filters", () => {
       CHAT_KNOWLEDGE_BASE,
       "What services do you offer?",
     );
-    expect(leaked).toContain("Book a call to talk through your business.");
     expect(leaked).not.toMatch(/\bconsult(?:ation)?s?\b/i);
     expect(leaked).not.toMatch(/\bfree\b/i);
-    expect(leaked).not.toMatch(/\$200/);
+    expect(leaked).not.toContain("$200");
   });
 
   it("keeps Vincent on get-started and in the booking closing", () => {
@@ -289,13 +296,26 @@ describe("chat reply filters", () => {
     expect(stripped).not.toContain("Vincent Jackson");
     expect(stripped).not.toMatch(/\bVincent\b/);
     expect(stripped).toContain("[Book a call](");
-    expect(filterReply("The 15-minute call is free.", CHAT_KNOWLEDGE_BASE)).toBe(callTalkReply());
+    expect(filterReply("The 15-minute call is free.", CHAT_KNOWLEDGE_BASE, "Is the 15-minute call free?")).toContain(
+      "The first call costs nothing to book.",
+    );
   });
 
   it("does not append Book a call after a discovery question", () => {
     const asked =
       "Great, manufacturing is a good fit for this. About how many people or plants do you run?";
     expect(filterReply(asked, CHAT_KNOWLEDGE_BASE, "I own a mfg company.")).toBe(asked);
+  });
+
+  it("rewrites invented NDA claims to the approved confidentiality lines", () => {
+    const rewritten = filterReply(
+      "We use strict nondisclosure terms and a secure, controlled environment.",
+      CHAT_KNOWLEDGE_BASE,
+      "How do you protect confidential client information?",
+    );
+    expect(rewritten).toMatch(/do not publish or share client names/i);
+    expect(rewritten).toMatch(/Anonymized examples/i);
+    expect(rewritten).not.toMatch(/nondisclosure|secure, controlled|SOC 2|HIPAA|encryption/i);
   });
 
   it("rewrites Map-as-first-step wording", () => {

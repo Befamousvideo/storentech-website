@@ -3,10 +3,14 @@ import {
   BOOK_A_CALL_MARKDOWN,
   CLOSING_VARIANTS,
   DEFAULT_CLOSING,
+  applyRotatedClosing,
+  bookACallCount,
+  dedupeBookACall,
   hasBookingMarkdown,
   hasDefensiveGuessing,
   hasDisallowedPersonName,
   pickClosing,
+  stripCtaAfterQuestion,
   upgradeBareClosing,
 } from "@/lib/chat/closing";
 import { BOOKING_CTA_HREF } from "@/lib/site";
@@ -25,14 +29,20 @@ describe("chat closing", () => {
       expect(closing).toMatch(/\[Book a call\]\(/);
       expect(closing).not.toMatch(/\bfree\b/i);
       expect(closing).not.toMatch(/BOOK A CALL/);
+      expect(closing).not.toMatch(/\?\s/);
       expect(hasDisallowedPersonName(closing)).toBe(false);
     }
     expect(DEFAULT_CLOSING).toContain(BOOKING_CTA_HREF);
   });
 
+  it("rotates closings by session and turn rather than always using If it helps", () => {
+    const picks = [1, 2, 3, 4, 5, 6].map((turn) => pickClosing(`session-a:${turn}`));
+    expect(new Set(picks).size).toBe(3);
+  });
+
   it("upgrades a bare Book a call sentence, and leaves discovery questions alone", () => {
-    expect(upgradeBareClosing("Missed calls leak revenue. Book a call.")).toBe(
-      `Missed calls leak revenue. ${DEFAULT_CLOSING}`,
+    expect(upgradeBareClosing("Missed calls leak revenue. Book a call.")).toMatch(
+      /Missed calls leak revenue\. \[Book a call\]\(/,
     );
     expect(hasBookingMarkdown(upgradeBareClosing("Book a call."))).toBe(true);
     expect(
@@ -45,6 +55,28 @@ describe("chat closing", () => {
     ).toBe(
       "Great, manufacturing is a good fit for this. About how many people or plants do you run?",
     );
+  });
+
+  it("strips a linked Book a call close after a question even when the URL has dots (#5, #43)", () => {
+    const linked = `We have three plants, so admin paperwork is a common drag. Where does that paperwork pile up most? If it helps, you can ${BOOK_A_CALL_MARKDOWN} and we'll look at your business together.`;
+    expect(stripCtaAfterQuestion(linked)).toBe(
+      "We have three plants, so admin paperwork is a common drag. Where does that paperwork pile up most?",
+    );
+    expect(stripCtaAfterQuestion(linked)).not.toMatch(/Book a call/i);
+
+    const bothHalves = `Happy to help a dental office. How many locations and front-desk staff? Book a call so Vincent can learn about your business. Next is an AI Opportunity Map, and AI Opportunity Maps start at $1,000. Then we build the automations that pay back first, scoped from the Map. ${DEFAULT_CLOSING}`;
+    const stripped = stripCtaAfterQuestion(bothHalves);
+    expect(stripped).toMatch(/How many locations and front-desk staff\?/);
+    expect(stripped).toMatch(/AI Opportunity Map/);
+    expect(stripped).not.toMatch(/Book a call/i);
+  });
+
+  it("never keeps two Book a call phrases in one reply", () => {
+    const doubled = `Book a call so Vincent can learn about your business. Next is an AI Opportunity Map, and AI Opportunity Maps start at $1,000. ${DEFAULT_CLOSING}`;
+    const one = dedupeBookACall(doubled);
+    expect(bookACallCount(one)).toBe(1);
+    expect(applyRotatedClosing(doubled, "how-it-works:1")).toMatch(/so Vincent can learn/);
+    expect(bookACallCount(applyRotatedClosing(doubled, "how-it-works:1"))).toBe(1);
   });
 
   it("allows Vincent in the closing and get-started, but not elsewhere", () => {

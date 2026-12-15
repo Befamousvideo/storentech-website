@@ -207,7 +207,7 @@ describe("POST /api/chat", () => {
     const { POST } = await import("./route");
     const response = await POST(
       post(
-        { messages: [{ role: "user", content: "Where would AI help a law firm?" }] },
+        { messages: [{ role: "user", content: "How do missed calls leak revenue?" }] },
         {
           "x-vercel-oidc-token": "preview-oidc",
           Accept: "text/event-stream",

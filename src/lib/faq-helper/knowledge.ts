@@ -401,7 +401,7 @@ export const faqKnowledgeEntries = [
     version: FAQ_HELPER_KNOWLEDGE_VERSION,
     question: "Do you publish client names?",
     answer:
-      "You won't find client logos here. At StorenTech AI, privacy, security, and confidentiality come first, so we don't publish or share who our clients are, not on this site and not in meetings. We'll gladly walk you through anonymized examples of the work.",
+      "We do not publish or share client names. Anonymized examples of the work are available.",
     sources: [{ path: "src/app/about/page.tsx", label: "About" }],
     matchPhrases: [
       "client logos",

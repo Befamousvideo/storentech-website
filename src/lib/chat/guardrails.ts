@@ -5,21 +5,35 @@ import {
 } from "@/lib/chat/map-answer";
 import {
   GET_STARTED_LINE_1,
+  buildPaidReply,
   hasBuildPrice,
   hasConsultPrice,
   leaksBannedOfferCopy,
   leaksFreePaidOffer,
   mapCalledFirstStep,
+  mapNotFreeReply,
   offerLadderReplyFor,
   rewriteMapFirstStep,
   rewriteOfferLadderLeak,
 } from "@/lib/chat/offer-ladder";
 import { CALLBACK_CONFIRMATION, CALLBACK_INVITE } from "@/lib/chat/callback";
-import { endsWithQuestion, stripCtaAfterQuestion } from "@/lib/chat/closing";
+import {
+  applyRotatedClosing,
+  CLOSING_VARIANTS,
+  DEFAULT_CLOSING,
+  endsWithQuestion,
+  stripCtaAfterQuestion,
+} from "@/lib/chat/closing";
+import {
+  CONFIDENTIALITY_REPLY,
+  isConfidentialityQuestion,
+  rewriteClientPhrasing,
+  rewriteSecurityClaims,
+} from "@/lib/chat/confidentiality";
 import { HUMAN_HANDOFF_REPLY } from "@/lib/chat/handoff";
-import { CLOSING_VARIANTS, DEFAULT_CLOSING } from "@/lib/chat/closing";
 import { DISCOVERY_REPLY } from "@/lib/chat/discovery";
 import { CHAT_BOOK_CTA, CHAT_INTERVIEW_CTA } from "@/lib/chat/public-flag";
+import { splitMarkdownSentences } from "@/lib/chat/sentences";
 import { BOOK_A_CALL_LINE, stripVisitorLeaks } from "@/lib/chat/visitor-copy";
 import { site } from "@/lib/site";
 
@@ -236,9 +250,7 @@ export function toOneParagraph(text: string) {
 }
 
 export function splitSentences(text: string) {
-  const one = toOneParagraph(text);
-  if (!one) return [];
-  return one.split(/(?<=[.!?])\s+/).filter((part) => part.length > 0);
+  return splitMarkdownSentences(toOneParagraph(text));
 }
 
 export function countSentences(text: string) {
@@ -283,11 +295,13 @@ export function dropUnfinishedLastSentence(text: string) {
   const one = toOneParagraph(text);
   if (!one) return { text: "", dropped: "" };
   if (endsWithCloser(one)) return { text: one, dropped: "" };
-  const lastCloser = Math.max(one.lastIndexOf("."), one.lastIndexOf("!"), one.lastIndexOf("?"));
-  if (lastCloser === -1) return { text: "", dropped: one };
-  let end = lastCloser + 1;
-  while (end < one.length && /["”']/.test(one[end] ?? "")) end += 1;
-  return { text: one.slice(0, end).trim(), dropped: one.slice(end).trim() };
+  const parts = splitMarkdownSentences(one);
+  if (parts.length === 0) return { text: "", dropped: one };
+  const last = parts[parts.length - 1] ?? "";
+  if (endsWithCloser(last) && parts.length === 1) return { text: one, dropped: "" };
+  const complete = parts.filter((part) => endsWithCloser(part));
+  const dropped = parts.filter((part) => !endsWithCloser(part)).join(" ");
+  return { text: complete.join(" ").trim(), dropped: dropped.trim() };
 }
 
 export function finishReplyShape(text: string) {
@@ -346,13 +360,8 @@ export function isBuyingIntent(text: string) {
   );
 }
 
-export function ensureNextStep(reply: string) {
-  const trimmed = stripCtaAfterQuestion(reply.trim());
-  if (endsWithQuestion(trimmed)) return trimmed;
-  if (/book a call/i.test(trimmed) || /request a callback/i.test(trimmed)) {
-    return trimmed;
-  }
-  return `${trimmed} ${HANDOFF}`;
+export function ensureNextStep(reply: string, closingSeed = "") {
+  return applyRotatedClosing(reply.trim(), closingSeed);
 }
 
 function moneyTokens(text: string) {
@@ -523,15 +532,26 @@ function stripSourceAndVersionLines(text: string) {
     .trim();
 }
 
-export function filterReply(reply: string, knowledgeBase: string, question = "") {
-  const ladder = offerLadderReplyFor(question);
-  if (ladder) return stripVisitorLeaks(ladder);
+export function filterReply(
+  reply: string,
+  knowledgeBase: string,
+  question = "",
+  closingSeed = "",
+) {
+  const ladder = offerLadderReplyFor(question, closingSeed);
+  if (ladder) return applyRotatedClosing(stripVisitorLeaks(ladder, closingSeed), closingSeed);
+  if (isConfidentialityQuestion(question)) {
+    return applyRotatedClosing(CONFIDENTIALITY_REPLY, closingSeed);
+  }
   const mapQuestion = isMapDefinitionQuestion(question);
   let next = reply.replace(/\u0000/g, "").trim().slice(0, CHAT_MAX_ASSISTANT_CHARS);
   if (hasSparkInventoryClaim(next)) {
-    return `StorenTech can use private local hardware when that is the right fit. We do not publish how many units we run. ${HANDOFF}`;
+    return applyRotatedClosing(
+      "StorenTech can use private local hardware when that is the right fit. We do not publish how many units we run.",
+      closingSeed,
+    );
   }
-  next = stripVisitorLeaks(next);
+  next = stripVisitorLeaks(next, closingSeed);
   next = stripSourceAndVersionLines(next);
   next = next.replace(/mailto:[^\s)]+/gi, "");
   next = next.replace(/tel:[^\s)]+/gi, "");
@@ -568,20 +588,28 @@ export function filterReply(reply: string, knowledgeBase: string, question = "")
     hasConsultPrice(next) ||
     hasBuildPrice(next)
   ) {
-    return rewriteOfferLadderLeak(next);
+    const rewritten = rewriteOfferLadderLeak(next, question);
+    if (
+      rewritten === buildPaidReply() ||
+      rewritten === mapNotFreeReply() ||
+      rewritten.startsWith("The first call costs nothing to book.")
+    ) {
+      return applyRotatedClosing(stripVisitorLeaks(rewritten, closingSeed), closingSeed);
+    }
+    next = rewritten;
   }
   if (mapCalledFirstStep(next)) {
     next = rewriteMapFirstStep(next);
   }
+  next = rewriteClientPhrasing(next);
+  next = rewriteSecurityClaims(next, question);
   next = finishReplyShape(toOneParagraph(next));
   if (mapQuestion) next = ensureMapDefinitionShape(next);
-  next = stripVisitorLeaks(next);
-  next = stripCtaAfterQuestion(next);
+  next = stripVisitorLeaks(next, closingSeed);
+  next = rewriteClientPhrasing(next);
+  next = applyRotatedClosing(next, closingSeed);
   if (endsWithQuestion(next)) {
-    next = capReplyLength(next, CHAT_MAX_SENTENCES);
-  } else if (next && !/book a call/i.test(next) && !/request a callback/i.test(next)) {
-    next = capReplyLength(next, CHAT_MAX_SENTENCES - 1);
-    next = ensureNextStep(next);
+    next = capReplyLength(stripCtaAfterQuestion(next), CHAT_MAX_SENTENCES);
   } else {
     next = capReplyLength(next, CHAT_MAX_SENTENCES);
   }

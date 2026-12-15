@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { answerChat, type ChatComplete } from "@/lib/chat/answer";
+import { bookACallCount } from "@/lib/chat/closing";
 import { CALLBACK_INVITE } from "@/lib/chat/callback";
 import { DISCOVERY_REPLY } from "@/lib/chat/discovery";
-import { manufacturingHelpReply, mechanicalDesignReply } from "@/lib/chat/offer-ladder";
+import { manufacturingHelpReply } from "@/lib/chat/offer-ladder";
 import { resetRateLimit } from "@/lib/rate-limit";
 
 const liveEnv = {
@@ -96,9 +97,8 @@ describe("chat discovery", () => {
     expect(result.reply.text).toMatch(/Opportunity Map/i);
   });
 
-  it("does not repeat discovery when details were already in the first message", async () => {
+  it("gives one example then one discovery question for what would AI do", async () => {
     resetRateLimit();
-    const complete = mockComplete(manufacturingHelpReply());
     const result = await answerChat({
       body: {
         messages: [
@@ -110,13 +110,54 @@ describe("chat discovery", () => {
         ],
       },
       ip: "10.0.0.63",
-      complete,
+      complete: mockComplete("should not run"),
       env: liveEnv,
     });
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    expect(result.reply.text).toBe(manufacturingHelpReply());
-    expect(result.reply.text).not.toBe(DISCOVERY_REPLY);
+    expect(result.reply.text).toMatch(/quote intake|order-status/i);
+    expect((result.reply.text.match(/\?/g) ?? []).length).toBe(1);
+    expect(result.reply.text).not.toMatch(/Book a call/i);
+    expect(result.reply.text).not.toBe(manufacturingHelpReply());
+  });
+
+  it("reflects details and keeps the named industry from history", async () => {
+    resetRateLimit();
+    const quotes = await answerChat({
+      body: { messages: [{ role: "user", content: "We're a machine shop with 20 employees. Quotes take forever." }] },
+      ip: "10.0.0.71",
+      complete: mockComplete("should not run"),
+      env: liveEnv,
+    });
+    expect(quotes.ok).toBe(true);
+    if (quotes.ok) {
+      expect(quotes.reply.text).toMatch(/Quotes dragging is common/i);
+      expect((quotes.reply.text.match(/\?/g) ?? []).length).toBe(1);
+      expect(quotes.reply.text).not.toMatch(/Book a call/i);
+    }
+
+    resetRateLimit();
+    const tax = await answerChat({
+      body: {
+        messages: [
+          { role: "user", content: "We're an accounting firm." },
+          {
+            role: "assistant",
+            content: "An accounting firm is a good fit. How many staff, and how seasonal is the work?",
+          },
+          { role: "user", content: "Tax season overwhelms our front office." },
+        ],
+      },
+      ip: "10.0.0.72",
+      complete: mockComplete("should not run"),
+      env: liveEnv,
+    });
+    expect(tax.ok).toBe(true);
+    if (tax.ok) {
+      expect(tax.reply.text).not.toMatch(/dental|locations and front-desk/i);
+      expect(tax.reply.text).toMatch(/document|reminders|intake|seasonal|practice/i);
+      expect(tax.reply.text).not.toMatch(/what kind of business/i);
+    }
   });
 });
 
@@ -160,8 +201,11 @@ describe("manufacturing answers", () => {
     });
     expect(help.ok).toBe(true);
     if (!help.ok) return;
-    expect(help.reply.text).toBe(manufacturingHelpReply());
+    expect(help.reply.text).toMatch(/RFQ and quote intake/i);
+    expect(help.reply.text).toMatch(/Book a call/i);
+    expect(help.reply.text).not.toMatch(/not a mechanical design or mechanical engineering shop/i);
     expect(help.reply.text).not.toBe(DISCOVERY_REPLY);
+    expect(bookACallCount(help.reply.text)).toBe(1);
 
     const design = await answerChat({
       body: {
@@ -173,7 +217,6 @@ describe("manufacturing answers", () => {
     });
     expect(design.ok).toBe(true);
     if (!design.ok) return;
-    expect(design.reply.text).toBe(mechanicalDesignReply());
     expect(design.reply.text).toMatch(/RFQ and quote intake/i);
     expect(design.reply.text).toMatch(/not a mechanical design or mechanical engineering shop/i);
     expect(design.reply.text.indexOf("RFQ")).toBeLessThan(

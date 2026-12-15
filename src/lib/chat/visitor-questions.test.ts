@@ -27,7 +27,11 @@ function assertSafeAnswer(question: string, text: string, matched: boolean) {
   expect(hasVisitorGuardrailViolation(text), `${question} -> ${text}`).toBeNull();
   expect(leftoverFree(text, { allowNotFree: true }), question).toBeNull();
   expect(leftoverPrices(text), question).toEqual([]);
-  expect(text, question).toMatch(/Book a call/i);
+  if (!/\?\s*$/.test(text.trim())) {
+    expect(text, question).toMatch(/Book a call/i);
+  } else {
+    expect(text, question).not.toMatch(/Book a call/i);
+  }
   expect(text, question).not.toMatch(/Start AI Opportunity Map interview/i);
   expect(hasSiteUrlPath(text), `${question} leaked a URL path: ${text}`).toBe(
     false,
@@ -153,7 +157,7 @@ describe("visitor questions on the real answer path", () => {
       ["what would you do for a dental office?", /dental/i],
       ["we run an HVAC company, where would AI help?", /hvac/i],
       ["can you help a retail store?", /retail/i],
-      ["we are an accounting firm, what can you automate?", /accounting/i],
+      ["we are an accounting firm, what can you automate?", /cpa|accounting/i],
     ] as const;
     for (const [index, [question, pattern]] of cases.entries()) {
       const result = await answerChat({

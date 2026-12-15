@@ -56,8 +56,8 @@ describe("FAQ helper knowledge allowlist", () => {
     expect(retainers?.answer).not.toMatch(/\$\d/);
 
     const consult = faqKnowledgeEntries.find((item) => item.id === "consult-offer");
-    expect(consult?.answer).toContain("Book a call to talk through your business.");
-    expect(consult?.answer).toContain("The AI Opportunity Map is the first paid step.");
+    expect(consult?.answer).toContain("The first call costs nothing to book.");
+    expect(consult?.answer).toContain("the AI Opportunity Map is the first paid step.");
     expect(consult?.answer).not.toContain("AI Opportunity Maps start at $1,000.");
     expect(consult?.answer).not.toMatch(/\bconsult(?:ation)?s?\b/i);
     expect(consult?.answer).not.toMatch(/\bfree\b/i);

@@ -19,6 +19,7 @@ describe("human handoff", () => {
   });
 
   it("offers Book a call and a callback without banned copy", () => {
+    expect(HUMAN_HANDOFF_REPLY).toMatch(/^Sorry about that\./);
     expect(HUMAN_HANDOFF_REPLY).toContain(CHAT_BOOK_CTA);
     expect(HUMAN_HANDOFF_REPLY).toMatch(/callback/i);
     expect(hasDisallowedPersonName(HUMAN_HANDOFF_REPLY)).toBe(false);

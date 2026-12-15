@@ -19,12 +19,12 @@ import {
   isBuyingIntent,
   isPromptInjection,
   isRetainerQuestion,
-  getStartedReply,
   offerLadderReplyFor,
   rateLimitReply,
   sanitizeRetainerReply,
   turnLimitReply,
 } from "@/lib/chat/guardrails";
+import { applyRotatedClosing } from "@/lib/chat/closing";
 import { stripVisitorLeaks } from "@/lib/chat/visitor-copy";
 import { CHAT_KNOWLEDGE_BASE } from "@/lib/chat/knowledge-base";
 import { CHAT_INSTRUCTIONS } from "@/lib/chat/prompt";
@@ -40,10 +40,14 @@ import {
   type ChatTiming,
 } from "@/lib/chat/timing";
 import { CALLBACK_INVITE, isCallbackRequest } from "@/lib/chat/callback";
+import {
+  CONFIDENTIALITY_REPLY,
+  isConfidentialityQuestion,
+} from "@/lib/chat/confidentiality";
 import { discoveryReplyFor } from "@/lib/chat/discovery";
 import { HUMAN_HANDOFF_REPLY, isHumanHandoffRequest } from "@/lib/chat/handoff";
 import { trimConversationHistory } from "@/lib/chat/history";
-import { isGetStartedQuestion } from "@/lib/chat/offer-ladder";
+import { getStartedBody, isGetStartedQuestion } from "@/lib/chat/offer-ladder";
 import { firstSentence, splitVisitorQuestions } from "@/lib/chat/questions";
 import { classifyFaqIntent } from "@/lib/faq-helper";
 import { checkRateLimit } from "@/lib/rate-limit";
@@ -104,13 +108,18 @@ function logChat(payload: Record<string, unknown>) {
   console.info(JSON.stringify({ scope: "chat", ...payload }));
 }
 
-function applyPostFilter(generated: string, question: string) {
-  let text = filterReply(generated, CHAT_KNOWLEDGE_BASE, question);
+function closingSeedFor(question: string, userTurns: number) {
+  return `${userTurns}:${question}`;
+}
+
+function applyPostFilter(generated: string, question: string, userTurns = 1) {
+  const seed = closingSeedFor(question, userTurns);
+  let text = filterReply(generated, CHAT_KNOWLEDGE_BASE, question, seed);
   if (isRetainerQuestion(question)) {
     text = sanitizeRetainerReply(text);
   }
   if (isBuyingIntent(question)) {
-    text = filterReply(ensureNextStep(text), CHAT_KNOWLEDGE_BASE, question);
+    text = filterReply(ensureNextStep(text, seed), CHAT_KNOWLEDGE_BASE, question, seed);
   }
   return text;
 }
@@ -294,7 +303,24 @@ export async function answerChat(input: {
     );
   }
 
-  const multi = multiQuestionReply(latest.content, priorUser);
+  if (isConfidentialityQuestion(latest.content)) {
+    timing.totalMs = elapsedMs(started);
+    logChat({
+      outcome: "ai",
+      reason: "confidentiality",
+      userTurns,
+      userChars,
+      ...timing,
+    });
+    return ok(
+      aiReply(
+        applyRotatedClosing(CONFIDENTIALITY_REPLY, closingSeedFor(latest.content, userTurns)),
+        latest.content,
+      ),
+    );
+  }
+
+  const multi = multiQuestionReply(latest.content, messages, priorUser);
   if (multi) {
     timing.totalMs = elapsedMs(started);
     logChat({
@@ -357,10 +383,11 @@ export async function answerChat(input: {
     });
   }
 
-  const ladder = offerLadderReplyFor(latest.content);
+  const seed = closingSeedFor(latest.content, userTurns);
+  const ladder = offerLadderReplyFor(latest.content, seed);
   if (ladder) {
     const filterStarted = performance.now();
-    const text = stripVisitorLeaks(ladder);
+    const text = applyRotatedClosing(stripVisitorLeaks(ladder, seed), seed);
     timing.filterMs = elapsedMs(filterStarted);
     timing.totalMs = elapsedMs(started);
     logChat({
@@ -445,7 +472,7 @@ export async function answerChat(input: {
     }
 
     const filterStarted = performance.now();
-    const text = applyPostFilter(generated, latest.content);
+    const text = applyPostFilter(generated, latest.content, userTurns);
     timing.filterMs = elapsedMs(filterStarted);
     if (streamTextFailsGuardrails(text, CHAT_KNOWLEDGE_BASE)) {
       timing.totalMs = elapsedMs(started);
@@ -483,12 +510,12 @@ export async function answerChat(input: {
   }
 }
 
-function groundedSentence(question: string, priorUser: string[]) {
+function groundedSentence(question: string, messages: ChatTurn[], priorUser: string[]) {
+  if (isConfidentialityQuestion(question)) return CONFIDENTIALITY_REPLY;
   if (isGetStartedQuestion(question)) {
-    return stripVisitorLeaks(getStartedReply());
+    return getStartedBody();
   }
-  const history = priorUser.map((content) => ({ role: "user" as const, content }));
-  const discovery = discoveryReplyFor(question, history);
+  const discovery = discoveryReplyFor(question, messages);
   if (discovery) return discovery;
   const ladder = offerLadderReplyFor(question);
   if (ladder) return firstSentence(stripVisitorLeaks(ladder));
@@ -497,11 +524,15 @@ function groundedSentence(question: string, priorUser: string[]) {
   return null;
 }
 
-function multiQuestionReply(question: string, priorUser: string[]): ChatReply | null {
+function multiQuestionReply(
+  question: string,
+  messages: ChatTurn[],
+  priorUser: string[],
+): ChatReply | null {
   const parts = splitVisitorQuestions(question);
   if (parts.length < 2) return null;
-  const heads = parts.slice(0, 3).map((part) => groundedSentence(part, priorUser));
+  const heads = parts.slice(0, 3).map((part) => groundedSentence(part, messages, priorUser));
   if (heads.some((head) => !head)) return null;
-  const text = stripVisitorLeaks(ensureNextStep(heads.join(" ")));
+  const text = applyRotatedClosing(stripVisitorLeaks(heads.join(" ")), question);
   return aiReply(text, question);
 }

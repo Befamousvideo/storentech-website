@@ -65,11 +65,11 @@ describe("offer ladder", () => {
       const reply = offerLadderReplyFor(question);
       expect(reply, question).toBe(callTalkReply());
       expect(reply, question).toBe(bookCallReply());
-      expect(reply, question).toContain("Book a call to talk through your business.");
-      expect(reply, question).toContain("The AI Opportunity Map is the first paid step.");
+      expect(reply, question).toContain("The first call costs nothing to book.");
+      expect(reply, question).toContain("It's a conversation about your business, and the AI Opportunity Map is the first paid step.");
       expect(reply, question).not.toContain("AI Opportunity Maps start at $1,000.");
-      expect(reply, question).toContain("Automation builds are scoped from the Map.");
       expect(reply, question).toContain("[Book a call](");
+      expect((reply ?? "").match(/Book a call/gi) ?? []).toHaveLength(1);
       expect(reply, question).not.toMatch(/\bconsult(?:ation)?s?\b/i);
       expect(reply, question).not.toMatch(/\bfree\b/i);
       expect(reply, question).not.toMatch(/\b15[- ]minute\b/i);
@@ -95,15 +95,29 @@ describe("offer ladder", () => {
 
     const started = offerLadderReplyFor("How do I get started?");
     expect(started).toBe(getStartedReply());
+    expect(started).toMatch(/so Vincent can learn about your business/);
     expect(started).toContain(
-      "Book a call so Vincent can learn about your business. Next is an AI Opportunity Map, and AI Opportunity Maps start at $1,000. Then we build the automations that pay back first, scoped from the Map.",
+      "Next is an AI Opportunity Map, and AI Opportunity Maps start at $1,000. Then we build the automations that pay back first, scoped from the Map.",
     );
     expect(started).toContain("[Book a call](");
     expect(started).toContain("Vincent");
+    expect((started ?? "").match(/Book a call/gi) ?? []).toHaveLength(1);
     expect(mapCalledFirstStep(getStartedReply())).toBe(false);
     expect(mapCalledFirstStep(callTalkReply())).toBe(false);
     expect(getStartedReply()).not.toContain(";");
     expect(CHAT_BOOK_CTA).toBe("Book a call");
+  });
+
+  it("does not use the canned call reply for CPA automation, and answers price plus timing", () => {
+    expect(isCallOrConsultQuestion("What can you automate for a CPA firm?")).toBe(false);
+    const cpa = offerLadderReplyFor("What can you automate for a CPA firm?");
+    expect(cpa).toMatch(/document collection|missing-item reminders|intake/i);
+    expect(cpa).not.toContain("The first call costs nothing to book.");
+    expect(cpa).toMatch(/\?\s*$/);
+
+    const both = offerLadderReplyFor("How much does a map cost and how long does it take?");
+    expect(both).toContain("AI Opportunity Maps start at $1,000.");
+    expect(both).toContain("Typical first builds go live in a few weeks after the Map.");
   });
 
   it("uses the canned get-started reply only when that is the whole message", () => {
@@ -123,6 +137,7 @@ describe("offer ladder", () => {
     expect(help).toMatch(/specs, drawings, and SOP/i);
     expect(help).toMatch(/Continuous Business Intelligence \(CBI\)/);
     expect(help).toContain("[Book a call](");
+    expect(help).not.toMatch(/If your team is juggling/i);
     expect(help).not.toMatch(/mechanical (design|engineering)/i);
 
     const design = offerLadderReplyFor("do you do mechanical design?");

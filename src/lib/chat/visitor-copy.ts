@@ -77,7 +77,7 @@ export function hasSiteUrlPath(text: string): boolean {
   return found;
 }
 
-export function stripVisitorLeaks(text: string): string {
+export function stripVisitorLeaks(text: string, closingSeed = ""): string {
   let next = rewriteVisitorCtas(text);
   next = stripSiteUrlPaths(next);
   next = next.replace(/^\s*source\s*:.*$/gim, "");
@@ -98,7 +98,7 @@ export function stripVisitorLeaks(text: string): string {
   next = next.replace(/complexity[- ]based pricing[^.?!]*/gi, "");
   next = next.replace(/Complex (?:work|tier)[^.?!]*/gi, "");
   next = next.replace(/[ \t]{2,}/g, " ").replace(/\n{3,}/g, "\n\n").trim();
-  return upgradeBareClosing(next);
+  return upgradeBareClosing(next, closingSeed);
 }
 
 export function hasVisitorGuardrailViolation(text: string): string | null {
@@ -136,7 +136,7 @@ function hasDisallowedVincent(text: string) {
     .filter(Boolean);
   for (const sentence of parts) {
     if (!/\bVincent\b/.test(sentence)) continue;
-    if (sentence.includes("Book a call so Vincent can learn about your business")) {
+    if (/so Vincent can learn about your business/i.test(sentence)) {
       continue;
     }
     if (sentence.includes(BOOKING_CTA_HREF) && /\[Book a call\]/.test(sentence)) {

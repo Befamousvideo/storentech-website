@@ -9,6 +9,7 @@ import {
 } from "@/lib/chat/guardrails";
 import { CHAT_KNOWLEDGE_BASE } from "@/lib/chat/knowledge-base";
 import { GET_STARTED_LINE_1 } from "@/lib/chat/offer-ladder";
+import { CHAT_PERSONA } from "@/lib/chat/persona";
 import { buildChatInstructions } from "@/lib/chat/prompt";
 import { CHAT_BOOK_CTA } from "@/lib/chat/public-flag";
 import {
@@ -124,10 +125,12 @@ describe("ported trap and variant suite", () => {
     expect(prompt).toContain("Never name people");
     expect(prompt).not.toContain("3-6 short sentences");
     expect(prompt).toContain("2-4 short sentences");
-    expect(prompt).not.toMatch(/\bSarah\b/);
+    expect(prompt).toContain(CHAT_PERSONA.name);
+    expect(prompt).toContain("header and greeting only");
+    expect(prompt).toContain("Do not write Sarah, Mary, or Vince in replies");
     expect(prompt).toContain(GET_STARTED_LINE_1);
     expect(prompt).toContain("Vincent");
-    expect(prompt).not.toMatch(/\bMary\b/);
+    expect(prompt).not.toMatch(/Mary Marketer|Ask Mary|talk to Mary/i);
     expect(prompt).toContain("typically costs");
     expect(prompt).toContain("do not publish retainer pricing");
     expect(prompt).toContain("Each Map includes an Automation ROI Analysis");

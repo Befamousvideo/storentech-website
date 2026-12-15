@@ -1,4 +1,5 @@
 import { DEFAULT_CLOSING } from "@/lib/chat/closing";
+import { splitMarkdownSentences } from "@/lib/chat/sentences";
 import { site } from "@/lib/site";
 
 export const MAP_PRICE_LINE = `AI Opportunity Maps start at ${site.prices.analysisTypical}.`;
@@ -18,9 +19,7 @@ export function canonicalMapReply() {
 }
 
 function splitSentences(text: string) {
-  const one = text.replace(/\s+/g, " ").trim();
-  if (!one) return [];
-  return one.split(/(?<=[.!?])\s+/).filter((part) => part.length > 0);
+  return splitMarkdownSentences(text);
 }
 
 function isCtaSentence(sentence: string) {

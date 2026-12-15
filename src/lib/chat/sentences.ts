@@ -1,0 +1,37 @@
+const LINK_RE = /\[[^\]]+\]\([^)]+\)/g;
+const URL_RE = /https?:\/\/[^\s)]+/g;
+
+export function maskMarkdownAndUrls(text: string) {
+  const slots: string[] = [];
+  let next = text;
+  next = next.replace(LINK_RE, (match) => {
+    const token = `⟦M${slots.length}⟧`;
+    slots.push(match);
+    return token;
+  });
+  next = next.replace(URL_RE, (match) => {
+    const token = `⟦M${slots.length}⟧`;
+    slots.push(match);
+    return token;
+  });
+  return { next, slots };
+}
+
+export function unmaskMarkdownAndUrls(text: string, slots: string[]) {
+  return slots.reduce((acc, original, index) => acc.replace(`⟦M${index}⟧`, original), text);
+}
+
+/** Split on sentence closers without treating dots inside markdown links or URLs as boundaries. */
+export function splitMarkdownSentences(text: string): string[] {
+  const one = text.replace(/\s+/g, " ").trim();
+  if (!one) return [];
+  const { next, slots } = maskMarkdownAndUrls(one);
+  return next
+    .split(/(?<=[.!?])\s+/)
+    .filter((part) => part.length > 0)
+    .map((part) => unmaskMarkdownAndUrls(part, slots));
+}
+
+export function joinSentences(parts: string[]) {
+  return parts.join(" ").replace(/[ \t]{2,}/g, " ").trim();
+}

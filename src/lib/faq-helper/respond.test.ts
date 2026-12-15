@@ -71,10 +71,10 @@ describe("FAQ helper answers", () => {
     expect(answerFaqQuery("How do I get started?").entryId).toBe("how-it-works");
     expect(answerFaqQuery("Do I have to do the consult first?").entryId).toBe("consult-offer");
     expect(answerFaqQuery("What does Book a call book?").text).toContain(
-      "Book a call to talk through your business.",
+      "The first call costs nothing to book.",
     );
     expect(answerFaqQuery("Is the 15-minute call free?").text).toContain(
-      "Book a call to talk through your business.",
+      "The first call costs nothing to book.",
     );
   });
 

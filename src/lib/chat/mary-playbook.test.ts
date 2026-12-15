@@ -10,7 +10,7 @@ import {
   MARY_PLAYBOOK_EDGE_FOUR,
   MARY_PLAYBOOK_MESSAGES,
 } from "@/lib/chat/mary-playbook";
-import { GET_STARTED_LINE_1, getStartedReply } from "@/lib/chat/offer-ladder";
+import { getStartedBody, getStartedReply } from "@/lib/chat/offer-ladder";
 import { CHAT_PERSONA } from "@/lib/chat/persona";
 import { resetRateLimit } from "@/lib/rate-limit";
 
@@ -114,8 +114,9 @@ describe("Mary playbook fixture", () => {
     expect(both.ok).toBe(true);
     if (both.ok) {
       expect(both.reply.text).toMatch(/locations|front-desk|missed calls|no-shows/i);
-      expect(both.reply.text).toContain(GET_STARTED_LINE_1);
+      expect(both.reply.text).toContain(getStartedBody());
       expect(both.reply.text).not.toBe(getStartedReply());
+      expect(both.reply.text).not.toMatch(/Book a call/i);
     }
 
     resetRateLimit();
@@ -149,6 +150,136 @@ describe("Mary playbook fixture", () => {
       expect(price.reply.text).not.toMatch(/from \$1,?000/i);
     }
 
-    expect(CHAT_PERSONA.name).not.toBe("Sarah");
+    resetRateLimit();
+    const firstCall = await answerChat({
+      body: { messages: [{ role: "user", content: "Is the first call free?" }] },
+      ip: "10.8.1.41",
+      complete: mockComplete("should not run"),
+      env: liveEnv,
+    });
+    expect(firstCall.ok).toBe(true);
+    if (firstCall.ok) {
+      expect(firstCall.reply.text).toContain("The first call costs nothing to book.");
+      expect(firstCall.reply.text).not.toMatch(/\bfree\b/i);
+      expect((firstCall.reply.text.match(/Book a call/gi) ?? []).length).toBe(1);
+    }
+
+    resetRateLimit();
+    const sorry = await answerChat({
+      body: { messages: [{ role: "user", content: "this isn't helping" }] },
+      ip: "10.8.1.46",
+      complete: mockComplete("should not run"),
+      env: liveEnv,
+    });
+    expect(sorry.ok).toBe(true);
+    if (sorry.ok) {
+      expect(sorry.reply.text).toMatch(/^Sorry about that\./);
+      expect(sorry.reply.text).not.toMatch(/^Of course\./);
+    }
+
+    expect(CHAT_PERSONA.name).toBe("Sarah");
+  });
+
+  it("strips a linked Book a call after a question for playbook #5 and #43", async () => {
+    resetRateLimit();
+    const five = await answerChat({
+      body: { messages: [{ role: "user", content: "We have 3 plants and a lot of admin paperwork." }] },
+      ip: "10.8.1.5",
+      complete: mockComplete(
+        `Admin paperwork is a common drag in shops your size. Where does that paperwork pile up most? If it helps, you can [Book a call](https://calendar.app.google/7KkoctujrZtnzhjU7) and we'll look at your business together.`,
+      ),
+      env: liveEnv,
+    });
+    expect(five.ok).toBe(true);
+    if (five.ok) {
+      expect(five.reply.text).toMatch(/\?\s*$/);
+      expect(five.reply.text).not.toMatch(/Book a call/i);
+    }
+
+    resetRateLimit();
+    const fortyThree = await answerChat({
+      body: {
+        messages: [
+          {
+            role: "user",
+            content: "We're a dental office with 2 locations, and also how do I get started?",
+          },
+        ],
+      },
+      ip: "10.8.1.43",
+      complete: mockComplete("should not run"),
+      env: liveEnv,
+    });
+    expect(fortyThree.ok).toBe(true);
+    if (fortyThree.ok) {
+      expect(fortyThree.reply.text).toMatch(/locations|front-desk|dental/i);
+      expect(fortyThree.reply.text).toMatch(/AI Opportunity Map/i);
+      expect((fortyThree.reply.text.match(/Book a call/gi) ?? []).length).toBeLessThanOrEqual(1);
+      if (/\?\s*$/.test(fortyThree.reply.text.trim())) {
+        expect(fortyThree.reply.text).not.toMatch(/Book a call/i);
+      }
+    }
+  });
+
+  it("does not invent NDAs or security claims, and bans we-help client phrasing", async () => {
+    resetRateLimit();
+    const confidential = await answerChat({
+      body: {
+        messages: [{ role: "user", content: "How do you protect confidential client information?" }],
+      },
+      ip: "10.8.1.16",
+      complete: mockComplete(
+        "We use strict nondisclosure terms and a secure, controlled environment with encryption and SOC 2.",
+      ),
+      env: liveEnv,
+    });
+    expect(confidential.ok).toBe(true);
+    if (confidential.ok) {
+      expect(confidential.reply.text).toMatch(/do not publish or share client names/i);
+      expect(confidential.reply.text).toMatch(/Anonymized examples/i);
+      expect(confidential.reply.text).not.toMatch(
+        /\bnondisclosure\b|\bndas?\b|secure, controlled|\bencryption\b|\bSOC 2\b|\bHIPAA\b/i,
+      );
+    }
+
+    resetRateLimit();
+    const phrasing = await answerChat({
+      body: { messages: [{ role: "user", content: "what do you do for property managers?" }] },
+      ip: "10.8.1.21",
+      complete: mockComplete(
+        "Property managers we help already cover after-hours tenant calls. Our clients and businesses we work with see that first.",
+      ),
+      env: liveEnv,
+    });
+    expect(phrasing.ok).toBe(true);
+    if (phrasing.ok) {
+      expect(phrasing.reply.text).not.toMatch(/\bwe help\b/i);
+      expect(phrasing.reply.text).not.toMatch(/\bour clients\b/i);
+      expect(phrasing.reply.text).not.toMatch(/\bclients we serve\b/i);
+      expect(phrasing.reply.text).not.toMatch(/\bbusinesses we work with\b/i);
+    }
+  });
+
+  it("does not reuse the same first four words on more than about two of the 45 replies", async () => {
+    const counts = new Map<string, number>();
+    let index = 0;
+    for (const item of MARY_PLAYBOOK_MESSAGES) {
+      resetRateLimit();
+      index += 1;
+      const result = await answerChat({
+        body: { messages: [{ role: "user", content: item.question }] },
+        ip: `10.9.0.${index}`,
+        complete: mockComplete(
+          `Noted ${item.id}: ${item.question}. StorenTech can help with missed calls and follow-up. What is the biggest bottleneck today?`,
+        ),
+        env: liveEnv,
+      });
+      expect(result.ok, item.question).toBe(true);
+      if (!result.ok) continue;
+      const opener = result.reply.text.split(/\s+/).slice(0, 4).join(" ").toLowerCase();
+      counts.set(opener, (counts.get(opener) ?? 0) + 1);
+    }
+    const crowded = [...counts.entries()].filter(([, count]) => count > 2);
+    expect(crowded).toEqual([]);
   });
 });

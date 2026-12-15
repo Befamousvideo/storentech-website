@@ -335,9 +335,12 @@ describe("answerChat", () => {
       });
       expect(result.ok, question).toBe(true);
       if (!result.ok) continue;
-      expect(result.reply.text, question).toContain(MAP_PRICE_THEN_CTA);
-      expect(result.reply.text, question).toContain(`${MAP_PRICE_LINE} ${CHAT_HANDOFF_LINE}`);
-      expect(result.reply.text.endsWith(MAP_PRICE_THEN_CTA), question).toBe(true);
+      expect(result.reply.text, question).toContain(MAP_PRICE_LINE);
+      expect(result.reply.text, question).toContain(CHAT_BOOK_CTA);
+      expect(
+        result.reply.text.indexOf(MAP_PRICE_LINE),
+        question,
+      ).toBeLessThan(result.reply.text.indexOf(CHAT_BOOK_CTA));
       expect(countSentences(result.reply.text), question).toBe(4);
       expect(result.reply.text, question).toMatch(/^An AI Opportunity Map is /);
       expect(result.reply.text, question).not.toMatch(/^Each Map includes an Automation ROI Analysis:/);
@@ -410,7 +413,7 @@ describe("answerChat", () => {
     });
     const complete = mockComplete("should not run");
     const result = await answerChat({
-      body: { messages: [{ role: "user", content: "Where would AI help a law firm?" }] },
+      body: { messages: [{ role: "user", content: "How do missed calls leak revenue?" }] },
       ip: "10.0.0.40",
       complete,
       stream,
@@ -515,8 +518,7 @@ describe("answerChat", () => {
     expect(result.reply.text).toMatch(
       /locations|front-desk|missed calls|no-shows|unscheduled treatment/i,
     );
-    expect(result.reply.text).toContain(
-      "Book a call so Vincent can learn about your business.",
-    );
+    expect(result.reply.text).toMatch(/AI Opportunity Map|get started|scoped from the Map/i);
+    expect(result.reply.text).not.toMatch(/Book a call/i);
   });
 });

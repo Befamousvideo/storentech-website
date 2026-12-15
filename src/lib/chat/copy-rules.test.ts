@@ -146,6 +146,13 @@ describe("chat copy rules", () => {
     expect(hits).toEqual([]);
   });
 
+  it("does not seed If your team is juggling as an opener", () => {
+    const prompt = buildChatInstructions(CHAT_KNOWLEDGE_BASE);
+    expect(prompt).not.toMatch(/If your team is juggling missed calls/);
+    expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/If your team is juggling RFQs/);
+    expect(CHAT_KNOWLEDGE_COMPACT).not.toMatch(/If your team is juggling/);
+  });
+
   it("bans stiff guessing phrases in knowledge, prompt, and matched answers", () => {
     const hits: string[] = [];
     const prompt = buildChatInstructions(CHAT_KNOWLEDGE_BASE);

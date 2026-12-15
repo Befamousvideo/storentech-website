@@ -1,11 +1,13 @@
 import { isCallbackRequest } from "@/lib/chat/callback";
 import { isMapDefinitionQuestion } from "@/lib/chat/map-answer";
 import {
+  isAccountingAutomateQuestion,
   isBuildFreeQuestion,
   isCallOrConsultQuestion,
   isGetStartedQuestion,
   isMapFreeQuestion,
   isMechanicalDesignQuestion,
+  isPriceAndTimingQuestion,
 } from "@/lib/chat/offer-ladder";
 import { splitVisitorQuestions } from "@/lib/chat/questions";
 
@@ -14,7 +16,7 @@ type HistoryTurn = {
   content: string;
 };
 
-type Industry =
+export type Industry =
   | "manufacturing"
   | "cre"
   | "law"
@@ -71,6 +73,20 @@ const NEXT_QUESTION: Record<Industry, string[]> = {
   ],
 };
 
+const EXAMPLE_FOR: Record<Industry, string> = {
+  manufacturing:
+    "For a shop like yours, quote intake and order-status answers are a common first win.",
+  cre: "For a CRE investor, screening deals and catching missed listing inquiries are a common first win.",
+  law: "For a law firm, after-hours intake with a staff handoff is a common first win.",
+  dental: "For a dental office, missed-call coverage and appointment reminders are a common first win.",
+  hvac: "For an HVAC company, after-hours no-heat intake is a common first win.",
+  retail:
+    "For a shop that sells online and in store, after-hours product questions are a common first win.",
+  accounting:
+    "For a CPA firm, StorenTech can help with after-hours intake, document collection, and missing-item reminders.",
+  generic: "A common first win is covering missed calls and slow follow-up.",
+};
+
 /** First-turn fallback used in copy-rule scans. */
 export const DISCOVERY_REPLY = FIRST_QUESTION.generic;
 
@@ -78,15 +94,17 @@ const BUSINESS_INTRO_RE =
   /\b(?:i own|i run|we run|we own|we operate|we manage|i['’]m a|i am a|we['’]re a|we are a|i have (?:a |an )?.{0,40}\b(?:office|practice|company|shop|firm|restaurant|brokerage)|(?:my|our) (?:(?:mfg|manufacturing) (?:company|shop|firm|practice|office|team|business)|(?:company|shop|firm|practice|office|team)))\b/i;
 
 const DETAILS_RE =
-  /\b(?:employees?|headcount|people|staff|team of|\d+\s+(?:people|employees|staff|locations?|plants?|techs?)|bottleneck|missed calls?|quoting|quotes|rfqs?|reminders?|we use|using|hubspot|quickbooks|jobber|excel|jobboss|tools?|scheduling|order updates?|dispatchers?|emergency|voicemail|after[- ]hours|follow[- ]?ups?|lead routing|reactivation|insurance|no-shows?|confidential|client data|busy season|tenant|maintenance|reservations?|catering|abandoned|bilingual|spanish|buy and sell|acquisitions?|deals?)\b/i;
+  /\b(?:employees?|headcount|people|staff|team of|\d+\s+(?:people|employees|staff|locations?|plants?|techs?)|bottleneck|missed calls?|quoting|quotes|rfqs?|reminders?|we use|using|hubspot|quickbooks|jobber|excel|jobboss|tools?|scheduling|order updates?|dispatchers?|emergency|voicemail|after[- ]hours|follow[- ]?ups?|lead routing|reactivation|insurance|no-shows?|confidential|client data|busy season|seasonal|tax season|slammed|tenant|maintenance|reservations?|catering|abandoned|bilingual|spanish|buy and sell|acquisitions?|deals?|paperwork|phones?|front desk)\b/i;
 
-/** Skip discovery when they already asked for a product or help, not a bare intro. */
-const ALREADY_ASKING_RE =
-  /\?|\b(?:can (?:ai |you )?help|do you (?:write|do|offer|build|handle|work)|what would|how would|where would|custom solutions)\b/i;
+const PRODUCT_QUESTION_RE =
+  /\?|\b(?:can (?:ai |you )?help|do you (?:write|do|offer|build|handle|work|integrate|connect|follow|analyze|pull|book|give)|what would|how would|where would|what can you|custom solutions|how do you protect|how much|how long)\b/i;
+
+const INDUSTRY_ASK_RE =
+  /\b(?:what kind of business|what industry|what type of (?:business|shop|firm|practice)|are you a (?:dental|law|hvac|retail|accounting|manufactur))\b/i;
 
 export function industryOf(text: string): Industry {
   const q = text.toLowerCase();
-  if (/\b(?:mfg|manufactur|machine shop|plants?)\b/.test(q)) return "manufacturing";
+  if (/\b(?:mfg|manufactur(?:ing|ers?)?|machine shop|plants?)\b/.test(q)) return "manufacturing";
   if (/\b(?:commercial real estate|\bcre\b|brokerage|listings?|properties)\b/.test(q)) {
     return "cre";
   }
@@ -95,6 +113,18 @@ export function industryOf(text: string): Industry {
   if (/\b(?:hvac|no-heat|no-cool)\b/.test(q)) return "hvac";
   if (/\b(?:retail|store|stores)\b/.test(q)) return "retail";
   if (/\b(?:accounting|accountant|cpa|tax season)\b/.test(q)) return "accounting";
+  return "generic";
+}
+
+export function industryOfConversation(question: string, messages: HistoryTurn[]): Industry {
+  const fromQuestion = industryOf(question);
+  if (fromQuestion !== "generic") return fromQuestion;
+  for (let i = messages.length - 1; i >= 0; i -= 1) {
+    const row = messages[i];
+    if (row?.role !== "user") continue;
+    const found = industryOf(row.content);
+    if (found !== "generic") return found;
+  }
   return "generic";
 }
 
@@ -114,6 +144,10 @@ export function isDiscoveryReply(text: string) {
   );
 }
 
+export function asksIndustryAgain(text: string) {
+  return INDUSTRY_ASK_RE.test(text);
+}
+
 export function conversationHasDetails(messages: HistoryTurn[]) {
   return messages.some((row) => DETAILS_RE.test(row.content));
 }
@@ -127,38 +161,142 @@ export function discoveryAlreadyAsked(messages: HistoryTurn[]) {
   return discoveryRoundCount(messages) >= 3;
 }
 
-export function isBusinessIntroWithoutDetails(question: string, messages: HistoryTurn[]) {
-  if (isMechanicalDesignQuestion(question)) return false;
-  if (isGetStartedQuestion(question) && splitVisitorQuestions(question).length < 2) {
-    return false;
+export function isWhatWouldAiDoQuestion(text: string) {
+  return /\b(?:what would ai do|where would ai help)\b/i.test(text);
+}
+
+function userBlob(question: string, messages: HistoryTurn[]) {
+  return `${question} ${messages
+    .filter((row) => row.role === "user")
+    .map((row) => row.content)
+    .join(" ")}`.toLowerCase();
+}
+
+function remainingDiscoveryQuestion(
+  question: string,
+  industry: Industry,
+  messages: HistoryTurn[],
+) {
+  const blob = userBlob(question, messages);
+  const [bottleneckQ, toolsQ] = NEXT_QUESTION[industry];
+  const hasTools =
+    /\b(?:we use|using|hubspot|quickbooks|jobber|excel|jobboss|clio|servicetitan|shopify|erp|software)\b/.test(
+      blob,
+    );
+  const hasBottleneck =
+    /\b(?:quotes?|rfqs?|missed calls?|no-shows?|follow-up|voicemail|paperwork|phones?|documents?|season(?:al)?|tax season|slammed|after[- ]hours|front desk)\b/.test(
+      blob,
+    );
+  if (!hasBottleneck) return bottleneckQ;
+  if (!hasTools) return toolsQ;
+  return null;
+}
+
+export function reflectWhatWasSaid(question: string, industry: Industry): string {
+  const q = question.toLowerCase();
+  if (/\bquotes?\b/.test(q) || /\brfqs?\b/.test(q)) {
+    return "Quotes dragging is common in shops your size.";
   }
-  if (isMapFreeQuestion(question) || isBuildFreeQuestion(question)) return false;
-  if (isCallOrConsultQuestion(question)) return false;
-  if (isMapDefinitionQuestion(question)) return false;
-  if (isCallbackRequest(question)) return false;
+  if (/\bno-shows?\b/.test(q) || /\bdon['’]?t show\b/.test(q)) {
+    return "No-shows are a common leak for offices your size.";
+  }
+  if (
+    /\bmiss(?:ed)? calls?\b/.test(q) ||
+    /\bafter[- ]hours\b/.test(q) ||
+    /\bfront desk\b/.test(q) ||
+    /\bphones?\b/.test(q)
+  ) {
+    return "Missed calls like that are a common leak.";
+  }
+  if (/\b(?:seasonal|tax season|slammed)\b/.test(q)) {
+    return "Seasonal spikes are a common crunch.";
+  }
+  if (/\bdocuments?\b/.test(q)) {
+    return "Chasing documents is a common crunch for firms your size.";
+  }
+  if (/\bpaperwork\b/.test(q)) {
+    return "Admin paperwork like that is a common drag in shops your size.";
+  }
+  if (/\b\d+\s+locations?\b/.test(q)) {
+    return "That many locations is a useful size to map.";
+  }
+  if (/\b\d+\s+techs?\b/.test(q)) {
+    return "A shop that size is a good place to start.";
+  }
+  if (/\b\d+\s+(?:employees?|people|plants?)\b/.test(q)) {
+    return "A team that size is a good place to start.";
+  }
+  if (industry === "dental") return "A dental office is a good fit to talk through.";
+  if (industry === "hvac") return "HVAC shops often feel that pinch first on the phones.";
+  if (industry === "accounting") {
+    return "Accounting firms often feel that crunch in the front office.";
+  }
+  if (industry === "law") return "Law firms often feel that first on the phones.";
+  if (industry === "manufacturing") {
+    return "Shops your size often feel that first in the office.";
+  }
+  if (industry === "cre") return "That kind of real-estate workflow is a good fit to map.";
+  if (industry === "retail") return "Retail shops often feel that after hours.";
+  return "Got it — that's useful context.";
+}
+
+function isProductOrLadder(question: string) {
+  if (isMechanicalDesignQuestion(question)) return true;
+  if (isGetStartedQuestion(question) && splitVisitorQuestions(question).length < 2) {
+    return true;
+  }
+  if (isMapFreeQuestion(question) || isBuildFreeQuestion(question)) return true;
+  if (isCallOrConsultQuestion(question)) return true;
+  if (isMapDefinitionQuestion(question)) return true;
+  if (isCallbackRequest(question)) return true;
+  if (isPriceAndTimingQuestion(question)) return true;
+  if (isAccountingAutomateQuestion(question)) return true;
+  return false;
+}
+
+export function isBusinessIntroWithoutDetails(question: string, messages: HistoryTurn[]) {
+  if (isProductOrLadder(question)) return false;
   if (!BUSINESS_INTRO_RE.test(question) && !/^i run a/i.test(question)) return false;
-  if (ALREADY_ASKING_RE.test(question)) return false;
+  if (PRODUCT_QUESTION_RE.test(question)) return false;
   if (DETAILS_RE.test(question)) return false;
   if (conversationHasDetails(messages)) return false;
   if (discoveryAlreadyAsked(messages)) return false;
   return true;
 }
 
+function whatWouldAiDoReply(question: string, messages: HistoryTurn[]) {
+  const industry = industryOfConversation(question, messages);
+  const example = EXAMPLE_FOR[industry];
+  const nextQ =
+    remainingDiscoveryQuestion(question, industry, messages) ??
+    "Which of those leaks first for you?";
+  return `${example} ${nextQ}`;
+}
+
 export function discoveryReplyFor(question: string, messages: HistoryTurn[]) {
-  const industry = industryOf(question);
+  const industry = industryOfConversation(question, messages);
   const round = discoveryRoundCount(messages);
+  if (discoveryAlreadyAsked(messages)) return null;
+  if (isWhatWouldAiDoQuestion(question) && !isAccountingAutomateQuestion(question)) {
+    return whatWouldAiDoReply(question, messages);
+  }
+  if (isProductOrLadder(question)) return null;
   if (isBusinessIntroWithoutDetails(question, messages)) {
     if (round === 0) return FIRST_QUESTION[industry];
-    return NEXT_QUESTION[industry][round - 1] ?? null;
+    return remainingDiscoveryQuestion(question, industry, messages);
   }
-  if (
-    (BUSINESS_INTRO_RE.test(question) || /^i run a/i.test(question)) &&
-    DETAILS_RE.test(question) &&
-    !ALREADY_ASKING_RE.test(question) &&
-    !isGetStartedQuestion(question) &&
-    round < 3
-  ) {
-    return NEXT_QUESTION[industry][0] ?? FIRST_QUESTION[industry];
+  const isStatement =
+    (BUSINESS_INTRO_RE.test(question) ||
+      /^i run a/i.test(question) ||
+      DETAILS_RE.test(question) ||
+      industry !== "generic") &&
+    !PRODUCT_QUESTION_RE.test(question) &&
+    !isGetStartedQuestion(question);
+  if (isStatement && round < 3) {
+    const nextQ = remainingDiscoveryQuestion(question, industry, messages);
+    if (!nextQ) return null;
+    const reflect = reflectWhatWasSaid(question, industry);
+    return `${reflect} ${nextQ}`;
   }
   return null;
 }
