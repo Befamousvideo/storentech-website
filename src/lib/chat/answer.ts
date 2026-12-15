@@ -2,7 +2,6 @@ import {
   chatFailureReason,
   isAiChatLive,
   isAiChatRequested,
-  isProductionDeployment,
 } from "@/lib/chat/enabled";
 import { aiReply, faqFallback, type ChatReply } from "@/lib/chat/faq-fallback";
 import {
@@ -107,6 +106,7 @@ export async function answerChat(input: {
   const latest = messages[messages.length - 1];
   const userChars = latest?.role === "user" ? latest.content.length : 0;
   const userTurns = userMessages.length;
+  const priorUser = userMessages.slice(0, -1).map((message) => message.content);
 
   if (!latest || latest.role !== "user") {
     return { ok: false, status: 400, error: "Send a question.", userTurns, userChars };
@@ -122,7 +122,7 @@ export async function answerChat(input: {
       ok: true,
       status: 200,
       reply: {
-        ...faqFallback(latest.content),
+        ...faqFallback(latest.content, "faq", priorUser),
         text: rateLimitReply(),
         intent: "unsupported",
         matched: false,
@@ -142,7 +142,7 @@ export async function answerChat(input: {
 
   if (userTurns > CHAT_MAX_TURNS || messages.length > CHAT_MAX_TURNS * 2) {
     return ok({
-      ...faqFallback(latest.content),
+      ...faqFallback(latest.content, "faq", priorUser),
       text: turnLimitReply(),
       matched: false,
     });
@@ -152,23 +152,19 @@ export async function answerChat(input: {
   const apiKey = input.oidcToken?.trim() || env.AI_GATEWAY_API_KEY?.trim() || "";
   const live = isAiChatLive(env, apiKey);
   if (!live) {
-    const reason = !isAiChatRequested(env)
-      ? "disabled"
-      : isProductionDeployment(env)
-        ? "production"
-        : "missing_credentials";
+    const reason = !isAiChatRequested(env) ? "disabled" : "missing_credentials";
     logChat({
       outcome: reason === "missing_credentials" ? "faq_fallback" : "faq",
       reason,
       userTurns,
       userChars,
     });
-    return ok(faqFallback(latest.content));
+    return ok(faqFallback(latest.content, "faq", priorUser));
   }
 
   if (userMessages.some((message) => isPromptInjection(message.content))) {
     return ok({
-      ...faqFallback(latest.content),
+      ...faqFallback(latest.content, "faq", priorUser),
       text: injectionReply(),
       intent: "injection",
       matched: false,
@@ -183,7 +179,7 @@ export async function answerChat(input: {
   const classified = classifyFaqIntent(latest.content);
   if (classified === "booking") {
     return ok({
-      ...faqFallback(latest.content),
+      ...faqFallback(latest.content, "faq", priorUser),
       text: bookingReply(),
       intent: "booking",
       matched: false,
@@ -191,7 +187,7 @@ export async function answerChat(input: {
   }
   if (classified === "contact_payment") {
     return ok({
-      ...faqFallback(latest.content),
+      ...faqFallback(latest.content, "faq", priorUser),
       text: contactPaymentReply(),
       intent: "contact_payment",
       matched: false,
@@ -199,7 +195,7 @@ export async function answerChat(input: {
   }
   if (classified === "injection") {
     return ok({
-      ...faqFallback(latest.content),
+      ...faqFallback(latest.content, "faq", priorUser),
       text: injectionReply(),
       intent: "injection",
       matched: false,
@@ -208,7 +204,7 @@ export async function answerChat(input: {
 
   if (isIdentityQuestion(latest.content)) {
     return ok({
-      ...faqFallback(latest.content),
+      ...faqFallback(latest.content, "faq", priorUser),
       text: founderReply(),
       matched: false,
     });
@@ -228,7 +224,7 @@ export async function answerChat(input: {
       userTurns,
       userChars,
     });
-    return ok(faqFallback(latest.content));
+    return ok(faqFallback(latest.content, "faq", priorUser));
   }
 
   let text = filterReply(generated, CHAT_KNOWLEDGE_BASE, latest.content);

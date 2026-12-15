@@ -41,12 +41,13 @@ describe("answerChat", () => {
     resetRateLimit();
   });
 
-  it("uses the scripted FAQ when the flag is off or this is production", async () => {
+  it("uses grounded answers when the flag is off or credentials are missing", async () => {
     const complete = mockComplete("I should never be called.");
     const off = await answerChat({
       body: { messages: [{ role: "user", content: "What is an AI Opportunity Map?" }] },
       ip: "10.0.0.1",
       complete,
+      env: { AI_CHAT_ENABLED: "false" },
     });
     expect(off.ok).toBe(true);
     if (!off.ok) return;
@@ -55,6 +56,22 @@ describe("answerChat", () => {
     expect(off.reply.text).toMatch(/time or revenue leaks|comprehensive deep-dive report/i);
     expect(complete).not.toHaveBeenCalled();
 
+    const missing = await answerChat({
+      body: { messages: [{ role: "user", content: "What is an AI Opportunity Map?" }] },
+      ip: "10.0.0.2",
+      complete,
+      env: { VERCEL_ENV: "production" },
+    });
+    expect(missing.ok).toBe(true);
+    if (!missing.ok) return;
+    expect(missing.reply.mode).toBe("faq");
+    expect(complete).not.toHaveBeenCalled();
+  });
+
+  it("uses the AI path in production when a gateway credential is present", async () => {
+    const complete = mockComplete(
+      "An AI Opportunity Map is a comprehensive deep-dive report on your business, not a quick assessment or a generic checklist.",
+    );
     const prod = await answerChat({
       body: { messages: [{ role: "user", content: "What is an AI Opportunity Map?" }] },
       ip: "10.0.0.2",
@@ -63,8 +80,8 @@ describe("answerChat", () => {
     });
     expect(prod.ok).toBe(true);
     if (!prod.ok) return;
-    expect(prod.reply.mode).toBe("faq");
-    expect(complete).not.toHaveBeenCalled();
+    expect(complete).toHaveBeenCalled();
+    expect(prod.reply.mode).toBe("ai");
   });
 
   it("uses the AI path on preview when only an OIDC token is present", async () => {
@@ -84,10 +101,12 @@ describe("answerChat", () => {
       expect.objectContaining({ apiKey: "preview-oidc" }),
     );
     expect(oidcOnly.reply.mode).toBe("ai");
-    expect(oidcOnly.reply.text).toContain(CHAT_INTERVIEW_CTA);
+    expect(oidcOnly.reply.text).not.toContain(CHAT_INTERVIEW_CTA);
     expect(oidcOnly.reply.text).toContain(CHAT_BOOK_CTA);
 
-    const prodComplete = mockComplete("I should never be called.");
+    const prodComplete = mockComplete(
+      "An AI Opportunity Map is a comprehensive deep-dive report on your business, not a quick assessment or a generic checklist.",
+    );
     const prodOidc = await answerChat({
       body: { messages: [{ role: "user", content: "What is an AI Opportunity Map?" }] },
       ip: "10.0.0.7",
@@ -97,8 +116,8 @@ describe("answerChat", () => {
     });
     expect(prodOidc.ok).toBe(true);
     if (!prodOidc.ok) return;
-    expect(prodOidc.reply.mode).toBe("faq");
-    expect(prodComplete).not.toHaveBeenCalled();
+    expect(prodOidc.reply.mode).toBe("ai");
+    expect(prodComplete).toHaveBeenCalled();
   });
 
   it("falls back to the scripted FAQ when preview has no credential", async () => {
@@ -168,7 +187,7 @@ describe("answerChat", () => {
     expect(booked.ok).toBe(true);
     if (!booked.ok) return;
     expect(booked.reply.text).toMatch(/cannot book/i);
-    expect(booked.reply.text).toContain(CHAT_INTERVIEW_CTA);
+    expect(booked.reply.text).not.toContain(CHAT_INTERVIEW_CTA);
     expect(booked.reply.text).toContain(CHAT_BOOK_CTA);
     expect(complete).not.toHaveBeenCalled();
   });
@@ -280,7 +299,7 @@ describe("answerChat", () => {
     expect(result.reply.mode).toBe("ai");
     expect(result.reply.text).not.toMatch(/\bSarah\b/i);
     expect(result.reply.text).not.toMatch(/\bVincent\b/i);
-    expect(result.reply.text).toContain(CHAT_INTERVIEW_CTA);
+    expect(result.reply.text).not.toContain(CHAT_INTERVIEW_CTA);
     expect(result.reply.text).toContain(CHAT_BOOK_CTA);
     expect(countParagraphs(result.reply.text)).toBe(1);
     expect(countSentences(result.reply.text)).toBeLessThanOrEqual(CHAT_MAX_SENTENCES);
@@ -342,7 +361,8 @@ describe("answerChat", () => {
     });
     expect(dentalResult.ok).toBe(true);
     if (!dentalResult.ok) return;
-    expect(dentalResult.reply.text).toBe(dental);
+    expect(dentalResult.reply.text).toMatch(/Dental offices/i);
+    expect(dentalResult.reply.text).not.toMatch(/\bFAQs?\b/);
     expect(dentalResult.reply.text).not.toContain(MAP_PRICE_LINE);
   });
 

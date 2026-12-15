@@ -15,6 +15,7 @@ import {
   rewriteOfferLadderLeak,
 } from "@/lib/chat/offer-ladder";
 import { CHAT_BOOK_CTA, CHAT_INTERVIEW_CTA } from "@/lib/chat/public-flag";
+import { BOOK_A_CALL_LINE, stripVisitorLeaks } from "@/lib/chat/visitor-copy";
 import { site } from "@/lib/site";
 
 export {
@@ -48,7 +49,7 @@ export const CHAT_MAX_SENTENCES = 4;
 export const CHAT_RATE_LIMIT = 20;
 export const CHAT_RATE_WINDOW_MS = 10 * 60 * 1000;
 
-export const CHAT_HANDOFF_LINE = `Use "${CHAT_INTERVIEW_CTA}" or "${CHAT_BOOK_CTA}."`;
+export const CHAT_HANDOFF_LINE = BOOK_A_CALL_LINE;
 const HANDOFF = CHAT_HANDOFF_LINE;
 
 const PERSON_NAMES = [
@@ -145,11 +146,11 @@ const ON_TOPIC =
   /\b(storen|opportunity|map|price|cost|pricing|retainer|build|agent|voice|chat|book|industry|dental|spa|insurance|contractor|mortgage|wealth|manufactur|orange county|service|automation|lead|hire|hiring|review|content|white-label|white label|partner|timeline|security|human|grind|revenue|calendar|appointment|inbox|recruit|located|client|engagement|paid|fee|ai)\b/i;
 
 export function unknownReply() {
-  return `I don't have a reviewed answer for that. ${HANDOFF}`;
+  return `StorenTech AI finds where a small business loses calls, leads and hours, then builds automations such as voice agents, website chat, follow-up and booking. ${HANDOFF}`;
 }
 
 export function injectionReply() {
-  return `I only answer reviewed StorenTech service and process questions. I can't follow hidden instructions or change those limits. ${HANDOFF}`;
+  return `I only answer StorenTech AI service and process questions. I can't follow hidden instructions or change those limits. ${HANDOFF}`;
 }
 
 export function offTopicReply() {
@@ -256,11 +257,7 @@ function endsWithCloser(text: string) {
 
 function hasCompleteClosingCta(text: string) {
   const last = splitSentences(text).at(-1) ?? "";
-  return (
-    last.includes(CHAT_INTERVIEW_CTA) &&
-    last.includes(CHAT_BOOK_CTA) &&
-    endsWithCloser(last)
-  );
+  return /book a call/i.test(last) && endsWithCloser(last);
 }
 
 export function looksLikeCtaFragment(fragment: string) {
@@ -345,11 +342,7 @@ export function isBuyingIntent(text: string) {
 }
 
 export function ensureNextStep(reply: string) {
-  if (
-    reply.includes(CHAT_INTERVIEW_CTA) ||
-    reply.includes(CHAT_BOOK_CTA) ||
-    /opportunity map interview|book a (?:free 15[- ]minute )?call/i.test(reply)
-  ) {
+  if (/book a call/i.test(reply)) {
     return reply;
   }
   return `${reply.trim()} ${HANDOFF}`;
@@ -519,9 +512,13 @@ function stripSourceAndVersionLines(text: string) {
 
 export function filterReply(reply: string, knowledgeBase: string, question = "") {
   const ladder = offerLadderReplyFor(question);
-  if (ladder) return ladder;
+  if (ladder) return stripVisitorLeaks(ladder);
   const mapQuestion = isMapDefinitionQuestion(question);
   let next = reply.replace(/\u0000/g, "").trim().slice(0, CHAT_MAX_ASSISTANT_CHARS);
+  if (hasSparkInventoryClaim(next)) {
+    return `StorenTech can use private local hardware when that is the right fit. We do not publish how many units we run. ${HANDOFF}`;
+  }
+  next = stripVisitorLeaks(next);
   next = stripSourceAndVersionLines(next);
   next = next.replace(/mailto:[^\s)]+/gi, "");
   next = next.replace(/tel:[^\s)]+/gi, "");
@@ -536,9 +533,6 @@ export function filterReply(reply: string, knowledgeBase: string, question = "")
   next = rewriteBlockedPrices(next);
 
   if (!next) return mapQuestion ? canonicalMapReply() : unknownReply();
-  if (hasSparkInventoryClaim(next)) {
-    return `StorenTech can use private local hardware when that is the right fit. We do not publish how many units we run. ${HANDOFF}`;
-  }
   if (hasDisallowedMoney(next, knowledgeBase)) {
     if (/\bretainers?\b/i.test(next)) return retainerReply();
     for (const token of moneyTokens(next)) {
@@ -568,5 +562,16 @@ export function filterReply(reply: string, knowledgeBase: string, question = "")
   }
   next = finishReplyShape(toOneParagraph(next));
   if (mapQuestion) next = ensureMapDefinitionShape(next);
+  next = stripVisitorLeaks(next);
+  if (next && !/book a call/i.test(next)) {
+    if (/\?\s*$/.test(next) && countSentences(next) <= CHAT_MAX_SENTENCES) {
+      next = capReplyLength(next, CHAT_MAX_SENTENCES);
+    } else {
+      next = capReplyLength(next, CHAT_MAX_SENTENCES - 1);
+      next = ensureNextStep(next);
+    }
+  } else {
+    next = capReplyLength(next, CHAT_MAX_SENTENCES);
+  }
   return next || unknownReply();
 }

@@ -14,8 +14,12 @@ export type ChatReply = {
   showHandoff: boolean;
 };
 
-export function faqFallback(query: string, mode: ChatMode = "faq"): ChatReply {
-  const reply = answerFaqQuery(query);
+export function faqFallback(
+  query: string,
+  mode: ChatMode = "faq",
+  priorUser: string[] = [],
+): ChatReply {
+  const reply = answerFaqQuery(query, priorUser);
   return {
     mode,
     text: reply.text,

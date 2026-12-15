@@ -10,6 +10,11 @@ function isTruthy(value: string | undefined) {
   return normalized === "1" || normalized === "true" || normalized === "on" || normalized === "yes";
 }
 
+function isFalsy(value: string | undefined) {
+  const normalized = value?.trim().toLowerCase();
+  return normalized === "0" || normalized === "false" || normalized === "off" || normalized === "no";
+}
+
 type Env = Record<string, string | undefined>;
 
 export function isProductionDeployment(
@@ -21,7 +26,9 @@ export function isProductionDeployment(
 }
 
 export function isAiChatRequested(env: Env = process.env) {
-  return isTruthy(env.AI_CHAT_ENABLED);
+  if (isFalsy(env.AI_CHAT_ENABLED)) return false;
+  if (isTruthy(env.AI_CHAT_ENABLED)) return true;
+  return true;
 }
 
 export function chatModelId(env: Env = process.env) {
@@ -50,9 +57,9 @@ export function hasAiGatewayAccess(
 }
 
 /**
- * Live generative answers only when explicitly enabled, never in production,
- * and only when AI Gateway credentials exist. Missing keys do not buy anything;
- * the scripted FAQ stays in place.
+ * Live generative answers when a gateway credential exists (API key or OIDC),
+ * including production. Set AI_CHAT_ENABLED=false to opt out. Missing keys
+ * do not buy anything; grounded site answers stay in place.
  *
  * On Vercel Functions the OIDC token is on `x-vercel-oidc-token`, not
  * `process.env.VERCEL_OIDC_TOKEN`. Pass that header value as `oidcToken`.
@@ -61,11 +68,7 @@ export function isAiChatLive(
   env: Env = process.env,
   oidcToken = "",
 ) {
-  return (
-    isAiChatRequested(env) &&
-    !isProductionDeployment(env) &&
-    hasAiGatewayAccess(env, oidcToken)
-  );
+  return isAiChatRequested(env) && hasAiGatewayAccess(env, oidcToken);
 }
 
 /**

@@ -92,7 +92,7 @@ describe("POST /api/chat", () => {
       expect.objectContaining({ apiKey: "preview-oidc" }),
     );
     expect(getToken).not.toHaveBeenCalled();
-    expect(payload.text).toContain(CHAT_INTERVIEW_CTA);
+    expect(payload.text).not.toContain(CHAT_INTERVIEW_CTA);
     expect(payload.text).toContain(CHAT_BOOK_CTA);
   });
 

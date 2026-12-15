@@ -1,4 +1,4 @@
-import { CHAT_BOOK_CTA, CHAT_INTERVIEW_CTA } from "@/lib/chat/public-flag";
+import { CHAT_BOOK_CTA } from "@/lib/chat/public-flag";
 import { site } from "@/lib/site";
 
 export const MAP_PRICE_LINE = `AI Opportunity Maps start at ${site.prices.analysisTypical}.`;
@@ -9,7 +9,7 @@ export const MAP_WHAT_SENTENCE_1 =
 export const MAP_WHAT_SENTENCE_2 =
   "Each Map includes an Automation ROI Analysis, and a typical report identifies major cash and time savings and usually exceeds 40 pages.";
 
-export const MAP_CTA_LINE = `Use "${CHAT_INTERVIEW_CTA}" or "${CHAT_BOOK_CTA}."`;
+export const MAP_CTA_LINE = `${CHAT_BOOK_CTA}.`;
 
 export const MAP_PRICE_THEN_CTA = `${MAP_PRICE_LINE} ${MAP_CTA_LINE}`;
 
@@ -24,7 +24,7 @@ function splitSentences(text: string) {
 }
 
 function isCtaSentence(sentence: string) {
-  return sentence.includes(CHAT_INTERVIEW_CTA) && sentence.includes(CHAT_BOOK_CTA);
+  return /book a call/i.test(sentence);
 }
 
 function isPriceLikeSentence(sentence: string) {

@@ -6,10 +6,10 @@ import {
   mapNotFreeReply,
   SERVICES_ANSWER,
 } from "@/lib/chat/offer-ladder";
-import { site } from "@/lib/site";
+import { BOOKING_CTA_HREF, site } from "@/lib/site";
 import { siFaq } from "@/lib/site-faqs";
 
-export const FAQ_HELPER_KNOWLEDGE_VERSION = "2026-12-08.preview.5" as const;
+export const FAQ_HELPER_KNOWLEDGE_VERSION = "2026-12-15.preview.grounded.1" as const;
 
 export type FaqKnowledgeSource = {
   path: string;
@@ -30,8 +30,9 @@ export type FaqKnowledgeEntry = {
 const SI_FAQ = siFaq;
 
 export const FAQ_HELPER_HANDOFF = {
-  label: site.offer.interviewCta,
-  hrefFrom: "site.interviewCtaHref",
+  label: site.offer.bookingCta,
+  hrefFrom: "BOOKING_CTA_HREF",
+  href: BOOKING_CTA_HREF,
 } as const;
 
 export const faqKnowledgeEntries = [
@@ -40,7 +41,7 @@ export const faqKnowledgeEntries = [
     version: FAQ_HELPER_KNOWLEDGE_VERSION,
     question: "What does StorenTech AI do?",
     answer:
-      "StorenTech AI is an AI automation company in Orange County, California. We find where a small business loses calls, leads and hours, then build and run automations such as voice agents, website chat, follow-up and booking.",
+      "StorenTech AI is an AI automation company in Orange County, California. We find where a small business loses calls, leads and hours, then build and run automations such as voice agents, website chat, follow-up and booking. Book a call.",
     sources: [
       { path: "src/app/about/page.tsx", label: "About" },
       { path: "src/lib/site.ts", label: "Site copy" },
@@ -185,7 +186,7 @@ export const faqKnowledgeEntries = [
     id: "build-plan",
     version: FAQ_HELPER_KNOWLEDGE_VERSION,
     question: "What happens after the map?",
-    answer: `${site.offer.later} ${site.offer.services}`,
+    answer: `${site.offer.later} Book a call.`,
     sources: [
       { path: "src/lib/site.ts", label: "Site copy" },
       { path: "src/app/opportunity/page.tsx", label: "Opportunity Map" },
@@ -208,7 +209,7 @@ export const faqKnowledgeEntries = [
     version: FAQ_HELPER_KNOWLEDGE_VERSION,
     question: "Do you publish retainer pricing?",
     answer:
-      "We do not publish retainer pricing. Ongoing work is scoped after the AI Opportunity Map. Terms follow what the analysis shows. No public retainer menu on this site.",
+      "We do not publish retainer pricing. Ongoing monthly AI support is scoped after the AI Opportunity Map. Terms follow what the analysis shows. Book a call.",
     sources: [
       { path: "src/app/about/page.tsx", label: "About" },
       { path: "src/app/how-it-works/page.tsx", label: "How it works" },
@@ -314,7 +315,7 @@ export const faqKnowledgeEntries = [
     version: FAQ_HELPER_KNOWLEDGE_VERSION,
     question: "Who do you work with?",
     answer:
-      "We are selective about clients, not exclusive to an industry. Examples we already understand: dental and med spa, insurance, residential contractors, wealth and mortgage, professional services, home services. Manufacturing and the right larger project are on the table.",
+      "We are selective about clients, not exclusive to an industry. Law firms, contractors, restaurants and other busy service businesses in Orange County and beyond. See /restaurants and /contractors. Book a call.",
     sources: [
       { path: "src/app/about/page.tsx", label: "About" },
       { path: "src/lib/site.ts", label: "Site copy" },
@@ -418,7 +419,7 @@ export const faqKnowledgeEntries = [
     id: "location",
     version: FAQ_HELPER_KNOWLEDGE_VERSION,
     question: "Where is StorenTech AI based?",
-    answer: `StorenTech AI is based in ${site.location.full}.`,
+    answer: `StorenTech AI is based in ${site.location.full}. We work with local service businesses and beyond. Book a call.`,
     sources: [
       { path: "src/app/about/page.tsx", label: "About" },
       { path: "src/lib/site.ts", label: "Site copy" },
@@ -440,6 +441,143 @@ export const faqKnowledgeEntries = [
       ["orange", "county", "based"],
       ["orange", "county", "located"],
       ["orange", "county", "you"],
+    ],
+  },
+  {
+    id: "timeline",
+    version: FAQ_HELPER_KNOWLEDGE_VERSION,
+    question: "How long does it take?",
+    answer:
+      "Timing depends on the business and gets set after the AI Opportunity Map. There is no published generic timeline. Book a call.",
+    sources: [
+      { path: "src/lib/chat/knowledge-base.ts", label: "Chat knowledge" },
+      { path: "src/lib/site.ts", label: "Site copy" },
+    ],
+    matchPhrases: [
+      "how long",
+      "how fast",
+      "how soon",
+      "timeline",
+      "how fast can you start",
+    ],
+    keywords: ["long", "fast", "soon", "timeline", "start"],
+    requiredAny: [
+      ["how", "long"],
+      ["how", "fast"],
+      ["how", "soon"],
+      ["timeline"],
+    ],
+  },
+  {
+    id: "contact",
+    version: FAQ_HELPER_KNOWLEDGE_VERSION,
+    question: "How do I contact you?",
+    answer:
+      "This chat cannot take your number or book a time. Book a call to talk through your business.",
+    sources: [
+      { path: "src/lib/chat/offer-ladder.ts", label: "Offer ladder" },
+      { path: "src/lib/site.ts", label: "Site copy" },
+    ],
+    matchPhrases: [
+      "how do i contact",
+      "contact you",
+      "talk to someone",
+      "get in touch",
+    ],
+    keywords: ["contact", "talk", "reach"],
+    requiredAny: [
+      ["contact"],
+      ["talk", "someone"],
+      ["get", "touch"],
+    ],
+  },
+  {
+    id: "restaurants",
+    version: FAQ_HELPER_KNOWLEDGE_VERSION,
+    question: "Do you work with restaurants?",
+    answer:
+      "Independent restaurant owners and general managers in Orange County. Tickets, prep notes, 86'd items and to-dos get lost between shifts. See /restaurants. Book a call.",
+    sources: [
+      { path: "src/lib/restaurants-copy.ts", label: "Restaurants" },
+      { path: "src/app/restaurants/page.tsx", label: "Restaurants page" },
+    ],
+    matchPhrases: ["restaurant", "restaurants"],
+    keywords: ["restaurant", "restaurants", "shift"],
+    requiredAny: [["restaurant"], ["restaurants"]],
+  },
+  {
+    id: "contractors",
+    version: FAQ_HELPER_KNOWLEDGE_VERSION,
+    question: "Do you work with contractors?",
+    answer:
+      "StorenTech AI sets up an AI phone agent that answers your calls after hours and during the rain-season rush, asks the right questions, and puts the job on your calendar. See /contractors. Book a call.",
+    sources: [
+      { path: "src/lib/contractors-page.ts", label: "Contractors" },
+      { path: "src/app/contractors/page.tsx", label: "Contractors page" },
+    ],
+    matchPhrases: ["contractor", "contractors", "hvac", "plumber"],
+    keywords: ["contractor", "contractors", "hvac"],
+    requiredAny: [["contractor"], ["contractors"], ["hvac"]],
+  },
+  {
+    id: "websites",
+    version: FAQ_HELPER_KNOWLEDGE_VERSION,
+    question: "Do you build websites?",
+    answer:
+      "After the map, builds may include web apps and website pages written around your offer. Website work is scoped with the funnel, not as a generic site mill. Book a call.",
+    sources: [
+      { path: "src/lib/site.ts", label: "Site copy" },
+      { path: "src/lib/chat/knowledge-base.ts", label: "Chat knowledge" },
+    ],
+    matchPhrases: ["website", "websites", "web app", "build websites"],
+    keywords: ["website", "websites", "web"],
+    requiredAny: [["website"], ["websites"], ["web", "app"]],
+  },
+  {
+    id: "chatbot",
+    version: FAQ_HELPER_KNOWLEDGE_VERSION,
+    question: "Can you add a chatbot to my site?",
+    answer:
+      "Website chat answers visitors' questions and captures their details around the clock. That build is scoped after an AI Opportunity Map. Book a call.",
+    sources: [
+      { path: "src/lib/site.ts", label: "Site copy" },
+      { path: "src/lib/chat/knowledge-base.ts", label: "Chat knowledge" },
+    ],
+    matchPhrases: ["chatbot", "website chat", "add a chat"],
+    keywords: ["chatbot", "chat", "website"],
+    requiredAny: [["chatbot"], ["website", "chat"], ["add", "chat"]],
+  },
+  {
+    id: "follow-up",
+    version: FAQ_HELPER_KNOWLEDGE_VERSION,
+    question: "Do you do sales follow-up?",
+    answer:
+      "Follow-up and CRM automation replies fast to every lead and keeps your CRM current without retyping. Sales follow-up turns meeting notes into tasks, email, and CRM. Book a call.",
+    sources: [
+      { path: "src/lib/site.ts", label: "Site copy" },
+      { path: "src/lib/chat/knowledge-base.ts", label: "Chat knowledge" },
+    ],
+    matchPhrases: ["follow-up", "follow up", "sales follow"],
+    keywords: ["follow", "crm", "sales"],
+    requiredAny: [["follow"], ["crm"]],
+  },
+  {
+    id: "missed-calls",
+    version: FAQ_HELPER_KNOWLEDGE_VERSION,
+    question: "Can you handle missed calls?",
+    answer:
+      "When you're with a client, on a job site or closed for the night, an AI voice agent picks up, takes the caller's details and passes them to the right person. That is scoped after an AI Opportunity Map. Book a call.",
+    sources: [
+      { path: "src/lib/site.ts", label: "Site copy" },
+      { path: "src/lib/chat/knowledge-base.ts", label: "Chat knowledge" },
+    ],
+    matchPhrases: ["missed calls", "voice agent", "phone agent", "after hours"],
+    keywords: ["missed", "calls", "voice", "agent"],
+    requiredAny: [
+      ["missed", "call"],
+      ["voice", "agent"],
+      ["phone", "agent"],
+      ["after", "hours"],
     ],
   },
 ] as const satisfies readonly FaqKnowledgeEntry[];

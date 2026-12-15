@@ -25,9 +25,8 @@ describe("chat reply filters", () => {
 
     const unquoted = `Use Start AI Opportunity Map interview or ${CHAT_BOOK_CTA}`;
     const kept = filterReply(unquoted, CHAT_KNOWLEDGE_BASE);
-    expect(kept).toContain("Start AI Opportunity Map interview");
+    expect(kept).not.toContain("Start AI Opportunity Map interview");
     expect(kept).toContain(CHAT_BOOK_CTA);
-    expect(kept).toMatch(/^Use /);
     expect(kept).not.toMatch(/a StorenTech specialist AI Opportunity Map/);
 
     const product = filterReply(
@@ -64,7 +63,7 @@ describe("chat reply filters", () => {
     expect(filterReply("Ask Vincent Jackson next.", CHAT_KNOWLEDGE_BASE)).not.toContain(
       "Vincent",
     );
-    expect(filterReply("Ask Vincent Jackson next.", CHAT_KNOWLEDGE_BASE)).toContain(
+    expect(filterReply("Ask Vincent Jackson next.", CHAT_KNOWLEDGE_BASE)).not.toContain(
       CHAT_INTERVIEW_CTA,
     );
     expect(filterReply("Ask Vincent Jackson next.", CHAT_KNOWLEDGE_BASE)).toContain(
@@ -81,12 +80,12 @@ describe("chat reply filters", () => {
     expect(leaked).not.toMatch(/\bVincent\b/i);
     expect(leaked).not.toMatch(/\bMary\b/i);
     expect(leaked).not.toMatch(/,\s*Operator\b/);
-    expect(leaked).toContain(CHAT_INTERVIEW_CTA);
+    expect(leaked).not.toContain(CHAT_INTERVIEW_CTA);
     expect(leaked).toContain(CHAT_BOOK_CTA);
 
     const titled = filterReply("Call Sarah, Operator for a callback.", CHAT_KNOWLEDGE_BASE);
     expect(titled).not.toMatch(/\bSarah\b/i);
-    expect(titled).toContain(CHAT_INTERVIEW_CTA);
+    expect(titled).not.toContain(CHAT_INTERVIEW_CTA);
     expect(titled).toContain(CHAT_BOOK_CTA);
   });
 

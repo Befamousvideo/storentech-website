@@ -24,7 +24,7 @@ describe("AI chat feature flag", () => {
     getToken.mockReset();
   });
 
-  it("stays off in production even if a key is present", () => {
+  it("is live in production when a key is present", () => {
     const env = {
       AI_CHAT_ENABLED: "true",
       VERCEL_ENV: "production",
@@ -32,15 +32,24 @@ describe("AI chat feature flag", () => {
     };
     expect(isProductionDeployment(env)).toBe(true);
     expect(isAiChatRequested(env)).toBe(true);
-    expect(isAiChatLive(env)).toBe(false);
+    expect(isAiChatLive(env)).toBe(true);
   });
 
-  it("stays off in production even with an OIDC header token", () => {
+  it("is live in production with an OIDC header token", () => {
     const env = {
-      AI_CHAT_ENABLED: "true",
       VERCEL_ENV: "production",
     };
-    expect(isAiChatLive(env, "preview-oidc")).toBe(false);
+    expect(isAiChatLive(env, "preview-oidc")).toBe(true);
+  });
+
+  it("opts out when AI_CHAT_ENABLED is false even with a key", () => {
+    const env = {
+      AI_CHAT_ENABLED: "false",
+      VERCEL_ENV: "production",
+      AI_GATEWAY_API_KEY: "test-key",
+    };
+    expect(isAiChatRequested(env)).toBe(false);
+    expect(isAiChatLive(env)).toBe(false);
   });
 
   it("stays off without a gateway key or OIDC token", () => {

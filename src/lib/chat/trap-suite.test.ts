@@ -101,7 +101,7 @@ describe("ported trap and variant suite", () => {
     const prompt = buildChatInstructions(CHAT_KNOWLEDGE_BASE);
     expect(prompt).toContain("Always write Opportunity in full");
     expect(prompt).toContain("Never use the retired map acronym");
-    expect(prompt).toContain("Never state how many DGX Sparks");
+    expect(prompt).toContain("Never mention DGX");
     expect(prompt).toContain("cannot book appointments");
     expect(prompt).toContain("$1,000");
     expect(prompt).toContain("start at");

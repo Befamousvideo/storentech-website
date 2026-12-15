@@ -84,7 +84,7 @@ describe("chat copy rules", () => {
 
   it("uses Book a call as the chat CTA and never consult or free 15-minute copy", () => {
     expect(CHAT_BOOK_CTA).toBe("Book a call");
-    expect(CHAT_HANDOFF_LINE).toBe('Use "Start AI Opportunity Map interview" or "Book a call."');
+    expect(CHAT_HANDOFF_LINE).toBe('Book a call.');
 
     const consult = /\bconsult(?:ation)?s?\b/i;
     const free15 = /free 15[- ]minute/i;

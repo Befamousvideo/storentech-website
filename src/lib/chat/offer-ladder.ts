@@ -16,7 +16,7 @@ export const MAP_PAID_WITH_PRICE_LINE =
   "The AI Opportunity Map is paid, and AI Opportunity Maps start at $1,000.";
 export const BUILDS_SCOPED_LINE = "Automation builds are scoped from the Map.";
 export const SERVICES_ANSWER =
-  "StorenTech AI helps small and mid-size service businesses automate the work that leaks time or revenue: missed calls, slow follow-up, booking, and admin grind. The first paid step is an AI Opportunity Map so we rank what to build first. After that, builds can include voice agents, website chat, CRM and follow-up automation, and private or local AI when privacy matters.";
+  "StorenTech AI finds where a small business loses calls, leads and hours, then builds automations such as voice agents, website chat, follow-up and booking. The first paid step is an AI Opportunity Map so we rank what to build first. After the Map we can add website chat, sales follow-up, website builds, and ongoing monthly AI support scoped from the Map, plus industry pages like /restaurants and /contractors.";
 
 export function getStartedReply() {
   return `${GET_STARTED_LINE_1} ${GET_STARTED_LINE_2} ${GET_STARTED_LINE_3} ${MAP_CTA_LINE}`;

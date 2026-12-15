@@ -2,11 +2,9 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { IntakeLink } from "@/components/IntakeLink";
-import { InterviewLink } from "@/components/InterviewLink";
 import styles from "@/components/FaqHelper.module.css";
-import { CHAT_BOOK_CTA, PUBLIC_AI_CHAT_ENABLED } from "@/lib/chat/public-flag";
+import { CHAT_BOOK_CTA } from "@/lib/chat/public-flag";
 import { answerFaqQuery, type FaqHelperResponse } from "@/lib/faq-helper";
-import { offer } from "@/lib/site";
 
 const ASK_A_QUESTION = "Ask a Question";
 
@@ -88,8 +86,11 @@ export function FaqHelper() {
     if (log) log.scrollTop = log.scrollHeight;
   }, [open, turns]);
 
-  function localReply(question: string): HelperReply {
-    return { ...answerFaqQuery(question), mode: "faq" };
+  function localReply(question: string, history: Turn[] = []): HelperReply {
+    const prior = history
+      .filter((turn) => turn.role === "user" && !turn.pending)
+      .map((turn) => turn.text);
+    return { ...answerFaqQuery(question, prior), mode: "faq" };
   }
 
   async function remoteReply(
@@ -136,29 +137,20 @@ export function FaqHelper() {
     const userTurn: Turn = { role: "user", text };
     setTurns((current) => [...current, userTurn]);
 
-    if (!PUBLIC_AI_CHAT_ENABLED) {
-      const reply = localReply(text);
-      setTurns((current) => [
-        ...current,
-        { role: "helper", text: reply.text, reply },
-      ]);
-      return;
-    }
-
     setPending(true);
     setTurns((current) => [
       ...current,
       { role: "helper", text: "One moment.", pending: true },
     ]);
+    const history = turns;
     try {
-      const history = turns;
       const reply = await remoteReply(text, history);
       setTurns((current) => [
         ...current.filter((turn) => !turn.pending),
         { role: "helper", text: reply.text, reply },
       ]);
     } catch {
-      const reply = localReply(text);
+      const reply = localReply(text, history);
       setTurns((current) => [
         ...current.filter((turn) => !turn.pending),
         { role: "helper", text: reply.text, reply },
@@ -255,10 +247,7 @@ export function FaqHelper() {
               </button>
             </form>
             <div className={styles.handoffs}>
-              <InterviewLink className={`btn btn-solid ${styles.handoff}`}>
-                {offer.interviewCta}
-              </InterviewLink>
-              <IntakeLink className={`btn ${styles.handoff}`}>
+              <IntakeLink className={`btn btn-solid ${styles.handoff}`}>
                 {CHAT_BOOK_CTA}
               </IntakeLink>
             </div>

@@ -2,10 +2,10 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FaqHelper } from "@/components/FaqHelper";
 import { CHAT_BOOK_CTA } from "@/lib/chat/public-flag";
-import { BOOKING_CTA_HREF, INTERVIEW_CTA_ATTR, site } from "@/lib/site";
+import { BOOKING_CTA_HREF } from "@/lib/site";
 
 function chatWidgetCss() {
   return readFileSync(join(process.cwd(), "src/components/FaqHelper.module.css"), "utf8");
@@ -19,6 +19,19 @@ function expectNormalCase(element: HTMLElement) {
 }
 
 describe("FaqHelper", () => {
+  beforeEach(() => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => {
+        throw new Error("offline");
+      }),
+    );
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
   it("locks launcher and panel labels to exactly Ask a Question", async () => {
     const user = userEvent.setup();
     const { container } = render(<FaqHelper />);
@@ -73,7 +86,9 @@ describe("FaqHelper", () => {
     const launcher = screen.getByRole("button", { name: "Ask a Question" });
     expect(launcher).toHaveAttribute("aria-expanded", "false");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: site.offer.interviewCta })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: /Start AI Opportunity Map interview/i }),
+    ).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: CHAT_BOOK_CTA })).not.toBeInTheDocument();
 
     await user.click(launcher);
@@ -83,9 +98,7 @@ describe("FaqHelper", () => {
     expect(screen.queryByText(/Unknowns stay unknown/i)).not.toBeInTheDocument();
     expect(screen.getByText("Ask a service or process question.")).toBeInTheDocument();
 
-    const handoff = screen.getByRole("link", { name: site.offer.interviewCta });
-    expect(handoff).toHaveAttribute("href", site.interviewCtaHref);
-    expect(handoff).toHaveAttribute("data-cta", INTERVIEW_CTA_ATTR);
+    expect(screen.queryByRole("link", { name: /Start AI Opportunity Map interview/i })).not.toBeInTheDocument();
     const booking = screen.getByRole("link", { name: CHAT_BOOK_CTA });
     expect(booking).toHaveAttribute("href", BOOKING_CTA_HREF);
   });
@@ -100,7 +113,7 @@ describe("FaqHelper", () => {
     );
     await user.click(screen.getByRole("button", { name: "Ask" }));
 
-    expect(screen.getByText(/comprehensive deep-dive report/i)).toBeInTheDocument();
+    expect(await screen.findByText(/comprehensive deep-dive report/i)).toBeInTheDocument();
     expect(screen.queryByText(/Source:/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/2026-11-20\.preview\.1/)).not.toBeInTheDocument();
 
@@ -119,7 +132,8 @@ describe("FaqHelper", () => {
     );
     await user.keyboard("{Enter}");
 
-    const dialog = screen.getByRole("dialog");
+    const dialog = await screen.findByRole("dialog");
+    expect(await screen.findByText(/does not collect/i)).toBeInTheDocument();
     expect(dialog.textContent).toMatch(/does not collect/i);
     expect(dialog.innerHTML).not.toContain("tel:");
     expect(dialog.innerHTML).not.toContain("mailto:");

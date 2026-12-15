@@ -29,7 +29,7 @@ describe("FAQ helper answers", () => {
     expect(map.text).toMatch(/^An AI Opportunity Map is /);
     expect(map.text).toMatch(/time or revenue leaks|comprehensive deep-dive report/i);
     expect(map.text).toContain("AI Opportunity Maps start at $1,000.");
-    expect(map.text).toContain('Use "Start AI Opportunity Map interview" or "Book a call."');
+    expect(map.text).toContain('Book a call.');
     expect(map.text).toContain("Each Map includes an Automation ROI Analysis");
     expect(map.text).toContain("usually exceeds 40 pages");
     expect(map.text).toContain("major cash and time savings");
@@ -37,7 +37,7 @@ describe("FAQ helper answers", () => {
 
     const si = answerFaqQuery("Is Super Intelligence (SI) different from AI?");
     expect(si.entryId).toBe("super-intelligence");
-    expect(si.text).toBe(siFaq.answer);
+    expect(si.text).toContain(siFaq.answer);
   });
 
   it("answers paraphrases of allowlisted questions", () => {
@@ -57,7 +57,7 @@ describe("FAQ helper answers", () => {
     expect(retainer.text.split(/[.!?]/)[0]).not.toMatch(/\$1,?000/);
     expect(answerFaqQuery("Where are you guys based?").entryId).toBe("location");
     expect(answerFaqQuery("Do you work with contractors?").entryId).toBe(
-      "who-we-serve",
+      "contractors",
     );
     expect(answerFaqQuery("What can you tell me about your services?").entryId).toBe(
       "services",
@@ -105,7 +105,7 @@ describe("FAQ helper answers", () => {
     expect(booked.intent).toBe("booking");
     expect(booked.matched).toBe(false);
     expect(booked.text).toMatch(/cannot book/i);
-    expect(booked.text).toContain(site.offer.interviewCta);
+    expect(booked.text).toContain(site.offer.bookingCta);
     expect(booked.showHandoff).toBe(true);
 
     expectUnknownish("Are you available Friday?", "booking");
@@ -149,7 +149,8 @@ describe("FAQ helper answers", () => {
 
     const noMatch = answerFaqQuery("florb zizzle 12345");
     expect(noMatch.intent).toBe("unknown");
-    expect(noMatch.text).toMatch(/don't have a reviewed website answer/i);
+    expect(noMatch.text).toMatch(/finds where a small business loses calls/i);
+    expect(noMatch.text).not.toMatch(/reviewed website answer/i);
     expect(noMatch.text).not.toMatch(/not live generative AI/i);
   });
 });

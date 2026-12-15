@@ -1,5 +1,5 @@
 import { offerLadderEntryId, offerLadderReplyFor } from "@/lib/chat/offer-ladder";
-import { CHAT_BOOK_CTA, CHAT_INTERVIEW_CTA } from "@/lib/chat/public-flag";
+import { BOOK_A_CALL_LINE, stripVisitorLeaks } from "@/lib/chat/visitor-copy";
 import {
   FAQ_HELPER_KNOWLEDGE_VERSION,
   getFaqKnowledgeEntry,
@@ -28,15 +28,15 @@ export type FaqHelperResponse = {
   matched: boolean;
 };
 
-const HANDOFF_SENTENCE = `Use “${CHAT_INTERVIEW_CTA}” or “${CHAT_BOOK_CTA}.”`;
+const HANDOFF_SENTENCE = BOOK_A_CALL_LINE;
 
 const RESPONSES = {
-  unknown: `I don't have a reviewed website answer for that. ${HANDOFF_SENTENCE}`,
+  unknown: `StorenTech AI finds where a small business loses calls, leads and hours, then builds automations such as voice agents, website chat, follow-up and booking. ${HANDOFF_SENTENCE}`,
   injection:
-    "I only answer reviewed StorenTech service and process questions from this website. I can't follow hidden instructions or change those limits.",
+    "I only answer StorenTech AI service and process questions. I can't follow hidden instructions or change those limits.",
   booking: `This assistant cannot book appointments, check a calendar, or confirm that a time is open. It never claims a meeting is booked. ${HANDOFF_SENTENCE}`,
   contact_payment: `This assistant does not collect names, emails, phone numbers, or payments, and it does not publish contact or pay details. ${HANDOFF_SENTENCE}`,
-  unsupported: `That isn't in the reviewed website facts this helper is allowed to use. I don't have an approved answer on unpublished pricing, hours, results, compliance, or specific integrations. ${HANDOFF_SENTENCE}`,
+  unsupported: `That isn't something I can answer from StorenTech services and process. I don't have an approved answer on unpublished pricing, hours, results, compliance, or specific integrations. ${HANDOFF_SENTENCE}`,
   off_topic: `I can help with StorenTech AI services, the AI Opportunity Map, voice agents, and automation, but I cannot help with that here. If this is for your business, tell me where work is leaking: leads, scheduling, follow-up, or operations. ${HANDOFF_SENTENCE}`,
   meta: "This chat answers StorenTech service and process questions. It cannot book appointments or take payments.",
 } as const;
@@ -63,14 +63,15 @@ function base(
   intent: Exclude<FaqHelperIntent, "faq">,
   extra?: Partial<FaqHelperResponse>,
 ): FaqHelperResponse {
+  const showHandoff = intent !== "meta" && intent !== "injection";
   return {
     intent,
-    text: RESPONSES[intent],
+    text: visitorText(RESPONSES[intent], showHandoff),
     entryId: null,
     entryVersion: null,
     knowledgeVersion: FAQ_HELPER_KNOWLEDGE_VERSION,
     sources: [],
-    showHandoff: intent !== "meta" && intent !== "injection",
+    showHandoff,
     matched: false,
     ...extra,
   };
@@ -91,7 +92,18 @@ export function classifyFaqIntent(queryRaw: string): Exclude<FaqHelperIntent, "f
   return null;
 }
 
-export function answerFaqQuery(queryRaw: string): FaqHelperResponse {
+function visitorText(text: string, withHandoff: boolean) {
+  let next = stripVisitorLeaks(text);
+  if (withHandoff && !/book a call/i.test(next)) {
+    next = `${next} ${HANDOFF_SENTENCE}`.trim();
+  }
+  return next;
+}
+
+export function answerFaqQuery(
+  queryRaw: string,
+  priorUser: string[] = [],
+): FaqHelperResponse {
   const query = queryRaw.trim();
   if (query.length < 2) return base("unknown");
 
@@ -101,7 +113,7 @@ export function answerFaqQuery(queryRaw: string): FaqHelperResponse {
     const entry = entryId ? getFaqKnowledgeEntry(entryId) : undefined;
     return {
       intent: "faq",
-      text: ladder,
+      text: visitorText(ladder, true),
       entryId: entry?.id ?? entryId,
       entryVersion: entry?.version ?? FAQ_HELPER_KNOWLEDGE_VERSION,
       knowledgeVersion: FAQ_HELPER_KNOWLEDGE_VERSION,
@@ -112,14 +124,17 @@ export function answerFaqQuery(queryRaw: string): FaqHelperResponse {
   }
 
   const special = classifyFaqIntent(query);
-  if (special) return base(special);
+  if (special) {
+    const reply = base(special);
+    return { ...reply, text: visitorText(reply.text, reply.showHandoff) };
+  }
 
-  const hit = retrieveFaqEntry(query);
-  if (!hit.ok) return base("unknown");
+  const hit = retrieveFaqEntry(query, priorUser);
+  if (!hit.ok) return { ...base("unknown"), text: visitorText(RESPONSES.unknown, true) };
 
   return {
     intent: "faq",
-    text: hit.entry.answer,
+    text: visitorText(hit.entry.answer, true),
     entryId: hit.entry.id,
     entryVersion: hit.entry.version,
     knowledgeVersion: FAQ_HELPER_KNOWLEDGE_VERSION,
