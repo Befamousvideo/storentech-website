@@ -97,7 +97,7 @@ describe("header layout", () => {
     expect(actions?.querySelector("a.btn-solid")).toBeNull();
     expect(
       header?.querySelector(".mobile-actions a.btn-solid"),
-    ).toHaveTextContent(site.offer.interviewCta);
+    ).toHaveTextContent(site.offer.bookingCta);
   });
 
   it("keeps desktop nav in the remaining header space after dropping header boxes", () => {

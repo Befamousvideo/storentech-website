@@ -35,13 +35,20 @@ const operations = requireGroup("operations");
 
 export const servicesCopy = {
   kicker: "Services",
-  headline: "Services",
-  lede: "Book a call so we can learn about your business. From there, an AI Opportunity Map shows what pays back first. After that, we build and run the automations that take work off your team. Pick what fits your business, and we'll show you where to begin.",
+  headline: "AI automation services for small businesses",
+  lede: "StorenTech AI builds and runs AI automations for small businesses in Orange County, California: voice agents, website chat, follow-up, booking, admin, marketing and advertising. Everything starts with an AI Opportunity Map, so you build what pays back first. After that, we build and run the automations that take work off your team. Pick what fits your business, and we'll show you where to begin.",
 } as const;
 
-export const servicesGetStarted = {
-  heading: "How do we get started?",
+export const servicesStartHere = {
+  heading: "Where should you start? The AI Opportunity Map",
 } as const;
+
+export const servicesAutomateHeading =
+  "What can StorenTech AI automate for your business?";
+export const servicesGetFoundHeading =
+  "How can StorenTech AI help you get found and get customers?";
+export const servicesPrivateHeading = "What is private and local AI?";
+export const servicesQuestionsHeading = "Common questions";
 
 export const servicesSparkCopy = {
   kicker: "Private and local AI",
@@ -60,46 +67,64 @@ const adminJob = requireJob(operations, "Fractional AI operations team");
 export const servicesSections = [
   {
     id: "opportunity-map",
+    group: "start",
+    heading: servicesStartHere.heading,
     ...servicesNavItems[0],
     extra: `${mapValue.lede} ${site.offer.primary}`,
   },
   {
     id: "voice-agents",
+    group: "automate",
+    heading: servicesNavItems[1].label,
     ...servicesNavItems[1],
     extra: voiceJob.body,
   },
   {
     id: "website-chat",
+    group: "automate",
+    heading: servicesNavItems[2].label,
     ...servicesNavItems[2],
     extra: voiceJob.body,
   },
   {
     id: "follow-up",
+    group: "automate",
+    heading: servicesNavItems[3].label,
     ...servicesNavItems[3],
     extra: followUpJob.body,
   },
   {
     id: "booking",
+    group: "automate",
+    heading: servicesNavItems[4].label,
     ...servicesNavItems[4],
     extra: bookingJob.body,
   },
   {
     id: "admin",
+    group: "automate",
+    heading: servicesNavItems[5].label,
     ...servicesNavItems[5],
     extra: adminJob.body,
   },
   {
     id: "marketing",
+    group: "get-found",
+    heading: servicesNavItems[6].label,
     ...servicesNavItems[6],
     extra: null,
   },
   {
     id: "advertising",
+    group: "get-found",
+    heading: servicesNavItems[7].label,
     ...servicesNavItems[7],
     extra: null,
   },
   {
     id: "private-local-ai",
+    group: "private",
+    heading: servicesPrivateHeading,
     ...servicesNavItems[8],
     extra: null,
   },

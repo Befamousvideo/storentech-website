@@ -193,7 +193,7 @@ describe("llms.txt", () => {
 
   it("lists the live /services page under Pages", () => {
     expect(text).toContain(
-      "- [Services](https://www.storentechai.com/services): StorenTech AI is a full service AI consultancy. Map leaks first. Then the Build Plan — people still in the loop, out front with customers.",
+      "- [Services](https://www.storentechai.com/services): StorenTech AI builds and runs AI automations for small businesses in Orange County, California: voice agents, website chat, follow-up, booking, admin, marketing and advertising. Everything starts with an AI Opportunity Map, so you build what pays back first.",
     );
     expect(text.indexOf("## Pages")).toBeLessThan(text.indexOf("/services"));
     expect(text.indexOf("/services")).toBeLessThan(text.indexOf("## Blog"));
