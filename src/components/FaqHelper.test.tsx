@@ -5,6 +5,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FaqHelper } from "@/components/FaqHelper";
 import { CHAT_BOOK_CTA } from "@/lib/chat/public-flag";
+import { CHAT_SAVE_NOTICE } from "@/lib/chat/save-notice";
 import { BOOKING_CTA_HREF } from "@/lib/site";
 
 function chatWidgetCss() {
@@ -101,6 +102,8 @@ describe("FaqHelper", () => {
     expect(screen.queryByRole("link", { name: /Start AI Opportunity Map interview/i })).not.toBeInTheDocument();
     const booking = screen.getByRole("link", { name: CHAT_BOOK_CTA });
     expect(booking).toHaveAttribute("href", BOOKING_CTA_HREF);
+    expect(screen.getByText(CHAT_SAVE_NOTICE)).toBeInTheDocument();
+    expectNormalCase(screen.getByText(CHAT_SAVE_NOTICE));
   });
 
   it("answers a known question and returns focus after Escape", async () => {
@@ -140,5 +143,110 @@ describe("FaqHelper", () => {
     expect(dialog.textContent).not.toContain("714");
     expect(dialog.textContent).not.toContain("buy.stripe.com");
     expect(dialog.textContent).not.toContain("6oU14ngeE5w1a8wd7RdjO00");
+  });
+
+  it("requests a token stream and renders deltas as they arrive", async () => {
+    const body = [
+      'data: {"type":"start","mode":"ai"}',
+      "",
+      'data: {"type":"delta","text":"Missed calls leak revenue. "}',
+      "",
+      'data: {"type":"done","mode":"ai","text":"Missed calls leak revenue. If you want to talk it through, [Book a call](https://calendar.app.google/7KkoctujrZtnzhjU7) and Vincent can walk you through what would help most."}',
+      "",
+    ].join("\n");
+    const fetchMock = vi.fn(async () =>
+      new Response(body, {
+        status: 200,
+        headers: { "Content-Type": "text/event-stream" },
+      }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    const user = userEvent.setup();
+    render(<FaqHelper />);
+    await user.click(screen.getByRole("button", { name: "Ask a Question" }));
+    await user.click(
+      screen.getByRole("button", { name: "How does working with you start?" }),
+    );
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/chat",
+      expect.objectContaining({
+        headers: expect.objectContaining({ Accept: "text/event-stream" }),
+      }),
+    );
+    const firstCall = fetchMock.mock.calls[0] as unknown as [
+      string,
+      { body?: string },
+    ];
+    const sent = JSON.parse(firstCall[1]?.body ?? "{}") as {
+      sessionId?: string;
+      messages?: unknown;
+    };
+    expect(sent.sessionId).toMatch(
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i,
+    );
+    expect(Array.isArray(sent.messages)).toBe(true);
+    expect(await screen.findByText(/Missed calls leak revenue/)).toBeInTheDocument();
+    expect(screen.getByRole("dialog").textContent).toMatch(/Book a call/);
+  });
+
+  it("replaces a filtered stream with the matched answer", async () => {
+    const body = [
+      'data: {"type":"start","mode":"ai"}',
+      "",
+      'data: {"type":"replace","mode":"matched","text":"An AI Opportunity Map is a comprehensive deep-dive report on your business. Book a call."}',
+      "",
+    ].join("\n");
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        new Response(body, {
+          status: 200,
+          headers: { "Content-Type": "text/event-stream" },
+        }),
+      ),
+    );
+
+    const user = userEvent.setup();
+    render(<FaqHelper />);
+    await user.click(screen.getByRole("button", { name: "Ask a Question" }));
+    await user.click(
+      screen.getByRole("button", { name: "What is an AI Opportunity Map?" }),
+    );
+    expect(await screen.findByText(/comprehensive deep-dive report/)).toBeInTheDocument();
+    expect(screen.queryByText(/One moment/)).not.toBeInTheDocument();
+  });
+
+  it("shows the callback form after a decline and keeps Book a call clickable in the stream", async () => {
+    const body = [
+      'data: {"type":"start","mode":"ai"}',
+      "",
+      'data: {"type":"done","mode":"ai","text":"No problem. If a call is not the right next step, leave your name, phone, email, company, and a good time to reach you, and Vincent will call you back.","showCallbackForm":true}',
+      "",
+    ].join("\n");
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        new Response(body, {
+          status: 200,
+          headers: { "Content-Type": "text/event-stream" },
+        }),
+      ),
+    );
+
+    const user = userEvent.setup();
+    render(<FaqHelper />);
+    await user.click(screen.getByRole("button", { name: "Ask a Question" }));
+    await user.type(
+      screen.getByRole("textbox", { name: "Question" }),
+      "no thanks, I don't want to book a call",
+    );
+    await user.click(screen.getByRole("button", { name: "Ask" }));
+    expect(await screen.findByLabelText("Name")).toBeInTheDocument();
+    expect(screen.getByLabelText("Phone")).toBeInTheDocument();
+    expect(screen.getByLabelText("Email")).toBeInTheDocument();
+    expect(screen.getByLabelText("Company")).toBeInTheDocument();
+    expect(screen.getByLabelText("Best day and time to reach you")).toBeInTheDocument();
   });
 });

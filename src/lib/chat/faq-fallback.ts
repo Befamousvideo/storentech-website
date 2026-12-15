@@ -12,6 +12,7 @@ export type ChatReply = {
   sources: FaqHelperResponse["sources"];
   matched: boolean;
   showHandoff: boolean;
+  showCallbackForm?: boolean;
 };
 
 export function faqFallback(
@@ -29,10 +30,15 @@ export function faqFallback(
     sources: reply.sources,
     matched: reply.matched,
     showHandoff: reply.showHandoff,
+    showCallbackForm: false,
   };
 }
 
-export function aiReply(text: string, fallbackQuery: string): ChatReply {
+export function aiReply(
+  text: string,
+  fallbackQuery: string,
+  extra?: { showCallbackForm?: boolean; showHandoff?: boolean },
+): ChatReply {
   const retrieved = answerFaqQuery(fallbackQuery);
   return {
     mode: "ai",
@@ -42,6 +48,7 @@ export function aiReply(text: string, fallbackQuery: string): ChatReply {
     knowledgeVersion: CHAT_KNOWLEDGE_VERSION,
     sources: [],
     matched: false,
-    showHandoff: true,
+    showHandoff: extra?.showHandoff ?? true,
+    showCallbackForm: extra?.showCallbackForm ?? false,
   };
 }

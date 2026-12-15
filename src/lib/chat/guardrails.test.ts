@@ -61,7 +61,10 @@ describe("chat reply filters", () => {
 
   it("still redacts unpublished person names", () => {
     expect(filterReply("Ask Vincent Jackson next.", CHAT_KNOWLEDGE_BASE)).not.toContain(
-      "Vincent",
+      "Vincent Jackson",
+    );
+    expect(filterReply("Ask Vincent Jackson next.", CHAT_KNOWLEDGE_BASE)).not.toMatch(
+      /Ask Vincent/i,
     );
     expect(filterReply("Ask Vincent Jackson next.", CHAT_KNOWLEDGE_BASE)).not.toContain(
       CHAT_INTERVIEW_CTA,
@@ -77,7 +80,7 @@ describe("chat reply filters", () => {
       CHAT_KNOWLEDGE_BASE,
     );
     expect(leaked).not.toMatch(/\bSarah\b/i);
-    expect(leaked).not.toMatch(/\bVincent\b/i);
+    expect(leaked).not.toMatch(/timing with Vincent/i);
     expect(leaked).not.toMatch(/\bMary\b/i);
     expect(leaked).not.toMatch(/,\s*Operator\b/);
     expect(leaked).not.toContain(CHAT_INTERVIEW_CTA);
@@ -109,7 +112,7 @@ describe("chat reply filters", () => {
     expect(countSentences(fixed)).toBeLessThanOrEqual(CHAT_MAX_SENTENCES);
     expect(fixed).not.toMatch(/ or$/);
     expect(fixed).not.toMatch(/"Book a$/);
-    expect(fixed).toContain(`${CHAT_BOOK_CTA}.`);
+    expect(fixed).toContain("[Book a call](");
   });
 
   it("clips replies to 4 sentences in one paragraph", () => {
@@ -246,7 +249,7 @@ describe("chat reply filters", () => {
     expect(consult).not.toMatch(/\bconsult(?:ation)?s?\b/i);
     expect(consult).not.toMatch(/\bfree\b/i);
     expect(consult).not.toMatch(/\$2,000|\$500|\$200/);
-    expect(consult).toContain(`${CHAT_BOOK_CTA}.`);
+    expect(consult).toContain("[Book a call](");
 
     const map = filterReply("The Map is free.", CHAT_KNOWLEDGE_BASE, "Is the Map free?");
     expect(map).toMatch(/AI Opportunity Map is paid/i);
@@ -276,12 +279,16 @@ describe("chat reply filters", () => {
     expect(leaked).not.toMatch(/\$200/);
   });
 
-  it("keeps Vincent only on the get-started reply", () => {
+  it("keeps Vincent on get-started and in the booking closing", () => {
     expect(filterReply("placeholder", CHAT_KNOWLEDGE_BASE, "How do I get started?")).toBe(
       getStartedReply(),
     );
     expect(getStartedReply()).toContain("Vincent");
-    expect(filterReply("Ask Vincent Jackson next.", CHAT_KNOWLEDGE_BASE)).not.toContain("Vincent");
+    expect(getStartedReply()).toContain("[Book a call](");
+    const stripped = filterReply("Ask Vincent Jackson next.", CHAT_KNOWLEDGE_BASE);
+    expect(stripped).not.toContain("Vincent Jackson");
+    expect(stripped).toContain("Vincent");
+    expect(stripped).toContain("[Book a call](");
     expect(filterReply("The 15-minute call is free.", CHAT_KNOWLEDGE_BASE)).toBe(callTalkReply());
   });
 

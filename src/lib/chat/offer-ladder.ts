@@ -16,9 +16,15 @@ export const MAP_PAID_WITH_PRICE_LINE =
   "The AI Opportunity Map is paid, and AI Opportunity Maps start at $1,000.";
 export const BUILDS_SCOPED_LINE = "Automation builds are scoped from the Map.";
 export const SERVICES_ANSWER =
-  "StorenTech AI finds where a small business loses missed calls, slow lead follow-up, and admin hours, then builds the voice agent, website chat, booking, ops automation, or Continuous Business Intelligence (CBI) for competitive and market intelligence. The first paid step is an AI Opportunity Map so we rank those leaks instead of guessing. After the Map we can add website chat, sales follow-up, website builds, monthly AI support, and CBI scoped from that ranking.";
+  "StorenTech AI finds where a small business loses missed calls, slow lead follow-up, and admin hours, then builds the voice agent, website chat, booking, ops automation, or Continuous Business Intelligence (CBI) for competitive and market intelligence. The first paid step is an AI Opportunity Map so we rank those leaks for your shop. After the Map we can add website chat, sales follow-up, website builds, monthly AI support, and CBI scoped from that ranking.";
 export const CRE_HELP_ANSWER =
-  "StorenTech helps commercial real estate firms with missed listing and tour inquiries, website chat, and lead follow-up, plus an AI logic engine that analyzes buy and sell opportunities. That engine is tied to Continuous Business Intelligence (CBI) for competitive and market intelligence. The AI Opportunity Map decides what the analysis covers. Book a call.";
+  "StorenTech helps commercial real estate firms with missed listing and tour inquiries, website chat, and lead follow-up, plus an AI logic engine that analyzes buy and sell opportunities. That engine is tied to Continuous Business Intelligence (CBI) for competitive and market intelligence. The AI Opportunity Map decides what the analysis covers.";
+
+export const MANUFACTURING_HELP_ANSWER =
+  "If your team is juggling RFQs, drawings, and order-status pings, StorenTech can take RFQ and quote intake, search specs, drawings, and SOP documents, answer order-status questions, and run supplier and competitor intelligence through Continuous Business Intelligence (CBI). The first paid step is an AI Opportunity Map so we rank which of those pays back first.";
+
+export const MECHANICAL_DESIGN_ANSWER =
+  "For manufacturing and engineering teams we take RFQ and quote intake, search specs, drawings, and SOP documents, answer order-status questions, and run supplier and competitor intelligence through Continuous Business Intelligence (CBI). We are not a mechanical design or mechanical engineering shop.";
 export const TIMELINE_ANSWER =
   "The AI Opportunity Map is written once we have your numbers, then we build the first automation, such as missed-call coverage, follow-up, booking, or website chat, from that ranking. Typical first builds go live in a few weeks after the Map. Book a call.";
 
@@ -118,11 +124,29 @@ export function offerLadderEntryId(question: string) {
   return null;
 }
 
+export function isMechanicalDesignQuestion(text: string) {
+  return /\bmechanical\s+(design|engineering|engineer)\b/i.test(text);
+}
+
+export function isManufacturingQuestion(text: string) {
+  if (isMechanicalDesignQuestion(text)) return false;
+  return /\bmanufactur/i.test(text);
+}
+
+export function manufacturingHelpReply() {
+  return `${MANUFACTURING_HELP_ANSWER} ${MAP_CTA_LINE}`;
+}
+
+export function mechanicalDesignReply() {
+  return `${MECHANICAL_DESIGN_ANSWER} ${MAP_CTA_LINE}`;
+}
+
 export function offerLadderReplyFor(question: string) {
   if (isGetStartedQuestion(question)) return getStartedReply();
   if (isBuildFreeQuestion(question)) return buildPaidReply();
   if (isMapFreeQuestion(question)) return mapNotFreeReply();
   if (isCallOrConsultQuestion(question)) return callTalkReply();
+  if (isMechanicalDesignQuestion(question)) return mechanicalDesignReply();
   return null;
 }
 

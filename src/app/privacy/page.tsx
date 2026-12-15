@@ -72,6 +72,17 @@ export default function PrivacyPage() {
               messages, and notes needed to follow up or schedule.
             </li>
             <li>
+              <strong>Website chat.</strong> The Ask a Question widget saves
+              the questions and answers in your visit, the page you were on,
+              the referring site if the browser sends one, and any campaign
+              tags already on the URL. A random session id stays in your
+              browser so later messages in the same visit stay together. We
+              use that record to improve the assistant and to see where chats
+              stop. We do not store your IP address with the chat. If you
+              request a callback, we attach the chat transcript to that
+              request so we can follow up.
+            </li>
+            <li>
               <strong>Technical and usage data.</strong> Our hosting provider
               may record basic request logs, such as the page requested, time,
               and general browser or device information. We use Google
@@ -116,6 +127,15 @@ export default function PrivacyPage() {
             <Link href="/contact">contact form</Link>.
           </p>
 
+          <h2>Website chat transcripts</h2>
+          <p>
+            Ask a Question chats are saved even if you never leave a name or
+            email, so we can review unanswered questions and drop-off. If you
+            later request a callback, the same transcript is sent with that
+            request. We do not publish chat transcripts, and there is no public
+            page that lists them.
+          </p>
+
           <h2>How we use information</h2>
           <p>We use this information to:</p>
           <ul>
@@ -139,8 +159,10 @@ export default function PrivacyPage() {
             behalf — for example, website hosting, form delivery, website
             analytics (Google Analytics and Vercel Analytics), and the
             communications providers we use to place or receive calls and send
-            texts when you ask us to follow up. Those providers may use the
-            information only to perform work for us.
+            texts when you ask us to follow up. If you request a callback from
+            Ask a Question, we send that request and the chat transcript
+            through our email and CRM tools so we can follow up. Those
+            providers may use the information only to perform work for us.
           </p>
           <p>
             We may also disclose information if the law requires it, or to

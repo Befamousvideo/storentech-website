@@ -45,6 +45,8 @@ const PROPERTY_RE =
 const TENANT_RE =
   /\b(tenant maintenance|maintenance requests?|tenant requests?)\b/;
 const LAW_RE = /\b(law firms?|attorneys?|law offices?)\b/;
+const MANUFACTURING_RE = /\b(manufactur|mfg)\b/;
+const MECHANICAL_RE = /\bmechanical\s+(design|engineering|engineer)\b/;
 const DENTAL_RE = /\b(dentists?|dental offices?|dental practices?|dental)\b/;
 const RETAIL_RE = /\b(retail|storefront)\b/;
 const ACCOUNTANT_RE =
@@ -99,6 +101,8 @@ export function classifyVisitorTopic(
   if (CRE_RE.test(q) || CRE_DEALS_RE.test(q)) return "commercial-real-estate";
   if (TENANT_RE.test(q)) return "tenant-requests";
   if (PROPERTY_RE.test(q)) return "property-managers";
+  if (MECHANICAL_RE.test(q)) return "mechanical-design";
+  if (MANUFACTURING_RE.test(q)) return "manufacturing";
   if (LAW_RE.test(q)) return "law-firms";
   if (DENTAL_RE.test(q)) return "dental";
   if (RETAIL_RE.test(q)) return "retail";

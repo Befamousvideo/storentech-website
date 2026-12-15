@@ -7,6 +7,8 @@ import {
   CRE_HELP_ANSWER,
   SERVICES_ANSWER,
   TIMELINE_ANSWER,
+  manufacturingHelpReply,
+  mechanicalDesignReply,
 } from "@/lib/chat/offer-ladder";
 import { BOOKING_CTA_HREF, site } from "@/lib/site";
 import { siFaq } from "@/lib/site-faqs";
@@ -623,6 +625,39 @@ export const faqKnowledgeEntries = [
     matchPhrases: ["law firm", "law firms", "attorney"],
     keywords: ["law", "attorney", "firms"],
     requiredAny: [["law"], ["attorney"]],
+  },
+  {
+    id: "manufacturing",
+    version: FAQ_HELPER_KNOWLEDGE_VERSION,
+    question: "We're a manufacturing engineering team, can AI help us?",
+    answer: manufacturingHelpReply(),
+    sources: [
+      { path: "src/lib/chat/knowledge-base.ts", label: "Chat knowledge" },
+    ],
+    matchPhrases: [
+      "manufacturing",
+      "manufacturing engineering",
+      "engineering team",
+      "rfq",
+    ],
+    keywords: ["manufacturing", "rfq", "engineering"],
+    requiredAny: [["manufactur"], ["manufacturing"], ["rfq"]],
+  },
+  {
+    id: "mechanical-design",
+    version: FAQ_HELPER_KNOWLEDGE_VERSION,
+    question: "Do you do mechanical design?",
+    answer: mechanicalDesignReply(),
+    sources: [
+      { path: "src/lib/chat/knowledge-base.ts", label: "Chat knowledge" },
+    ],
+    matchPhrases: [
+      "mechanical design",
+      "mechanical engineering",
+      "mechanical engineer",
+    ],
+    keywords: ["mechanical", "design", "engineering"],
+    requiredAny: [["mechanical"]],
   },
   {
     id: "dental",

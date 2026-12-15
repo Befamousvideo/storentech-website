@@ -1,5 +1,6 @@
 import {
   chatFailureReason,
+  chatModelId,
   isAiChatLive,
   isAiChatRequested,
 } from "@/lib/chat/enabled";
@@ -18,12 +19,28 @@ import {
   isBuyingIntent,
   isPromptInjection,
   isRetainerQuestion,
+  offerLadderReplyFor,
   rateLimitReply,
   sanitizeRetainerReply,
   turnLimitReply,
 } from "@/lib/chat/guardrails";
+import { stripVisitorLeaks } from "@/lib/chat/visitor-copy";
 import { CHAT_KNOWLEDGE_BASE } from "@/lib/chat/knowledge-base";
-import { buildChatInstructions } from "@/lib/chat/prompt";
+import { CHAT_INSTRUCTIONS } from "@/lib/chat/prompt";
+import {
+  sanitizeStreamSentence,
+  streamTextFailsGuardrails,
+  takeCompleteSentences,
+} from "@/lib/chat/stream-filter";
+import {
+  elapsedMs,
+  emptyTiming,
+  estimateTokens,
+  type ChatTiming,
+} from "@/lib/chat/timing";
+import { CALLBACK_INVITE, isCallbackDecline } from "@/lib/chat/callback";
+import { discoveryReplyFor } from "@/lib/chat/discovery";
+import { trimConversationHistory } from "@/lib/chat/history";
 import { classifyFaqIntent } from "@/lib/faq-helper";
 import { checkRateLimit } from "@/lib/rate-limit";
 
@@ -36,17 +53,42 @@ export type ChatComplete = (input: {
   instructions: string;
   messages: ChatTurn[];
   apiKey: string;
+  onFirstToken?: () => void;
 }) => Promise<string>;
 
-export type ChatAnswerResult =
-  | { ok: true; status: 200; reply: ChatReply; userTurns: number; userChars: number }
-  | {
-      ok: false;
-      status: number;
-      error: string;
-      userTurns: number;
-      userChars: number;
-    };
+export type ChatStreamResult = {
+  text: string;
+  ttftMs: number | null;
+  gatewayMs: number;
+  retries: number;
+};
+
+export type ChatStream = (input: {
+  instructions: string;
+  messages: ChatTurn[];
+  apiKey: string;
+  onDelta?: (delta: string) => boolean | void;
+}) => Promise<ChatStreamResult>;
+
+export type ChatAnswerOk = {
+  ok: true;
+  status: 200;
+  reply: ChatReply;
+  userTurns: number;
+  userChars: number;
+  timing: ChatTiming;
+};
+
+export type ChatAnswerErr = {
+  ok: false;
+  status: number;
+  error: string;
+  userTurns: number;
+  userChars: number;
+  timing: ChatTiming;
+};
+
+export type ChatAnswerResult = ChatAnswerOk | ChatAnswerErr;
 
 function asRecord(value: unknown) {
   return value !== null && typeof value === "object"
@@ -58,18 +100,87 @@ function logChat(payload: Record<string, unknown>) {
   console.info(JSON.stringify({ scope: "chat", ...payload }));
 }
 
+function applyPostFilter(generated: string, question: string) {
+  let text = filterReply(generated, CHAT_KNOWLEDGE_BASE, question);
+  if (isRetainerQuestion(question)) {
+    text = sanitizeRetainerReply(text);
+  }
+  if (isBuyingIntent(question)) {
+    text = filterReply(ensureNextStep(text), CHAT_KNOWLEDGE_BASE, question);
+  }
+  return text;
+}
+
+function createStreamGuard(onSafeDelta?: (delta: string) => void) {
+  let buffer = "";
+  let emitted = "";
+  let failed = false;
+
+  function emit(clean: string) {
+    const piece = emitted ? ` ${clean}` : clean;
+    emitted = emitted ? `${emitted} ${clean}` : clean;
+    onSafeDelta?.(piece);
+  }
+
+  function push(delta: string): boolean {
+    if (failed) return false;
+    buffer += delta;
+    const { ready, rest } = takeCompleteSentences(buffer);
+    buffer = rest;
+    if (!ready) return true;
+    const clean = sanitizeStreamSentence(ready);
+    if (!clean) return true;
+    const combined = emitted ? `${emitted} ${clean}` : clean;
+    if (streamTextFailsGuardrails(clean, CHAT_KNOWLEDGE_BASE) ||
+      streamTextFailsGuardrails(combined, CHAT_KNOWLEDGE_BASE)) {
+      failed = true;
+      return false;
+    }
+    emit(clean);
+    return true;
+  }
+
+  function finish() {
+    if (failed) return { text: emitted, failed: true };
+    const tail = sanitizeStreamSentence(buffer);
+    if (tail) {
+      const combined = emitted ? `${emitted} ${tail}` : tail;
+      if (streamTextFailsGuardrails(tail, CHAT_KNOWLEDGE_BASE) ||
+        streamTextFailsGuardrails(combined, CHAT_KNOWLEDGE_BASE)) {
+        return { text: emitted, failed: true };
+      }
+      emit(tail);
+    }
+    return { text: emitted, failed: false };
+  }
+
+  return { push, finish };
+}
+
 export async function answerChat(input: {
   body: unknown;
   ip: string;
   complete: ChatComplete;
+  stream?: ChatStream;
+  onSafeDelta?: (delta: string) => void;
   now?: number;
   env?: Record<string, string | undefined>;
   oidcToken?: string;
 }): Promise<ChatAnswerResult> {
+  const started = performance.now();
+  const timing = emptyTiming();
+  const env = input.env ?? process.env;
+
+  const fail = (status: number, error: string, userTurns = 0, userChars = 0): ChatAnswerErr => {
+    timing.totalMs = elapsedMs(started);
+    return { ok: false, status, error, userTurns, userChars, timing };
+  };
+
   const record = asRecord(input.body);
   const rawMessages = record?.messages;
   if (!Array.isArray(rawMessages) || rawMessages.length === 0) {
-    return { ok: false, status: 400, error: "Send a question.", userTurns: 0, userChars: 0 };
+    timing.parseMs = elapsedMs(started);
+    return fail(400, "Send a question.");
   }
 
   const messages: ChatTurn[] = [];
@@ -78,23 +189,26 @@ export async function answerChat(input: {
     const role = message?.role;
     const content = message?.content;
     if ((role !== "user" && role !== "assistant") || typeof content !== "string") {
-      return { ok: false, status: 400, error: "Send a question.", userTurns: 0, userChars: 0 };
+      timing.parseMs = elapsedMs(started);
+      return fail(400, "Send a question.");
     }
     const text = content.replace(/\u0000/g, "").trim();
     if (!text) {
-      return { ok: false, status: 400, error: "Send a question.", userTurns: 0, userChars: 0 };
+      timing.parseMs = elapsedMs(started);
+      return fail(400, "Send a question.");
     }
     if (role === "user" && text.length > CHAT_MAX_USER_CHARS) {
-      return {
-        ok: false,
-        status: 400,
-        error: "Keep each message under 500 characters.",
-        userTurns: messages.filter((row) => row.role === "user").length,
-        userChars: text.length,
-      };
+      timing.parseMs = elapsedMs(started);
+      return fail(
+        400,
+        "Keep each message under 500 characters.",
+        messages.filter((row) => row.role === "user").length,
+        text.length,
+      );
     }
     if (role === "assistant" && text.length > CHAT_MAX_ASSISTANT_CHARS) {
-      return { ok: false, status: 400, error: "A message is too long.", userTurns: 0, userChars: 0 };
+      timing.parseMs = elapsedMs(started);
+      return fail(400, "A message is too long.");
     }
     messages.push({ role, content: text });
   }
@@ -104,10 +218,23 @@ export async function answerChat(input: {
   const userChars = latest?.role === "user" ? latest.content.length : 0;
   const userTurns = userMessages.length;
   const priorUser = userMessages.slice(0, -1).map((message) => message.content);
+  timing.parseMs = elapsedMs(started);
 
   if (!latest || latest.role !== "user") {
-    return { ok: false, status: 400, error: "Send a question.", userTurns, userChars };
+    return fail(400, "Send a question.", userTurns, userChars);
   }
+
+  const ok = (reply: ChatReply): ChatAnswerOk => {
+    timing.totalMs = elapsedMs(started);
+    return {
+      ok: true,
+      status: 200,
+      reply,
+      userTurns,
+      userChars,
+      timing,
+    };
+  };
 
   const limited = checkRateLimit(
     `chat:${input.ip || "unknown"}`,
@@ -115,27 +242,13 @@ export async function answerChat(input: {
     CHAT_RATE_LIMIT,
   );
   if (!limited.ok) {
-    return {
-      ok: true,
-      status: 200,
-      reply: {
-        ...faqFallback(latest.content, "matched", priorUser),
-        text: rateLimitReply(),
-        intent: "unsupported",
-        matched: false,
-      },
-      userTurns,
-      userChars,
-    };
+    return ok({
+      ...faqFallback(latest.content, "matched", priorUser),
+      text: rateLimitReply(),
+      intent: "unsupported",
+      matched: false,
+    });
   }
-
-  const ok = (reply: ChatReply): ChatAnswerResult => ({
-    ok: true,
-    status: 200,
-    reply,
-    userTurns,
-    userChars,
-  });
 
   if (userTurns > CHAT_MAX_TURNS || messages.length > CHAT_MAX_TURNS * 2) {
     return ok({
@@ -145,16 +258,33 @@ export async function answerChat(input: {
     });
   }
 
-  const env = input.env ?? process.env;
+  if (isCallbackDecline(latest.content)) {
+    timing.totalMs = elapsedMs(started);
+    logChat({
+      outcome: "callback_invite",
+      userTurns,
+      userChars,
+      ...timing,
+    });
+    return ok(
+      aiReply(CALLBACK_INVITE, latest.content, {
+        showCallbackForm: true,
+        showHandoff: false,
+      }),
+    );
+  }
+
   const apiKey = input.oidcToken?.trim() || env.AI_GATEWAY_API_KEY?.trim() || "";
   const live = isAiChatLive(env, apiKey);
   if (!live) {
     const reason = !isAiChatRequested(env) ? "disabled" : "missing_credentials";
+    timing.totalMs = elapsedMs(started);
     logChat({
       outcome: reason === "missing_credentials" ? "faq_fallback" : "faq",
       reason,
       userTurns,
       userChars,
+      ...timing,
     });
     return ok(faqFallback(latest.content, "matched", priorUser));
   }
@@ -194,31 +324,128 @@ export async function answerChat(input: {
     });
   }
 
-  let generated = "";
-  try {
-    generated = await input.complete({
-      instructions: buildChatInstructions(CHAT_KNOWLEDGE_BASE),
-      messages,
-      apiKey,
+  const ladder = offerLadderReplyFor(latest.content);
+  if (ladder) {
+    const filterStarted = performance.now();
+    const text = stripVisitorLeaks(ladder);
+    timing.filterMs = elapsedMs(filterStarted);
+    timing.totalMs = elapsedMs(started);
+    logChat({
+      outcome: "ai",
+      reason: "ladder",
+      userTurns,
+      userChars,
+      model: chatModelId(env),
+      ...timing,
     });
+    return ok(aiReply(text, latest.content));
+  }
+
+  const discovery = discoveryReplyFor(latest.content, messages);
+  if (discovery) {
+    timing.totalMs = elapsedMs(started);
+    logChat({
+      outcome: "ai",
+      reason: "discovery",
+      userTurns,
+      userChars,
+      model: chatModelId(env),
+      ...timing,
+    });
+    return ok(aiReply(discovery, latest.content, { showHandoff: false }));
+  }
+
+  const promptStarted = performance.now();
+  const instructions = CHAT_INSTRUCTIONS;
+  timing.promptMs = elapsedMs(promptStarted);
+  timing.promptChars = instructions.length;
+  timing.promptTokensEst = estimateTokens(instructions.length);
+
+  const matched = () => faqFallback(latest.content, "matched", priorUser);
+  const useStream = Boolean(input.stream && input.onSafeDelta);
+  const modelMessages = trimConversationHistory(messages);
+
+  try {
+    let generated = "";
+    if (useStream && input.stream) {
+      const guard = createStreamGuard(input.onSafeDelta);
+      const streamed = await input.stream({
+        instructions,
+        messages: modelMessages,
+        apiKey,
+        onDelta: (delta) => guard.push(delta),
+      });
+      timing.gatewayCalls = 1;
+      timing.retries = streamed.retries;
+      timing.gatewayMs = streamed.gatewayMs;
+      timing.gatewayTtftMs = streamed.ttftMs;
+      const guarded = guard.finish();
+      if (guarded.failed) {
+        timing.filterMs = 0;
+        timing.totalMs = elapsedMs(started);
+        logChat({
+          outcome: "faq_fallback",
+          reason: "stream_filter",
+          userTurns,
+          userChars,
+          model: chatModelId(env),
+          ...timing,
+        });
+        return ok(matched());
+      }
+      generated = guarded.text || streamed.text;
+    } else {
+      const gatewayStarted = performance.now();
+      timing.gatewayCalls = 1;
+      generated = await input.complete({
+        instructions,
+        messages: modelMessages,
+        apiKey,
+        onFirstToken: () => {
+          if (timing.gatewayTtftMs == null) {
+            timing.gatewayTtftMs = elapsedMs(gatewayStarted);
+          }
+        },
+      });
+      timing.gatewayMs = elapsedMs(gatewayStarted);
+      timing.retries = 0;
+    }
+
+    const filterStarted = performance.now();
+    const text = applyPostFilter(generated, latest.content);
+    timing.filterMs = elapsedMs(filterStarted);
+    if (streamTextFailsGuardrails(text, CHAT_KNOWLEDGE_BASE)) {
+      timing.totalMs = elapsedMs(started);
+      logChat({
+        outcome: "faq_fallback",
+        reason: "post_filter",
+        userTurns,
+        userChars,
+        model: chatModelId(env),
+        ...timing,
+      });
+      return ok(matched());
+    }
+
+    timing.totalMs = elapsedMs(started);
+    logChat({
+      outcome: "ai",
+      userTurns,
+      userChars,
+      model: chatModelId(env),
+      ...timing,
+    });
+    return ok(aiReply(text, latest.content));
   } catch (error) {
+    timing.totalMs = elapsedMs(started);
     logChat({
       outcome: "faq_fallback",
       reason: chatFailureReason(error),
       userTurns,
       userChars,
+      model: chatModelId(env),
+      ...timing,
     });
-    return ok(faqFallback(latest.content, "matched", priorUser));
+    return ok(matched());
   }
-
-  let text = filterReply(generated, CHAT_KNOWLEDGE_BASE, latest.content);
-  if (isRetainerQuestion(latest.content)) {
-    text = sanitizeRetainerReply(text);
-  }
-  if (isBuyingIntent(latest.content)) {
-    text = filterReply(ensureNextStep(text), CHAT_KNOWLEDGE_BASE, latest.content);
-  }
-
-  logChat({ outcome: "ai", userTurns, userChars });
-  return ok(aiReply(text, latest.content));
 }

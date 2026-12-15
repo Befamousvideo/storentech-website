@@ -16,6 +16,7 @@ import {
   isMapFreeQuestion,
   leaksBannedOfferCopy,
   leaksFreePaidOffer,
+  manufacturingHelpReply,
   mapCalledFirstStep,
   mapNotFreeReply,
   offerLadderReplyFor,
@@ -67,7 +68,7 @@ describe("offer ladder", () => {
       expect(reply, question).toContain("The AI Opportunity Map is the first paid step.");
       expect(reply, question).not.toContain("AI Opportunity Maps start at $1,000.");
       expect(reply, question).toContain("Automation builds are scoped from the Map.");
-      expect(reply, question).toContain(`${CHAT_BOOK_CTA}.`);
+      expect(reply, question).toContain("[Book a call](");
       expect(reply, question).not.toMatch(/\bconsult(?:ation)?s?\b/i);
       expect(reply, question).not.toMatch(/\bfree\b/i);
       expect(reply, question).not.toMatch(/\b15[- ]minute\b/i);
@@ -93,12 +94,30 @@ describe("offer ladder", () => {
 
     const started = offerLadderReplyFor("How do I get started?");
     expect(started).toBe(getStartedReply());
-    expect(started).toBe(
-      'Book a call so Vincent can learn about your business. Next is an AI Opportunity Map, and AI Opportunity Maps start at $1,000. Then we build the automations that pay back first, scoped from the Map. Book a call.',
+    expect(started).toContain(
+      "Book a call so Vincent can learn about your business. Next is an AI Opportunity Map, and AI Opportunity Maps start at $1,000. Then we build the automations that pay back first, scoped from the Map.",
     );
+    expect(started).toContain("[Book a call](");
+    expect(started).toContain("Vincent");
     expect(mapCalledFirstStep(getStartedReply())).toBe(false);
     expect(mapCalledFirstStep(callTalkReply())).toBe(false);
     expect(getStartedReply()).not.toContain(";");
     expect(CHAT_BOOK_CTA).toBe("Book a call");
+  });
+
+  it("leads manufacturing answers with the work, and names mechanical design only when asked", () => {
+    const help = manufacturingHelpReply();
+    expect(offerLadderReplyFor("we're a manufacturing engineering team, can AI help us?")).toBeNull();
+    expect(help).toMatch(/RFQ and quote intake/i);
+    expect(help).toMatch(/specs, drawings, and SOP/i);
+    expect(help).toMatch(/Continuous Business Intelligence \(CBI\)/);
+    expect(help).toContain("[Book a call](");
+    expect(help).not.toMatch(/mechanical (design|engineering)/i);
+
+    const design = offerLadderReplyFor("do you do mechanical design?");
+    expect(design).toMatch(/RFQ and quote intake/i);
+    expect(design).toMatch(/not a mechanical design or mechanical engineering shop/i);
+    expect(design).toContain("[Book a call](");
+    expect(design!.indexOf("RFQ")).toBeLessThan(design!.toLowerCase().indexOf("not a mechanical"));
   });
 });

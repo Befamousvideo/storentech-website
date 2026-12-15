@@ -164,6 +164,13 @@
   color: var(--text);
 }
 
+.turnHelper a {
+  color: var(--navy);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.12em;
+}
+
 .turnLabel {
   display: block;
   font-size: 0.68rem;
@@ -239,10 +246,65 @@
   font-variant-caps: normal;
 }
 
+.notice {
+  margin: 0.55rem 0 0;
+  color: var(--muted);
+  font-size: 0.72rem;
+  line-height: 1.35;
+  text-transform: none;
+  font-variant: normal;
+  font-variant-caps: normal;
+}
+
 .submit:disabled,
 .input:disabled {
   opacity: 0.6;
   cursor: not-allowed;
+}
+
+.callback {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin-top: 0.7rem;
+}
+
+.callbackField {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.callbackField label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--navy);
+}
+
+.callbackField input {
+  min-height: 40px;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--navy);
+  background: var(--cream);
+  color: var(--navy);
+}
+
+.callbackError {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--navy);
+}
+
+.honeypot {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+}
+
+.turnstile {
+  min-height: 0;
 }
 
 @media (max-width: 640px) {

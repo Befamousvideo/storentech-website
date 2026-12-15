@@ -77,7 +77,7 @@ describe("AI chat feature flag", () => {
     };
     expect(hasAiGatewayAccess(env)).toBe(true);
     expect(isAiChatLive(env)).toBe(true);
-    expect(DEFAULT_AI_CHAT_MODEL).toBe("spacexai/grok-4.7");
+    expect(DEFAULT_AI_CHAT_MODEL).toBe("spacexai/grok-4.20-non-reasoning");
     expect(chatModelId(env)).toBe(DEFAULT_AI_CHAT_MODEL);
   });
 
@@ -151,5 +151,10 @@ describe("AI chat feature flag", () => {
         AI_GATEWAY_MODEL: "google/gemini-2.5-flash",
       }),
     ).toBe("google/gemini-2.5-flash");
+    expect(
+      chatModelId({
+        AI_CHAT_MODEL: "spacexai/grok-4.20-non-reasoning",
+      }),
+    ).toBe("spacexai/grok-4.20-non-reasoning");
   });
 });

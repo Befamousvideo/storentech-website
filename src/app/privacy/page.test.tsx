@@ -58,6 +58,11 @@ describe("/privacy advertising and retargeting", () => {
     ).toHaveAttribute("href", "https://tools.google.com/dlpage/gaoptout");
     expect(container.textContent).toMatch(/does not use cookies/i);
     expect(container.textContent).not.toMatch(/\bfree\b/i);
+    expect(
+      screen.getByRole("heading", { level: 2, name: "Website chat transcripts" }),
+    ).toBeInTheDocument();
+    expect(container.textContent).toMatch(/Ask a Question widget/i);
+    expect(container.textContent).toMatch(/do not store your IP address/i);
     expect(container.textContent).toMatch(/Vercel Analytics/i);
     expect(container.textContent).not.toMatch(
       /does not currently load a third-party analytics or advertising pixel/i,

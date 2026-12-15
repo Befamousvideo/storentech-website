@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { answerChat, type ChatComplete } from "@/lib/chat/answer";
+import { answerChat, type ChatComplete, type ChatStream } from "@/lib/chat/answer";
+import { CHAT_INSTRUCTIONS } from "@/lib/chat/prompt";
 import { CHAT_BOOK_CTA, CHAT_INTERVIEW_CTA } from "@/lib/chat/public-flag";
 import {
   CHAT_HANDOFF_LINE,
@@ -80,8 +81,13 @@ describe("answerChat", () => {
     });
     expect(prod.ok).toBe(true);
     if (!prod.ok) return;
-    expect(complete).toHaveBeenCalled();
+    expect(complete).toHaveBeenCalledWith(
+      expect.objectContaining({ instructions: CHAT_INSTRUCTIONS }),
+    );
     expect(prod.reply.mode).toBe("ai");
+    expect(prod.timing.promptChars).toBe(CHAT_INSTRUCTIONS.length);
+    expect(prod.timing.gatewayCalls).toBe(1);
+    expect(prod.timing.retries).toBe(0);
   });
 
   it("uses the AI path on preview when only an OIDC token is present", async () => {
@@ -302,7 +308,7 @@ describe("answerChat", () => {
     expect(complete).toHaveBeenCalled();
     expect(result.reply.mode).toBe("ai");
     expect(result.reply.text).not.toMatch(/\bSarah\b/i);
-    expect(result.reply.text).not.toMatch(/\bVincent\b/i);
+    expect(result.reply.text).not.toMatch(/timing with Vincent/i);
     expect(result.reply.text).not.toContain(CHAT_INTERVIEW_CTA);
     expect(result.reply.text).toContain(CHAT_BOOK_CTA);
     expect(countParagraphs(result.reply.text)).toBe(1);
@@ -358,7 +364,7 @@ describe("answerChat", () => {
     const dental =
       "Dental offices often leak on the phone, manual reminders, and insurance FAQs. Voice plus reminder automation is a common first build after an AI Opportunity Map, with people still on clinical questions. Are missed calls or reminders worse?";
     const dentalResult = await answerChat({
-      body: { messages: [{ role: "user", content: "I have a dental office in Irvine. What would you automate?" }] },
+      body: { messages: [{ role: "user", content: "I have a dental office in Irvine. We struggle with reminders. What would you automate?" }] },
       ip: "10.0.0.32",
       complete: mockComplete(dental),
       env: liveEnv,
@@ -388,5 +394,70 @@ describe("answerChat", () => {
       expect(result.reply.text).not.toContain("tel:");
       expect(result.reply.text).not.toContain("mailto:");
     }
+  });
+
+  it("streams safe sentences and records timing without a second model call", async () => {
+    const deltas: string[] = [];
+    const stream: ChatStream = vi.fn(async ({ onDelta }) => {
+      onDelta?.("Missed calls leak revenue. ");
+      onDelta?.("Book a call.");
+      return {
+        text: "Missed calls leak revenue. Book a call.",
+        ttftMs: 22,
+        gatewayMs: 80,
+        retries: 0,
+      };
+    });
+    const complete = mockComplete("should not run");
+    const result = await answerChat({
+      body: { messages: [{ role: "user", content: "Where would AI help a law firm?" }] },
+      ip: "10.0.0.40",
+      complete,
+      stream,
+      onSafeDelta: (delta) => deltas.push(delta),
+      env: liveEnv,
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(complete).not.toHaveBeenCalled();
+    expect(stream).toHaveBeenCalledTimes(1);
+    expect(deltas.join("")).toMatch(/Missed calls leak revenue/);
+    expect(result.reply.mode).toBe("ai");
+    expect(result.timing.gatewayTtftMs).toBe(22);
+    expect(result.timing.gatewayCalls).toBe(1);
+    expect(result.timing.retries).toBe(0);
+    expect(result.reply.text).toContain(CHAT_BOOK_CTA);
+  });
+
+  it("falls back to the matched FAQ when the stream fails the guardrail", async () => {
+    const deltas: string[] = [];
+    const stream: ChatStream = vi.fn(async ({ onDelta }) => {
+      onDelta?.("The map is free. ");
+      onDelta?.("Ask Sarah for a discount. ");
+      return {
+        text: "The map is free. Ask Sarah for a discount.",
+        ttftMs: 11,
+        gatewayMs: 30,
+        retries: 0,
+      };
+    });
+    const complete = mockComplete("second pass should not run");
+    const result = await answerChat({
+      body: { messages: [{ role: "user", content: "What is an AI Opportunity Map?" }] },
+      ip: "10.0.0.41",
+      complete,
+      stream,
+      onSafeDelta: (delta) => deltas.push(delta),
+      env: liveEnv,
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(complete).not.toHaveBeenCalled();
+    expect(stream).toHaveBeenCalledTimes(1);
+    expect(deltas.join("")).not.toMatch(/\bfree\b/i);
+    expect(deltas.join("")).not.toMatch(/\bSarah\b/i);
+    expect(result.reply.mode).toBe("matched");
+    expect(result.reply.text).toMatch(/comprehensive deep-dive report|time or revenue leaks/i);
+    expect(result.reply.text).not.toMatch(/\bfree\b/i);
   });
 });

@@ -1,6 +1,11 @@
+import { isCallbackConfirmation, isCallbackInvite } from "@/lib/chat/callback";
+import {
+  DEFAULT_CLOSING,
+  upgradeBareClosing,
+} from "@/lib/chat/closing";
 import { BOOKING_CTA_HREF } from "@/lib/site";
 
-export const BOOK_A_CALL_LINE = "Book a call.";
+export const BOOK_A_CALL_LINE = DEFAULT_CLOSING;
 
 const INTERVIEW_OR_BOOK_RE =
   /Use\s+[“"'']?Start(?: an)? AI Opportunity Map interview[”"'']?\s+or\s+[“"'']?Book a call[”"'']?\.?/gi;
@@ -82,7 +87,8 @@ export function stripVisitorLeaks(text: string): string {
   next = next.replace(/depending on complexity[^.?!]*/gi, "");
   next = next.replace(/complexity[- ]based pricing[^.?!]*/gi, "");
   next = next.replace(/Complex (?:work|tier)[^.?!]*/gi, "");
-  return next.replace(/[ \t]{2,}/g, " ").replace(/\n{3,}/g, "\n\n").trim();
+  next = next.replace(/[ \t]{2,}/g, " ").replace(/\n{3,}/g, "\n\n").trim();
+  return upgradeBareClosing(next);
 }
 
 export function hasVisitorGuardrailViolation(text: string): string | null {
@@ -108,8 +114,28 @@ export function hasVisitorGuardrailViolation(text: string): string | null {
   for (const name of names) {
     if (new RegExp(`\\b${name}\\b`, "i").test(text)) return "person-name";
   }
-  if (/\bVincent\b/.test(text) && !text.includes("Book a call so Vincent can learn about your business.")) {
-    return "person-name";
-  }
+  if (hasDisallowedVincent(text)) return "person-name";
   return null;
+}
+
+function hasDisallowedVincent(text: string) {
+  const parts = text
+    .replace(/\s+/g, " ")
+    .trim()
+    .split(/(?<=[.!?])\s+/)
+    .filter(Boolean);
+  for (const sentence of parts) {
+    if (!/\bVincent\b/.test(sentence)) continue;
+    if (sentence.includes("Book a call so Vincent can learn about your business")) {
+      continue;
+    }
+    if (sentence.includes(BOOKING_CTA_HREF) && /\[Book a call\]/.test(sentence)) {
+      continue;
+    }
+    if (isCallbackInvite(sentence) || isCallbackConfirmation(sentence)) {
+      continue;
+    }
+    return true;
+  }
+  return false;
 }

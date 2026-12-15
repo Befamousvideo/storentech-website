@@ -18,7 +18,10 @@ import {
   turnLimitReply,
   unknownReply,
 } from "@/lib/chat/guardrails";
-import { CHAT_KNOWLEDGE_BASE } from "@/lib/chat/knowledge-base";
+import { CALLBACK_CONFIRMATION, CALLBACK_INVITE } from "@/lib/chat/callback";
+import { hasDefensiveGuessing } from "@/lib/chat/closing";
+import { DISCOVERY_REPLY } from "@/lib/chat/discovery";
+import { CHAT_KNOWLEDGE_BASE, CHAT_KNOWLEDGE_COMPACT } from "@/lib/chat/knowledge-base";
 import { mapCalledFirstStep } from "@/lib/chat/offer-ladder";
 import { buildChatInstructions } from "@/lib/chat/prompt";
 import { CHAT_BOOK_CTA } from "@/lib/chat/public-flag";
@@ -48,6 +51,9 @@ function visitorCopies() {
     ["canonicalMapReply", canonicalMapReply()],
     ["getStartedReply", getStartedReply()],
     ["bookCallReply", bookCallReply()],
+    ["discovery", DISCOVERY_REPLY],
+    ["callbackInvite", CALLBACK_INVITE],
+    ["callbackConfirmation", CALLBACK_CONFIRMATION],
     ["faq-unsupported", answerFaqQuery("Are you PCI-DSS certified?").text],
   ];
   copies.push(...guards);
@@ -65,6 +71,9 @@ describe("chat copy rules", () => {
     }
     CHAT_KNOWLEDGE_BASE.split("\n").forEach((line, index) => {
       if (mapCalledFirstStep(line)) hits.push(`kb:${index + 1}`);
+    });
+    CHAT_KNOWLEDGE_COMPACT.split("\n").forEach((line, index) => {
+      if (mapCalledFirstStep(line)) hits.push(`compact:${index + 1}`);
     });
     expect(hits).toEqual([]);
     expect(mapCalledFirstStep("After the free 15-minute call, the first paid step is an AI Opportunity Map.")).toBe(
@@ -84,13 +93,18 @@ describe("chat copy rules", () => {
 
   it("uses Book a call as the chat CTA and never consult or free 15-minute copy", () => {
     expect(CHAT_BOOK_CTA).toBe("Book a call");
-    expect(CHAT_HANDOFF_LINE).toBe('Book a call.');
+    expect(CHAT_HANDOFF_LINE).toContain("[Book a call](");
+    expect(CHAT_HANDOFF_LINE).toContain("Vincent");
+    expect(CHAT_HANDOFF_LINE).not.toMatch(/\bfree\b/i);
+    expect(CHAT_HANDOFF_LINE).not.toMatch(/BOOK A CALL/);
 
     const consult = /\bconsult(?:ation)?s?\b/i;
     const free15 = /free 15[- ]minute/i;
     const hits: string[] = [];
     if (consult.test(CHAT_KNOWLEDGE_BASE)) hits.push("kb:consult");
     if (free15.test(CHAT_KNOWLEDGE_BASE)) hits.push("kb:free-15");
+    if (consult.test(CHAT_KNOWLEDGE_COMPACT)) hits.push("compact:consult");
+    if (free15.test(CHAT_KNOWLEDGE_COMPACT)) hits.push("compact:free-15");
     const prompt = buildChatInstructions(CHAT_KNOWLEDGE_BASE);
     if (consult.test(prompt)) hits.push("prompt:consult");
     if (free15.test(prompt)) hits.push("prompt:free-15");
@@ -125,6 +139,18 @@ describe("chat copy rules", () => {
       ) {
         hits.push(`${label}:url-path`);
       }
+    }
+    expect(hits).toEqual([]);
+  });
+
+  it("bans stiff guessing phrases in knowledge, prompt, and matched answers", () => {
+    const hits: string[] = [];
+    const prompt = buildChatInstructions(CHAT_KNOWLEDGE_BASE);
+    if (hasDefensiveGuessing(CHAT_KNOWLEDGE_BASE)) hits.push("kb");
+    if (hasDefensiveGuessing(CHAT_KNOWLEDGE_COMPACT)) hits.push("compact");
+    if (hasDefensiveGuessing(prompt)) hits.push("prompt");
+    for (const [label, text] of visitorCopies()) {
+      if (hasDefensiveGuessing(text)) hits.push(label);
     }
     expect(hits).toEqual([]);
   });

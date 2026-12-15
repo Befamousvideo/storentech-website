@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { CHAT_KNOWLEDGE_BASE, CHAT_KNOWLEDGE_VERSION } from "@/lib/chat/knowledge-base";
+import {
+  CHAT_KNOWLEDGE_BASE,
+  CHAT_KNOWLEDGE_COMPACT,
+  CHAT_KNOWLEDGE_VERSION,
+} from "@/lib/chat/knowledge-base";
+import { CHAT_INSTRUCTIONS, buildChatInstructions } from "@/lib/chat/prompt";
 import { GET_STARTED_LINE_1 } from "@/lib/chat/offer-ladder";
 import { faqKnowledgeEntries } from "@/lib/faq-helper/knowledge";
 import { site } from "@/lib/site";
@@ -32,7 +37,6 @@ describe("ported chatbot knowledge", () => {
     expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/pci[-\s]?dss/i);
     expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/\bSarah\b/i);
     expect(CHAT_KNOWLEDGE_BASE).toContain(GET_STARTED_LINE_1);
-    expect(CHAT_KNOWLEDGE_BASE.split(GET_STARTED_LINE_1).join("")).not.toMatch(/\bVincent\b/i);
     expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/\bVince\b/i);
     expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/\bMary\b/i);
     expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/,\s*Operator\b/);
@@ -58,6 +62,20 @@ describe("ported chatbot knowledge", () => {
     expect(CHAT_KNOWLEDGE_BASE).not.toMatch(
       /\b(?:\d+|one|two|three|four|five)\s+DGX Sparks?\b/i,
     );
+  });
+
+  it("keeps a smaller static compact prompt for the live model", () => {
+    expect(CHAT_KNOWLEDGE_COMPACT.length).toBeLessThan(CHAT_KNOWLEDGE_BASE.length);
+    expect(CHAT_INSTRUCTIONS.length).toBeLessThan(
+      buildChatInstructions(CHAT_KNOWLEDGE_BASE).length,
+    );
+    expect(CHAT_KNOWLEDGE_COMPACT).toContain("Continuous Business Intelligence");
+    expect(CHAT_KNOWLEDGE_COMPACT).toContain("helps commercial real estate firms");
+    expect(CHAT_KNOWLEDGE_COMPACT).not.toMatch(/works with commercial real estate/i);
+    expect(CHAT_KNOWLEDGE_COMPACT).toContain(GET_STARTED_LINE_1);
+    expect(CHAT_KNOWLEDGE_COMPACT).not.toMatch(/\bconsult(?:ation)?s?\b/i);
+    expect(CHAT_KNOWLEDGE_COMPACT).not.toMatch(/\bfree\b/i);
+    expect(CHAT_INSTRUCTIONS).toBe(buildChatInstructions(CHAT_KNOWLEDGE_COMPACT));
   });
 
   it("covers the scripted FAQ allowlist topics", () => {

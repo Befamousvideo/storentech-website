@@ -125,7 +125,7 @@ describe("visitor questions on the real answer path", () => {
       expect(result.ok, question).toBe(true);
       if (!result.ok) continue;
       expect(result.reply.matched, question).toBe(true);
-      expect(result.reply.text, question).toBe(CRE_HELP_ANSWER);
+      expect(result.reply.text, question).toContain(CRE_HELP_ANSWER);
       expect(result.reply.text, question).toMatch(/helps commercial real estate firms/i);
       expect(result.reply.text, question).toMatch(/Continuous Business Intelligence \(CBI\)/);
       expect(result.reply.text, question).toMatch(/AI logic engine/);

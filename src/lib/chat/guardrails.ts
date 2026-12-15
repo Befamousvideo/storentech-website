@@ -14,6 +14,9 @@ import {
   rewriteMapFirstStep,
   rewriteOfferLadderLeak,
 } from "@/lib/chat/offer-ladder";
+import { CALLBACK_CONFIRMATION, CALLBACK_INVITE } from "@/lib/chat/callback";
+import { CLOSING_VARIANTS, DEFAULT_CLOSING } from "@/lib/chat/closing";
+import { DISCOVERY_REPLY } from "@/lib/chat/discovery";
 import { CHAT_BOOK_CTA, CHAT_INTERVIEW_CTA } from "@/lib/chat/public-flag";
 import { BOOK_A_CALL_LINE, stripVisitorLeaks } from "@/lib/chat/visitor-copy";
 import { site } from "@/lib/site";
@@ -400,6 +403,11 @@ const NAME_SAFE_PHRASES = [
   CHAT_INTERVIEW_CTA,
   CHAT_BOOK_CTA,
   GET_STARTED_LINE_1,
+  DEFAULT_CLOSING,
+  CALLBACK_INVITE,
+  CALLBACK_CONFIRMATION,
+  DISCOVERY_REPLY,
+  ...CLOSING_VARIANTS,
   "AI Opportunity Map",
   "Automation ROI Analysis",
   "Opportunity Map",

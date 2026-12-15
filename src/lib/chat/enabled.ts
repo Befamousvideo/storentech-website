@@ -2,7 +2,8 @@ import "server-only";
 
 import { getVercelOidcToken } from "@vercel/oidc";
 
-export const DEFAULT_AI_CHAT_MODEL = "spacexai/grok-4.7" as const;
+/** Non-reasoning Grok so the widget is not waiting on a thinking pass. */
+export const DEFAULT_AI_CHAT_MODEL = "spacexai/grok-4.20-non-reasoning" as const;
 export const OIDC_TOKEN_HEADER = "x-vercel-oidc-token";
 
 function isTruthy(value: string | undefined) {

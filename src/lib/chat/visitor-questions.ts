@@ -58,6 +58,8 @@ export const VISITOR_QUESTIONS: readonly VisitorTurn[] = [
   { question: "we manage 40 office buildings, where would AI help?" },
   { question: "can you handle tenant maintenance requests?" },
   { question: "can you help a law firm?" },
+  { question: "we're a manufacturing engineering team, can AI help us?" },
+  { question: "do you do mechanical design?" },
   { question: "what would you do for a dental office?" },
   { question: "we run an HVAC company, where would AI help?" },
   { question: "can you help a retail store?" },
