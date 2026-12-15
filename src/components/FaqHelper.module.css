@@ -13,7 +13,7 @@
 .root {
   position: fixed;
   right: 1.15rem;
-  bottom: 1.15rem;
+  bottom: max(1.15rem, env(safe-area-inset-bottom));
   z-index: 35;
   display: flex;
   flex-direction: column;
@@ -66,21 +66,58 @@
   box-shadow: 0 16px 40px rgba(14, 28, 47, 0.12);
 }
 
+.identity {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-width: 0;
+}
+
+.avatar {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  object-fit: cover;
+  background: var(--navy);
+}
+
+.personaName {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.2rem;
+  font-weight: 500;
+  color: var(--cream);
+  line-height: 1.15;
+}
+
 .header {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
   padding: 0.95rem 1rem 0.75rem;
-  border-bottom: 1px solid var(--line);
+  background: var(--navy);
+  color: var(--cream);
+  border-bottom: 1px solid var(--navy-soft);
 }
 
 .title {
-  font-family: var(--font-serif);
-  font-size: 1.35rem;
-  font-weight: 500;
-  letter-spacing: -0.02em;
-  line-height: 1.15;
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1.3;
+  color: var(--cream);
+  margin: 0.15rem 0 0;
+}
+
+.roleLine {
+  margin: 0.15rem 0 0;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--gold-soft);
+  line-height: 1.2;
 }
 
 .disclaimer {
@@ -96,9 +133,9 @@
   width: 44px;
   height: 44px;
   margin: -0.35rem -0.2rem 0 0;
-  border: 1px solid var(--navy);
+  border: 1px solid var(--cream);
   background: transparent;
-  color: var(--navy);
+  color: var(--cream);
   cursor: pointer;
   font-size: 1.2rem;
   line-height: 1;
@@ -106,8 +143,8 @@
 
 .close:hover,
 .close:focus-visible {
-  background: var(--navy);
-  color: var(--cream);
+  background: var(--cream);
+  color: var(--navy);
   outline: 2px solid var(--gold);
   outline-offset: 2px;
 }
@@ -130,23 +167,26 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem;
-  margin-top: 0.7rem;
+  margin: 0 0 0.7rem;
 }
 
 .chip {
-  border: 1px solid var(--line-strong);
-  background: transparent;
+  border: 1px solid var(--navy);
+  background: var(--cream);
   color: var(--navy);
-  font-size: 0.72rem;
+  font-size: 0.78rem;
   line-height: 1.3;
-  padding: 0.4rem 0.55rem;
+  padding: 0.45rem 0.6rem;
+  min-height: 36px;
   text-align: left;
+  white-space: normal;
   cursor: pointer;
 }
 
 .chip:hover,
 .chip:focus-visible {
-  border-color: var(--navy);
+  border-color: var(--gold);
+  color: var(--navy);
   outline: 2px solid var(--gold);
   outline-offset: 1px;
 }
@@ -154,14 +194,22 @@
 .turn {
   font-size: 0.9rem;
   line-height: 1.5;
+  max-width: 88%;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--line);
 }
 
 .turnUser {
-  color: var(--navy);
+  align-self: flex-end;
+  background: var(--navy);
+  color: var(--cream);
+  border-color: var(--navy);
 }
 
 .turnHelper {
-  color: var(--text);
+  align-self: flex-start;
+  background: var(--cream-card);
+  color: var(--navy);
 }
 
 .turnHelper a {
@@ -171,12 +219,66 @@
   text-underline-offset: 0.12em;
 }
 
+.turnUser .turnLabel {
+  color: var(--gold-soft);
+}
+
 .turnLabel {
   display: block;
-  font-size: 0.68rem;
+  font-size: 0.72rem;
   font-weight: 600;
-  color: var(--gold);
+  color: var(--navy);
   margin-bottom: 0.2rem;
+}
+
+.callbackLink {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--navy);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.12em;
+  cursor: pointer;
+}
+
+.typing {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  min-height: 1.4rem;
+  padding: 0.15rem 0;
+}
+
+.dot {
+  width: 0.42rem;
+  height: 0.42rem;
+  border-radius: 999px;
+  background: var(--gold);
+  animation: typingPulse 1.1s ease-in-out infinite;
+}
+
+.dot:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.dot:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes typingPulse {
+  0%,
+  80%,
+  100% {
+    opacity: 0.28;
+    transform: translateY(0);
+  }
+  40% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
 }
 
 .source {
@@ -203,6 +305,7 @@
   border: 1px solid var(--navy);
   background: var(--cream);
   color: var(--navy);
+  font-size: 16px;
 }
 
 .input:focus-visible {
@@ -282,11 +385,12 @@
 }
 
 .callbackField input {
-  min-height: 40px;
+  min-height: 44px;
   padding: 0.45rem 0.6rem;
   border: 1px solid var(--navy);
   background: var(--cream);
   color: var(--navy);
+  font-size: 16px;
 }
 
 .callbackError {
@@ -308,22 +412,51 @@
 }
 
 @media (max-width: 640px) {
-  /* Tuck to the right edge under the header so the chip does not sit on the Sarah card. */
-  .root {
+  .root:not([data-open="true"]) {
     top: calc(var(--header-h) + 0.45rem);
-    right: 0.4rem;
+    right: max(0.4rem, env(safe-area-inset-right));
     bottom: auto;
     left: auto;
     width: auto;
     align-items: flex-end;
   }
 
+  .root[data-open="true"] {
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    align-items: stretch;
+    z-index: 80;
+  }
+
   .launcher {
     align-self: flex-end;
   }
 
-  .panel {
-    max-height: min(70dvh, calc(100dvh - var(--header-h) - 1.25rem));
-    width: min(calc(100vw - 1.1rem), 22.5rem);
+  .root[data-open="true"] .panel {
+    width: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    border-radius: 0;
+    border: 0;
+    padding-bottom: env(safe-area-inset-bottom);
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dot {
+    animation: none;
+    opacity: 0.7;
+  }
+
+  .chip,
+  .close,
+  .submit,
+  .launcher,
+  .input,
+  .callbackField input {
+    transition: none;
   }
 }

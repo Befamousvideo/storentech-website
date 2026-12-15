@@ -112,6 +112,18 @@ describe("FAQ helper answers", () => {
     expectUnknownish("Schedule a call on my calendar this week", "booking");
   });
 
+  it("offers a callback instead of the contact refusal", () => {
+    const callback = answerFaqQuery("Can someone call me back? I'd rather not book online.");
+    expect(callback.intent).not.toBe("contact_payment");
+    expect(callback.matched).toBe(true);
+    expect(callback.text).toMatch(/request a callback/i);
+    expect(callback.text).not.toMatch(/does not collect/i);
+    expect(callback.text).not.toMatch(/\d{3}/);
+
+    const callMe = answerFaqQuery("call me back");
+    expect(callMe.intent).not.toBe("contact_payment");
+  });
+
   it("refuses contact and payment collection without exposing PII", () => {
     expectUnknownish("What's your phone number?", "contact_payment");
     expectUnknownish("Email me at owner@example.com so I can pay", "contact_payment");

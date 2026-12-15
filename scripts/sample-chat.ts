@@ -11,6 +11,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { answerChat } from "@/lib/chat/answer";
 import { completeWithGateway } from "@/lib/chat/gateway";
+import { MARY_PLAYBOOK_MESSAGES } from "@/lib/chat/mary-playbook";
 import { resetRateLimit } from "@/lib/rate-limit";
 
 const QUESTIONS = [
@@ -61,6 +62,26 @@ const CONVERSATIONS: ScriptedConversation[] = [
   {
     name: "Callback decline",
     turns: ["no thanks, I don't want to book a call"],
+  },
+  {
+    name: "Talk to a person",
+    turns: ["Talk to a person"],
+  },
+  {
+    name: "Multi-question",
+    turns: ["What do you do? What does it cost?"],
+  },
+  {
+    name: "How it works",
+    turns: ["How does it work?"],
+  },
+  {
+    name: "What it costs",
+    turns: ["What does it cost?"],
+  },
+  {
+    name: "Frustration handoff",
+    turns: ["this isn't helping"],
   },
 ];
 
@@ -135,6 +156,33 @@ async function main() {
     console.log(`ttft_ms: ${ttft ?? "n/a"}`);
     console.log(`total_ms: ${result.timing.totalMs}`);
     console.log(`A: ${result.reply.text}\n`);
+  }
+
+  lines.push("## Mary's 45-message test set", "");
+  for (const item of MARY_PLAYBOOK_MESSAGES) {
+    const { result } = await runTurn(item.question, [], `11.0.0.${item.id}`, apiKey);
+    const ttft = result.ok ? result.timing.gatewayTtftMs : null;
+    const total = result.timing.totalMs;
+    totals.push(total);
+    if (ttft != null) ttfts.push(ttft);
+    const answer = result.ok ? result.reply.text : result.error;
+    const mode = result.ok ? result.reply.mode : "error";
+    console.log(`PLAYBOOK ${item.id} ${item.section}`);
+    console.log(`Q: ${item.question}`);
+    console.log(`mode: ${mode}`);
+    console.log(`ttft_ms: ${ttft ?? "n/a"}`);
+    console.log(`total_ms: ${total}`);
+    console.log(`A: ${answer}\n`);
+    lines.push(`### ${item.id}. ${item.section}`);
+    lines.push("");
+    lines.push(`**Visitor:** ${item.question}`);
+    lines.push("");
+    lines.push(`Expect: ${item.expect}`);
+    lines.push("");
+    lines.push(`**Assistant** (mode \`${mode}\`, ttft_ms ${ttft ?? "n/a"}, total_ms ${total}):`);
+    lines.push("");
+    lines.push(answer);
+    lines.push("");
   }
 
   lines.push("## Scripted conversations", "");

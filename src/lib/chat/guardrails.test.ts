@@ -287,9 +287,15 @@ describe("chat reply filters", () => {
     expect(getStartedReply()).toContain("[Book a call](");
     const stripped = filterReply("Ask Vincent Jackson next.", CHAT_KNOWLEDGE_BASE);
     expect(stripped).not.toContain("Vincent Jackson");
-    expect(stripped).toContain("Vincent");
+    expect(stripped).not.toMatch(/\bVincent\b/);
     expect(stripped).toContain("[Book a call](");
     expect(filterReply("The 15-minute call is free.", CHAT_KNOWLEDGE_BASE)).toBe(callTalkReply());
+  });
+
+  it("does not append Book a call after a discovery question", () => {
+    const asked =
+      "Great, manufacturing is a good fit for this. About how many people or plants do you run?";
+    expect(filterReply(asked, CHAT_KNOWLEDGE_BASE, "I own a mfg company.")).toBe(asked);
   });
 
   it("rewrites Map-as-first-step wording", () => {

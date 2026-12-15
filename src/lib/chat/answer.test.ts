@@ -460,4 +460,63 @@ describe("answerChat", () => {
     expect(result.reply.text).toMatch(/comprehensive deep-dive report|time or revenue leaks/i);
     expect(result.reply.text).not.toMatch(/\bfree\b/i);
   });
+
+  it("offers a callback form when the visitor asks to talk to a person", async () => {
+    const complete = mockComplete("should not run");
+    const result = await answerChat({
+      body: { messages: [{ role: "user", content: "Talk to a person" }] },
+      ip: "10.0.0.50",
+      complete,
+      env: liveEnv,
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(complete).not.toHaveBeenCalled();
+    expect(result.reply.showCallbackForm).toBe(true);
+    expect(result.reply.text).toContain(CHAT_BOOK_CTA);
+    expect(result.reply.text).toMatch(/callback/i);
+    expect(result.reply.text).not.toContain(CHAT_INTERVIEW_CTA);
+  });
+
+  it("answers each question in a multi-question message", async () => {
+    const complete = mockComplete("should not run");
+    const result = await answerChat({
+      body: { messages: [{ role: "user", content: "What do you do? What does it cost?" }] },
+      ip: "10.0.0.51",
+      complete,
+      env: liveEnv,
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(complete).not.toHaveBeenCalled();
+    expect(result.reply.text).toMatch(/storentech|missed calls|website chat/i);
+    expect(result.reply.text).toMatch(/start at \$1,000/i);
+    expect(result.reply.text).toContain(CHAT_BOOK_CTA);
+  });
+
+  it("answers a dental intro and get-started together without dropping either half", async () => {
+    const complete = mockComplete("should not run");
+    const result = await answerChat({
+      body: {
+        messages: [
+          {
+            role: "user",
+            content: "We're a dental office with 2 locations, and also how do I get started?",
+          },
+        ],
+      },
+      ip: "10.0.0.52",
+      complete,
+      env: liveEnv,
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(complete).not.toHaveBeenCalled();
+    expect(result.reply.text).toMatch(
+      /locations|front-desk|missed calls|no-shows|unscheduled treatment/i,
+    );
+    expect(result.reply.text).toContain(
+      "Book a call so Vincent can learn about your business.",
+    );
+  });
 });

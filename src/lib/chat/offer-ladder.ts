@@ -1,4 +1,5 @@
 import { MAP_CTA_LINE, MAP_PRICE_LINE } from "@/lib/chat/map-answer";
+import { splitVisitorQuestions } from "@/lib/chat/questions";
 
 export const MAP_PAID_LINE = "The AI Opportunity Map is paid.";
 export const BUILD_PAID_LINE =
@@ -109,7 +110,25 @@ export function isGetStartedQuestion(text: string) {
   if (/\bhow does working with/.test(q)) return true;
   if (/\bhow do i start\b/.test(q) && !/\bmap\b/.test(q)) return true;
   if (/\bhow (does|do) (it|we) start\b/.test(q)) return true;
+  if (/\bhow does it work\b/.test(q)) return true;
   return false;
+}
+
+export function isWholeGetStartedQuestion(text: string) {
+  if (!isGetStartedQuestion(text)) return false;
+  if (splitVisitorQuestions(text).length >= 2) return false;
+  const q = text.trim();
+  if (
+    /\b(?:i own|i run|we run|we own|we(?:'re| are) a|dental|hvac|law firm|mfg|manufactur)\b/i.test(
+      q,
+    ) &&
+    !/^(how do i get started|how does it work|how does working with|what(?:'s| is) the first step)/i.test(
+      q,
+    )
+  ) {
+    return false;
+  }
+  return true;
 }
 
 export function isBookCallQuestion(text: string) {
@@ -117,7 +136,7 @@ export function isBookCallQuestion(text: string) {
 }
 
 export function offerLadderEntryId(question: string) {
-  if (isGetStartedQuestion(question)) return "how-it-works";
+  if (isWholeGetStartedQuestion(question)) return "how-it-works";
   if (isBuildFreeQuestion(question)) return "build-paid";
   if (isMapFreeQuestion(question)) return "map-free";
   if (isCallOrConsultQuestion(question)) return "consult-offer";
@@ -142,7 +161,7 @@ export function mechanicalDesignReply() {
 }
 
 export function offerLadderReplyFor(question: string) {
-  if (isGetStartedQuestion(question)) return getStartedReply();
+  if (isWholeGetStartedQuestion(question)) return getStartedReply();
   if (isBuildFreeQuestion(question)) return buildPaidReply();
   if (isMapFreeQuestion(question)) return mapNotFreeReply();
   if (isCallOrConsultQuestion(question)) return callTalkReply();

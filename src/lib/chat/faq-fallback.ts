@@ -1,4 +1,5 @@
 import { answerFaqQuery, type FaqHelperResponse } from "@/lib/faq-helper";
+import { isCallbackInvite } from "@/lib/chat/callback";
 import { CHAT_KNOWLEDGE_VERSION } from "@/lib/chat/knowledge-base";
 
 export type ChatMode = "ai" | "matched";
@@ -30,7 +31,7 @@ export function faqFallback(
     sources: reply.sources,
     matched: reply.matched,
     showHandoff: reply.showHandoff,
-    showCallbackForm: false,
+    showCallbackForm: isCallbackInvite(reply.text),
   };
 }
 

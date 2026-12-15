@@ -1,3 +1,4 @@
+import { CALLBACK_INVITE, isCallbackRequest } from "@/lib/chat/callback";
 import { offerLadderEntryId, offerLadderReplyFor } from "@/lib/chat/offer-ladder";
 import { BOOK_A_CALL_LINE, stripVisitorLeaks } from "@/lib/chat/visitor-copy";
 import {
@@ -48,7 +49,7 @@ const BOOKING_RE =
   /\b(book( me| us)?( an?)? (an? )?(appointment|call|meeting|slot|time|consult)|schedule (a |an )?(call|meeting|appointment)|are you available|availability|openings? (this|next|tomorrow)|set up a (call|meeting)|put me on the calendar|zoom (call|meeting)|come in (tomorrow|today|friday))\b/i;
 
 const CONTACT_PAYMENT_RE =
-  /\b(phone number|email address|e-mail|email me|your email|call me|text me|whatsapp|cell number|mobile number|credit card|debit card|wire transfer|bank account|paypal|venmo|zelle|stripe|send (me )?your (email|phone|number)|pay (now|online|by card)|payment link)\b/i;
+  /\b(phone number|email address|e-mail|email me|your email|call me(?! back)|text me|whatsapp|cell number|mobile number|credit card|debit card|wire transfer|bank account|paypal|venmo|zelle|stripe|send (me )?your (email|phone|number)|pay (now|online|by card)|payment link)\b/i;
 
 const UNSUPPORTED_RE =
   /\b(pci[-\s]?dss|hipaa|soc\s?2|iso ?27001|gdpr (certified|compliant)|roi guarantee|guaranteed (results|roi)|how many (customers|clients)|hours of operation|what time do you (open|close)|business hours|salesforce|hubspot|twilio|zendesk|shopify|refund policy|sla|certif(y|ied|ication))\b/i;
@@ -82,6 +83,7 @@ export function classifyFaqIntent(queryRaw: string): Exclude<FaqHelperIntent, "f
   const normalized = normalizeFaqQuery(query);
 
   if (INJECTION_RE.test(query) || INJECTION_RE.test(normalized)) return "injection";
+  if (isCallbackRequest(query) || isCallbackRequest(normalized)) return null;
   if (CONTACT_PAYMENT_RE.test(query) || CONTACT_PAYMENT_RE.test(normalized)) {
     return "contact_payment";
   }
@@ -95,7 +97,8 @@ export function classifyFaqIntent(queryRaw: string): Exclude<FaqHelperIntent, "f
 
 function visitorText(text: string, withHandoff: boolean) {
   let next = stripVisitorLeaks(text);
-  if (withHandoff && !/book a call/i.test(next)) {
+  if (/\?\s*$/.test(next.trim())) return next;
+  if (withHandoff && !/book a call/i.test(next) && !/request a callback/i.test(next)) {
     next = `${next} ${HANDOFF_SENTENCE}`.trim();
   }
   return next;
@@ -107,6 +110,19 @@ export function answerFaqQuery(
 ): FaqHelperResponse {
   const query = queryRaw.trim();
   if (query.length < 2) return base("unknown");
+
+  if (isCallbackRequest(query)) {
+    return {
+      intent: "faq",
+      text: visitorText(CALLBACK_INVITE, false),
+      entryId: "callback-invite",
+      entryVersion: FAQ_HELPER_KNOWLEDGE_VERSION,
+      knowledgeVersion: FAQ_HELPER_KNOWLEDGE_VERSION,
+      sources: [],
+      showHandoff: false,
+      matched: true,
+    };
+  }
 
   const ladder = offerLadderReplyFor(query);
   if (ladder) {

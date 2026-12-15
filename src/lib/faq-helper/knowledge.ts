@@ -137,6 +137,7 @@ export const faqKnowledgeEntries = [
       "how much is the map",
       "how much does the map",
       "how much does it cost",
+      "what does it cost",
       "how much is it",
       "map cost",
       "map fee",

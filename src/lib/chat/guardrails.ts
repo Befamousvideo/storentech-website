@@ -15,6 +15,8 @@ import {
   rewriteOfferLadderLeak,
 } from "@/lib/chat/offer-ladder";
 import { CALLBACK_CONFIRMATION, CALLBACK_INVITE } from "@/lib/chat/callback";
+import { endsWithQuestion, stripCtaAfterQuestion } from "@/lib/chat/closing";
+import { HUMAN_HANDOFF_REPLY } from "@/lib/chat/handoff";
 import { CLOSING_VARIANTS, DEFAULT_CLOSING } from "@/lib/chat/closing";
 import { DISCOVERY_REPLY } from "@/lib/chat/discovery";
 import { CHAT_BOOK_CTA, CHAT_INTERVIEW_CTA } from "@/lib/chat/public-flag";
@@ -345,10 +347,12 @@ export function isBuyingIntent(text: string) {
 }
 
 export function ensureNextStep(reply: string) {
-  if (/book a call/i.test(reply)) {
-    return reply;
+  const trimmed = stripCtaAfterQuestion(reply.trim());
+  if (endsWithQuestion(trimmed)) return trimmed;
+  if (/book a call/i.test(trimmed) || /request a callback/i.test(trimmed)) {
+    return trimmed;
   }
-  return `${reply.trim()} ${HANDOFF}`;
+  return `${trimmed} ${HANDOFF}`;
 }
 
 function moneyTokens(text: string) {
@@ -406,6 +410,7 @@ const NAME_SAFE_PHRASES = [
   DEFAULT_CLOSING,
   CALLBACK_INVITE,
   CALLBACK_CONFIRMATION,
+  HUMAN_HANDOFF_REPLY,
   DISCOVERY_REPLY,
   ...CLOSING_VARIANTS,
   "AI Opportunity Map",
@@ -571,13 +576,12 @@ export function filterReply(reply: string, knowledgeBase: string, question = "")
   next = finishReplyShape(toOneParagraph(next));
   if (mapQuestion) next = ensureMapDefinitionShape(next);
   next = stripVisitorLeaks(next);
-  if (next && !/book a call/i.test(next)) {
-    if (/\?\s*$/.test(next) && countSentences(next) <= CHAT_MAX_SENTENCES) {
-      next = capReplyLength(next, CHAT_MAX_SENTENCES);
-    } else {
-      next = capReplyLength(next, CHAT_MAX_SENTENCES - 1);
-      next = ensureNextStep(next);
-    }
+  next = stripCtaAfterQuestion(next);
+  if (endsWithQuestion(next)) {
+    next = capReplyLength(next, CHAT_MAX_SENTENCES);
+  } else if (next && !/book a call/i.test(next) && !/request a callback/i.test(next)) {
+    next = capReplyLength(next, CHAT_MAX_SENTENCES - 1);
+    next = ensureNextStep(next);
   } else {
     next = capReplyLength(next, CHAT_MAX_SENTENCES);
   }

@@ -19,6 +19,7 @@ import {
   isBuyingIntent,
   isPromptInjection,
   isRetainerQuestion,
+  getStartedReply,
   offerLadderReplyFor,
   rateLimitReply,
   sanitizeRetainerReply,
@@ -38,9 +39,12 @@ import {
   estimateTokens,
   type ChatTiming,
 } from "@/lib/chat/timing";
-import { CALLBACK_INVITE, isCallbackDecline } from "@/lib/chat/callback";
+import { CALLBACK_INVITE, isCallbackRequest } from "@/lib/chat/callback";
 import { discoveryReplyFor } from "@/lib/chat/discovery";
+import { HUMAN_HANDOFF_REPLY, isHumanHandoffRequest } from "@/lib/chat/handoff";
 import { trimConversationHistory } from "@/lib/chat/history";
+import { isGetStartedQuestion } from "@/lib/chat/offer-ladder";
+import { firstSentence, splitVisitorQuestions } from "@/lib/chat/questions";
 import { classifyFaqIntent } from "@/lib/faq-helper";
 import { checkRateLimit } from "@/lib/rate-limit";
 
@@ -258,7 +262,7 @@ export async function answerChat(input: {
     });
   }
 
-  if (isCallbackDecline(latest.content)) {
+  if (isCallbackRequest(latest.content)) {
     timing.totalMs = elapsedMs(started);
     logChat({
       outcome: "callback_invite",
@@ -272,6 +276,35 @@ export async function answerChat(input: {
         showHandoff: false,
       }),
     );
+  }
+
+  if (isHumanHandoffRequest(latest.content)) {
+    timing.totalMs = elapsedMs(started);
+    logChat({
+      outcome: "human_handoff",
+      userTurns,
+      userChars,
+      ...timing,
+    });
+    return ok(
+      aiReply(HUMAN_HANDOFF_REPLY, latest.content, {
+        showCallbackForm: true,
+        showHandoff: false,
+      }),
+    );
+  }
+
+  const multi = multiQuestionReply(latest.content, priorUser);
+  if (multi) {
+    timing.totalMs = elapsedMs(started);
+    logChat({
+      outcome: "ai",
+      reason: "multi_question",
+      userTurns,
+      userChars,
+      ...timing,
+    });
+    return ok(multi);
   }
 
   const apiKey = input.oidcToken?.trim() || env.AI_GATEWAY_API_KEY?.trim() || "";
@@ -448,4 +481,27 @@ export async function answerChat(input: {
     });
     return ok(matched());
   }
+}
+
+function groundedSentence(question: string, priorUser: string[]) {
+  if (isGetStartedQuestion(question)) {
+    return stripVisitorLeaks(getStartedReply());
+  }
+  const history = priorUser.map((content) => ({ role: "user" as const, content }));
+  const discovery = discoveryReplyFor(question, history);
+  if (discovery) return discovery;
+  const ladder = offerLadderReplyFor(question);
+  if (ladder) return firstSentence(stripVisitorLeaks(ladder));
+  const fallback = faqFallback(question, "matched", priorUser);
+  if (fallback.matched) return firstSentence(fallback.text);
+  return null;
+}
+
+function multiQuestionReply(question: string, priorUser: string[]): ChatReply | null {
+  const parts = splitVisitorQuestions(question);
+  if (parts.length < 2) return null;
+  const heads = parts.slice(0, 3).map((part) => groundedSentence(part, priorUser));
+  if (heads.some((head) => !head)) return null;
+  const text = stripVisitorLeaks(ensureNextStep(heads.join(" ")));
+  return aiReply(text, question);
 }

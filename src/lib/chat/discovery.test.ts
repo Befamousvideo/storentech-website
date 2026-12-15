@@ -16,7 +16,7 @@ function mockComplete(reply: string): ChatComplete {
 }
 
 describe("chat discovery", () => {
-  it("asks 2-3 questions when a visitor names their business without details", async () => {
+  it("asks one discovery question when a visitor names their business without details", async () => {
     resetRateLimit();
     const complete = mockComplete("should not run");
     const result = await answerChat({
@@ -27,11 +27,13 @@ describe("chat discovery", () => {
     });
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    expect(result.reply.text).toBe(DISCOVERY_REPLY);
-    expect(result.reply.text).toMatch(/how many people/i);
-    expect(result.reply.text).toMatch(/bottleneck/i);
-    expect(result.reply.text).toMatch(/tools/i);
+    expect(result.reply.text).toBe(
+      "Great, manufacturing is a good fit for this. About how many people or plants do you run?",
+    );
+    expect(result.reply.text).not.toBe(DISCOVERY_REPLY);
+    expect((result.reply.text.match(/\?/g) ?? []).length).toBe(1);
     expect(result.reply.text).not.toMatch(/Opportunity Map/i);
+    expect(result.reply.text).not.toMatch(/Book a call/i);
     expect(result.reply.showCallbackForm).toBe(false);
   });
 
@@ -134,7 +136,8 @@ describe("chat callback invite", () => {
     if (!result.ok) return;
     expect(result.reply.text).toBe(CALLBACK_INVITE);
     expect(result.reply.showCallbackForm).toBe(true);
-    expect(result.reply.text).toContain("Vincent");
+    expect(result.reply.text).toContain("request a callback");
+    expect(result.reply.text).not.toContain("Vincent");
     expect(result.reply.text).not.toMatch(/\bfree\b/i);
   });
 });

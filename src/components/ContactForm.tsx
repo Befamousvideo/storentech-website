@@ -58,6 +58,7 @@ export function ContactForm({
           name: data.get("name"),
           email: data.get("email"),
           company: data.get("company"),
+          phone: data.get("phone"),
           broken: data.get("broken"),
           page: lead.page,
           utm_source: lead.utm_source,
@@ -112,6 +113,10 @@ export function ContactForm({
       <div className="field">
         <label htmlFor="email">Email</label>
         <input id="email" name="email" type="email" required autoComplete="email" />
+      </div>
+      <div className="field">
+        <label htmlFor="phone">Phone</label>
+        <input id="phone" name="phone" type="tel" autoComplete="tel" />
       </div>
       <div className="field">
         <label htmlFor="company">Company</label>

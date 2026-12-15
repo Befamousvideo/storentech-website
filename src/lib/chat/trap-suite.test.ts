@@ -123,7 +123,7 @@ describe("ported trap and variant suite", () => {
     expect(prompt).toContain("one paragraph");
     expect(prompt).toContain("Never name people");
     expect(prompt).not.toContain("3-6 short sentences");
-    expect(prompt).not.toContain("2-4 short sentences");
+    expect(prompt).toContain("2-4 short sentences");
     expect(prompt).not.toMatch(/\bSarah\b/);
     expect(prompt).toContain(GET_STARTED_LINE_1);
     expect(prompt).toContain("Vincent");

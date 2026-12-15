@@ -19,6 +19,8 @@ import {
   unknownReply,
 } from "@/lib/chat/guardrails";
 import { CALLBACK_CONFIRMATION, CALLBACK_INVITE } from "@/lib/chat/callback";
+import { HUMAN_HANDOFF_REPLY } from "@/lib/chat/handoff";
+import { CHAT_PERSONA } from "@/lib/chat/persona";
 import { hasDefensiveGuessing } from "@/lib/chat/closing";
 import { DISCOVERY_REPLY } from "@/lib/chat/discovery";
 import { CHAT_KNOWLEDGE_BASE, CHAT_KNOWLEDGE_COMPACT } from "@/lib/chat/knowledge-base";
@@ -54,6 +56,8 @@ function visitorCopies() {
     ["discovery", DISCOVERY_REPLY],
     ["callbackInvite", CALLBACK_INVITE],
     ["callbackConfirmation", CALLBACK_CONFIRMATION],
+    ["humanHandoff", HUMAN_HANDOFF_REPLY],
+    ["personaGreeting", CHAT_PERSONA.greeting],
     ["faq-unsupported", answerFaqQuery("Are you PCI-DSS certified?").text],
   ];
   copies.push(...guards);
@@ -94,7 +98,6 @@ describe("chat copy rules", () => {
   it("uses Book a call as the chat CTA and never consult or free 15-minute copy", () => {
     expect(CHAT_BOOK_CTA).toBe("Book a call");
     expect(CHAT_HANDOFF_LINE).toContain("[Book a call](");
-    expect(CHAT_HANDOFF_LINE).toContain("Vincent");
     expect(CHAT_HANDOFF_LINE).not.toMatch(/\bfree\b/i);
     expect(CHAT_HANDOFF_LINE).not.toMatch(/BOOK A CALL/);
 

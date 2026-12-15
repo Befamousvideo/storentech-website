@@ -4,9 +4,11 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FaqHelper } from "@/components/FaqHelper";
+import { DEFAULT_CHIPS } from "@/lib/chat/chips";
+import { CHAT_PERSONA } from "@/lib/chat/persona";
 import { CHAT_BOOK_CTA } from "@/lib/chat/public-flag";
 import { CHAT_SAVE_NOTICE } from "@/lib/chat/save-notice";
-import { BOOKING_CTA_HREF } from "@/lib/site";
+import { BOOKING_CTA_HREF, interviewCtaHref, offer } from "@/lib/site";
 
 function chatWidgetCss() {
   return readFileSync(join(process.cwd(), "src/components/FaqHelper.module.css"), "utf8");
@@ -66,9 +68,9 @@ describe("FaqHelper", () => {
     );
     await user.click(ask);
     const you = screen.getByText("You");
-    const helper = screen.getAllByText("Ask a Question").find((node) => node.tagName === "SPAN");
+    const helper = screen.getAllByText(CHAT_PERSONA.name).find((node) => node.tagName === "SPAN");
     expect(you.textContent).toBe("You");
-    expect(helper?.textContent).toBe("Ask a Question");
+    expect(helper?.textContent).toBe(CHAT_PERSONA.name);
     expectNormalCase(you);
     expectNormalCase(helper!);
   });
@@ -78,6 +80,27 @@ describe("FaqHelper", () => {
     expect(css).not.toMatch(/text-transform\s*:\s*uppercase/i);
     expect(css).not.toMatch(/font-variant(?:-caps)?\s*:\s*small-caps/i);
     expect(css).not.toMatch(/letter-spacing\s*:\s*0\.1[0-9]*em/);
+    expect(css).toMatch(/font-size:\s*16px/);
+    expect(css).toMatch(/100dvh/);
+    expect(css).toMatch(/prefers-reduced-motion:\s*reduce/);
+    expect(css).toMatch(/safe-area-inset-bottom/);
+    expect(css).toMatch(/background:\s*var\(--gold\)/);
+  });
+
+  it("opens the booking URL from the Book a call chip", async () => {
+    const open = vi.fn();
+    vi.stubGlobal("open", open);
+    const user = userEvent.setup();
+    render(<FaqHelper />);
+    await user.click(screen.getByRole("button", { name: "Ask a Question" }));
+    await user.click(screen.getByRole("button", { name: "Book a call" }));
+    expect(open).toHaveBeenCalledWith(BOOKING_CTA_HREF, "_blank", "noopener,noreferrer");
+    expect(fetch).not.toHaveBeenCalledWith(
+      "/api/chat",
+      expect.objectContaining({
+        headers: expect.objectContaining({ Accept: "text/event-stream" }),
+      }),
+    );
   });
 
   it("stays closed until opened, then is labeled Ask a Question", async () => {
@@ -93,15 +116,27 @@ describe("FaqHelper", () => {
     expect(screen.queryByRole("link", { name: CHAT_BOOK_CTA })).not.toBeInTheDocument();
 
     await user.click(launcher);
-    expect(screen.getByRole("dialog", { name: "Ask a Question" })).toBeInTheDocument();
+    const dialog = screen.getByRole("dialog", { name: "Ask a Question" });
+    expect(dialog).toBeInTheDocument();
+    expect(dialog).toHaveAttribute("aria-modal", "true");
     expect(screen.queryByText(/not live generative AI/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/cannot book appointments or take payments/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/Unknowns stay unknown/i)).not.toBeInTheDocument();
-    expect(screen.getByText("Ask a service or process question.")).toBeInTheDocument();
+    expect(screen.getByText(CHAT_PERSONA.greeting)).toBeInTheDocument();
+    expect(screen.getAllByText(CHAT_PERSONA.name).length).toBeGreaterThan(0);
+    expect(screen.getByText(CHAT_PERSONA.roleLine)).toBeInTheDocument();
+    expect(screen.queryByText("Sarah")).not.toBeInTheDocument();
+    for (const chip of DEFAULT_CHIPS) {
+      expect(screen.getByRole("button", { name: chip })).toBeInTheDocument();
+    }
 
     expect(screen.queryByRole("link", { name: /Start AI Opportunity Map interview/i })).not.toBeInTheDocument();
     const booking = screen.getByRole("link", { name: CHAT_BOOK_CTA });
     expect(booking).toHaveAttribute("href", BOOKING_CTA_HREF);
+    const interview = screen.getByRole("link", { name: offer.interviewCtaShort });
+    expect(interview).toHaveAttribute("href", interviewCtaHref);
+    expect(interview.getAttribute("href")).not.toContain("onboarding.storentechai.com");
+    expect(dialog.innerHTML).not.toContain("onboarding.storentechai.com");
     expect(screen.getByText(CHAT_SAVE_NOTICE)).toBeInTheDocument();
     expectNormalCase(screen.getByText(CHAT_SAVE_NOTICE));
   });
@@ -166,7 +201,7 @@ describe("FaqHelper", () => {
     render(<FaqHelper />);
     await user.click(screen.getByRole("button", { name: "Ask a Question" }));
     await user.click(
-      screen.getByRole("button", { name: "How does working with you start?" }),
+      screen.getByRole("button", { name: "How do I get started?" }),
     );
 
     expect(fetchMock).toHaveBeenCalledWith(
@@ -212,10 +247,11 @@ describe("FaqHelper", () => {
     render(<FaqHelper />);
     await user.click(screen.getByRole("button", { name: "Ask a Question" }));
     await user.click(
-      screen.getByRole("button", { name: "What is an AI Opportunity Map?" }),
+      screen.getByRole("button", { name: "What do you automate?" }),
     );
-    expect(await screen.findByText(/comprehensive deep-dive report/)).toBeInTheDocument();
+    expect(await screen.findByText(/comprehensive deep-dive report|website chat|sales follow-up/i)).toBeInTheDocument();
     expect(screen.queryByText(/One moment/)).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(`${CHAT_PERSONA.name} is typing`)).not.toBeInTheDocument();
   });
 
   it("shows the callback form after a decline and keeps Book a call clickable in the stream", async () => {
@@ -248,5 +284,82 @@ describe("FaqHelper", () => {
     expect(screen.getByLabelText("Email")).toBeInTheDocument();
     expect(screen.getByLabelText("Company")).toBeInTheDocument();
     expect(screen.getByLabelText("Best day and time to reach you")).toBeInTheDocument();
+  });
+
+  it("shows a typing indicator until the first streamed token", async () => {
+    let release: ((value: Response) => void) | undefined;
+    const gate = new Promise<Response>((resolve) => {
+      release = resolve;
+    });
+    vi.stubGlobal("fetch", vi.fn(() => gate));
+
+    const user = userEvent.setup();
+    render(<FaqHelper />);
+    await user.click(screen.getByRole("button", { name: "Ask a Question" }));
+    await user.click(screen.getByRole("button", { name: "What do you automate?" }));
+
+    expect(
+      await screen.findByLabelText(`${CHAT_PERSONA.name} is typing`),
+    ).toBeInTheDocument();
+
+    const body = [
+      'data: {"type":"start","mode":"ai"}',
+      "",
+      'data: {"type":"delta","text":"Website chat and follow-up take the grind off."}',
+      "",
+      'data: {"type":"done","mode":"ai","text":"Website chat and follow-up take the grind off. If you want to talk it through, [Book a call](https://calendar.app.google/7KkoctujrZtnzhjU7) and Vincent can walk you through what would help most."}',
+      "",
+    ].join("\n");
+    release?.(
+      new Response(body, {
+        status: 200,
+        headers: { "Content-Type": "text/event-stream" },
+      }),
+    );
+
+    expect(await screen.findByText(/Website chat and follow-up/)).toBeInTheDocument();
+    expect(screen.queryByLabelText(`${CHAT_PERSONA.name} is typing`)).not.toBeInTheDocument();
+  });
+
+  it("offers Book a call and the callback form from Have someone call me back", async () => {
+    const body = [
+      'data: {"type":"start","mode":"ai"}',
+      "",
+      'data: {"type":"done","mode":"ai","text":"I can connect you with Vincent right away: [Book a call](https://calendar.app.google/7KkoctujrZtnzhjU7) if you want to talk now, or leave a callback and he will reach you.","showCallbackForm":true}',
+      "",
+    ].join("\n");
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        new Response(body, {
+          status: 200,
+          headers: { "Content-Type": "text/event-stream" },
+        }),
+      ),
+    );
+
+    const user = userEvent.setup();
+    render(<FaqHelper />);
+    await user.click(screen.getByRole("button", { name: "Ask a Question" }));
+    await user.click(screen.getByRole("button", { name: "Have someone call me back" }));
+    expect(await screen.findByLabelText("Name")).toBeInTheDocument();
+    expect(screen.getByRole("dialog").textContent).toMatch(/Book a call/);
+  });
+
+  it("traps focus in the panel and labels the composer", async () => {
+    const user = userEvent.setup();
+    render(<FaqHelper />);
+    await user.click(screen.getByRole("button", { name: "Ask a Question" }));
+    const dialog = screen.getByRole("dialog");
+    expect(dialog).toHaveAttribute("aria-modal", "true");
+    expect(screen.getByRole("textbox", { name: "Question" })).toHaveAccessibleName("Question");
+    expect(screen.getByRole("log")).toHaveAttribute("aria-live", "polite");
+
+    const close = screen.getByRole("button", { name: "Close Ask a Question" });
+    expect(close).toHaveFocus();
+    await user.tab({ shift: true });
+    expect(screen.getByRole("link", { name: offer.interviewCtaShort })).toHaveFocus();
+    await user.tab();
+    expect(close).toHaveFocus();
   });
 });

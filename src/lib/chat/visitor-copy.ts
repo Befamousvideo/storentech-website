@@ -1,4 +1,8 @@
-import { isCallbackConfirmation, isCallbackInvite } from "@/lib/chat/callback";
+import {
+  isCallbackConfirmation,
+  isCallbackInvite,
+  REQUEST_CALLBACK_MARKDOWN,
+} from "@/lib/chat/callback";
 import {
   DEFAULT_CLOSING,
   upgradeBareClosing,
@@ -33,6 +37,7 @@ export function rewriteVisitorCtas(text: string): string {
 
 export function stripSiteUrlPaths(text: string): string {
   let next = text.split(BOOKING_CTA_HREF).join(BOOKING_TOKEN);
+  next = next.split(REQUEST_CALLBACK_MARKDOWN).join("⟦CALLBACK⟧");
   next = next.replace(SITE_HOST_URL_RE, "");
   next = next.replace(
     /plus industry pages like(?:\s+\/[A-Za-z][\w/-]*)(?:\s+and\s+\/[A-Za-z][\w/-]*)?/gi,
@@ -53,11 +58,16 @@ export function stripSiteUrlPaths(text: string): string {
   next = next.replace(/[ \t]{2,}/g, " ");
   next = next.replace(/\s+\./g, ".");
   next = next.replace(/\.\s*\./g, ".");
-  return next.split(BOOKING_TOKEN).join(BOOKING_CTA_HREF).trim();
+  next = next.split(BOOKING_TOKEN).join(BOOKING_CTA_HREF);
+  return next.split("⟦CALLBACK⟧").join(REQUEST_CALLBACK_MARKDOWN).trim();
 }
 
 export function hasSiteUrlPath(text: string): boolean {
-  const withoutBooking = text.split(BOOKING_CTA_HREF).join("");
+  const withoutBooking = text
+    .split(BOOKING_CTA_HREF)
+    .join("")
+    .split(REQUEST_CALLBACK_MARKDOWN)
+    .join("");
   if (SITE_HOST_URL_RE.test(withoutBooking)) return true;
   SITE_HOST_URL_RE.lastIndex = 0;
   if (INDUSTRY_PATH_RE.test(withoutBooking)) return true;

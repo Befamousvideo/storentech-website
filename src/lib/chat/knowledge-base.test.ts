@@ -72,6 +72,9 @@ describe("ported chatbot knowledge", () => {
     expect(CHAT_KNOWLEDGE_COMPACT).toContain("Continuous Business Intelligence");
     expect(CHAT_KNOWLEDGE_COMPACT).toContain("helps commercial real estate firms");
     expect(CHAT_KNOWLEDGE_COMPACT).not.toMatch(/works with commercial real estate/i);
+    expect(CHAT_KNOWLEDGE_BASE).toContain("What to learn before recommending a build");
+    expect(CHAT_KNOWLEDGE_BASE).toContain("Discovery questions by industry");
+    expect(CHAT_KNOWLEDGE_COMPACT).toContain("Discovery questions by industry");
     expect(CHAT_KNOWLEDGE_COMPACT).toContain(GET_STARTED_LINE_1);
     expect(CHAT_KNOWLEDGE_COMPACT).not.toMatch(/\bconsult(?:ation)?s?\b/i);
     expect(CHAT_KNOWLEDGE_COMPACT).not.toMatch(/\bfree\b/i);

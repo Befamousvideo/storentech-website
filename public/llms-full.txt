@@ -541,6 +541,8 @@ Name
 
 Email
 
+Phone
+
 Company
 
 What’s broken
@@ -910,6 +912,8 @@ AI Opportunity Maps start at $1,000.
 Name
 
 Email
+
+Phone
 
 Company
 

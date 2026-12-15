@@ -157,7 +157,13 @@ export function ChatCallbackForm({
           maxLength={200}
         />
       </div>
-      {siteKey ? <div ref={widgetRef} className={styles.turnstile} /> : null}
+      {siteKey ? (
+        <div
+          ref={widgetRef}
+          className={styles.turnstile}
+          aria-label="Verification"
+        />
+      ) : null}
       {message ? <p className={styles.callbackError}>{message}</p> : null}
       <button className={styles.submit} type="submit" disabled={status === "sending"}>
         {status === "sending" ? "Sending" : "Request a callback"}

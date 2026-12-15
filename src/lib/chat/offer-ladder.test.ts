@@ -31,6 +31,7 @@ describe("offer ladder", () => {
     expect(isConsultPriceQuestion("How much is a consult?")).toBe(true);
     expect(isBuildFreeQuestion("Is the automation build free?")).toBe(true);
     expect(isGetStartedQuestion("How do I get started?")).toBe(true);
+    expect(isGetStartedQuestion("How does it work?")).toBe(true);
     expect(isConsultRequiredQuestion("Do I have to do the consult first?")).toBe(true);
     expect(isBookCallQuestion("What does Book a call book?")).toBe(true);
     expect(isCallOrConsultQuestion("Is the 15-minute call free?")).toBe(true);
@@ -103,6 +104,16 @@ describe("offer ladder", () => {
     expect(mapCalledFirstStep(callTalkReply())).toBe(false);
     expect(getStartedReply()).not.toContain(";");
     expect(CHAT_BOOK_CTA).toBe("Book a call");
+  });
+
+  it("uses the canned get-started reply only when that is the whole message", () => {
+    expect(offerLadderReplyFor("How do I get started?")).toBe(getStartedReply());
+    expect(
+      offerLadderReplyFor(
+        "We're a dental office with 2 locations, and also how do I get started?",
+      ),
+    ).toBeNull();
+    expect(offerLadderReplyFor("I own a mfg company. How do I get started?")).toBeNull();
   });
 
   it("leads manufacturing answers with the work, and names mechanical design only when asked", () => {
