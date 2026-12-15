@@ -22,14 +22,15 @@ function hideJsonLd(pathname: string) {
 export function SiteChrome({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() ?? "";
   const quiet = isForPreviewPath(pathname);
+  const bookingCtaOnly = pathname === "/" || pathname === "/services";
 
   return (
     <>
       {hideJsonLd(pathname) ? null : <JsonLd />}
       <Header quiet={quiet} />
       <main id="main">{children}</main>
-      <Footer quiet={quiet} />
-      {quiet ? null : <FaqHelper />}
+      <Footer quiet={quiet} bookingCtaOnly={bookingCtaOnly} />
+      {quiet ? null : <FaqHelper bookingCtaOnly={bookingCtaOnly} />}
     </>
   );
 }

@@ -38,7 +38,11 @@ type ChatApiPayload = {
   error?: string;
 };
 
-export function FaqHelper() {
+export function FaqHelper({
+  bookingCtaOnly = false,
+}: {
+  bookingCtaOnly?: boolean;
+} = {}) {
   const panelId = useId();
   const titleId = useId();
   const [open, setOpen] = useState(false);
@@ -255,10 +259,14 @@ export function FaqHelper() {
               </button>
             </form>
             <div className={styles.handoffs}>
-              <InterviewLink className={`btn btn-solid ${styles.handoff}`}>
-                {offer.interviewCta}
-              </InterviewLink>
-              <IntakeLink className={`btn ${styles.handoff}`}>
+              {bookingCtaOnly ? null : (
+                <InterviewLink className={`btn btn-solid ${styles.handoff}`}>
+                  {offer.interviewCta}
+                </InterviewLink>
+              )}
+              <IntakeLink
+                className={`btn ${bookingCtaOnly ? "btn-solid" : ""} ${styles.handoff}`}
+              >
                 {CHAT_BOOK_CTA}
               </IntakeLink>
             </div>

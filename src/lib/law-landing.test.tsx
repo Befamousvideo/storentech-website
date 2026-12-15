@@ -428,16 +428,16 @@ describe("/law landing page", () => {
     expect(homeActions?.querySelector("a.btn-solid")).toBeNull();
     expect(homeActions?.querySelector(".header-sarah-phone")).toBeNull();
     const homeDrawer = homeHeader?.querySelector(".mobile-actions a.btn-solid");
-    expect(homeDrawer).toHaveTextContent(site.offer.interviewCta);
-    expect(homeDrawer).toHaveAttribute("href", site.interviewCtaHref);
+    expect(homeDrawer).toHaveTextContent(site.offer.bookingCta);
+    expect(homeDrawer).toHaveAttribute("href", BOOKING_CTA_HREF);
     expect(
       within(homeHeader as HTMLElement).queryByRole("link", {
-        name: LAW_COPY.headerCtaLabel,
+        name: site.offer.interviewCta,
       }),
     ).toBeNull();
     expect(
       within(homeHeader as HTMLElement).queryByRole("link", {
-        name: LAW_COPY.headerCtaCompactLabel,
+        name: LAW_COPY.hero.ctaLabel,
       }),
     ).toBeNull();
     home.unmount();

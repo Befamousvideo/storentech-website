@@ -5,18 +5,20 @@ import {
   HOME_JSON_LD_DESCRIPTION,
   HOME_META_DESCRIPTION,
   HOME_META_TITLE,
-  homeAutomations,
+  homeBridge,
   homeCopy,
   homeFinalCta,
   homeHero,
   homeHowItWorks,
   homeMapValue,
   homeServicesBand,
+  homeTrust,
+  homeWhatWeAutomate,
   homeWhoWeHelp,
 } from "@/lib/home";
 import { professionalServiceLd } from "@/lib/seo";
-import { INTERVIEW_CTA_ATTR, site } from "@/lib/site";
 import { leftoverFree } from "@/lib/leftover-free";
+import { BOOKING_CTA_HREF, site } from "@/lib/site";
 import { siteFaqs } from "@/lib/site-faqs";
 
 function homepageLd() {
@@ -54,12 +56,20 @@ describe("Home page copy", () => {
       homeHero.kicker,
       homeHero.headline,
       homeHero.subhead,
-      ...homeAutomations.flatMap((section) => [section.title, section.body]),
+      ...homeWhatWeAutomate.flatMap((section) => [
+        section.title,
+        ...("tagline" in section ? [section.tagline] : []),
+        section.body,
+        ...("link" in section ? [section.link.label] : []),
+      ]),
+      homeBridge.text,
       homeMapValue.heading,
       ...homeMapValue.bullets,
+      homeMapValue.link.label,
       homeMapValue.trust,
       homeHowItWorks.heading,
       ...homeHowItWorks.steps.flatMap((step) => [step.title, step.body]),
+      ...homeTrust.flatMap((section) => [section.title, section.body]),
       homeWhoWeHelp.heading,
       homeWhoWeHelp.line,
       homeServicesBand.heading,
@@ -86,29 +96,36 @@ describe("Home page copy", () => {
     expect(
       screen.getAllByRole("link", { name: "See all services" }).length,
     ).toBeGreaterThanOrEqual(2);
+    expect(
+      screen.getByRole("link", {
+        name: "See what a voice agent can do for a small business",
+      }),
+    ).toHaveAttribute("href", "/blog/ai-voice-agent-small-business");
+    expect(
+      screen.getByRole("link", {
+        name: "See what is inside an AI Opportunity Map",
+      }),
+    ).toHaveAttribute("href", "/opportunity");
   });
 
-  it("uses Interview and Book CTAs and does not send visitors to NVIDIA", () => {
+  it("uses Book a call CTAs and does not send visitors to NVIDIA", () => {
     const { html } = homepageText();
     render(<HomePage />);
 
     expect(html).not.toContain("build.nvidia.com");
     expect(screen.queryByRole("link", { name: /DGX Spark/i })).toBeNull();
-
-    const interviews = screen.getAllByRole("link", {
-      name: site.offer.interviewCta,
-    });
-    expect(interviews.length).toBeGreaterThanOrEqual(1);
-    for (const cta of interviews) {
-      expect(cta).toHaveAttribute("href", site.interviewCtaHref);
-      expect(cta).toHaveAttribute("data-cta", INTERVIEW_CTA_ATTR);
-      expect(cta).toHaveClass("btn", "btn-solid");
-    }
+    expect(
+      screen.queryByRole("link", {
+        name: site.offer.interviewCta,
+      }),
+    ).toBeNull();
 
     const bookings = screen.getAllByRole("link", { name: site.offer.bookingCta });
     expect(bookings.length).toBeGreaterThanOrEqual(1);
     for (const cta of bookings) {
-      expect(cta).toHaveAttribute("href", site.intakeUrl);
+      expect(cta).toHaveAttribute("href", BOOKING_CTA_HREF);
+      expect(cta).toHaveClass("btn");
+      expect(cta.textContent).toBe("Book a call");
     }
   });
 });
@@ -137,11 +154,14 @@ describe("Home page positioning guards", () => {
     expect(text).not.toMatch(/\bProductivity\b/);
     expect(text).not.toContain("$2,000");
     expect(text).not.toContain("$3,000");
+    expect(text.toLowerCase()).not.toContain("consult");
     expect(html).not.toContain("build.nvidia.com");
     expect(html).not.toContain("tel:");
     expect(html).not.toContain("mailto:");
     expect(leftoverFree(text)).toBeNull();
     expect(leftoverFree(html)).toBeNull();
+    expect(screen.queryByRole("heading", { name: /^FAQ$/i })).toBeNull();
+    expect(screen.getByRole("heading", { name: "Common questions" })).toBeInTheDocument();
   });
 
   it("sets homepage title and description from the accepted SEO strings", () => {
@@ -149,6 +169,8 @@ describe("Home page positioning guards", () => {
     expect(metadata.description).toBe(HOME_META_DESCRIPTION);
     expect(metadata.openGraph?.title).toBe(HOME_META_TITLE);
     expect(metadata.openGraph?.description).toBe(HOME_META_DESCRIPTION);
+    expect(metadata.alternates).toEqual({ canonical: "/" });
+    expect(metadata.robots).toEqual({ index: true, follow: true });
     expect(HOME_META_TITLE).toBe(
       "AI Automation for Orange County Businesses | StorenTech AI",
     );
@@ -167,11 +189,12 @@ describe("Home page positioning guards", () => {
     expect(text.replaceAll(PRICE_PHRASE, "")).not.toMatch(
       /Maps start at \$1,000/,
     );
-    expect(text).toContain("Do my people stay in control?");
+    expect(text).toContain("Will my team still make the important decisions?");
     expect(
-      siteFaqs.find((item) => item.question === "Do my people stay in control?")
-        ?.answer,
-    ).toMatch(/^Yes\./);
+      siteFaqs.find(
+        (item) => item.question === "Will my team still make the important decisions?",
+      )?.answer,
+    ).toMatch(/^Yes\. AI takes/);
     expect(text).toContain(
       "Important decisions still pass through a person.",
     );
@@ -184,8 +207,14 @@ describe("Home page positioning guards", () => {
     expect(
       siteFaqs.find((item) => item.question === "What does it cost?")?.answer,
     ).toBe(
-      "AI Opportunity Maps start at $1,000. The final price is confirmed once we understand your business.",
+      "AI Opportunity Maps start at $1,000. We confirm the final price with you once we understand your business.",
     );
+    expect(text).not.toContain("Vincent");
+    expect(homeHowItWorks.steps.map((step) => step.title)).toEqual([
+      "AI Opportunity Map",
+      "Build Plan",
+      "Build and run what pays",
+    ]);
   });
 });
 

@@ -65,6 +65,12 @@ describe("SiteChrome FAQ helper mount", () => {
     expect(
       screen.getByRole("navigation", { name: "Primary" }),
     ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: site.offer.interviewCta }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getAllByRole("link", { name: site.offer.bookingCta }).length,
+    ).toBeGreaterThan(0);
   });
 
   it("does not mount the FAQ helper on quiet /for pages", () => {
@@ -97,7 +103,7 @@ describe("header layout", () => {
     expect(actions?.querySelector("a.btn-solid")).toBeNull();
     expect(
       header?.querySelector(".mobile-actions a.btn-solid"),
-    ).toHaveTextContent(site.offer.interviewCta);
+    ).toHaveTextContent(site.offer.bookingCta);
   });
 
   it("keeps desktop nav in the remaining header space after dropping header boxes", () => {
