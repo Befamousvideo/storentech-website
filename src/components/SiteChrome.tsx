@@ -30,7 +30,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
       <Header quiet={quiet} />
       <main id="main">{children}</main>
       <Footer quiet={quiet} bookingCtaOnly={bookingCtaOnly} />
-      {quiet ? null : <FaqHelper />}
+      {quiet ? null : <FaqHelper bookingCtaOnly={bookingCtaOnly} />}
     </>
   );
 }

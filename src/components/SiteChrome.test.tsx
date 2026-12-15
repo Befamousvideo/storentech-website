@@ -65,6 +65,12 @@ describe("SiteChrome FAQ helper mount", () => {
     expect(
       screen.getByRole("navigation", { name: "Primary" }),
     ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: site.offer.interviewCta }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getAllByRole("link", { name: site.offer.bookingCta }).length,
+    ).toBeGreaterThan(0);
   });
 
   it("does not mount the FAQ helper on quiet /for pages", () => {
