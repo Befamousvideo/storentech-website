@@ -70,11 +70,11 @@ describe("FAQ helper answers", () => {
     expect(answerFaqQuery("Is the automation build free?").entryId).toBe("build-paid");
     expect(answerFaqQuery("How do I get started?").entryId).toBe("how-it-works");
     expect(answerFaqQuery("Do I have to do the consult first?").entryId).toBe("consult-offer");
-    expect(answerFaqQuery("What does Book a call book?").text).toContain(
-      "The first call costs nothing to book.",
+    expect(answerFaqQuery("What does Book a call book?").text).toMatch(
+      /\[Book a call\]\([^)]+\) to talk through your business\./,
     );
-    expect(answerFaqQuery("Is the 15-minute call free?").text).toContain(
-      "The first call costs nothing to book.",
+    expect(answerFaqQuery("Is the 15-minute call free?").text).toMatch(
+      /\[Book a call\]\([^)]+\) to talk through your business\./,
     );
   });
 

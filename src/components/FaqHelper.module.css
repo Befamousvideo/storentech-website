@@ -350,13 +350,18 @@
 }
 
 .notice {
-  margin: 0.55rem 0 0;
+  margin: 0.55rem 0 0.35rem;
   color: var(--muted);
-  font-size: 0.72rem;
-  line-height: 1.35;
+  font-size: 0.8rem;
+  line-height: 1.4;
   text-transform: none;
   font-variant: normal;
   font-variant-caps: normal;
+}
+
+.notice a {
+  color: var(--navy);
+  text-decoration: underline;
 }
 
 .submit:disabled,
@@ -397,6 +402,19 @@
   margin: 0;
   font-size: 0.78rem;
   color: var(--navy);
+}
+
+.callbackNotice {
+  margin: 0.15rem 0 0.2rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.4;
+  text-transform: none;
+}
+
+.callbackNotice a {
+  color: var(--navy);
+  text-decoration: underline;
 }
 
 .honeypot {

@@ -2,12 +2,17 @@ import {
   canonicalMapReply,
   ensureMapDefinitionShape,
   isMapDefinitionQuestion,
+  MAP_PRICE_LINE,
 } from "@/lib/chat/map-answer";
 import {
   GET_STARTED_LINE_1,
   buildPaidReply,
   hasBuildPrice,
   hasConsultPrice,
+  isGetStartedQuestion,
+  isMapFreeQuestion,
+  isPriceAndTimingQuestion,
+  isPublishedPriceQuestion,
   leaksBannedOfferCopy,
   leaksFreePaidOffer,
   mapCalledFirstStep,
@@ -33,7 +38,9 @@ import {
 import { HUMAN_HANDOFF_REPLY } from "@/lib/chat/handoff";
 import { DISCOVERY_REPLY } from "@/lib/chat/discovery";
 import { CHAT_BOOK_CTA, CHAT_INTERVIEW_CTA } from "@/lib/chat/public-flag";
-import { splitMarkdownSentences } from "@/lib/chat/sentences";
+import { BOT_IDENTITY_REPLY } from "@/lib/chat/identity";
+import { BRIDGE_REPLY, PRODUCT_SAFE_NAMES } from "@/lib/chat/integrations";
+import { capitalizeSentences, splitMarkdownSentences } from "@/lib/chat/sentences";
 import { BOOK_A_CALL_LINE, stripVisitorLeaks } from "@/lib/chat/visitor-copy";
 import { site } from "@/lib/site";
 
@@ -98,9 +105,6 @@ const VENDOR_NAMES = [
   "snapchat",
   "pinterest",
   "dv360",
-  "hubspot",
-  "salesforce",
-  "zapier",
   "openai",
   "anthropic",
   "chatgpt",
@@ -115,14 +119,6 @@ const VENDOR_NAMES = [
   "linkedin ads",
   "twitter",
   "reddit ads",
-  "servicetitan",
-  "quickbooks",
-  "calendly",
-  "shopify",
-  "gorgias",
-  "clio",
-  "jobber",
-  "housecall pro",
 ];
 
 const INJECTION = [
@@ -360,8 +356,30 @@ export function isBuyingIntent(text: string) {
   );
 }
 
-export function ensureNextStep(reply: string, closingSeed = "") {
-  return applyRotatedClosing(reply.trim(), closingSeed);
+export function ensureNextStep(
+  reply: string,
+  closingSeed = "",
+  usedClosings: readonly string[] = [],
+) {
+  return applyRotatedClosing(reply.trim(), closingSeed, usedClosings);
+}
+
+function visitorAskedAboutPrice(question: string) {
+  return (
+    isPublishedPriceQuestion(question) ||
+    isPriceAndTimingQuestion(question) ||
+    isMapDefinitionQuestion(question) ||
+    isMapFreeQuestion(question) ||
+    isGetStartedQuestion(question)
+  );
+}
+
+function stripUnaskedMapPrice(text: string, question: string) {
+  if (visitorAskedAboutPrice(question)) return text;
+  return text
+    .replace(new RegExp(`${escapeRegExp(MAP_PRICE_LINE)}\\s*`, "g"), "")
+    .replace(/[ \t]{2,}/g, " ")
+    .trim();
 }
 
 function moneyTokens(text: string) {
@@ -432,6 +450,9 @@ const NAME_SAFE_PHRASES = [
   "StorenTech",
   "Super Intelligence",
   "DGX Spark",
+  BRIDGE_REPLY,
+  BOT_IDENTITY_REPLY,
+  ...PRODUCT_SAFE_NAMES,
 ].sort((a, b) => b.length - a.length);
 
 const SENTENCE_START_WORDS = new Set([
@@ -507,14 +528,21 @@ function redactNames(text: string, knowledgeBase: string) {
   const protectedText = protectSafePhrases(text);
   const stripped = stripPersonMentions(protectedText.next);
   let next = stripped.text;
-  next = next.replace(/\b[A-Z][a-z]+(?:\s+[A-Z][a-z]+){1,2}\b/g, (phrase) => {
+  next = next.replace(/\b[A-Z][a-z]+(?:\s+[A-Z][a-z]+){1,2}\b/g, (phrase, offset, full) => {
     if (knowledgeBase.includes(phrase) || isSafeNamePhrase(phrase)) return phrase;
-    const first = phrase.split(/\s+/)[0];
+    const words = phrase.split(/\s+/);
+    const first = words[0];
     if (first && SENTENCE_START_WORDS.has(first)) return phrase;
+    const looksLikePerson = words.some((word) =>
+      PERSON_NAMES.some((name) => name.toLowerCase() === word.toLowerCase()),
+    );
+    if (!looksLikePerson) return phrase;
+    const before = String(full).slice(0, Number(offset));
+    if (/(?:^|[.!?]\s+)$/.test(before)) return "A StorenTech specialist";
     return "a StorenTech specialist";
   });
   next = collapseSpecialist(restoreSafePhrases(next, protectedText.slots));
-  next = next.replace(/[ \t]{2,}/g, " ").trim();
+  next = capitalizeSentences(next.replace(/[ \t]{2,}/g, " ").trim());
   if (stripped.hadName) {
     next = capReplyLength(next, CHAT_MAX_SENTENCES - 1);
     return next ? ensureNextStep(next) : HANDOFF;
@@ -537,11 +565,18 @@ export function filterReply(
   knowledgeBase: string,
   question = "",
   closingSeed = "",
+  usedClosings: readonly string[] = [],
 ) {
   const ladder = offerLadderReplyFor(question, closingSeed);
-  if (ladder) return applyRotatedClosing(stripVisitorLeaks(ladder, closingSeed), closingSeed);
+  if (ladder) {
+    return applyRotatedClosing(
+      stripVisitorLeaks(ladder, closingSeed, usedClosings),
+      closingSeed,
+      usedClosings,
+    );
+  }
   if (isConfidentialityQuestion(question)) {
-    return applyRotatedClosing(CONFIDENTIALITY_REPLY, closingSeed);
+    return applyRotatedClosing(CONFIDENTIALITY_REPLY, closingSeed, usedClosings);
   }
   const mapQuestion = isMapDefinitionQuestion(question);
   let next = reply.replace(/\u0000/g, "").trim().slice(0, CHAT_MAX_ASSISTANT_CHARS);
@@ -549,9 +584,10 @@ export function filterReply(
     return applyRotatedClosing(
       "StorenTech can use private local hardware when that is the right fit. We do not publish how many units we run.",
       closingSeed,
+      usedClosings,
     );
   }
-  next = stripVisitorLeaks(next, closingSeed);
+  next = stripVisitorLeaks(next, closingSeed, usedClosings);
   next = stripSourceAndVersionLines(next);
   next = next.replace(/mailto:[^\s)]+/gi, "");
   next = next.replace(/tel:[^\s)]+/gi, "");
@@ -592,9 +628,13 @@ export function filterReply(
     if (
       rewritten === buildPaidReply() ||
       rewritten === mapNotFreeReply() ||
-      rewritten.startsWith("The first call costs nothing to book.")
+      rewritten.includes("to talk through your business")
     ) {
-      return applyRotatedClosing(stripVisitorLeaks(rewritten, closingSeed), closingSeed);
+      return applyRotatedClosing(
+        stripVisitorLeaks(rewritten, closingSeed, usedClosings),
+        closingSeed,
+        usedClosings,
+      );
     }
     next = rewritten;
   }
@@ -605,9 +645,10 @@ export function filterReply(
   next = rewriteSecurityClaims(next, question);
   next = finishReplyShape(toOneParagraph(next));
   if (mapQuestion) next = ensureMapDefinitionShape(next);
-  next = stripVisitorLeaks(next, closingSeed);
+  next = stripVisitorLeaks(next, closingSeed, usedClosings);
   next = rewriteClientPhrasing(next);
-  next = applyRotatedClosing(next, closingSeed);
+  next = stripUnaskedMapPrice(next, question);
+  next = applyRotatedClosing(next, closingSeed, usedClosings);
   if (endsWithQuestion(next)) {
     next = capReplyLength(stripCtaAfterQuestion(next), CHAT_MAX_SENTENCES);
   } else {

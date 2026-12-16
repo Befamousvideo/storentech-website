@@ -20,6 +20,8 @@ import {
 } from "@/lib/chat/guardrails";
 import { CALLBACK_CONFIRMATION, CALLBACK_INVITE } from "@/lib/chat/callback";
 import { HUMAN_HANDOFF_REPLY } from "@/lib/chat/handoff";
+import { BOT_IDENTITY_REPLY } from "@/lib/chat/identity";
+import { BRIDGE_REPLY } from "@/lib/chat/integrations";
 import { CHAT_PERSONA } from "@/lib/chat/persona";
 import { hasDefensiveGuessing } from "@/lib/chat/closing";
 import { DISCOVERY_REPLY } from "@/lib/chat/discovery";
@@ -57,6 +59,8 @@ function visitorCopies() {
     ["callbackInvite", CALLBACK_INVITE],
     ["callbackConfirmation", CALLBACK_CONFIRMATION],
     ["humanHandoff", HUMAN_HANDOFF_REPLY],
+    ["botIdentity", BOT_IDENTITY_REPLY],
+    ["bridgeReply", BRIDGE_REPLY],
     ["personaGreeting", CHAT_PERSONA.greeting],
     ["faq-unsupported", answerFaqQuery("Are you PCI-DSS certified?").text],
   ];

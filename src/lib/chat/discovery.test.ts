@@ -68,8 +68,10 @@ describe("chat discovery", () => {
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(result.reply.text).not.toBe(DISCOVERY_REPLY);
-    expect(result.reply.text).toMatch(/RFQ/i);
+    expect(result.reply.text).toMatch(/Quotes dragging|quote intake/i);
+    expect(result.reply.text).toMatch(/AI Opportunity Map ranks/i);
     expect(result.reply.text).toContain("[Book a call](");
+    expect((result.reply.text.match(/\?/g) ?? []).length).toBe(0);
   });
 
   it("does not intercept when they already asked a product question", async () => {

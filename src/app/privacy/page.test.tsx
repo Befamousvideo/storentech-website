@@ -14,10 +14,10 @@ const source = readFileSync(
 );
 
 describe("/privacy advertising and retargeting", () => {
-  it("dates the policy November 9, 2026 and describes the ad landing pixel", () => {
+  it("dates the policy with the publish-date placeholder and describes the ad landing pixel", () => {
     const { container } = render(<PrivacyPage />);
 
-    expect(screen.getByText(/Effective date: November 9, 2026/)).toBeInTheDocument();
+    expect(screen.getByText(/Effective date: \[PUBLISH_DATE_TBD\]/)).toBeInTheDocument();
     expect(
       screen.getByRole("heading", {
         level: 2,
@@ -61,8 +61,17 @@ describe("/privacy advertising and retargeting", () => {
     expect(
       screen.getByRole("heading", { level: 2, name: "Website chat transcripts" }),
     ).toBeInTheDocument();
-    expect(container.textContent).toMatch(/Ask a Question widget/i);
-    expect(container.textContent).toMatch(/do not store your IP address/i);
+    expect(container.textContent).toMatch(/Ask a Question chat/i);
+    expect(container.textContent).toMatch(/do not save your IP address/i);
+    expect(container.textContent).toMatch(/AI assistant, not a person/i);
+    expect(container.textContent).toMatch(/HubSpot/);
+    expect(container.textContent).toMatch(/Resend/);
+    expect(container.textContent).toMatch(/Neon/);
+    expect(container.textContent).toMatch(/Cloudflare Turnstile/);
+    expect(container.textContent).toMatch(/\[RETENTION_PERIOD_TBD\]/);
+    expect(container.textContent).toMatch(/\[PRIVACY_EMAIL_TBD\]/);
+    expect(container.textContent).toMatch(/Vincent personally/);
+    expect(container.textContent).toMatch(/optional phone number/);
     expect(container.textContent).toMatch(/Vercel Analytics/i);
     expect(container.textContent).not.toMatch(
       /does not currently load a third-party analytics or advertising pixel/i,

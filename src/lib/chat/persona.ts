@@ -8,9 +8,9 @@ export const CHAT_PERSONA = {
   name: "Sarah",
   roleLine: "StorenTech AI assistant",
   avatarSrc: "/chat-assistant.svg",
-  avatarAlt: "Illustrated assistant named Sarah",
+  avatarAlt: "Illustrated AI assistant named Sarah",
   greeting:
-    "Hi, I'm Sarah. What kind of business do you run, and what's taking up too much of your team's time?",
+    "Hi, I'm Sarah, StorenTech's AI assistant. What kind of business do you run, and what's taking up too much of your team's time?",
 } as const;
 
 /** The configured name may appear in the header and greeting only. */

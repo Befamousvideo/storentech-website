@@ -2,6 +2,7 @@ import {
   hasBlockedVendor,
   hasSparkInventoryClaim,
 } from "@/lib/chat/guardrails";
+import { rewriteClientPhrasing } from "@/lib/chat/confidentiality";
 import {
   hasVisitorGuardrailViolation,
   stripVisitorLeaks,
@@ -32,5 +33,5 @@ export function streamTextFailsGuardrails(text: string, knowledgeBase: string) {
 }
 
 export function sanitizeStreamSentence(text: string) {
-  return stripVisitorLeaks(text).replace(/\s+/g, " ").trim();
+  return rewriteClientPhrasing(stripVisitorLeaks(text)).replace(/\s+/g, " ").trim();
 }

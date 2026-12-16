@@ -15,7 +15,7 @@ import {
   sanitizeRetainerReply,
 } from "@/lib/chat/guardrails";
 import { CHAT_KNOWLEDGE_BASE } from "@/lib/chat/knowledge-base";
-import { SERVICES_ANSWER, callTalkReply, getStartedReply } from "@/lib/chat/offer-ladder";
+import { SERVICES_ANSWER, getStartedReply } from "@/lib/chat/offer-ladder";
 import { CHAT_BOOK_CTA, CHAT_INTERVIEW_CTA } from "@/lib/chat/public-flag";
 
 describe("chat reply filters", () => {
@@ -251,8 +251,8 @@ describe("chat reply filters", () => {
       CHAT_KNOWLEDGE_BASE,
       "Is the consultation free?",
     );
-    expect(consult).toContain("The first call costs nothing to book.");
-    expect(consult).toContain("the AI Opportunity Map is the first paid step.");
+    expect(consult).toMatch(/\[Book a call\]\([^)]+\) to talk through your business\./);
+    expect(consult).toContain("The AI Opportunity Map is the first paid step.");
     expect(consult).not.toContain("AI Opportunity Maps start at $1,000.");
     expect(consult).not.toMatch(/\bconsult(?:ation)?s?\b/i);
     expect(consult).not.toMatch(/\bfree\b/i);
@@ -296,9 +296,9 @@ describe("chat reply filters", () => {
     expect(stripped).not.toContain("Vincent Jackson");
     expect(stripped).not.toMatch(/\bVincent\b/);
     expect(stripped).toContain("[Book a call](");
-    expect(filterReply("The 15-minute call is free.", CHAT_KNOWLEDGE_BASE, "Is the 15-minute call free?")).toContain(
-      "The first call costs nothing to book.",
-    );
+    expect(
+      filterReply("The 15-minute call is free.", CHAT_KNOWLEDGE_BASE, "Is the 15-minute call free?"),
+    ).toMatch(/\[Book a call\]\([^)]+\) to talk through your business\./);
   });
 
   it("does not append Book a call after a discovery question", () => {
@@ -316,6 +316,44 @@ describe("chat reply filters", () => {
     expect(rewritten).toMatch(/do not publish or share client names/i);
     expect(rewritten).toMatch(/Anonymized examples/i);
     expect(rewritten).not.toMatch(/nondisclosure|secure, controlled|SOC 2|HIPAA|encryption/i);
+  });
+
+  it("keeps product names like JobBOSS and capitalizes sentences after name stripping", () => {
+    const reflected = filterReply(
+      "Thanks for sharing that. Using Excel and JobBOSS, StorenTech can build a quote-to-cash flow.",
+      CHAT_KNOWLEDGE_BASE,
+    );
+    expect(reflected).toMatch(/Excel/);
+    expect(reflected).toMatch(/JobBOSS/);
+    expect(reflected).not.toMatch(/a StorenTech specialist and JobBOSS/);
+    expect(reflected).toMatch(/Thanks for sharing that\. [A-Z]/);
+
+    const named = filterReply(
+      "Thanks for sharing that. Sarah and JobBOSS, StorenTech can build a quote flow.",
+      CHAT_KNOWLEDGE_BASE,
+    );
+    expect(named).not.toMatch(/\bSarah\b/);
+    expect(named).toMatch(/JobBOSS/);
+    expect(named).toMatch(/Thanks for sharing that\. [A-Z]/);
+  });
+
+  it("rewrites we-can-help, works-with, and our-clients phrasing", () => {
+    const shopify = filterReply(
+      "Yes, we can help with abandoned carts. StorenTech works with Shopify stores.",
+      CHAT_KNOWLEDGE_BASE,
+      "Can you help with abandoned carts?",
+    );
+    expect(shopify).not.toMatch(/\bwe can help\b/i);
+    expect(shopify).not.toMatch(/\bwe help\b/i);
+    expect(shopify).not.toMatch(/\bworks with\b/i);
+    expect(shopify).toMatch(/StorenTech can help/i);
+
+    const roi = filterReply(
+      "We cannot promise an exact ROI or exact payback from a quote.",
+      CHAT_KNOWLEDGE_BASE,
+    );
+    expect(roi).not.toMatch(/exact ROI/i);
+    expect(roi).not.toMatch(/exact payback/i);
   });
 
   it("rewrites Map-as-first-step wording", () => {

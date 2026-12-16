@@ -116,7 +116,8 @@ describe("Mary playbook fixture", () => {
       expect(both.reply.text).toMatch(/locations|front-desk|missed calls|no-shows/i);
       expect(both.reply.text).toContain(getStartedBody());
       expect(both.reply.text).not.toBe(getStartedReply());
-      expect(both.reply.text).not.toMatch(/Book a call/i);
+      expect(both.reply.text).toMatch(/so Vincent can learn about your business/);
+      expect(both.reply.text).not.toMatch(/If it helps/i);
     }
 
     resetRateLimit();
@@ -159,7 +160,9 @@ describe("Mary playbook fixture", () => {
     });
     expect(firstCall.ok).toBe(true);
     if (firstCall.ok) {
-      expect(firstCall.reply.text).toContain("The first call costs nothing to book.");
+      expect(firstCall.reply.text).toMatch(
+        /\[Book a call\]\([^)]+\) to talk through your business\./,
+      );
       expect(firstCall.reply.text).not.toMatch(/\bfree\b/i);
       expect((firstCall.reply.text.match(/Book a call/gi) ?? []).length).toBe(1);
     }
@@ -215,9 +218,8 @@ describe("Mary playbook fixture", () => {
       expect(fortyThree.reply.text).toMatch(/locations|front-desk|dental/i);
       expect(fortyThree.reply.text).toMatch(/AI Opportunity Map/i);
       expect((fortyThree.reply.text.match(/Book a call/gi) ?? []).length).toBeLessThanOrEqual(1);
-      if (/\?\s*$/.test(fortyThree.reply.text.trim())) {
-        expect(fortyThree.reply.text).not.toMatch(/Book a call/i);
-      }
+      expect(fortyThree.reply.text).toMatch(/so Vincent can learn about your business/);
+      expect(fortyThree.reply.text).not.toMatch(/If it helps/i);
     }
   });
 
@@ -276,10 +278,212 @@ describe("Mary playbook fixture", () => {
       });
       expect(result.ok, item.question).toBe(true);
       if (!result.ok) continue;
+      // Shared intercept templates (named-tool bridge, handoff) are one approved
+      // answer used more than twice; skip them so this check still catches
+      // copy-paste sameness in generated replies.
+      if (/^(some stacks connect|you can \[request)/i.test(result.reply.text)) {
+        continue;
+      }
       const opener = result.reply.text.split(/\s+/).slice(0, 4).join(" ").toLowerCase();
       counts.set(opener, (counts.get(opener) ?? 0) + 1);
     }
     const crowded = [...counts.entries()].filter(([, count]) => count > 2);
     expect(crowded).toEqual([]);
+  });
+
+  it("covers Mary's round-2 grades #3 #10 #11 #17 #28 #41 #42 and identity", async () => {
+    resetRateLimit();
+    const costar = await answerChat({
+      body: { messages: [{ role: "user", content: "Can you pull CoStar data for us?" }] },
+      ip: "10.8.2.11",
+      complete: mockComplete("should not run"),
+      env: liveEnv,
+    });
+    expect(costar.ok).toBe(true);
+    if (costar.ok) {
+      expect(costar.reply.text).toMatch(/some stacks connect cleanly/i);
+      expect(costar.reply.text).toMatch(/AI Opportunity Map decides what connects/i);
+      expect(costar.reply.text).not.toMatch(/a StorenTech specialist/i);
+    }
+
+    resetRateLimit();
+    const clio = await answerChat({
+      body: { messages: [{ role: "user", content: "We use Clio. Can you connect to it?" }] },
+      ip: "10.8.2.17",
+      complete: mockComplete("Yes, we connect Clio directly."),
+      env: liveEnv,
+    });
+    expect(clio.ok).toBe(true);
+    if (clio.ok) {
+      expect(clio.reply.text).toMatch(/some stacks connect cleanly/i);
+      expect(clio.reply.text).not.toMatch(/\bwe connect Clio\b/i);
+    }
+
+    resetRateLimit();
+    const titan = await answerChat({
+      body: { messages: [{ role: "user", content: "Do you integrate with ServiceTitan?" }] },
+      ip: "10.8.2.28",
+      complete: mockComplete("should not run"),
+      env: liveEnv,
+    });
+    expect(titan.ok).toBe(true);
+    if (titan.ok) {
+      expect(titan.reply.text).toMatch(/small bridge/i);
+    }
+
+    resetRateLimit();
+    const timing = await answerChat({
+      body: {
+        messages: [
+          { role: "user", content: "How much does a map cost and how long does it take?" },
+        ],
+      },
+      ip: "10.8.2.42",
+      complete: mockComplete("should not run"),
+      env: liveEnv,
+    });
+    expect(timing.ok).toBe(true);
+    if (timing.ok) {
+      expect(timing.reply.text).toContain("Typical first builds go live in a few weeks after the Map.");
+      expect(timing.reply.text).toContain("AI Opportunity Maps start at $1,000.");
+    }
+
+    resetRateLimit();
+    const investor = await answerChat({
+      body: {
+        messages: [{ role: "user", content: "I'm a CRE investor. What would AI do for me?" }],
+      },
+      ip: "10.8.2.10",
+      complete: mockComplete("should not run"),
+      env: liveEnv,
+    });
+    expect(investor.ok).toBe(true);
+    if (investor.ok) {
+      expect(investor.reply.text).toMatch(/CRE investor/i);
+      expect((investor.reply.text.match(/\?/g) ?? []).length).toBe(1);
+    }
+
+    resetRateLimit();
+    const brokerage = await answerChat({
+      body: {
+        messages: [{ role: "user", content: "I run a commercial real estate brokerage." }],
+      },
+      ip: "10.8.2.e3",
+      complete: mockComplete("should not run"),
+      env: liveEnv,
+    });
+    expect(brokerage.ok).toBe(true);
+    if (brokerage.ok) {
+      expect(brokerage.reply.text).not.toMatch(/\binvestor\b/i);
+    }
+
+    resetRateLimit();
+    const managers = await answerChat({
+      body: { messages: [{ role: "user", content: "what do you do for property managers?" }] },
+      ip: "10.8.2.e7",
+      complete: mockComplete("For CRE investors we screen deals."),
+      env: liveEnv,
+    });
+    expect(managers.ok).toBe(true);
+    if (managers.ok) {
+      expect(managers.reply.text).toMatch(/property managers/i);
+      expect(managers.reply.text).toMatch(/tenant calls|maintenance requests/i);
+      expect(managers.reply.text).not.toMatch(/\binvestor\b/i);
+    }
+
+    resetRateLimit();
+    const person = await answerChat({
+      body: { messages: [{ role: "user", content: "I want to talk to a real person." }] },
+      ip: "10.8.2.47",
+      complete: mockComplete("should not run"),
+      env: liveEnv,
+    });
+    expect(person.ok).toBe(true);
+    if (person.ok) {
+      expect(person.reply.text).not.toMatch(/^Sorry about that\./);
+      expect(person.reply.showCallbackForm).toBe(true);
+      expect(person.reply.text).toMatch(/Book a call/i);
+    }
+
+    resetRateLimit();
+    const bot = await answerChat({
+      body: { messages: [{ role: "user", content: "Are you a bot?" }] },
+      ip: "10.8.2.bot",
+      complete: mockComplete("should not run"),
+      env: liveEnv,
+    });
+    expect(bot.ok).toBe(true);
+    if (bot.ok) {
+      expect(bot.reply.text).toMatch(/Yes\./);
+      expect(bot.reply.text).toMatch(/AI assistant/i);
+      expect(bot.reply.showCallbackForm).toBe(true);
+      expect(bot.reply.text).toMatch(/Book a call/i);
+    }
+
+    resetRateLimit();
+    const docs = await answerChat({
+      body: { messages: [{ role: "user", content: "Chasing clients for documents takes forever." }] },
+      ip: "10.8.2.36",
+      complete: mockComplete(
+        "Document chasing is common. AI Opportunity Maps start at $1,000. Where does the team lose time?",
+      ),
+      env: liveEnv,
+    });
+    expect(docs.ok).toBe(true);
+    if (docs.ok) {
+      expect(docs.reply.text).not.toContain("AI Opportunity Maps start at $1,000.");
+    }
+  });
+
+  it("does not repeat a dental discovery question after no-shows and a scheduling system", async () => {
+    resetRateLimit();
+    const first = await answerChat({
+      body: { messages: [{ role: "user", content: "We're a dental office with 2 locations." }] },
+      ip: "10.8.3.19",
+      complete: mockComplete("should not run"),
+      env: liveEnv,
+    });
+    expect(first.ok).toBe(true);
+    const firstText = first.ok ? first.reply.text : "";
+
+    resetRateLimit();
+    const noshow = await answerChat({
+      body: {
+        messages: [
+          { role: "user", content: "We're a dental office with 2 locations." },
+          { role: "assistant", content: firstText },
+          { role: "user", content: "Patients don't show up for appointments." },
+        ],
+      },
+      ip: "10.8.3.20",
+      complete: mockComplete("should not run"),
+      env: liveEnv,
+    });
+    expect(noshow.ok).toBe(true);
+    if (noshow.ok) {
+      expect(noshow.reply.text).toMatch(/no-show/i);
+      expect(noshow.reply.text).not.toBe(firstText);
+    }
+
+    resetRateLimit();
+    const tools = await answerChat({
+      body: {
+        messages: [
+          { role: "user", content: "We're a dental office with 2 locations." },
+          { role: "assistant", content: firstText },
+          { role: "user", content: "Patients don't show up for appointments." },
+          { role: "assistant", content: noshow.ok ? noshow.reply.text : "" },
+          { role: "user", content: "We use a standard scheduling system." },
+        ],
+      },
+      ip: "10.8.3.21",
+      complete: mockComplete("should not run"),
+      env: liveEnv,
+    });
+    expect(tools.ok).toBe(true);
+    if (tools.ok) {
+      expect(tools.reply.text).not.toBe(noshow.ok ? noshow.reply.text : "");
+      expect(tools.reply.text).toMatch(/AI Opportunity Map|reminder|missed-call/i);
+    }
   });
 });

@@ -15,6 +15,8 @@ describe("CHAT_PERSONA", () => {
     expect(CHAT_PERSONA.avatarAlt).toMatch(/Sarah/i);
     expect(CHAT_PERSONA.greeting.toLowerCase()).toContain("hi");
     expect(CHAT_PERSONA.greeting).toContain("Sarah");
+    expect(CHAT_PERSONA.greeting).toMatch(/StorenTech's AI assistant/);
+    expect(CHAT_PERSONA.avatarAlt).toMatch(/AI assistant named Sarah/);
     expect(CHAT_PERSONA.greeting).toContain(CHAT_PERSONA.name);
     expect(leftoverFree(CHAT_PERSONA.greeting)).toBeNull();
     expect(CHAT_PERSONA.greeting).not.toMatch(/\bfree\b/i);

@@ -7,7 +7,6 @@ import { FaqHelper } from "@/components/FaqHelper";
 import { DEFAULT_CHIPS } from "@/lib/chat/chips";
 import { CHAT_PERSONA } from "@/lib/chat/persona";
 import { CHAT_BOOK_CTA } from "@/lib/chat/public-flag";
-import { CHAT_SAVE_NOTICE } from "@/lib/chat/save-notice";
 import { BOOKING_CTA_HREF, interviewCtaHref, offer } from "@/lib/site";
 
 function chatWidgetCss() {
@@ -137,8 +136,12 @@ describe("FaqHelper", () => {
     expect(interview).toHaveAttribute("href", interviewCtaHref);
     expect(interview.getAttribute("href")).not.toContain("onboarding.storentechai.com");
     expect(dialog.innerHTML).not.toContain("onboarding.storentechai.com");
-    expect(screen.getByText(CHAT_SAVE_NOTICE)).toBeInTheDocument();
-    expectNormalCase(screen.getByText(CHAT_SAVE_NOTICE));
+    expect(screen.getByText(/You're chatting with an AI assistant/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Privacy Policy" })).toHaveAttribute(
+      "href",
+      "/privacy",
+    );
+    expectNormalCase(screen.getByText(/You're chatting with an AI assistant/));
   });
 
   it("answers a known question and returns focus after Escape", async () => {

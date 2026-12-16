@@ -117,6 +117,7 @@ export function ContactForm({
       <div className="field">
         <label htmlFor="phone">Phone</label>
         <input id="phone" name="phone" type="tel" autoComplete="tel" />
+        <p className="field-hint">Optional. We will use it only to reply to your request.</p>
       </div>
       <div className="field">
         <label htmlFor="company">Company</label>

@@ -65,8 +65,10 @@ describe("offer ladder", () => {
       const reply = offerLadderReplyFor(question);
       expect(reply, question).toBe(callTalkReply());
       expect(reply, question).toBe(bookCallReply());
-      expect(reply, question).toContain("The first call costs nothing to book.");
-      expect(reply, question).toContain("It's a conversation about your business, and the AI Opportunity Map is the first paid step.");
+      expect(reply, question).toMatch(
+        /\[Book a call\]\([^)]+\) to talk through your business\./,
+      );
+      expect(reply, question).toContain("The AI Opportunity Map is the first paid step.");
       expect(reply, question).not.toContain("AI Opportunity Maps start at $1,000.");
       expect(reply, question).toContain("[Book a call](");
       expect((reply ?? "").match(/Book a call/gi) ?? []).toHaveLength(1);
@@ -112,7 +114,7 @@ describe("offer ladder", () => {
     expect(isCallOrConsultQuestion("What can you automate for a CPA firm?")).toBe(false);
     const cpa = offerLadderReplyFor("What can you automate for a CPA firm?");
     expect(cpa).toMatch(/document collection|missing-item reminders|intake/i);
-    expect(cpa).not.toContain("The first call costs nothing to book.");
+    expect(cpa).not.toContain("Book a call to talk through your business.");
     expect(cpa).toMatch(/\?\s*$/);
 
     const both = offerLadderReplyFor("How much does a map cost and how long does it take?");

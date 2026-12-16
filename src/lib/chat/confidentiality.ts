@@ -26,10 +26,15 @@ export function hasBannedSecurityClaim(text: string) {
 
 export function rewriteClientPhrasing(text: string) {
   return text
+    .replace(/\bwe can help\b/gi, "StorenTech can help")
     .replace(/\bwe help\b/gi, "StorenTech helps")
     .replace(/\bour clients\b/gi, "clients")
     .replace(/\bclients we serve\b/gi, "clients")
-    .replace(/\bbusinesses we work with\b/gi, "businesses");
+    .replace(/\bbusinesses we work with\b/gi, "businesses")
+    .replace(/\b(?:storen ?tech |we )works with\b/gi, "StorenTech helps")
+    .replace(/\bworks with\b/gi, "helps")
+    .replace(/\bexact ROI\b/gi, "ROI")
+    .replace(/\bexact payback\b/gi, "payback");
 }
 
 export function rewriteSecurityClaims(text: string, question = "") {

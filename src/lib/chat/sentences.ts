@@ -35,3 +35,13 @@ export function splitMarkdownSentences(text: string): string[] {
 export function joinSentences(parts: string[]) {
   return parts.join(" ").replace(/[ \t]{2,}/g, " ").trim();
 }
+
+/** Capitalize the first letter of each sentence after name-stripping. */
+export function capitalizeSentences(text: string) {
+  const { next, slots } = maskMarkdownAndUrls(text);
+  const capped = next.replace(
+    /(^|[.!?]\s+)([a-z])/g,
+    (_match, prefix: string, letter: string) => prefix + letter.toUpperCase(),
+  );
+  return unmaskMarkdownAndUrls(capped, slots);
+}

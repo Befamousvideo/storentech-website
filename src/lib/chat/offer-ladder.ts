@@ -14,9 +14,9 @@ export const GET_STARTED_LINE_2 =
 export const GET_STARTED_LINE_3 =
   "Then we build the automations that pay back first, scoped from the Map.";
 export const CALL_TALK_LINE =
-  "The first call costs nothing to book.";
+  "Book a call to talk through your business.";
 export const CALL_TALK_LINE_2 =
-  "It's a conversation about your business, and the AI Opportunity Map is the first paid step.";
+  "The AI Opportunity Map is the first paid step.";
 export const MAP_PAID_WITH_PRICE_LINE =
   "The AI Opportunity Map is paid, and AI Opportunity Maps start at $1,000.";
 export const BUILDS_SCOPED_LINE = "Automation builds are scoped from the Map.";
@@ -48,7 +48,8 @@ export function getStartedBody() {
 }
 
 export function callTalkReply(seed = "") {
-  return `${CALL_TALK_LINE} ${CALL_TALK_LINE_2} ${pickClosing(seed)}`;
+  void seed;
+  return linkFirstBookACall(`${CALL_TALK_LINE} ${CALL_TALK_LINE_2}`);
 }
 
 export function bookCallReply() {

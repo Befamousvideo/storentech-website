@@ -13,6 +13,9 @@ export const CLOSING_VARIANTS = [
   `If it helps, you can ${BOOK_A_CALL_MARKDOWN} and we'll look at your business together.`,
   `If you want to go deeper, ${BOOK_A_CALL_MARKDOWN} whenever it suits you.`,
   `Happy to keep answering here, and when you're ready ${BOOK_A_CALL_MARKDOWN}.`,
+  `When you want a person on it, ${BOOK_A_CALL_MARKDOWN} and we'll walk through your shop.`,
+  `A short call is enough to see if this is a fit — ${BOOK_A_CALL_MARKDOWN}.`,
+  `Ready when you are: ${BOOK_A_CALL_MARKDOWN} and we'll start with your numbers.`,
 ] as const;
 
 export const DEFAULT_CLOSING = CLOSING_VARIANTS[0];
@@ -26,6 +29,11 @@ const CLOSING_MARKERS = [
   "we'll look at your business together",
   "whenever it suits you",
   "when you're ready",
+  "when you want a person on it",
+  "we'll walk through your shop",
+  "a short call is enough",
+  "ready when you are",
+  "we'll start with your numbers",
 ];
 
 export const DEFENSIVE_GUESSING = [
@@ -45,8 +53,27 @@ export function closingIndex(seed = "") {
   return Math.abs(sum) % CLOSING_VARIANTS.length;
 }
 
-export function pickClosing(seed = "") {
-  return CLOSING_VARIANTS[closingIndex(seed)] ?? DEFAULT_CLOSING;
+function closingFingerprint(text: string) {
+  const lower = text.toLowerCase();
+  if (lower.includes("if it helps")) return "if it helps";
+  if (lower.includes("go deeper")) return "go deeper";
+  if (lower.includes("keep answering")) return "keep answering";
+  if (lower.includes("person on it")) return "person on it";
+  if (lower.includes("short call is enough")) return "short call is enough";
+  if (lower.includes("ready when you are")) return "ready when you are";
+  return "";
+}
+
+export function pickClosing(seed = "", usedClosings: readonly string[] = []) {
+  const n = CLOSING_VARIANTS.length;
+  const idx = closingIndex(seed);
+  const used = new Set(usedClosings.map(closingFingerprint).filter(Boolean));
+  for (let i = 0; i < n; i += 1) {
+    const candidate = CLOSING_VARIANTS[(idx + i) % n];
+    const fingerprint = closingFingerprint(candidate);
+    if (!fingerprint || !used.has(fingerprint)) return candidate;
+  }
+  return CLOSING_VARIANTS[idx] ?? DEFAULT_CLOSING;
 }
 
 export function hasDefensiveGuessing(text: string) {
@@ -69,7 +96,11 @@ export function linkFirstBookACall(text: string) {
 
 function isClosingSentence(sentence: string) {
   const lower = sentence.toLowerCase();
-  return CLOSING_MARKERS.some((marker) => lower.includes(marker));
+  if (CLOSING_MARKERS.some((marker) => lower.includes(marker))) return true;
+  const bare = sentence
+    .replace(/\[Book a call\]\([^)]+\)/gi, "Book a call")
+    .trim();
+  return /^book a call\.?$/i.test(bare);
 }
 
 export function stripClosingVariants(text: string) {
@@ -101,7 +132,7 @@ export function stripCtaAfterQuestion(text: string) {
   const questionIndex = parts.findIndex((part) => /\?\s*$/.test(part.trim()));
   if (questionIndex === -1) return text.trim();
   return joinSentences(
-    parts.filter((part, index) => index <= questionIndex || !/book a call/i.test(part)),
+    parts.filter((part, index) => index <= questionIndex || !isClosingSentence(part)),
   );
 }
 
@@ -109,24 +140,34 @@ export function hasQuestionSentence(text: string) {
   return splitMarkdownSentences(text).some((part) => /\?\s*$/.test(part.trim()));
 }
 
-export function applyRotatedClosing(text: string, seed = "") {
+export function applyRotatedClosing(
+  text: string,
+  seed = "",
+  usedClosings: readonly string[] = [],
+) {
   const stripped = stripCtaAfterQuestion(stripClosingVariants(text.replace(/\s+/g, " ").trim()));
   if (hasQuestionSentence(stripped)) return stripCtaAfterQuestion(stripped);
   const one = stripped ? dedupeBookACall(stripped) : "";
   if (endsWithQuestion(one) || hasQuestionSentence(one)) return one;
   if (/book a call/i.test(one)) return one;
   if (/request a callback/i.test(one)) return one;
-  return one ? `${one} ${pickClosing(seed)}`.trim() : pickClosing(seed);
+  return one
+    ? `${one} ${pickClosing(seed, usedClosings)}`.trim()
+    : pickClosing(seed, usedClosings);
 }
 
-export function upgradeBareClosing(text: string, seed = "") {
+export function upgradeBareClosing(
+  text: string,
+  seed = "",
+  usedClosings: readonly string[] = [],
+) {
   const trimmed = stripCtaAfterQuestion(text.replace(/\s+/g, " ").trim());
   if (!trimmed) return trimmed;
   if (endsWithQuestion(trimmed)) return trimmed;
   const linked = linkFirstBookACall(dedupeBookACall(trimmed));
   if (endsWithQuestion(linked)) return linked;
   if (hasBookingMarkdown(linked)) return linked;
-  const closing = pickClosing(seed);
+  const closing = pickClosing(seed, usedClosings);
   if (/^book a call\.?$/i.test(linked)) return closing;
   if (/(?:^|[.!?]\s)Book a call\.$/.test(linked)) {
     return linked.replace(/Book a call\.$/, closing);
@@ -138,7 +179,11 @@ export function upgradeBareClosing(text: string, seed = "") {
  * The configured persona name may appear in header and greeting chrome only. */
 export function hasDisallowedPersonName(text: string) {
   if (isPersonaChromeText(text)) return false;
-  if (/\b(?:Sarah|Vince|Mary)\b/i.test(text)) return true;
+  const withoutIdentity = text.replace(
+    /I'm Sarah, StorenTech's AI assistant/gi,
+    "the assistant",
+  );
+  if (/\b(?:Sarah|Vince|Mary)\b/i.test(withoutIdentity)) return true;
   if (/\bVincent Jackson\b/.test(text)) return true;
   const parts = splitMarkdownSentences(text);
   for (const sentence of parts) {

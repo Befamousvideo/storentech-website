@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import Link from "next/link";
 import { ChatCallbackForm } from "@/components/ChatCallbackForm";
 import { ChatText } from "@/components/ChatText";
 import { IntakeLink } from "@/components/IntakeLink";
@@ -9,7 +10,10 @@ import styles from "@/components/FaqHelper.module.css";
 import { BOOK_A_CALL_CHIP, CALLBACK_CHIP, suggestedChips } from "@/lib/chat/chips";
 import { CHAT_PERSONA } from "@/lib/chat/persona";
 import { CHAT_BOOK_CTA } from "@/lib/chat/public-flag";
-import { CHAT_SAVE_NOTICE } from "@/lib/chat/save-notice";
+import {
+  CHAT_SAVE_NOTICE,
+  CHAT_SAVE_NOTICE_LINK_LABEL,
+} from "@/lib/chat/save-notice";
 import { BOOKING_CTA_HREF, offer } from "@/lib/site";
 import {
   logBookACallClick,
@@ -481,6 +485,10 @@ export function FaqHelper() {
                 ))}
               </div>
             ) : null}
+            <p className={styles.notice}>
+              {CHAT_SAVE_NOTICE}{" "}
+              <Link href="/privacy">{CHAT_SAVE_NOTICE_LINK_LABEL}</Link>
+            </p>
             <form className={styles.form} onSubmit={onSubmit}>
               <label className={styles.srOnly} htmlFor={`${panelId}-q`}>
                 Question
@@ -514,7 +522,6 @@ export function FaqHelper() {
                 {offer.interviewCtaShort}
               </InterviewLink>
             </div>
-            <p className={styles.notice}>{CHAT_SAVE_NOTICE}</p>
           </div>
         </section>
       ) : null}

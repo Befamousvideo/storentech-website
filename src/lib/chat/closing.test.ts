@@ -17,7 +17,7 @@ import { BOOKING_CTA_HREF } from "@/lib/site";
 
 describe("chat closing", () => {
   it("rotates friendly Book a call markdown variants", () => {
-    expect(CLOSING_VARIANTS).toHaveLength(3);
+    expect(CLOSING_VARIANTS).toHaveLength(6);
     const seen = new Set<string>();
     for (const seed of ["law", "cre", "hvac", "map", "start", "retail", "dental"]) {
       seen.add(pickClosing(seed));
@@ -37,7 +37,16 @@ describe("chat closing", () => {
 
   it("rotates closings by session and turn rather than always using If it helps", () => {
     const picks = [1, 2, 3, 4, 5, 6].map((turn) => pickClosing(`session-a:${turn}`));
-    expect(new Set(picks).size).toBe(3);
+    expect(new Set(picks).size).toBeGreaterThan(1);
+  });
+
+  it("does not reuse the same closing twice in one conversation", () => {
+    const first = pickClosing("session-a:1");
+    const second = pickClosing("session-a:2", [first]);
+    const third = pickClosing("session-a:3", [first, second]);
+    expect(second).not.toBe(first);
+    expect(third).not.toBe(first);
+    expect(third).not.toBe(second);
   });
 
   it("upgrades a bare Book a call sentence, and leaves discovery questions alone", () => {
@@ -68,7 +77,8 @@ describe("chat closing", () => {
     const stripped = stripCtaAfterQuestion(bothHalves);
     expect(stripped).toMatch(/How many locations and front-desk staff\?/);
     expect(stripped).toMatch(/AI Opportunity Map/);
-    expect(stripped).not.toMatch(/Book a call/i);
+    expect(stripped).toMatch(/Book a call so Vincent can learn/);
+    expect(stripped).not.toMatch(/If it helps/i);
   });
 
   it("never keeps two Book a call phrases in one reply", () => {

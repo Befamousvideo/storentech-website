@@ -1,7 +1,9 @@
 "use client";
 
 import { FormEvent, useEffect, useId, useRef, useState } from "react";
+import Link from "next/link";
 import styles from "@/components/FaqHelper.module.css";
+import { RETENTION_PERIOD_TBD } from "@/lib/privacy-placeholders";
 
 type Status = "idle" | "sending" | "ok" | "error";
 
@@ -165,6 +167,15 @@ export function ChatCallbackForm({
         />
       ) : null}
       {message ? <p className={styles.callbackError}>{message}</p> : null}
+      <p className={styles.callbackNotice}>
+        We use these details, and a copy of this chat, to call or email you
+        about your request. Vincent will contact you personally; we will not
+        text you or use an automated or prerecorded call for this callback unless
+        you separately agree. We send this information to our CRM (HubSpot) and
+        email provider (Resend) and keep it for {RETENTION_PERIOD_TBD}. We do not sell or share
+        it for advertising. Please do not include sensitive information. See our{" "}
+        <Link href="/privacy">Privacy Policy</Link>.
+      </p>
       <button className={styles.submit} type="submit" disabled={status === "sending"}>
         {status === "sending" ? "Sending" : "Request a callback"}
       </button>

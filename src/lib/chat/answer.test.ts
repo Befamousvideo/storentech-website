@@ -519,6 +519,6 @@ describe("answerChat", () => {
       /locations|front-desk|missed calls|no-shows|unscheduled treatment/i,
     );
     expect(result.reply.text).toMatch(/AI Opportunity Map|get started|scoped from the Map/i);
-    expect(result.reply.text).not.toMatch(/Book a call/i);
+    expect(result.reply.text).toMatch(/so Vincent can learn about your business/);
   });
 });

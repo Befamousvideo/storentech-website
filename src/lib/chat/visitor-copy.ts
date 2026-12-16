@@ -77,7 +77,11 @@ export function hasSiteUrlPath(text: string): boolean {
   return found;
 }
 
-export function stripVisitorLeaks(text: string, closingSeed = ""): string {
+export function stripVisitorLeaks(
+  text: string,
+  closingSeed = "",
+  usedClosings: readonly string[] = [],
+): string {
   let next = rewriteVisitorCtas(text);
   next = stripSiteUrlPaths(next);
   next = next.replace(/^\s*source\s*:.*$/gim, "");
@@ -98,7 +102,7 @@ export function stripVisitorLeaks(text: string, closingSeed = ""): string {
   next = next.replace(/complexity[- ]based pricing[^.?!]*/gi, "");
   next = next.replace(/Complex (?:work|tier)[^.?!]*/gi, "");
   next = next.replace(/[ \t]{2,}/g, " ").replace(/\n{3,}/g, "\n\n").trim();
-  return upgradeBareClosing(next, closingSeed);
+  return upgradeBareClosing(next, closingSeed, usedClosings);
 }
 
 export function hasVisitorGuardrailViolation(text: string): string | null {

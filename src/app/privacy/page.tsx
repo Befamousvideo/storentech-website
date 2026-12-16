@@ -1,5 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import {
+  PRIVACY_EMAIL_TBD,
+  PUBLISH_DATE_TBD,
+  RETENTION_PERIOD_TBD,
+} from "@/lib/privacy-placeholders";
 import { siteFallbackOgImages } from "@/lib/seo";
 
 export const dynamic = "force-static";
@@ -37,7 +42,7 @@ export default function PrivacyPage() {
           <h1 className="legal-title">Privacy Policy</h1>
           <hr className="rule" />
           <p className="lede">
-            Effective date: November 9, 2026. This policy explains how
+            Effective date: {PUBLISH_DATE_TBD}. This policy explains how
             StorenTech AI (“we,” “us”) handles information when you use this
             website or ask us to follow up.
           </p>
@@ -52,8 +57,8 @@ export default function PrivacyPage() {
             County, California. Our lead offer is the AI Opportunity Map.
             After the map, some clients
             choose an optional Build Plan. If you ask us to follow up, we may
-            use an AI phone assistant and SMS or phone calls through
-            communications providers.
+            call, email, or, if you opt in, text you. Callbacks requested
+            through the website chat are made by Vincent personally.
           </p>
 
           <h2>Information we collect</h2>
@@ -61,9 +66,9 @@ export default function PrivacyPage() {
           <ul>
             <li>
               <strong>Contact form submissions.</strong> The site form asks for
-              your name, email address, company, and a short description of
-              what is broken. If you use another request form we publish, we
-              collect the fields you choose to send.
+              your name, email address, company, an optional phone number, and
+              a short description of what is broken. If you use another request
+              form we publish, we collect the fields you choose to send.
             </li>
             <li>
               <strong>Calls and texts.</strong> If you request a call or text,
@@ -73,15 +78,21 @@ export default function PrivacyPage() {
             </li>
             {/* LEGAL REVIEW: website-chat collection copy. Do not treat as final. */}
             <li>
-              <strong>Website chat.</strong> The Ask a Question widget saves
-              the questions and answers in your visit, the page you were on,
-              the referring site if the browser sends one, and any campaign
-              tags already on the URL. A random session id stays in your
-              browser so later messages in the same visit stay together. We
-              use that record to improve the assistant and to see where chats
-              stop. We do not store your IP address with the chat. If you
-              request a callback, we attach the chat transcript to that
-              request so we can follow up.
+              <strong>Website chat.</strong> When you use the Ask a Question chat, we
+              save the messages you type and the assistant&apos;s replies, the page you
+              were on, the referring site if your browser sends one, any campaign tags
+              already in the page address (such as utm_source), and a random session ID
+              that your browser keeps for that visit so your messages stay together. We
+              do not save your IP address, browser type, or device identifiers in the
+              chat record, although our hosting provider and our spam-protection
+              service may process your IP address to deliver the site and keep it
+              secure. The chat is an AI assistant, not a person, and the text of your
+              messages may be processed by an AI model provider to produce replies.
+              Please do not enter sensitive information in the chat, such as health,
+              financial account, government ID, or password details. If you request a
+              callback, we also collect your name, phone number, email address,
+              company, and a good day and time to reach you, and we attach the chat
+              transcript to that request.
             </li>
             <li>
               <strong>Technical and usage data.</strong> Our hosting provider
@@ -131,11 +142,19 @@ export default function PrivacyPage() {
           {/* LEGAL REVIEW: website chat transcript copy. Do not treat as final. */}
           <h2>Website chat transcripts</h2>
           <p>
-            Ask a Question chats are saved even if you never leave a name or
-            email, so we can review unanswered questions and drop-off. If you
-            later request a callback, the same transcript is sent with that
-            request. We do not publish chat transcripts, and there is no public
-            page that lists them.
+            Ask a Question chats are saved even if you never leave a name or email.
+            We store them in a database hosted by Neon and use them to review
+            unanswered questions, improve the assistant&apos;s answers, and see where
+            chats stop. Replies are produced with the help of an AI model that we
+            reach through the Vercel AI Gateway, so the text of your messages may be
+            sent to that model provider to generate a reply. We keep chat
+            transcripts for {RETENTION_PERIOD_TBD} and then delete
+            them. If you request a callback, the same transcript is sent with that
+            request to our customer-relationship-management tool (HubSpot) and by
+            email (through Resend) so we can follow up; those copies are kept as
+            part of our contact records. We do not sell chat transcripts, share them
+            for advertising, or publish them, and there is no public page that
+            lists them.
           </p>
 
           <h2>How we use information</h2>
@@ -158,13 +177,17 @@ export default function PrivacyPage() {
           <h2>Who we share it with</h2>
           <p>
             We share information with service providers who process it on our
-            behalf — for example, website hosting, form delivery, website
+            behalf — for example, website hosting (Vercel), form delivery, website
             analytics (Google Analytics and Vercel Analytics), and the
             communications providers we use to place or receive calls and send
-            texts when you ask us to follow up. If you request a callback from
-            Ask a Question, we send that request and the chat transcript
-            through our email and CRM tools so we can follow up. Those
-            providers may use the information only to perform work for us.
+            texts when you ask us to follow up. For Ask a Question, chat records
+            are stored with Neon, messages may be processed by our AI model
+            provider, and callback requests (your name, phone number, email address,
+            company, preferred time, and the chat transcript) are sent to HubSpot
+            and, by email, through Resend so we can follow up. Cloudflare Turnstile
+            checks callback requests for spam and receives your IP address and
+            browser information for that purpose. Those providers may use the
+            information only to perform work for us.
           </p>
           <p>
             We may also disclose information if the law requires it, or to
@@ -199,6 +222,13 @@ export default function PrivacyPage() {
             no longer need it, we delete it or reduce it so it no longer
             identifies you, unless the law requires a longer hold.
           </p>
+          <p>
+            Ask a Question chat transcripts are kept for {RETENTION_PERIOD_TBD} and then
+            deleted. Callback requests, including the copy of the chat transcript in
+            our CRM and email, are kept while we are following up with you and for{" "}
+            {RETENTION_PERIOD_TBD} after our last contact, unless you ask us to delete them
+            sooner or the law requires us to keep them longer.
+          </p>
 
           <h2>Security</h2>
           <p>
@@ -212,7 +242,11 @@ export default function PrivacyPage() {
             Depending on where you live, you may have the right to ask what
             personal information we hold, request a copy, ask us to correct
             it, or ask us to delete it, subject to legal exceptions. To make a
-            request, use our <Link href="/contact">contact form</Link>. We
+            request, use our <Link href="/contact">contact form</Link>. You can
+            also email {PRIVACY_EMAIL_TBD} to make a request. Chat transcripts are
+            not linked to your name unless you requested a callback, so we may ask
+            for the approximate date, time, and content of your chat, or the details
+            you gave in the callback form, to find your record. We
             will take reasonable steps to verify the request before we act.
           </p>
 
@@ -231,7 +265,11 @@ export default function PrivacyPage() {
           <p>
             You may use the <Link href="/contact">contact form</Link> to
             exercise these rights, or have an authorized agent do so on your
-            behalf. We will not require you to create an account to make a
+            behalf. You can also email {PRIVACY_EMAIL_TBD} to make a request. Chat
+            transcripts are not linked to your name unless you requested a callback,
+            so we may ask for the approximate date, time, and content of your chat,
+            or the details you gave in the callback form, to find your record. We
+            will not require you to create an account to make a
             request.
           </p>
 

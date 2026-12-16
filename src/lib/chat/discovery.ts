@@ -76,7 +76,7 @@ const NEXT_QUESTION: Record<Industry, string[]> = {
 const EXAMPLE_FOR: Record<Industry, string> = {
   manufacturing:
     "For a shop like yours, quote intake and order-status answers are a common first win.",
-  cre: "For a CRE investor, screening deals and catching missed listing inquiries are a common first win.",
+  cre: "For a CRE shop, catching missed listing inquiries is a common first win.",
   law: "For a law firm, after-hours intake with a staff handoff is a common first win.",
   dental: "For a dental office, missed-call coverage and appointment reminders are a common first win.",
   hvac: "For an HVAC company, after-hours no-heat intake is a common first win.",
@@ -87,6 +87,29 @@ const EXAMPLE_FOR: Record<Industry, string> = {
   generic: "A common first win is covering missed calls and slow follow-up.",
 };
 
+function creRoleOf(text: string): "brokerage" | "owner" | "investor" | null {
+  const q = text.toLowerCase();
+  if (/\bbrokerage\b|\bbrokers?\b/.test(q)) return "brokerage";
+  if (/\binvestors?\b/.test(q)) return "investor";
+  if (/\bowners?\b/.test(q) && !/\bbusiness owner\b/.test(q)) return "owner";
+  return null;
+}
+
+function exampleFor(industry: Industry, blob: string) {
+  if (industry !== "cre") return EXAMPLE_FOR[industry];
+  const role = creRoleOf(blob);
+  if (role === "investor") {
+    return "For a CRE investor, screening deals and catching missed listing inquiries are a common first win.";
+  }
+  if (role === "brokerage") {
+    return "For a brokerage, catching missed listing inquiries and follow-up are a common first win.";
+  }
+  if (role === "owner") {
+    return "For a CRE owner, catching missed listing and tenant inquiries is a common first win.";
+  }
+  return EXAMPLE_FOR.cre;
+}
+
 /** First-turn fallback used in copy-rule scans. */
 export const DISCOVERY_REPLY = FIRST_QUESTION.generic;
 
@@ -94,7 +117,7 @@ const BUSINESS_INTRO_RE =
   /\b(?:i own|i run|we run|we own|we operate|we manage|i['’]m a|i am a|we['’]re a|we are a|i have (?:a |an )?.{0,40}\b(?:office|practice|company|shop|firm|restaurant|brokerage)|(?:my|our) (?:(?:mfg|manufacturing) (?:company|shop|firm|practice|office|team|business)|(?:company|shop|firm|practice|office|team)))\b/i;
 
 const DETAILS_RE =
-  /\b(?:employees?|headcount|people|staff|team of|\d+\s+(?:people|employees|staff|locations?|plants?|techs?)|bottleneck|missed calls?|quoting|quotes|rfqs?|reminders?|we use|using|hubspot|quickbooks|jobber|excel|jobboss|tools?|scheduling|order updates?|dispatchers?|emergency|voicemail|after[- ]hours|follow[- ]?ups?|lead routing|reactivation|insurance|no-shows?|confidential|client data|busy season|seasonal|tax season|slammed|tenant|maintenance|reservations?|catering|abandoned|bilingual|spanish|buy and sell|acquisitions?|deals?|paperwork|phones?|front desk)\b/i;
+  /\b(?:employees?|headcount|people|staff|team of|\d+\s+(?:people|employees|staff|locations?|plants?|techs?)|bottleneck|missed calls?|quoting|quotes|rfqs?|reminders?|we use|using|hubspot|quickbooks|jobber|excel|jobboss|clio|servicetitan|shopify|costar|portal|scheduling(?: system)?|tools?|order updates?|dispatchers?|emergency|voicemail|after[- ]hours|after we close|don['’]?t show(?: up)?|stock|follow[- ]?ups?|lead routing|reactivation|insurance|no-shows?|confidential|client data|busy season|seasonal|tax season|slammed|tenant|maintenance|reservations?|catering|abandoned|bilingual|spanish|buy and sell|acquisitions?|deals?|paperwork|phones?|front desk)\b/i;
 
 const PRODUCT_QUESTION_RE =
   /\?|\b(?:can (?:ai |you )?help|do you (?:write|do|offer|build|handle|work|integrate|connect|follow|analyze|pull|book|give)|what would|how would|where would|what can you|custom solutions|how do you protect|how much|how long)\b/i;
@@ -172,6 +195,13 @@ function userBlob(question: string, messages: HistoryTurn[]) {
     .join(" ")}`.toLowerCase();
 }
 
+function assistantAlreadyAsked(messages: HistoryTurn[], prompt: string) {
+  const needle = prompt.slice(0, 48).toLowerCase();
+  return messages.some(
+    (row) => row.role === "assistant" && row.content.toLowerCase().includes(needle),
+  );
+}
+
 function remainingDiscoveryQuestion(
   question: string,
   industry: Industry,
@@ -180,15 +210,15 @@ function remainingDiscoveryQuestion(
   const blob = userBlob(question, messages);
   const [bottleneckQ, toolsQ] = NEXT_QUESTION[industry];
   const hasTools =
-    /\b(?:we use|using|hubspot|quickbooks|jobber|excel|jobboss|clio|servicetitan|shopify|erp|software)\b/.test(
+    /\b(?:we use|using|hubspot|quickbooks|jobber|excel|jobboss|clio|servicetitan|shopify|costar|erp|software|scheduling system|portal)\b/.test(
       blob,
     );
   const hasBottleneck =
-    /\b(?:quotes?|rfqs?|missed calls?|no-shows?|follow-up|voicemail|paperwork|phones?|documents?|season(?:al)?|tax season|slammed|after[- ]hours|front desk)\b/.test(
+    /\b(?:quotes?|rfqs?|missed calls?|no-shows?|don['’]?t show|stock|follow-up|voicemail|paperwork|phones?|documents?|season(?:al)?|tax season|slammed|after[- ]hours|after we close|front desk)\b/.test(
       blob,
     );
-  if (!hasBottleneck) return bottleneckQ;
-  if (!hasTools) return toolsQ;
+  if (!hasBottleneck && !assistantAlreadyAsked(messages, bottleneckQ)) return bottleneckQ;
+  if (!hasTools && !assistantAlreadyAsked(messages, toolsQ)) return toolsQ;
   return null;
 }
 
@@ -199,6 +229,9 @@ export function reflectWhatWasSaid(question: string, industry: Industry): string
   }
   if (/\bno-shows?\b/.test(q) || /\bdon['’]?t show\b/.test(q)) {
     return "No-shows are a common leak for offices your size.";
+  }
+  if (/\bstock\b/.test(q) || /\bafter we close\b/.test(q)) {
+    return "After-hours stock and hours questions are a common leak.";
   }
   if (
     /\bmiss(?:ed)? calls?\b/.test(q) ||
@@ -266,10 +299,10 @@ export function isBusinessIntroWithoutDetails(question: string, messages: Histor
 
 function whatWouldAiDoReply(question: string, messages: HistoryTurn[]) {
   const industry = industryOfConversation(question, messages);
-  const example = EXAMPLE_FOR[industry];
-  const nextQ =
-    remainingDiscoveryQuestion(question, industry, messages) ??
-    "Which of those leaks first for you?";
+  const blob = userBlob(question, messages);
+  const example = exampleFor(industry, blob);
+  const nextQ = remainingDiscoveryQuestion(question, industry, messages);
+  if (!nextQ) return example;
   return `${example} ${nextQ}`;
 }
 
@@ -282,7 +315,12 @@ export function discoveryReplyFor(question: string, messages: HistoryTurn[]) {
   }
   if (isProductOrLadder(question)) return null;
   if (isBusinessIntroWithoutDetails(question, messages)) {
-    if (round === 0) return FIRST_QUESTION[industry];
+    if (round === 0) {
+      if (industry === "cre" && creRoleOf(question)) {
+        return remainingDiscoveryQuestion(question, industry, messages) ?? FIRST_QUESTION.cre;
+      }
+      return FIRST_QUESTION[industry];
+    }
     return remainingDiscoveryQuestion(question, industry, messages);
   }
   const isStatement =
@@ -294,8 +332,12 @@ export function discoveryReplyFor(question: string, messages: HistoryTurn[]) {
     !isGetStartedQuestion(question);
   if (isStatement && round < 3) {
     const nextQ = remainingDiscoveryQuestion(question, industry, messages);
-    if (!nextQ) return null;
     const reflect = reflectWhatWasSaid(question, industry);
+    if (!nextQ) {
+      const blob = userBlob(question, messages);
+      return `${reflect} ${exampleFor(industry, blob)} The AI Opportunity Map ranks what to build first.`;
+    }
+    if (assistantAlreadyAsked(messages, nextQ)) return null;
     return `${reflect} ${nextQ}`;
   }
   return null;
