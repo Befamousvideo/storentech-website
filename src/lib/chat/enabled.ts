@@ -121,11 +121,23 @@ export async function resolveGatewayCredential(
   }
 }
 
+/** Strip tokens, keys, and env values from anything that might be logged. */
+export function redactLogSecrets(text: string) {
+  return text
+    .replace(/vck_[A-Za-z0-9._-]+/gi, "[redacted]")
+    .replace(/\bsk_[A-Za-z0-9._-]+/gi, "[redacted]")
+    .replace(/\bBearer\s+\S+/gi, "Bearer [redacted]")
+    .replace(
+      /\b(?:AI_GATEWAY_API_KEY|VERCEL_OIDC_TOKEN|VAPI_PRIVATE(?:_API)?_KEY|OPENAI_API_KEY)\s*[=:]\s*\S+/gi,
+      (match) => `${match.split(/[=:]/)[0]}=[redacted]`,
+    )
+    .replace(/[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g, "[redacted]");
+}
+
 /** Short, non-secret reason for FAQ fallback logs. */
 export function chatFailureReason(error: unknown): string {
   if (!(error instanceof Error)) return "unknown_error";
-  const message = error.message
-    .replace(/[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g, "[redacted]")
+  const message = redactLogSecrets(error.message)
     .replace(/\s+/g, " ")
     .trim()
     .slice(0, 120);

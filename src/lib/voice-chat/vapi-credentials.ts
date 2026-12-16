@@ -1,3 +1,5 @@
+import "server-only";
+
 function envString(env: Record<string, string | undefined>, key: string) {
   return env[key]?.trim() ?? "";
 }

@@ -189,6 +189,22 @@ describe("POST /api/chat/callback", () => {
     );
   });
 
+  it("logs an alert and still proceeds when the consent write fails", async () => {
+    storeCallbackConsent.mockResolvedValue({ stored: false, reason: "query_fail" });
+    const logs: string[] = [];
+    const spy = vi.spyOn(console, "info").mockImplementation((message?: unknown) => {
+      logs.push(String(message ?? ""));
+    });
+    const { POST } = await import("./route");
+    const response = await POST(post(valid));
+    spy.mockRestore();
+    expect(response.status).toBe(200);
+    expect(upsertHubSpotCallbackLead).toHaveBeenCalled();
+    expect(sendCallbackLeadEmail).toHaveBeenCalled();
+    expect(logs.some((row) => row.includes("callback_consent_store_failed"))).toBe(true);
+    expect(logs.some((row) => row.includes('"alert":true'))).toBe(true);
+  });
+
   it("awaits the consent write with page_path before responding", async () => {
     const { POST } = await import("./route");
     const response = await POST(

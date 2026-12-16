@@ -9,7 +9,6 @@ import {
   buildPaidReply,
   hasBuildPrice,
   hasConsultPrice,
-  isGetStartedQuestion,
   isMapFreeQuestion,
   isMechanicalDesignQuestion,
   isPriceAndTimingQuestion,
@@ -381,8 +380,7 @@ function visitorAskedAboutPrice(question: string) {
     isPublishedPriceQuestion(question) ||
     isPriceAndTimingQuestion(question) ||
     isMapDefinitionQuestion(question) ||
-    isMapFreeQuestion(question) ||
-    isGetStartedQuestion(question)
+    isMapFreeQuestion(question)
   );
 }
 
@@ -442,10 +440,13 @@ function collapseSpecialist(text: string) {
   return text.replace(/\ba(?:\s+a)+ StorenTech specialist\b/g, "a StorenTech specialist");
 }
 
+const VINCENT_LEARN_PHRASE = "so Vincent can learn about your business";
+
 const NAME_SAFE_PHRASES = [
   CHAT_INTERVIEW_CTA,
   CHAT_BOOK_CTA,
   GET_STARTED_LINE_1,
+  VINCENT_LEARN_PHRASE,
   DEFAULT_CLOSING,
   CALLBACK_INVITE,
   CALLBACK_CONFIRMATION,
@@ -522,7 +523,10 @@ function stripPersonMentions(text: string) {
   if (withoutTalk !== next) hadName = true;
   next = withoutTalk;
   for (const name of PERSON_NAMES) {
-    const pattern = new RegExp(`\\b${escapeRegExp(name)}\\b`, "gi");
+    const pattern =
+      name === "Vincent"
+        ? /\bVincent\b(?!\s+can learn about your business)/gi
+        : new RegExp(`\\b${escapeRegExp(name)}\\b`, "gi");
     const stripped = next.replace(pattern, "");
     if (stripped !== next) hadName = true;
     next = stripped;
@@ -532,8 +536,24 @@ function stripPersonMentions(text: string) {
     .replace(/\s+([,.;:!?])/g, "$1")
     .replace(/^[.,;:\s]+/, "")
     .replace(/\s{2,}/g, " ")
+    .replace(/\bso can learn about your business\b/gi, VINCENT_LEARN_PHRASE)
     .trim();
   return { text: next, hadName };
+}
+
+function stripRepeatedQuestions(text: string, usedClosings: readonly string[]) {
+  let next = text;
+  for (const prior of usedClosings) {
+    const questions = prior.match(/[^.!?\n]{12,}\?/g) ?? [];
+    for (const raw of questions) {
+      const q = raw.trim();
+      if (q.length < 20) continue;
+      if (next.includes(q)) {
+        next = next.replaceAll(q, "").replace(/[ \t]{2,}/g, " ").trim();
+      }
+    }
+  }
+  return next;
 }
 
 function redactNames(text: string, knowledgeBase: string) {
@@ -611,6 +631,8 @@ export function filterReply(
   next = next.replace(/\bOpp\b/g, "Opportunity");
   next = next.replace(/\bROIA\b/g, "AI Opportunity Map");
   next = redactNames(next, knowledgeBase).replace(/[ \t]{2,}/g, " ").trim();
+  next = stripRepeatedQuestions(next, usedClosings);
+  next = next.replace(/\bso can learn about your business\b/gi, VINCENT_LEARN_PHRASE);
   next = rewriteBlockedPrices(next);
 
   if (!next) return mapQuestion ? canonicalMapReply() : unknownReply();

@@ -12,7 +12,7 @@ export const siteFaqs = [
   {
     question: "How do I get started?",
     answer:
-      "Book a call so we can learn about your business. Next is an AI Opportunity Map, and AI Opportunity Maps start at $1,000. Then we build the automations that pay back first, scoped from the Map.",
+      "Book a call so Vincent can learn about your business. Next is an AI Opportunity Map. Then we build the automations that pay back first, scoped from the Map.",
   },
   {
     question: "What is an AI Opportunity Map?",

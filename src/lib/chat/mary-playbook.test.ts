@@ -894,7 +894,9 @@ describe("Mary round-5 grades", () => {
       });
       expect(repeat.ok, `${thread.id}b`).toBe(true);
       if (repeat.ok) {
+        expect(repeat.reply.text, `${thread.id}b`).toMatch(thread.bottleneck);
         expect(repeat.reply.text, `${thread.id}b`).not.toMatch(thread.tools);
+        expect(repeat.reply.text, `${thread.id}b`).not.toMatch(/tackle first/i);
       }
     }
 
@@ -926,23 +928,42 @@ describe("Mary round-5 grades", () => {
       expect(afterSize.reply.text).not.toMatch(/client documents and practice management/i);
     }
     resetRateLimit();
-    const accountingRepeat = await answerChat({
+    const seasonal = await answerChat({
       body: {
         messages: [
           { role: "user", content: "We're an accounting firm." },
           { role: "assistant", content: first },
-          { role: "user", content: "Twelve staff." },
-          { role: "assistant", content: afterSize.ok ? afterSize.reply.text : "" },
-          { role: "user", content: "Twelve staff." },
+          { role: "user", content: "Eight staff, very seasonal." },
+        ],
+      },
+      ip: "10.8.5.35.a2",
+      complete: mockComplete("What do you use for client documents and practice management?"),
+      env: liveEnv,
+    });
+    expect(seasonal.ok).toBe(true);
+    if (seasonal.ok) {
+      expect(seasonal.reply.text).toMatch(/lose time|intake|documents|reminders/i);
+      expect(seasonal.reply.text).not.toMatch(/client documents and practice management/i);
+    }
+    resetRateLimit();
+    const afterBottleneck = await answerChat({
+      body: {
+        messages: [
+          { role: "user", content: "We're an accounting firm." },
+          { role: "assistant", content: first },
+          { role: "user", content: "Eight staff, very seasonal." },
+          { role: "assistant", content: seasonal.ok ? seasonal.reply.text : "" },
+          { role: "user", content: "Document collection during tax season." },
         ],
       },
       ip: "10.8.5.35.b",
-      complete: mockComplete("What tools do you use today?"),
+      complete: mockComplete("The AI Opportunity Map ranks what to build first. Book a call."),
       env: liveEnv,
     });
-    expect(accountingRepeat.ok).toBe(true);
-    if (accountingRepeat.ok) {
-      expect(accountingRepeat.reply.text).not.toMatch(/client documents and practice management/i);
+    expect(afterBottleneck.ok).toBe(true);
+    if (afterBottleneck.ok) {
+      expect(afterBottleneck.reply.text).toMatch(/client documents and practice management/i);
+      expect(afterBottleneck.reply.text).not.toMatch(/Book a call/i);
     }
   });
 
@@ -1037,6 +1058,192 @@ describe("Mary round-5 grades", () => {
     }
   });
 
+  it("#6 answers work-with once and does not repeat the prior tools question", async () => {
+    resetRateLimit();
+    const intro = await answerChat({
+      body: { messages: [{ role: "user", content: "I own a mfg company." }] },
+      ip: "10.8.5.5",
+      complete: mockComplete("should not run"),
+      env: liveEnv,
+    });
+    expect(intro.ok).toBe(true);
+    const first = intro.ok ? intro.reply.text : "";
+    resetRateLimit();
+    const paperwork = await answerChat({
+      body: {
+        messages: [
+          { role: "user", content: "I own a mfg company." },
+          { role: "assistant", content: first },
+          { role: "user", content: "We have 3 plants and a lot of admin paperwork." },
+        ],
+      },
+      ip: "10.8.5.5b",
+      complete: mockComplete("should not run"),
+      env: liveEnv,
+    });
+    expect(paperwork.ok).toBe(true);
+    const asked = paperwork.ok ? paperwork.reply.text : "";
+    resetRateLimit();
+    const workWith = await answerChat({
+      body: {
+        messages: [
+          { role: "user", content: "I own a mfg company." },
+          { role: "assistant", content: first },
+          { role: "user", content: "We have 3 plants and a lot of admin paperwork." },
+          { role: "assistant", content: asked },
+          { role: "user", content: "Do you work with manufacturers?" },
+        ],
+      },
+      ip: "10.8.5.6b",
+      complete: mockComplete(asked),
+      env: liveEnv,
+    });
+    expect(workWith.ok).toBe(true);
+    if (workWith.ok) {
+      expect(workWith.reply.text).toMatch(/RFQ and quote intake/i);
+      const priorQ = asked.match(/[^.!?\n]{12,}\?/)?.[0]?.trim() ?? "";
+      if (priorQ) {
+        expect(workWith.reply.text).not.toContain(priorQ);
+      }
+    }
+  });
+
+  it("#3 answers RFQ retyping before the Opportunity Map line", async () => {
+    resetRateLimit();
+    const result = await answerChat({
+      body: {
+        messages: [
+          {
+            role: "user",
+            content: "Our RFQs come in by email and someone retypes them into our ERP.",
+          },
+        ],
+      },
+      ip: "10.8.5.3",
+      complete: mockComplete("The AI Opportunity Map ranks what to build first."),
+      env: liveEnv,
+    });
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.reply.text).toMatch(/Quote intake can capture/i);
+      expect(result.reply.text.toLowerCase().indexOf("quote intake")).toBeLessThan(
+        result.reply.text.toLowerCase().indexOf("opportunity map") === -1
+          ? Number.POSITIVE_INFINITY
+          : result.reply.text.toLowerCase().indexOf("opportunity map"),
+      );
+    }
+  });
+
+  it("#32 gives a specific retail answer before the Opportunity Map line", async () => {
+    resetRateLimit();
+    const intro = await answerChat({
+      body: { messages: [{ role: "user", content: "I own a small retail store." }] },
+      ip: "10.8.5.32.0",
+      complete: mockComplete("should not run"),
+      env: liveEnv,
+    });
+    const first = intro.ok ? intro.reply.text : "";
+    resetRateLimit();
+    const size = await answerChat({
+      body: {
+        messages: [
+          { role: "user", content: "I own a small retail store." },
+          { role: "assistant", content: first },
+          { role: "user", content: "One store, and we sell online too." },
+        ],
+      },
+      ip: "10.8.5.32.a",
+      complete: mockComplete("should not run"),
+      env: liveEnv,
+    });
+    const second = size.ok ? size.reply.text : "";
+    resetRateLimit();
+    const result = await answerChat({
+      body: {
+        messages: [
+          { role: "user", content: "I own a small retail store." },
+          { role: "assistant", content: first },
+          { role: "user", content: "One store, and we sell online too." },
+          { role: "assistant", content: second },
+          { role: "user", content: "Where would AI help?" },
+        ],
+      },
+      ip: "10.8.5.32",
+      complete: mockComplete("The AI Opportunity Map ranks what to build first."),
+      env: liveEnv,
+    });
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.reply.text).toMatch(/after-hours stock|abandoned-cart/i);
+      const mapAt = result.reply.text.toLowerCase().indexOf("opportunity map");
+      const specificAt = result.reply.text.toLowerCase().search(/after-hours stock|abandoned-cart/);
+      expect(specificAt).toBeGreaterThanOrEqual(0);
+      if (mapAt !== -1) expect(specificAt).toBeLessThan(mapAt);
+    }
+  });
+
+  it("#26 does not promise booking jobs on the calendar", async () => {
+    resetRateLimit();
+    const result = await answerChat({
+      body: {
+        messages: [
+          { role: "user", content: "Can a voice agent book jobs on our calendar after hours?" },
+        ],
+      },
+      ip: "10.8.5.26",
+      complete: mockComplete("Yes, it can book jobs directly on your calendar."),
+      env: liveEnv,
+    });
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.reply.text).not.toMatch(/book jobs directly/i);
+      expect(result.reply.text).toMatch(/hand them to your team/i);
+    }
+  });
+
+  it("keeps the Map price off get-started and how-it-works answers", async () => {
+    for (const question of ["How do I get started?", "How does it work?"]) {
+      resetRateLimit();
+      const result = await answerChat({
+        body: { messages: [{ role: "user", content: question }] },
+        ip: `10.8.5.start.${question.length}`,
+        complete: mockComplete("AI Opportunity Maps start at $1,000."),
+        env: liveEnv,
+      });
+      expect(result.ok, question).toBe(true);
+      if (result.ok) {
+        expect(result.reply.text, question).not.toContain("AI Opportunity Maps start at $1,000.");
+        expect(result.reply.text, question).toMatch(/so Vincent can learn about your business/);
+      }
+    }
+  });
+
+  it("opens industry intros with a short welcome", async () => {
+    for (const question of [
+      "I own a mfg company.",
+      "We're a small law firm.",
+      "We're a dental office with 2 locations.",
+      "We run an HVAC company with 6 techs.",
+      "I own a small retail store.",
+      "We're an accounting firm.",
+    ]) {
+      resetRateLimit();
+      const result = await answerChat({
+        body: { messages: [{ role: "user", content: question }] },
+        ip: `10.8.5.welcome.${question.length}`,
+        complete: mockComplete("should not run"),
+        env: liveEnv,
+      });
+      expect(result.ok, question).toBe(true);
+      if (result.ok) {
+        expect(result.reply.text, question).toMatch(
+          /good fit|happy to help|good place to start|glad you reached out/i,
+        );
+        expect(result.reply.text, question).toMatch(/\?/);
+      }
+    }
+  });
+
   it("30c ties a suggestion to what the visitor said", async () => {
     resetRateLimit();
     const intro = await answerChat({
@@ -1054,15 +1261,211 @@ describe("Mary round-5 grades", () => {
           { role: "user", content: "I own a small retail store." },
           { role: "assistant", content: first },
           { role: "user", content: "Customers ask about stock and hours after we close." },
+          { role: "assistant", content: "After-hours stock and hours questions are a common leak. What point-of-sale, ecommerce or support tools do you use?" },
+          { role: "user", content: "We use Shopify." },
         ],
       },
       ip: "10.8.5.30c",
-      complete: mockComplete("StorenTech can help retailers in general."),
+      complete: mockComplete("Some stacks connect cleanly, some need a small bridge."),
       env: liveEnv,
     });
     expect(result.ok).toBe(true);
     if (result.ok) {
-      expect(result.reply.text).toMatch(/stock|hours|after-hours|after hours|after we close/i);
+      expect(result.reply.text).toMatch(/Shopify/i);
+      expect(result.reply.text).toMatch(/stock|hours|abandoned-cart/i);
+      expect(result.reply.text).not.toMatch(/^Some stacks connect cleanly/i);
+    }
+  });
+
+  it("19a and 24a keep the bottleneck question instead of tackle first", async () => {
+    const cases = [
+      {
+        id: "19",
+        opener: "We're a dental office with 2 locations.",
+        moreSize: "Two locations, three front-desk staff.",
+        bottleneck: /patients slip|missed calls|no-shows|unscheduled/i,
+      },
+      {
+        id: "24",
+        opener: "We run an HVAC company with 6 techs.",
+        moreSize: "Six techs and two office staff.",
+        bottleneck: /no-heat|no-cool|after hours/i,
+      },
+    ] as const;
+    for (const thread of cases) {
+      resetRateLimit();
+      const first = await answerChat({
+        body: { messages: [{ role: "user", content: thread.opener }] },
+        ip: `10.8.6.${thread.id}.0`,
+        complete: mockComplete("What would you like to tackle first?"),
+        env: liveEnv,
+      });
+      expect(first.ok, thread.id).toBe(true);
+      resetRateLimit();
+      const next = await answerChat({
+        body: {
+          messages: [
+            { role: "user", content: thread.opener },
+            { role: "assistant", content: first.ok ? first.reply.text : "" },
+            { role: "user", content: thread.moreSize },
+          ],
+        },
+        ip: `10.8.6.${thread.id}.a`,
+        complete: mockComplete("What would you like to tackle first?"),
+        env: liveEnv,
+      });
+      expect(next.ok, `${thread.id}a`).toBe(true);
+      if (!next.ok) continue;
+      expect(next.reply.text, `${thread.id}a`).toMatch(thread.bottleneck);
+      expect(next.reply.text, `${thread.id}a`).not.toMatch(/tackle first/i);
+    }
+  });
+
+  it("#12 does not carry investor from another conversation", async () => {
+    resetRateLimit();
+    const result = await answerChat({
+      body: { messages: [{ role: "user", content: "Our brokers spend hours on follow-up emails." }] },
+      ip: "10.8.6.12",
+      complete: mockComplete(
+        "For an investor-focused brokerage, catching missed listing inquiries is a common first win.",
+      ),
+      env: liveEnv,
+    });
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.reply.text).toMatch(/Follow-up emails/i);
+      expect(result.reply.text).not.toMatch(/investor/i);
+    }
+  });
+
+  it("#33 gives a concrete abandoned-cart suggestion and a question", async () => {
+    resetRateLimit();
+    const result = await answerChat({
+      body: { messages: [{ role: "user", content: "Can you help with abandoned carts?" }] },
+      ip: "10.8.6.33",
+      complete: mockComplete("Yes, StorenTech can help with abandoned cart follow-up."),
+      env: liveEnv,
+    });
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.reply.text).toMatch(/staff-reviewed reminder/i);
+      expect(result.reply.text).toMatch(/\?/);
+      expect(result.reply.text.split("?").length).toBeGreaterThan(1);
+    }
+  });
+
+  it("#27 #29 24c and 19c answer the visitor's point instead of a stock industry line", async () => {
+    resetRateLimit();
+    const estimates = await answerChat({
+      body: { messages: [{ role: "user", content: "Estimates go out and nobody follows up." }] },
+      ip: "10.8.6.27",
+      complete: mockComplete(
+        "For an HVAC company, after-hours no-heat intake is a common first win.",
+      ),
+      env: liveEnv,
+    });
+    expect(estimates.ok).toBe(true);
+    if (estimates.ok) {
+      expect(estimates.reply.text).toMatch(/Estimates going out with no follow-up/i);
+      expect(estimates.reply.text).not.toMatch(/after-hours no-heat intake is a common first win/i);
+    }
+
+    resetRateLimit();
+    const seasonal = await answerChat({
+      body: { messages: [{ role: "user", content: "We're seasonal and get slammed in summer." }] },
+      ip: "10.8.6.29",
+      complete: mockComplete(
+        "For an HVAC company, after-hours no-heat intake is a common first win.",
+      ),
+      env: liveEnv,
+    });
+    expect(seasonal.ok).toBe(true);
+    if (seasonal.ok) {
+      expect(seasonal.reply.text).toMatch(/Seasonal spikes/i);
+      expect(seasonal.reply.text).not.toMatch(/after-hours no-heat intake is a common first win/i);
+    }
+
+    resetRateLimit();
+    const tools = await answerChat({
+      body: {
+        messages: [
+          { role: "user", content: "We run an HVAC company with 6 techs." },
+          {
+            role: "assistant",
+            content:
+              "Glad you reached out. HVAC is a good fit. What happens when a no-heat or no-cool call comes in after hours or while techs are on jobs?",
+          },
+          { role: "user", content: "No-heat calls at night go to voicemail." },
+          {
+            role: "assistant",
+            content:
+              "No-heat calls landing in voicemail is a leak. What dispatch or field-service software do you use?",
+          },
+          { role: "user", content: "We use ServiceTitan." },
+        ],
+      },
+      ip: "10.8.6.24c",
+      complete: mockComplete(
+        "For an HVAC company, after-hours no-heat intake is a common first win.",
+      ),
+      env: liveEnv,
+    });
+    expect(tools.ok).toBe(true);
+    if (tools.ok) {
+      expect(tools.reply.text).toMatch(/dispatch software you named|ServiceTitan|tools you named/i);
+      expect(tools.reply.text).not.toMatch(/after-hours no-heat intake is a common first win/i);
+    }
+
+    resetRateLimit();
+    const dentalTools = await answerChat({
+      body: {
+        messages: [
+          { role: "user", content: "We're a dental office with 2 locations." },
+          {
+            role: "assistant",
+            content:
+              "Glad you reached out. Happy to help a dental office. Where do patients slip: missed calls, no-shows, or unscheduled treatment?",
+          },
+          { role: "user", content: "Patients don't show up for appointments." },
+          {
+            role: "assistant",
+            content:
+              "No-shows are a common leak for offices your size. What scheduling or practice software do you use?",
+          },
+          { role: "user", content: "We use a standard scheduling system." },
+        ],
+      },
+      ip: "10.8.6.19c",
+      complete: mockComplete(
+        "For a dental office, missed-call coverage and appointment reminders are a common first win.",
+      ),
+      env: liveEnv,
+    });
+    expect(dentalTools.ok).toBe(true);
+    if (dentalTools.ok) {
+      expect(dentalTools.reply.text).toMatch(/scheduling system/i);
+      expect(dentalTools.reply.text).not.toMatch(
+        /missed-call coverage and appointment reminders are a common first win/i,
+      );
+    }
+  });
+
+  it("#46 replaces an unapproved Book a call close with a rotating close", async () => {
+    resetRateLimit();
+    const result = await answerChat({
+      body: {
+        messages: [{ role: "user", content: "This is just another AI scam. Bots are useless." }],
+      },
+      ip: "10.8.6.46",
+      complete: mockComplete(
+        "Fair to ask. We map where time leaks, then build what pays back first. Book a call if you want to test it on your setup.",
+      ),
+      env: liveEnv,
+    });
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.reply.text).not.toMatch(/test it on your setup/i);
+      expect(result.reply.text).toMatch(/\[Book a call\]\(/);
     }
   });
 });

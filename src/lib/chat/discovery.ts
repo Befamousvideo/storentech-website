@@ -26,16 +26,26 @@ export type Industry =
   | "accounting"
   | "generic";
 
+const GREETING: Record<Industry, string> = {
+  manufacturing: "Manufacturing is a good fit for this.",
+  cre: "Glad you reached out.",
+  law: "A law firm is a good fit to talk through.",
+  dental: "Happy to help a dental office.",
+  hvac: "HVAC is a good fit.",
+  retail: "A retail shop is a good place to start.",
+  accounting: "An accounting firm is a good fit.",
+  generic: "Happy to help.",
+};
+
 const FIRST_QUESTION: Record<Industry, string> = {
-  manufacturing:
-    "Great, manufacturing is a good fit for this. About how many people or plants do you run?",
-  cre: "Glad you reached out. Are you a brokerage, an owner, or an investor?",
-  law: "A law firm is a good fit to talk through. How many attorneys and staff?",
-  dental: "Happy to help a dental office. How many locations and front-desk staff?",
-  hvac: "HVAC is a good fit. How many techs and office staff?",
-  retail: "A retail shop is a good place to start. How many stores, and do you sell online too?",
-  accounting: "An accounting firm is a good fit. How many staff, and how seasonal is the work?",
-  generic: "Happy to help. About how many people work there?",
+  manufacturing: `${GREETING.manufacturing} About how many people or plants do you run?`,
+  cre: `${GREETING.cre} Are you a brokerage, an owner, or an investor?`,
+  law: `${GREETING.law} How many attorneys and staff?`,
+  dental: `${GREETING.dental} How many locations and front-desk staff?`,
+  hvac: `${GREETING.hvac} How many techs and office staff?`,
+  retail: `${GREETING.retail} How many stores, and do you sell online too?`,
+  accounting: `${GREETING.accounting} How many staff?`,
+  generic: `${GREETING.generic} About how many people work there?`,
 };
 
 const NEXT_QUESTION: Record<Industry, string[]> = {
@@ -97,6 +107,46 @@ function creRoleOf(text: string): "brokerage" | "owner" | "investor" | null {
 
 function creRoleForReply(question: string, blob: string) {
   return creRoleOf(question) ?? creRoleOf(blob);
+}
+
+function stockFitsQuestion(industry: Industry, question: string) {
+  const q = question.toLowerCase();
+  switch (industry) {
+    case "hvac":
+      return /\bno-heat|no-cool|after[- ]hours|voicemail|night\b/.test(q);
+    case "dental":
+      return /\bno-shows?|miss(?:ed)? calls?|unscheduled|phones?|front desk|reminders?\b/.test(q);
+    case "manufacturing":
+      return /\bquotes?|rfqs?|order[- ]status|intake\b/.test(q);
+    case "cre":
+      return /\blisting inquir|missed|follow-up emails?|weekend\b/.test(q);
+    case "law":
+      return /\bafter[- ]hours|missed calls?|intake|phones?\b/.test(q);
+    case "retail":
+      return /\bstock|hours|after we close|abandoned|after[- ]hours\b/.test(q);
+    case "accounting":
+      return /\bdocuments?|intake|reminders?|tax season\b/.test(q);
+    default:
+      return /\bmissed calls?|follow-up\b/.test(q);
+  }
+}
+
+function suggestionFor(industry: Industry, question: string, blob: string) {
+  const q = question.toLowerCase();
+  if (/\bshopify\b/i.test(q) || (/\bshopify\b/i.test(blob) && /\bwe use\b/i.test(q))) {
+    if (/\bstock\b|\bhours\b|after we close|after[- ]hours/i.test(q) || /\bstock\b|\bhours\b/i.test(blob)) {
+      return "After-hours stock and hours questions on a Shopify store are a common first leak, plus abandoned-cart follow-up.";
+    }
+    return "On Shopify, after-hours product questions and abandoned-cart follow-up are a common first leak.";
+  }
+  if (/\bservicetitan\b/i.test(q)) {
+    return "After-hours job details can be captured and handed to your team; the AI Opportunity Map ranks how that meets the dispatch software you named.";
+  }
+  if (/\bscheduling system\b/i.test(q)) {
+    return "Reminders on the scheduling system you already use are a common first leak.";
+  }
+  if (!stockFitsQuestion(industry, question)) return "";
+  return exampleFor(industry, question, blob);
 }
 
 function exampleFor(industry: Industry, question: string, blob: string) {
@@ -192,11 +242,97 @@ export function isWhatWouldAiDoQuestion(text: string) {
   return /\b(?:what would ai do|where would ai help)\b/i.test(text);
 }
 
+export function isManufacturingWorkWithQuestion(text: string) {
+  return (
+    /\b(?:do you |can you )?work with\b/i.test(text) && /\bmanufactur/i.test(text)
+  );
+}
+
+export function manufacturingWorkWithReply(question: string, messages: HistoryTurn[]) {
+  const nextQ = remainingDiscoveryQuestion(question, "manufacturing", messages);
+  const body =
+    "Yes. For manufacturing teams, StorenTech can take RFQ and quote intake, search specs, and answer order-status questions.";
+  if (nextQ) return `${body} ${nextQ}`;
+  return `${body} The AI Opportunity Map ranks which of those pays back first.`;
+}
+
+export function isAbandonedCartQuestion(text: string) {
+  if (/\bbetween\b/i.test(text)) return false;
+  return (
+    /\babandoned[- ]carts?\b/i.test(text) &&
+    /\b(?:can you help|help with)\b/i.test(text)
+  );
+}
+
+export function abandonedCartReply(question: string, messages: HistoryTurn[]) {
+  const industry = industryOfConversation(question, messages);
+  const nextQ = remainingDiscoveryQuestion(
+    question,
+    industry === "generic" ? "retail" : industry,
+    messages,
+  );
+  const body =
+    "Yes. Abandoned-cart follow-up can send a staff-reviewed reminder after a shopper leaves items, without a live cart-platform promise.";
+  if (nextQ) return `${body} ${nextQ}`;
+  return `${body} Which storefront or cart tool do you use?`;
+}
+
+export function isRfqRetypeQuestion(text: string) {
+  return (
+    /\brfqs?\b/i.test(text) &&
+    /\b(?:retyp(?:e|es|ing)|copy(?:ing)?|type them)\b/i.test(text)
+  );
+}
+
+export function rfqRetypeReply(question: string, messages: HistoryTurn[]) {
+  const nextQ = remainingDiscoveryQuestion(question, "manufacturing", messages);
+  const body =
+    "Retyping RFQs from email into an ERP is a leak. Quote intake can capture those emails so staff is not typing them again.";
+  if (nextQ) return `${body} ${nextQ}`;
+  return `${body} The AI Opportunity Map ranks whether that pays back first.`;
+}
+
+export function isCalendarJobsQuestion(text: string) {
+  return (
+    /\bcalendar\b/i.test(text) &&
+    /\b(?:book|put)\b/i.test(text) &&
+    /\b(?:jobs?|appointments?)\b/i.test(text)
+  );
+}
+
+export function calendarJobsReply(question: string, messages: HistoryTurn[]) {
+  const industry = industryOfConversation(question, messages);
+  const nextQ = remainingDiscoveryQuestion(question, industry, messages);
+  const body =
+    "A voice agent can take after-hours job details and hand them to your team so a person can put the work on the calendar. This assistant cannot book jobs itself or confirm a time is open.";
+  if (nextQ) return `${body} ${nextQ}`;
+  return `${body} The AI Opportunity Map ranks which of those pays back first.`;
+}
+
 function userBlob(question: string, messages: HistoryTurn[]) {
   return `${question} ${messages
     .filter((row) => row.role === "user")
     .map((row) => row.content)
     .join(" ")}`.toLowerCase();
+}
+
+function firstTurnWelcome(
+  text: string,
+  messages: HistoryTurn[],
+  question = "",
+  industry: Industry = "generic",
+) {
+  const greeting = GREETING[industry];
+  if (text.startsWith(greeting)) return text;
+  if (messages.some((row) => row.role === "assistant")) return text;
+  if (
+    question &&
+    !BUSINESS_INTRO_RE.test(question) &&
+    !/^i run a/i.test(question)
+  ) {
+    return text;
+  }
+  return `${greeting} ${text}`;
 }
 
 function assistantAlreadyAsked(messages: HistoryTurn[], prompt: string) {
@@ -215,19 +351,15 @@ function remainingDiscoveryQuestion(
   const [bottleneckQ, toolsQ] = NEXT_QUESTION[industry];
   const hasTools = hasToolsDetail(blob);
   const hasBottleneck = hasBottleneckDetail(blob);
-  if (!hasBottleneck) {
-    if (assistantAlreadyAsked(messages, bottleneckQ)) return null;
-    return bottleneckQ;
-  }
-  if (!hasTools) {
-    if (assistantAlreadyAsked(messages, toolsQ)) return null;
+  if (!hasBottleneck) return bottleneckQ;
+  if (!hasTools && !assistantAlreadyAsked(messages, toolsQ)) {
     return toolsQ;
   }
   return null;
 }
 
 function hasBottleneckDetail(blob: string) {
-  return /\b(?:quotes?|rfqs?|estimates?|missed calls?|no-shows?|don['’]?t show|stock|follow-up|follows?\s+up|listing inquir|unscheduled treatment|no-heat|voicemail|paperwork|phones?|documents?|season(?:al)?|tax season|slammed|after[- ]hours|after we close)\b/.test(
+  return /\b(?:quotes?|rfqs?|estimates?|missed calls?|no-shows?|don['’]?t show|stock|follow-up|follows?\s+up|listing inquir|unscheduled treatment|no-heat|voicemail|paperwork|phones?|documents?|tax season|slammed|after[- ]hours|after we close|abandoned)\b/.test(
     blob,
   );
 }
@@ -268,6 +400,15 @@ export function reflectWhatWasSaid(question: string, industry: Industry): string
   }
   if (/\b(?:seasonal|tax season|slammed)\b/.test(q)) {
     return "Seasonal spikes are a common crunch.";
+  }
+  if (/\bservicetitan\b/.test(q)) {
+    return "The dispatch software you named is useful context.";
+  }
+  if (/\bscheduling system\b/.test(q)) {
+    return "The scheduling system you named is useful context.";
+  }
+  if (/\bwe use\b/.test(q) || /\busing\b/.test(q)) {
+    return "The tools you named are useful context.";
   }
   if (
     /\bmiss(?:ed)? calls?\b/.test(q) ||
@@ -335,13 +476,22 @@ export function isBusinessIntroWithoutDetails(question: string, messages: Histor
 function whatWouldAiDoReply(question: string, messages: HistoryTurn[]) {
   const industry = industryOfConversation(question, messages);
   const blob = userBlob(question, messages);
-  const example = exampleFor(industry, question, blob);
+  let example = suggestionFor(industry, question, blob);
+  if (
+    industry === "retail" &&
+    /\bonline\b/i.test(blob) &&
+    /\b(?:store|in person|in-store|in store)\b/i.test(blob)
+  ) {
+    example =
+      "For a store that sells online and in person, after-hours stock and hours questions and abandoned-cart follow-up are the usual first leaks.";
+  }
+  if (!example.trim()) example = exampleFor(industry, question, blob);
   const sizeQ =
     industry === "cre"
       ? "About how many agents, owners, or staff?"
       : FIRST_QUESTION[industry];
   const hasSize =
-    /\b(?:\d+\s+(?:people|employees?|staff|agents?|locations?|plants?|techs?|attorneys?)|headcount|team of|how many)\b/i.test(
+    /\b(?:\d+\s+(?:people|employees?|staff|agents?|locations?|plants?|techs?|attorneys?)|headcount|team of|how many|one store|several)\b/i.test(
       blob,
     );
   if (
@@ -353,7 +503,7 @@ function whatWouldAiDoReply(question: string, messages: HistoryTurn[]) {
   }
   const nextQ = remainingDiscoveryQuestion(question, industry, messages);
   if (!nextQ || assistantAlreadyAsked(messages, nextQ)) {
-    return `${example} What would you like to tackle first?`;
+    return `${example} The AI Opportunity Map ranks which of those pays back first.`;
   }
   return `${example} ${nextQ}`;
 }
@@ -362,6 +512,18 @@ export function discoveryReplyFor(question: string, messages: HistoryTurn[]) {
   const industry = industryOfConversation(question, messages);
   const round = discoveryRoundCount(messages);
   if (discoveryAlreadyAsked(messages)) return null;
+  if (isManufacturingWorkWithQuestion(question)) {
+    return manufacturingWorkWithReply(question, messages);
+  }
+  if (isRfqRetypeQuestion(question)) {
+    return rfqRetypeReply(question, messages);
+  }
+  if (isAbandonedCartQuestion(question)) {
+    return abandonedCartReply(question, messages);
+  }
+  if (isCalendarJobsQuestion(question)) {
+    return calendarJobsReply(question, messages);
+  }
   if (isWhatWouldAiDoQuestion(question) && !isAccountingAutomateQuestion(question)) {
     return whatWouldAiDoReply(question, messages);
   }
@@ -386,24 +548,19 @@ export function discoveryReplyFor(question: string, messages: HistoryTurn[]) {
     const nextQ = remainingDiscoveryQuestion(question, industry, messages);
     const reflect = reflectWhatWasSaid(question, industry);
     const blob = userBlob(question, messages);
-    const [bottleneckQ, toolsQ] = NEXT_QUESTION[industry];
+    const [bottleneckQ] = NEXT_QUESTION[industry];
     if (!nextQ) {
-      if (!hasBottleneckDetail(blob)) {
-        if (assistantAlreadyAsked(messages, bottleneckQ)) {
-          return `${reflect} What would you like to tackle first?`;
-        }
-        return `${reflect} ${bottleneckQ}`;
-      }
-      if (!hasToolsDetail(blob)) {
-        if (assistantAlreadyAsked(messages, toolsQ)) {
-          return `${reflect} ${exampleFor(industry, question, blob)} The AI Opportunity Map ranks what to build first.`;
-        }
-        return `${reflect} ${toolsQ}`;
-      }
-      return `${reflect} ${exampleFor(industry, question, blob)} The AI Opportunity Map ranks what to build first.`;
+      const stock = suggestionFor(industry, question, blob);
+      const body = stock ? `${reflect} ${stock}` : reflect;
+      return firstTurnWelcome(
+        `${body} The AI Opportunity Map ranks what to build first.`,
+        messages,
+        question,
+        industry,
+      );
     }
-    if (assistantAlreadyAsked(messages, nextQ)) return null;
-    return `${reflect} ${nextQ}`;
+    if (assistantAlreadyAsked(messages, nextQ) && nextQ !== bottleneckQ) return null;
+    return firstTurnWelcome(`${reflect} ${nextQ}`, messages, question, industry);
   }
   return null;
 }

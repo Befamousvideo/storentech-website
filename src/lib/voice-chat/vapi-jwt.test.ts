@@ -35,8 +35,31 @@ describe("vapi public JWT", () => {
     const configSource = readFileSync(join(process.cwd(), "src/lib/voice-chat/config.ts"), "utf8");
     expect(jwtSource.startsWith('import "server-only"')).toBe(true);
     expect(assistantSource.startsWith('import "server-only"')).toBe(true);
+    const credentialsSource = readFileSync(
+      join(process.cwd(), "src/lib/voice-chat/vapi-credentials.ts"),
+      "utf8",
+    );
+    expect(credentialsSource.startsWith('import "server-only"')).toBe(true);
     expect(configSource).not.toContain("vapi-jwt");
+    expect(configSource).not.toContain("vapi-credentials");
     expect(configSource).not.toContain("node:crypto");
+  });
+
+  it("expires the public JWT in five minutes", () => {
+    const env = {
+      VAPI_PRIVATE_API_KEY: "secret-key",
+      VAPI_ORG_ID: "11111111-1111-4111-8111-111111111111",
+    };
+    const now = 1_700_000_000_000;
+    const token = signVapiPublicJwt(env, now);
+    const [, payload] = token!.split(".");
+    const claims = JSON.parse(Buffer.from(payload!, "base64url").toString("utf8")) as {
+      iat: number;
+      exp: number;
+      nbf: number;
+    };
+    expect(claims.exp - claims.iat).toBe(5 * 60);
+    expect(claims.nbf).toBe(claims.iat);
   });
 
   it("accepts VAPI_PRIVATE_KEY as the signing secret", () => {

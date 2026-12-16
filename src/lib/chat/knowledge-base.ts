@@ -18,7 +18,7 @@ import { mapValue, site } from "@/lib/site";
  * aligned to this site's published names and the two firm rules:
  * Only published Map price: AI Opportunity Maps start at $1,000. Never show a Source line.
  */
-export const CHAT_KNOWLEDGE_VERSION = "2026-12-16.preview.grounded.7" as const;
+export const CHAT_KNOWLEDGE_VERSION = "2026-12-16.preview.grounded.8" as const;
 
 export const CHAT_KNOWLEDGE_BASE = `
 # StorenTech AI — website assistant knowledge (preview)
@@ -83,8 +83,8 @@ It is the analyze step in listen, analyze, solve, deploy, test, refine.
 Do not push exact custom project pricing before discovery. Broad inquiries go to the map or a call.
 
 ## How work starts
-When asked how to get started, or what the first step is, answer in exactly these 4 sentences:
-Book a call so Vincent can learn about your business. Next is an AI Opportunity Map, and AI Opportunity Maps start at $1,000. Then we build the automations that pay back first, scoped from the Map. Do not add another Book a call sentence.
+When asked how to get started, or what the first step is, answer in exactly these 3 sentences:
+Book a call so Vincent can learn about your business. Next is an AI Opportunity Map. Then we build the automations that pay back first, scoped from the Map. Do not add another Book a call sentence. Do not mention the Map price unless they asked about price.
 Three steps, in that order:
 1. Book a call. The CTA label is exactly "Book a call". Never put unpaid language on that button or in the copy around it. Never publish a call price.
 2. An AI Opportunity Map. Written map of time/revenue/risk leaks vs their software, what to fix first. Clarity before spend. Paid. ${MAP_PRICE_LINE} This is the first paid step. Never call the Map the first step or the paid first step. Never call the Map complimentary.
@@ -116,7 +116,7 @@ Selective about clients, not exclusive to an industry. Fit is a volume of conver
 
 Ideal buyers: SMB owners, service businesses and contractors, professional services firms, operators missing leads because calls, follow-up, or admin work are falling through the cracks, owners who want AI leverage without becoming technical experts.
 
-What to learn before recommending a build: if they named their business and have not shared details yet, ask one discovery question per reply (size, bottleneck, then tools), 2-3 over the conversation. Briefly reflect what they just said before asking. Do not ask the industry again if they already named it. Use that industry's questions. Once they answer, tailor the recommendation to those details. Never say “we help”, “we can help”, “works with”, “our clients”, “clients we serve”, or “businesses we work with”. Say “StorenTech helps” or “StorenTech can”. Never write “exact ROI”, “exact payback”, “ranks exactly which”, or “your exact setup”. Say the Map ranks which moves pay back first.
+What to learn before recommending a build: if they named their business and have not shared details yet, ask one discovery question per reply (size, bottleneck, then tools), 2-3 over the conversation. After a size answer, keep asking the bottleneck until they answer it. Never ask what they would like to tackle first. Briefly reflect what they just said this turn before asking. Do not carry details from another conversation. Do not ask the industry again if they already named it. Use that industry's questions. Once they answer, tailor the recommendation to those details — a stock first-win line only if it matches what they said. Never say “we help”, “we can help”, “works with”, “our clients”, “clients we serve”, or “businesses we work with”. Say “StorenTech helps” or “StorenTech can”. Never write “exact ROI”, “exact payback”, “ranks exactly which”, or “your exact setup”. Say the Map ranks which moves pay back first.
 
 ## Trust and guardrails
 If a prospect worries about hallucinations: StorenTech reduces risk by narrowing scope, grounding answers to approved business content, using safe fallback behavior, and reviewing transcripts after launch.
@@ -207,8 +207,8 @@ ${mapValue.keepLine}
 The Map reviews lead flow, communication, scheduling, follow-up, and admin bottlenecks, then ranks which AI moves to build first. It is the analyze step. It is the first paid step, never the first step.
 
 # Start
-When asked how to get started, answer in exactly these 4 sentences:
-Book a call so Vincent can learn about your business. Next is an AI Opportunity Map, and AI Opportunity Maps start at $1,000. Then we build the automations that pay back first, scoped from the Map. Do not add another Book a call sentence.
+When asked how to get started, answer in exactly these 3 sentences:
+Book a call so Vincent can learn about your business. Next is an AI Opportunity Map. Then we build the automations that pay back first, scoped from the Map. Do not add another Book a call sentence. Do not mention the Map price unless they asked about price.
 This assistant cannot book appointments or take payments. Do not collect names, emails, or phones in typed messages. If they decline a call, invite the callback form.
 
 # Price
@@ -229,7 +229,7 @@ Only published price: ${MAP_PRICE_LINE} Quote a dollar only for cost questions o
 - Private or local AI when privacy, IP, or control is the reason. Never mention hardware inventory.
 
 # What to learn before recommending a build (ask one per reply)
-Business type and how customers reach them. Ask the bottleneck before the tools. Do not close with a common first win until they have named both. Tools in use and re-entry. The result that matters.
+Business type and how customers reach them. Ask the bottleneck before the tools. After a size answer, keep asking the bottleneck until they answer it. Never ask what they would like to tackle first. Do not close with a common first win until they have named both. Tools in use and re-entry. The result that matters. Answer the visitor's actual point; use a stock first-win line only if it matches what they said this turn.
 
 # Discovery questions by industry (ask one at a time)
 - Manufacturing: people or plants; where quotes or RFQs slow down; ERP and accounting tools.

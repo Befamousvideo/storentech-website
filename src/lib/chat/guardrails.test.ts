@@ -286,6 +286,26 @@ describe("chat reply filters", () => {
     expect(leaked).not.toContain("$200");
   });
 
+  it("rejects a Book a call closing that lost its subject", () => {
+    const restored = filterReply(
+      "[Book a call](https://calendar.app.google/7KkoctujrZtnzhjU7) so can learn about your business.",
+      CHAT_KNOWLEDGE_BASE,
+      "Where would AI help?",
+    );
+    expect(restored).toMatch(/so Vincent can learn about your business/);
+    expect(restored).not.toMatch(/so can learn about your business/);
+  });
+
+  it("keeps Vincent in the learn-about-your-business close without a Book a call link", () => {
+    const next = filterReply(
+      "so Vincent can learn about your business.",
+      CHAT_KNOWLEDGE_BASE,
+      "Where would AI help?",
+    );
+    expect(next).toMatch(/so Vincent can learn about your business/i);
+    expect(next).not.toMatch(/so can learn about your business/);
+  });
+
   it("keeps Vincent on get-started and in the booking closing", () => {
     expect(filterReply("placeholder", CHAT_KNOWLEDGE_BASE, "How do I get started?")).toBe(
       getStartedReply(),
@@ -303,7 +323,7 @@ describe("chat reply filters", () => {
 
   it("does not append Book a call after a discovery question", () => {
     const asked =
-      "Great, manufacturing is a good fit for this. About how many people or plants do you run?";
+      "Manufacturing is a good fit for this. About how many people or plants do you run?";
     expect(filterReply(asked, CHAT_KNOWLEDGE_BASE, "I own a mfg company.")).toBe(asked);
   });
 

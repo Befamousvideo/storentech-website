@@ -143,6 +143,12 @@ describe("AI chat feature flag", () => {
       "TypeError: Cannot assign to read only property",
     );
     expect(chatFailureReason("nope")).toBe("unknown_error");
+    expect(
+      chatFailureReason(new Error("gateway 401 vck_live_secretvalue123 AI_GATEWAY_API_KEY=vck_live_secretvalue123")),
+    ).not.toMatch(/vck_|secretvalue/i);
+    expect(
+      chatFailureReason(new Error("gateway 401 vck_live_secretvalue123 AI_GATEWAY_API_KEY=vck_live_secretvalue123")),
+    ).toMatch(/\[redacted\]/);
   });
 
   it("accepts a custom model id", () => {

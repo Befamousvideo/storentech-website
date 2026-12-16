@@ -1,7 +1,7 @@
 import "server-only";
 import { SARAH_ELEVENLABS_VOICE_ID } from "@/lib/voice-chat/samples";
 import { VOICE_CHAT_INSTRUCTIONS } from "@/lib/voice-chat/prompt";
-import { toSpokenAi } from "@/lib/voice-chat/speak-ai";
+import { toSpokenAi, VAPI_SPOKEN_AI_REPLACEMENTS } from "@/lib/voice-chat/speak-ai";
 
 export const WEBSITE_VOICE_FIRST_MESSAGE =
   "Hi, I'm Sarah, StorenTech's AI assistant. What kind of business do you run, and what's taking up too much of your team's time?";
@@ -25,13 +25,22 @@ export function buildWebsiteVoiceAssistant(
   maxDurationSeconds = 300,
 ) {
   // Optional locators are accepted by Vapi's 11labs voice object, but an
-  // alias for “AI” on eleven_v4_turbo is ignored. Spoken AI uses toSpokenAi.
+  // alias for “AI” on eleven_v4_turbo is ignored. Spoken AI on every reply
+  // uses voice.chunkPlan.formatPlan.replacements (Vapi Voice formatting plan)
+  // plus toSpokenAi on firstMessage.
   const dictionaryId = env.ELEVENLABS_PRONUNCIATION_DICTIONARY_ID?.trim() ?? "";
   const dictionaryVersion = env.ELEVENLABS_PRONUNCIATION_DICTIONARY_VERSION_ID?.trim() ?? "";
   const voice: Record<string, unknown> = {
     provider: "11labs",
     voiceId: SARAH_ELEVENLABS_VOICE_ID,
     model: "eleven_v4_turbo",
+    chunkPlan: {
+      enabled: true,
+      formatPlan: {
+        enabled: true,
+        replacements: VAPI_SPOKEN_AI_REPLACEMENTS,
+      },
+    },
   };
   if (dictionaryId) {
     voice.pronunciationDictionaryLocators = [

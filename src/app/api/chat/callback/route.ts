@@ -85,7 +85,7 @@ export async function POST(request: Request) {
         : "";
   const pagePath = pagePathRaw.trim().slice(0, 200);
 
-  await storeCallbackConsent({
+  const consentStore = await storeCallbackConsent({
     sessionId,
     phone: lead.phone,
     email: lead.email,
@@ -95,6 +95,14 @@ export async function POST(request: Request) {
     userAgent: request.headers.get("user-agent") ?? "",
     source: "ask_a_question_callback",
   });
+  if (!consentStore.stored) {
+    logCallback({
+      outcome: "callback_consent_store_failed",
+      alert: true,
+      tag: "callback_consent_store_failed",
+      reason: consentStore.reason,
+    });
+  }
 
   const hubspot = await upsertHubSpotCallbackLead(lead);
   const email = await sendCallbackLeadEmail(lead);

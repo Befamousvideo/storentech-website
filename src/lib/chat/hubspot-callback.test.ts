@@ -36,7 +36,12 @@ describe("hubspot callback purge", () => {
         expect(properties.st_callback_source).toBe("ask_a_question");
         return json({ id: "new-1" });
       }
+      if (url.includes("/crm/v3/properties/notes") && method === "GET") {
+        return json({ name: "st_callback_note" });
+      }
       if (url.includes("/crm/v3/objects/notes") && method === "POST") {
+        const properties = parseBody(init).properties as Record<string, string>;
+        expect(properties.st_callback_note).toBe("ask_a_question");
         return json({ id: "note-1" });
       }
       throw new Error(`unexpected ${method} ${url}`);
@@ -73,7 +78,12 @@ describe("hubspot callback purge", () => {
         expect(properties.st_callback_source).toBe("ask_a_question");
         return json({ id: "existing-1" });
       }
+      if (url.includes("/crm/v3/properties/notes") && method === "GET") {
+        return json({ name: "st_callback_note" });
+      }
       if (url.includes("/crm/v3/objects/notes") && method === "POST") {
+        const properties = parseBody(init).properties as Record<string, string>;
+        expect(properties.st_callback_note).toBe("ask_a_question");
         return json({ id: "note-1" });
       }
       throw new Error(`unexpected ${method} ${url}`);
@@ -142,10 +152,18 @@ describe("hubspot callback purge", () => {
       }
       if (url.includes("/objects/notes/") && method === "GET") {
         if (url.includes("note-other")) {
-          return json({ properties: { hs_note_body: "Sales follow-up from last year." } });
+          return json({
+            properties: {
+              hs_note_body: "Ask a Question callback request. Please call about pricing.",
+              st_callback_note: "",
+            },
+          });
         }
         return json({
-          properties: { hs_note_body: "Ask a Question callback request.\nBest time: Tuesday" },
+          properties: {
+            hs_note_body: "Ask a Question callback request.\nBest time: Tuesday",
+            st_callback_note: "ask_a_question",
+          },
         });
       }
       if (url.includes("/objects/notes/") && method === "DELETE") {
@@ -168,6 +186,7 @@ describe("hubspot callback purge", () => {
     expect(result.skipped).toBe(false);
     expect(result.archived).toBe(1);
     expect(result.notesDeleted).toBe(2);
+    expect(deletedNotes.some((url) => url.includes("note-other"))).toBe(false);
     expect(deletedContacts.some((url) => url.includes("ours-1"))).toBe(true);
     expect(deletedContacts.some((url) => url.includes("theirs-1"))).toBe(false);
     expect(patched.some((url) => url.includes("theirs-1"))).toBe(true);

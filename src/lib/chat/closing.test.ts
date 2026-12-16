@@ -58,14 +58,14 @@ describe("chat closing", () => {
     );
     expect(hasBookingMarkdown(upgradeBareClosing("Book a call."))).toBe(true);
     expect(
-      upgradeBareClosing("Great, manufacturing is a good fit for this. About how many people or plants do you run?"),
+      upgradeBareClosing("Manufacturing is a good fit for this. About how many people or plants do you run?"),
     ).toMatch(/\?\s*$/);
     expect(
       upgradeBareClosing(
-        "Great, manufacturing is a good fit for this. About how many people or plants do you run? Book a call.",
+        "Manufacturing is a good fit for this. About how many people or plants do you run? Book a call.",
       ),
     ).toBe(
-      "Great, manufacturing is a good fit for this. About how many people or plants do you run?",
+      "Manufacturing is a good fit for this. About how many people or plants do you run?",
     );
   });
 
@@ -76,7 +76,7 @@ describe("chat closing", () => {
     );
     expect(stripCtaAfterQuestion(linked)).not.toMatch(/Book a call/i);
 
-    const bothHalves = `Happy to help a dental office. How many locations and front-desk staff? Book a call so Vincent can learn about your business. Next is an AI Opportunity Map, and AI Opportunity Maps start at $1,000. Then we build the automations that pay back first, scoped from the Map. ${DEFAULT_CLOSING}`;
+    const bothHalves = `Happy to help a dental office. How many locations and front-desk staff? Book a call so Vincent can learn about your business. Next is an AI Opportunity Map. Then we build the automations that pay back first, scoped from the Map. ${DEFAULT_CLOSING}`;
     const stripped = stripCtaAfterQuestion(bothHalves);
     expect(stripped).toMatch(/How many locations and front-desk staff\?/);
     expect(stripped).toMatch(/AI Opportunity Map/);
@@ -85,7 +85,7 @@ describe("chat closing", () => {
   });
 
   it("never keeps two Book a call phrases in one reply", () => {
-    const doubled = `Book a call so Vincent can learn about your business. Next is an AI Opportunity Map, and AI Opportunity Maps start at $1,000. ${DEFAULT_CLOSING}`;
+    const doubled = `Book a call so Vincent can learn about your business. Next is an AI Opportunity Map. ${DEFAULT_CLOSING}`;
     const one = dedupeBookACall(doubled);
     expect(bookACallCount(one)).toBe(1);
     expect(applyRotatedClosing(doubled, "how-it-works:1")).toMatch(/so Vincent can learn/);
@@ -104,6 +104,16 @@ describe("chat closing", () => {
     expect(
       hasDisallowedPersonName("Thanks, Vincent will reach out at the time you picked."),
     ).toBe(false);
+  });
+
+  it("replaces an unapproved Book a call close with a rotating variant", () => {
+    const next = applyRotatedClosing(
+      "Fair to ask. We map where time leaks. Book a call if you want to test it on your setup.",
+      "scam-bots",
+    );
+    expect(next).not.toMatch(/test it on your setup/i);
+    expect(CLOSING_VARIANTS.some((variant) => next.includes(variant))).toBe(true);
+    expect(bookACallCount(next)).toBe(1);
   });
 
   it("detects defensive guessing phrases", () => {

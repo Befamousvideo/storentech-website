@@ -20,6 +20,8 @@ describe("POST /api/voice/turn", () => {
     process.env.VOICE_CHAT_ENABLED = "true";
     process.env.NEXT_PUBLIC_VAPI_PUBLIC_KEY = "pk_test";
     process.env.VAPI_WEBSITE_ASSISTANT_ID = "asst_website";
+    process.env.VAPI_PRIVATE_API_KEY = "sk_test";
+    process.env.VAPI_ORG_ID = "11111111-1111-4111-8111-111111111111";
   });
 
   afterEach(() => {
@@ -27,6 +29,8 @@ describe("POST /api/voice/turn", () => {
     delete process.env.VOICE_CHAT_ENABLED;
     delete process.env.NEXT_PUBLIC_VAPI_PUBLIC_KEY;
     delete process.env.VAPI_WEBSITE_ASSISTANT_ID;
+    delete process.env.VAPI_PRIVATE_API_KEY;
+    delete process.env.VAPI_ORG_ID;
   });
 
   it("stores voice turns on the same session path", async () => {

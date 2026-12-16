@@ -8,7 +8,8 @@ import {
 
 const HUBSPOT_API = "https://api.hubapi.com";
 const NOTE_TO_CONTACT = 202;
-const CALLBACK_NOTE_MARKER = "Ask a Question callback request.";
+const CALLBACK_NOTE_PROPERTY = "st_callback_note";
+const CALLBACK_NOTE_VALUE = "ask_a_question";
 const CALLBACK_SOURCE = "ask_a_question";
 const PROTECTED_STAGES = new Set([
   "customer",
@@ -189,7 +190,7 @@ async function deleteCallbackNotes(token: string, contactId: string) {
   let remaining = 0;
   for (const id of noteIds) {
     const note = await hubspotFetch(
-      `/crm/v3/objects/notes/${id}?properties=hs_note_body`,
+      `/crm/v3/objects/notes/${id}?properties=${CALLBACK_NOTE_PROPERTY},hs_note_body`,
       token,
       { method: "GET" },
     );
@@ -198,10 +199,11 @@ async function deleteCallbackNotes(token: string, contactId: string) {
       continue;
     }
     const payload = (await note.json()) as {
-      properties?: { hs_note_body?: string };
+      properties?: { hs_note_body?: string; st_callback_note?: string };
     };
-    const body = payload.properties?.hs_note_body ?? "";
-    if (String(body).includes(CALLBACK_NOTE_MARKER)) {
+    const marked =
+      payload.properties?.st_callback_note === CALLBACK_NOTE_VALUE;
+    if (marked) {
       const gone = await hubspotFetch(`/crm/v3/objects/notes/${id}`, token, {
         method: "DELETE",
       });
@@ -350,7 +352,7 @@ export async function purgeExpiredHubSpotCallbackCopies(
       archived,
       notesDeleted,
       propertiesCleared,
-      marker: CALLBACK_NOTE_MARKER,
+      marker: CALLBACK_NOTE_VALUE,
     };
   } catch {
     return {
@@ -383,13 +385,36 @@ export async function deleteHubSpotCallbackCopiesForEmail(
   };
 }
 
+async function ensureCallbackNoteProperty(token: string) {
+  const existing = await hubspotFetch(
+    `/crm/v3/properties/notes/${CALLBACK_NOTE_PROPERTY}`,
+    token,
+    { method: "GET" },
+  );
+  if (existing.ok) return true;
+  const created = await hubspotFetch("/crm/v3/properties/notes", token, {
+    method: "POST",
+    body: JSON.stringify({
+      name: CALLBACK_NOTE_PROPERTY,
+      label: "StorenTech callback note",
+      type: "string",
+      fieldType: "text",
+      groupName: "noteinformation",
+      hidden: true,
+    }),
+  });
+  return created.ok || created.status === 409;
+}
+
 async function addNote(token: string, contactId: string, lead: CallbackLead) {
+  await ensureCallbackNoteProperty(token);
   const response = await hubspotFetch("/crm/v3/objects/notes", token, {
     method: "POST",
     body: JSON.stringify({
       properties: {
         hs_timestamp: Date.now().toString(),
         hs_note_body: callbackNoteBody(lead),
+        [CALLBACK_NOTE_PROPERTY]: CALLBACK_NOTE_VALUE,
       },
       associations: [
         {

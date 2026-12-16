@@ -9,8 +9,7 @@ export const BUILD_PAID_LINE =
 export const BUILD_NO_PRICE_LINE = "We do not publish a build price.";
 export const GET_STARTED_LINE_1 =
   "Book a call so Vincent can learn about your business.";
-export const GET_STARTED_LINE_2 =
-  "Next is an AI Opportunity Map, and AI Opportunity Maps start at $1,000.";
+export const GET_STARTED_LINE_2 = "Next is an AI Opportunity Map.";
 export const GET_STARTED_LINE_3 =
   "Then we build the automations that pay back first, scoped from the Map.";
 export const CALL_TALK_LINE =

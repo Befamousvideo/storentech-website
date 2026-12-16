@@ -75,7 +75,7 @@ export const BRIDGE_REPLY =
   "Some stacks connect cleanly, some need a small bridge. The AI Opportunity Map decides what connects. Where does staff re-enter data today: leads, booking, or follow-up?";
 
 export const CASE_STATUS_REPLY =
-  "A voice agent or website chat can answer routine case-status questions for your clients, cutting down those calls without replacing your team. Some stacks connect cleanly, some need a small bridge, and the AI Opportunity Map decides what connects. What's the biggest time sink on these status calls right now?";
+  "A voice agent or website chat can answer routine case-status questions for your clients, cutting down those calls without replacing your team. What's the biggest time sink on these status calls right now?";
 
 export const SHOPIFY_WORK_REPLY =
   "Yes. StorenTech can help Shopify stores with after-hours questions, abandoned-cart follow-up, and staff-reviewed chat. Which of those eats the most staff time?";
@@ -191,20 +191,23 @@ export function hasDoubledWord(text: string) {
  * Drop a whole sentence that names a tool or headcount the visitor has not
  * said. Do not swap a word in place — that produced “a a team that size”.
  */
+const UNSAID_FALLBACK =
+  "That's a real leak. The AI Opportunity Map ranks which of those pays back first.";
+
 export function stripUnsaidDetails(reply: string, userText: string) {
   const blob = userText.toLowerCase();
-  const kept = splitMarkdownSentences(reply).filter(
+  const parts = splitMarkdownSentences(reply);
+  const kept = parts.filter(
     (part) => !sentenceHasUnsaidTool(part, userText) && !sentenceHasUnsaidHeadcount(part, blob),
   );
-  return collapseDoubledWords(collapseArticles(joinSentences(kept)));
+  const next = collapseDoubledWords(collapseArticles(joinSentences(kept)));
+  if (next.trim()) return next;
+  if (parts.length === 0) return next;
+  return UNSAID_FALLBACK;
 }
 
 export function stripUnpromptedStackBridge(text: string, question: string) {
-  if (
-    isConnectQuestion(question) ||
-    isNamedToolQuestion(question) ||
-    isCaseStatusQuestion(question)
-  ) {
+  if (isConnectQuestion(question) || isNamedToolQuestion(question)) {
     return text;
   }
   return joinSentences(

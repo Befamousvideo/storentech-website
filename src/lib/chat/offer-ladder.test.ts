@@ -99,8 +99,9 @@ describe("offer ladder", () => {
     expect(started).toBe(getStartedReply());
     expect(started).toMatch(/so Vincent can learn about your business/);
     expect(started).toContain(
-      "Next is an AI Opportunity Map, and AI Opportunity Maps start at $1,000. Then we build the automations that pay back first, scoped from the Map.",
+      "Next is an AI Opportunity Map. Then we build the automations that pay back first, scoped from the Map.",
     );
+    expect(started).not.toContain("AI Opportunity Maps start at $1,000.");
     expect(started).toContain("[Book a call](");
     expect(started).toContain("Vincent");
     expect((started ?? "").match(/Book a call/gi) ?? []).toHaveLength(1);

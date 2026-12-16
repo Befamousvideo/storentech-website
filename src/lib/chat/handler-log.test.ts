@@ -26,6 +26,12 @@ describe("chat handler session logging", () => {
     logChatTurn.mockReset();
     logChatTurn.mockResolvedValue({ stored: true });
     resetRateLimit();
+    vi.stubEnv("AI_GATEWAY_API_KEY", "");
+    vi.stubEnv("VERCEL_OIDC_TOKEN", "");
+    vi.stubEnv("VERCEL", "");
+    vi.stubEnv("VERCEL_ENV", "");
+    vi.stubEnv("NEXT_PUBLIC_VERCEL_ENV", "");
+    vi.stubEnv("AI_CHAT_ENABLED", "false");
   });
 
   afterEach(() => {
@@ -58,6 +64,10 @@ describe("chat handler session logging", () => {
     expect(payload.utmSource).toBe("newsletter");
     expect(payload).not.toHaveProperty("ip");
     expect(JSON.stringify(payload)).not.toContain("203.0.113.9");
+    const logged = JSON.stringify(payload);
+    expect(logged).not.toMatch(/vck_/i);
+    expect(logged).not.toMatch(/AI_GATEWAY_API_KEY/i);
+    expect(logged).not.toMatch(/VERCEL_OIDC_TOKEN/i);
   });
 
   it("still answers when logging throws", async () => {

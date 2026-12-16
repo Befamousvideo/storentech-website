@@ -38,6 +38,8 @@ describe("voice session route", () => {
     process.env.VOICE_CHAT_ENABLED = "true";
     process.env.NEXT_PUBLIC_VAPI_PUBLIC_KEY = "pk_test";
     process.env.VAPI_WEBSITE_ASSISTANT_ID = "asst_website";
+    process.env.VAPI_PRIVATE_API_KEY = "sk_test";
+    process.env.VAPI_ORG_ID = "11111111-1111-4111-8111-111111111111";
     delete process.env.VOICE_MAX_SECONDS;
   });
 
@@ -74,12 +76,14 @@ describe("voice session route", () => {
       }),
     );
     expect(response.status).toBe(200);
-    expect(await response.json()).toEqual({
-      ok: true,
-      enabled: true,
-      maxSeconds: 300,
-      assistantId: "asst_website",
-    });
+    const payload = (await response.json()) as {
+      jwt?: string;
+      assistantId?: string;
+      assistant?: { tools?: unknown[] };
+    };
+    expect(payload.jwt?.split(".")).toHaveLength(3);
+    expect(payload.assistantId).toBeUndefined();
+    expect(payload.assistant?.tools).toEqual([]);
     expect(verifyTurnstile).toHaveBeenCalled();
     expect(recordVoiceCaps).toHaveBeenCalledWith({
       ip: "203.0.113.9",
@@ -124,6 +128,31 @@ describe("voice session route", () => {
     expect(response.status).toBe(400);
   });
 
+  it("POST fails closed when JWT credentials are missing", async () => {
+    delete process.env.VAPI_PRIVATE_API_KEY;
+    delete process.env.VAPI_PRIVATE_KEY;
+    delete process.env.VAPI_ORG_ID;
+    const { POST } = await import("./route");
+    const response = await POST(
+      new Request("http://localhost/api/voice/session", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          visitorId,
+          sessionId,
+          turnstileToken: "token",
+        }),
+      }),
+    );
+    expect(response.status).toBe(503);
+    expect(await response.json()).toMatchObject({
+      ok: false,
+      enabled: false,
+      error: "Voice chat is not configured.",
+    });
+    expect(recordVoiceCaps).not.toHaveBeenCalled();
+  });
+
   it("POST returns a public JWT and a transient website assistant when JWT creds are set", async () => {
     process.env.VAPI_PRIVATE_API_KEY = "sk_test";
     process.env.VAPI_ORG_ID = "11111111-1111-4111-8111-111111111111";
@@ -143,10 +172,23 @@ describe("voice session route", () => {
     expect(response.status).toBe(200);
     const payload = (await response.json()) as {
       jwt?: string;
-      assistant?: { voice?: { model?: string }; tools?: unknown[]; artifactPlan?: { recordingEnabled?: boolean } };
+      assistantId?: string;
+      assistant?: {
+        voice?: {
+          model?: string;
+          chunkPlan?: { formatPlan?: { enabled?: boolean; replacements?: unknown[] } };
+        };
+        tools?: unknown[];
+        artifactPlan?: { recordingEnabled?: boolean };
+      };
     };
     expect(payload.jwt?.split(".")).toHaveLength(3);
+    expect(payload.assistantId).toBeUndefined();
     expect(payload.assistant?.voice?.model).toBe("eleven_v4_turbo");
+    expect(payload.assistant?.voice?.chunkPlan?.formatPlan?.enabled).toBe(true);
+    expect(payload.assistant?.voice?.chunkPlan?.formatPlan?.replacements).toEqual(
+      expect.arrayContaining([expect.objectContaining({ regex: "\\bAI\\b", value: "ay eye" })]),
+    );
     expect(payload.assistant?.tools).toEqual([]);
     expect(payload.assistant?.artifactPlan?.recordingEnabled).toBe(false);
   });

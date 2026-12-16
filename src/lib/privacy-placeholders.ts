@@ -17,3 +17,16 @@ export const ALLOWED_PRIVACY_BRACKETS = [
   LEGAL_ENTITY_ADDRESS,
   VAPI_OPEN_FACTS,
 ] as const;
+
+/** True when a constant is still a fill-in-the-blank, not visitor copy. */
+export function isUnfilledPrivacyPlaceholder(value: string) {
+  const trimmed = value.trim();
+  return /^\[[^\]\n]+\]$/.test(trimmed);
+}
+
+/** Empty string when the placeholder has not been filled in. */
+export function visitorFacingPrivacy(value: string) {
+  const trimmed = value.trim();
+  if (!trimmed || isUnfilledPrivacyPlaceholder(trimmed)) return "";
+  return trimmed;
+}

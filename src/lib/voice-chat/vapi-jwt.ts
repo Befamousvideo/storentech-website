@@ -33,10 +33,15 @@ export function vapiAllowedOrigins(
   return [...origins];
 }
 
+/** Vapi allows up to 1 hour; keep website tokens to a few minutes. */
+export const VAPI_PUBLIC_JWT_TTL_SECONDS = 5 * 60;
+
 /**
  * Short-lived public JWT for the Vapi Web SDK.
  * Do not set allowedAssistantIds: that rejects transient assistants and
- * limits overrides to variableValues.
+ * limits overrides to variableValues. Docs do not support binding a public
+ * token to one transient config, one call, or “no overrides” while still
+ * allowing transients.
  */
 export function signVapiPublicJwt(
   env: Record<string, string | undefined> = process.env,
@@ -50,7 +55,8 @@ export function signVapiPublicJwt(
   const payload = {
     orgId,
     iat,
-    exp: iat + 60 * 60,
+    nbf: iat,
+    exp: iat + VAPI_PUBLIC_JWT_TTL_SECONDS,
     token: {
       tag: "public" as const,
       restrictions: {

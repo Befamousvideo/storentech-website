@@ -7,6 +7,7 @@ import {
 import {
   chatFailureReason,
   oidcTokenFromHeaders,
+  redactLogSecrets,
   resolveGatewayCredential,
 } from "@/lib/chat/enabled";
 import { faqFallback, type ChatReply } from "@/lib/chat/faq-fallback";
@@ -98,7 +99,7 @@ function logFallback(reason: string, timing?: ChatTiming) {
     JSON.stringify({
       scope: "chat",
       outcome: "faq_fallback",
-      reason,
+      reason: redactLogSecrets(reason),
       ...(timing ?? {}),
     }),
   );

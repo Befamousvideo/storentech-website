@@ -5,6 +5,7 @@ import {
   PUBLISH_DATE,
   RETENTION_PERIOD,
   VAPI_OPEN_FACTS,
+  visitorFacingPrivacy,
 } from "@/lib/privacy-placeholders";
 import { siteFallbackOgImages } from "@/lib/seo";
 
@@ -43,9 +44,11 @@ export default function PrivacyPage() {
           <h1 className="legal-title">Privacy Policy</h1>
           <hr className="rule" />
           <p className="lede">
-            Effective date: {PUBLISH_DATE}. This policy explains how
-            StorenTech AI (“we,” “us”) handles information when you use this
-            website or ask us to follow up.
+            {visitorFacingPrivacy(PUBLISH_DATE)
+              ? `Effective date: ${visitorFacingPrivacy(PUBLISH_DATE)}. `
+              : null}
+            This policy explains how StorenTech AI (“we,” “us”) handles
+            information when you use this website or ask us to follow up.
           </p>
         </div>
       </header>
@@ -181,7 +184,10 @@ export default function PrivacyPage() {
             of the voice conversation together with your typed messages, kept for
             the same {RETENTION_PERIOD} as other chat transcripts. This website
             voice session is set not to record audio. The voice provider, Vapi,
-            processes audio to run the call under its own terms. {VAPI_OPEN_FACTS}{" "}
+            processes audio to run the call under its own terms.
+            {visitorFacingPrivacy(VAPI_OPEN_FACTS)
+              ? ` ${visitorFacingPrivacy(VAPI_OPEN_FACTS)}`
+              : null}{" "}
             Your browser keeps a random ID in
             local storage on your device so we can limit how many voice sessions
             one visitor can start each day. You can end the voice chat at any time

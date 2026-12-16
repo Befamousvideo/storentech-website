@@ -81,5 +81,18 @@ describe("named-tool post-filter", () => {
     }
     expect(hasDoubledWord(next)).toBe(false);
     expect(next).not.toMatch(/\ba a\b|\byour your\b/i);
+    expect(next).toMatch(/real leak/i);
+    expect(next.length).toBeGreaterThan(40);
+  });
+
+  it("leaves a substantive answer when every sentence had unsaid details", () => {
+    const next = stripUnsaidDetails(
+      "JobBOSS is a fit for a 20-person shop.",
+      "Quotes take forever.",
+    );
+    expect(next.trim().length).toBeGreaterThan(20);
+    expect(next).toMatch(/Opportunity Map/i);
+    expect(next).not.toMatch(/JobBOSS/i);
+    expect(next).not.toMatch(/20-person/i);
   });
 });

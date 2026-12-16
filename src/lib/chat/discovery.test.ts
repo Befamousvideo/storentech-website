@@ -29,7 +29,7 @@ describe("chat discovery", () => {
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(result.reply.text).toBe(
-      "Great, manufacturing is a good fit for this. About how many people or plants do you run?",
+      "Manufacturing is a good fit for this. About how many people or plants do you run?",
     );
     expect(result.reply.text).not.toBe(DISCOVERY_REPLY);
     expect((result.reply.text.match(/\?/g) ?? []).length).toBe(1);
@@ -145,7 +145,7 @@ describe("chat discovery", () => {
           { role: "user", content: "We're an accounting firm." },
           {
             role: "assistant",
-            content: "An accounting firm is a good fit. How many staff, and how seasonal is the work?",
+            content: "Glad you reached out. An accounting firm is a good fit. How many staff?",
           },
           { role: "user", content: "Tax season overwhelms our front office." },
         ],

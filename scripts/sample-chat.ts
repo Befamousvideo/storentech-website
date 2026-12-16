@@ -224,19 +224,19 @@ async function main() {
     "# Ask a Question transcripts",
     "",
     "For Mary Marketer conversation QA. Numbers match her playbook fixture. Times are milliseconds.",
+    "Each numbered item is a fresh conversation. Opener follow-ups (1a, 19a, 24c, …) stay on that opener only.",
     "",
   ];
 
-  lines.push("## Mary's numbered playbook (threaded by industry)", "");
+  lines.push("## Mary's numbered playbook (fresh conversation per numbered item)", "");
   let ipIndex = 1;
   for (const group of groupBySection(MARY_PLAYBOOK_MESSAGES)) {
-    const history: Array<{ role: "user" | "assistant"; content: string }> = [];
     const threaded = THREADED_SECTIONS.has(group.section);
     lines.push(`## ${group.section}`, "");
     for (const [index, item] of group.items.entries()) {
       const { result } = await runTurn(
         item.question,
-        threaded ? history : [],
+        [],
         `11.0.${ipIndex}.${item.id}`,
         apiKey,
       );
@@ -250,16 +250,18 @@ async function main() {
         totals,
         ttfts,
       );
-      if (threaded) {
-        history.push({ role: "user", content: item.question });
-        if (result.ok) history.push({ role: "assistant", content: result.reply.text });
-      }
       if (index === 0 && threaded) {
+        const followHistory: Array<{ role: "user" | "assistant"; content: string }> = [
+          { role: "user", content: item.question },
+        ];
+        if (result.ok) {
+          followHistory.push({ role: "assistant", content: result.reply.text });
+        }
         const followUps = OPENER_FOLLOW_UPS[group.section] ?? [];
         for (const [followIndex, follow] of followUps.entries()) {
           const followResult = await runTurn(
             follow,
-            history,
+            followHistory,
             `12.0.${ipIndex}.${item.id}`,
             apiKey,
           );
@@ -273,9 +275,9 @@ async function main() {
             totals,
             ttfts,
           );
-          history.push({ role: "user", content: follow });
+          followHistory.push({ role: "user", content: follow });
           if (followResult.result.ok) {
-            history.push({ role: "assistant", content: followResult.result.reply.text });
+            followHistory.push({ role: "assistant", content: followResult.result.reply.text });
           }
         }
       }

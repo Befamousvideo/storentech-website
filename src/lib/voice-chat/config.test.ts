@@ -9,7 +9,7 @@ import {
 import { fallbackForVoiceError, VOICE_COPY } from "@/lib/voice-chat/copy";
 
 describe("voice chat config", () => {
-  it("hides voice unless the flag and JWT creds or a website assistant are set", () => {
+  it("hides voice unless the flag and JWT creds are set", () => {
     expect(
       isVoiceChatEnabled({
         VOICE_CHAT_ENABLED: "true",
@@ -29,7 +29,7 @@ describe("voice chat config", () => {
         NEXT_PUBLIC_VAPI_PUBLIC_KEY: "pk",
         VAPI_WEBSITE_ASSISTANT_ID: "asst-web",
       }),
-    ).toBe(true);
+    ).toBe(false);
     expect(
       isVoiceChatEnabled({
         VOICE_CHAT_ENABLED: "true",

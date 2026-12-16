@@ -251,16 +251,14 @@ export function VoiceChat({
     const transient = approved.assistant && typeof approved.assistant === "object"
       ? approved.assistant
       : null;
-    const sessionAssistantId =
-      typeof approved.assistantId === "string" ? approved.assistantId.trim() : "";
     const sdkKey = jwt || publicKey;
-    if (!sdkKey || (!transient && !sessionAssistantId)) {
+    if (!sdkKey || !transient) {
       fail("provider");
       return;
     }
     const provider = createProvider({
       publicKey: sdkKey,
-      assistantId: transient ? "" : sessionAssistantId,
+      assistantId: "",
       handlers: {
         onTranscript: applyTranscript,
         onSpeaking: (speaking) => {

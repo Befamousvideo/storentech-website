@@ -47,18 +47,20 @@ async function renderSample(apiKey: string, slug: string, spoken: string) {
 }
 
 async function main() {
-  const apiKey = process.env.ELEVENLABS_API_KEY?.trim() || "";
-  if (!apiKey) {
-    console.log("No ELEVENLABS_API_KEY in env; did not render voice samples.");
-    process.exit(0);
-  }
-
   mkdirSync(outDir(), { recursive: true });
+  const apiKey = process.env.ELEVENLABS_API_KEY?.trim() || "";
   for (const sample of VOICE_SAMPLE_REPLIES) {
     const spoken = toSpokenAi(sample.text);
+    const textFile = join(outDir(), `${sample.slug}.txt`);
+    writeFileSync(textFile, `${spoken}\n`);
+    console.log(`${sample.label} spoken: ${spoken}`);
+    console.log(`${sample.label} text: ${textFile}`);
+    if (!apiKey) continue;
     const file = await renderSample(apiKey, sample.slug, spoken);
-    console.log(`${sample.label}: ${file}`);
-    console.log(`spoken: ${spoken}`);
+    console.log(`${sample.label} mp3: ${file}`);
+  }
+  if (!apiKey) {
+    console.log("No ELEVENLABS_API_KEY in env; wrote spoken text only, did not render mp3s.");
   }
 }
 

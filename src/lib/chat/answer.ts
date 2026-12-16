@@ -3,6 +3,7 @@ import {
   chatModelId,
   isAiChatLive,
   isAiChatRequested,
+  redactLogSecrets,
 } from "@/lib/chat/enabled";
 import { aiReply, faqFallback, type ChatReply } from "@/lib/chat/faq-fallback";
 import {
@@ -125,7 +126,13 @@ function asRecord(value: unknown) {
 }
 
 function logChat(payload: Record<string, unknown>) {
-  console.info(JSON.stringify({ scope: "chat", ...payload }));
+  const safe: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(payload)) {
+    if (/key|token|secret|password|authorization/i.test(key)) continue;
+    safe[key] =
+      typeof value === "string" ? redactLogSecrets(value) : value;
+  }
+  console.info(JSON.stringify({ scope: "chat", ...safe }));
 }
 
 function closingSeedFor(question: string, userTurns: number) {

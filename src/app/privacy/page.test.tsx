@@ -17,10 +17,11 @@ const source = readFileSync(
 );
 
 describe("/privacy advertising and retargeting", () => {
-  it("dates the policy with the merge-day placeholder and describes the Trade Desk pixel", () => {
+  it("omits an unfilled effective-date placeholder and describes the Trade Desk pixel", () => {
     const { container } = render(<PrivacyPage />);
 
-    expect(screen.getByText(new RegExp(`Effective date: ${PUBLISH_DATE.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`))).toBeInTheDocument();
+    expect(screen.queryByText(/Effective date:/)).not.toBeInTheDocument();
+    expect(container.textContent ?? "").not.toContain(PUBLISH_DATE);
     expect(
       screen.getByRole("heading", {
         level: 2,

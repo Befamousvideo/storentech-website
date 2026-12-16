@@ -95,13 +95,23 @@ export function linkFirstBookACall(text: string) {
   return text.replace(/Book a call/i, BOOK_A_CALL_MARKDOWN);
 }
 
+function isApprovedBookACallSentence(sentence: string) {
+  if (/so Vincent can learn about your business/i.test(sentence)) return true;
+  if (/to talk through your business/i.test(sentence)) return true;
+  const lower = sentence.toLowerCase();
+  return CLOSING_MARKERS.some((marker) => lower.includes(marker));
+}
+
 function isClosingSentence(sentence: string) {
   const lower = sentence.toLowerCase();
-  if (CLOSING_MARKERS.some((marker) => lower.includes(marker))) return true;
+  if (isApprovedBookACallSentence(sentence)) {
+    return CLOSING_MARKERS.some((marker) => lower.includes(marker));
+  }
   const bare = sentence
     .replace(/\[Book a call\]\([^)]+\)/gi, "Book a call")
     .trim();
-  return /^book a call\.?$/i.test(bare);
+  if (/^book a call\.?$/i.test(bare)) return true;
+  return /book a call/i.test(sentence);
 }
 
 export function stripClosingVariants(text: string) {

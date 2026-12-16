@@ -5,7 +5,7 @@ import { parseChatSessionId } from "@/lib/chat/session-id";
 import { clientIp } from "@/lib/rate-limit";
 import { verifyTurnstile } from "@/lib/turnstile";
 import { inspectVoiceCaps, recordVoiceCaps } from "@/lib/voice-chat/caps";
-import { isVoiceChatEnabled, voiceMaxSeconds, websiteAssistantId } from "@/lib/voice-chat/config";
+import { isVoiceChatEnabled, voiceMaxSeconds } from "@/lib/voice-chat/config";
 import { hasVapiJwtCredentials, signVapiPublicJwt } from "@/lib/voice-chat/vapi-jwt";
 import { buildWebsiteVoiceAssistant } from "@/lib/voice-chat/website-assistant";
 
@@ -23,8 +23,11 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  if (!isVoiceChatEnabled()) {
-    return json({ ok: false, enabled: false, error: "cap", reason: "disabled" }, 403);
+  if (!isVoiceChatEnabled() || !hasVapiJwtCredentials()) {
+    return json(
+      { ok: false, enabled: false, error: "Voice chat is not configured." },
+      503,
+    );
   }
 
   const ip = clientIp(request);
@@ -62,15 +65,20 @@ export async function POST(request: Request) {
   scheduleChatLog(() => logChatEvent(ctx.sessionId, "voice_session", ctx.pagePath));
 
   const maxSeconds = voiceMaxSeconds();
-  const jwt = hasVapiJwtCredentials() ? signVapiPublicJwt() : null;
-  const assistant = jwt ? buildWebsiteVoiceAssistant(process.env, maxSeconds) : null;
-  const fallbackId = jwt ? "" : websiteAssistantId();
+  const jwt = signVapiPublicJwt();
+  if (!jwt) {
+    return json(
+      { ok: false, enabled: false, error: "Voice chat is not configured." },
+      503,
+    );
+  }
+  const assistant = buildWebsiteVoiceAssistant(process.env, maxSeconds);
 
   return json({
     ok: true,
     enabled: true,
     maxSeconds,
-    ...(jwt ? { jwt, assistant } : {}),
-    ...(fallbackId ? { assistantId: fallbackId } : {}),
+    jwt,
+    assistant,
   });
 }

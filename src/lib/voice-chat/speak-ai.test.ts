@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { fromSpokenAi, toSpokenAi } from "@/lib/voice-chat/speak-ai";
+import { fromSpokenAi, toSpokenAi, VAPI_SPOKEN_AI_REPLACEMENTS } from "@/lib/voice-chat/speak-ai";
 import { filterDisplayedVoiceTranscript } from "@/lib/voice-chat/filter";
 import { VOICE_CHANNEL_RULES, VOICE_CHAT_INSTRUCTIONS } from "@/lib/voice-chat/prompt";
 import { leftoverFree } from "@/lib/leftover-free";
@@ -35,9 +35,15 @@ describe("spoken AI letters", () => {
     expect(leftoverFree(VOICE_CHANNEL_RULES)).toBeNull();
     expect(VOICE_CHAT_INSTRUCTIONS).toContain(VOICE_CHANNEL_RULES);
     expect(VOICE_CHAT_INSTRUCTIONS).toMatch(/ay eye/);
+    expect(VOICE_CHAT_INSTRUCTIONS).toMatch(/EVERY spoken reply/);
     expect(VOICE_CHAT_INSTRUCTIONS).not.toMatch(/A\. I\./);
     expect(VOICE_CHAT_INSTRUCTIONS).toMatch(/Do not read URLs/);
     expect(VOICE_CHAT_INSTRUCTIONS).toMatch(/Never read phone numbers/);
+  });
+
+  it("exposes Vapi formatPlan replacements for every spoken reply", () => {
+    expect(VAPI_SPOKEN_AI_REPLACEMENTS.some((row) => row.regex === "\\bAI\\b")).toBe(true);
+    expect(VAPI_SPOKEN_AI_REPLACEMENTS.every((row) => row.value.includes("ay eye"))).toBe(true);
   });
 
   it("transforms the three voice:sample replies the same way", () => {
