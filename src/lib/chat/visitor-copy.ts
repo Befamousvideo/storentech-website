@@ -80,7 +80,7 @@ export function hasSiteUrlPath(text: string): boolean {
 /** “your shop” is for manufacturers only. */
 export function rewriteShopWording(text: string, question = "") {
   if (/\b(?:mfg|manufactur|machine shop)\b/i.test(question)) return text;
-  return text
+  let next = text
     .replace(/\bwalk through your shop\b/gi, "walk through your business")
     .replace(/\brank those leaks for your shop\b/gi, "rank those leaks for your business")
     .replace(/\bfor your shop\b/gi, "for your business")
@@ -90,7 +90,20 @@ export function rewriteShopWording(text: string, question = "") {
     .replace(/\bCRE shop\b/gi, "CRE firm")
     .replace(/\bHVAC shops\b/gi, "HVAC companies")
     .replace(/\bFor a shop like yours\b/gi, "For a team like yours")
-    .replace(/\bRetail shops\b/g, "Retail stores");
+    .replace(/\bRetail shops\b/g, "Retail stores")
+    .replace(/\b(\d+)[- ]attorneys?\s+shops?\b/gi, "$1-attorney firm")
+    .replace(/\bfour-attorney shop\b/gi, "four-attorney firm")
+    .replace(/\battorney shops?\b/gi, "attorney firm")
+    .replace(/\blaw shops?\b/gi, "law firm")
+    .replace(/\b(dental|CPA|accounting|medical|legal)\s+shops?\b/gi, "$1 practice");
+  if (/\bfirm\b/i.test(question)) {
+    next = next.replace(/\bshops?\b/gi, (match) => (match.toLowerCase() === "shops" ? "firms" : "firm"));
+  } else if (/\bpractice\b/i.test(question)) {
+    next = next.replace(/\bshops?\b/gi, (match) =>
+      match.toLowerCase() === "shops" ? "practices" : "practice",
+    );
+  }
+  return next;
 }
 
 export function stripVisitorLeaks(

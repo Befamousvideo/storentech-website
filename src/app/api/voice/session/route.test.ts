@@ -37,7 +37,7 @@ describe("voice session route", () => {
     logChatEvent.mockResolvedValue({ stored: true });
     process.env.VOICE_CHAT_ENABLED = "true";
     process.env.NEXT_PUBLIC_VAPI_PUBLIC_KEY = "pk_test";
-    process.env.NEXT_PUBLIC_VAPI_ASSISTANT_ID = "asst_test";
+    process.env.VAPI_WEBSITE_ASSISTANT_ID = "asst_website";
     delete process.env.VOICE_MAX_SECONDS;
   });
 
@@ -45,8 +45,11 @@ describe("voice session route", () => {
     resetRateLimit();
     delete process.env.VOICE_CHAT_ENABLED;
     delete process.env.NEXT_PUBLIC_VAPI_PUBLIC_KEY;
-    delete process.env.NEXT_PUBLIC_VAPI_ASSISTANT_ID;
+    delete process.env.VAPI_WEBSITE_ASSISTANT_ID;
     delete process.env.VOICE_MAX_SECONDS;
+    delete process.env.VAPI_PRIVATE_API_KEY;
+    delete process.env.VAPI_PRIVATE_KEY;
+    delete process.env.VAPI_ORG_ID;
   });
 
   it("GET reports disabled when the flag is missing", async () => {
@@ -75,6 +78,7 @@ describe("voice session route", () => {
       ok: true,
       enabled: true,
       maxSeconds: 300,
+      assistantId: "asst_website",
     });
     expect(verifyTurnstile).toHaveBeenCalled();
     expect(recordVoiceCaps).toHaveBeenCalledWith({
@@ -118,5 +122,32 @@ describe("voice session route", () => {
       }),
     );
     expect(response.status).toBe(400);
+  });
+
+  it("POST returns a public JWT and a transient website assistant when JWT creds are set", async () => {
+    process.env.VAPI_PRIVATE_API_KEY = "sk_test";
+    process.env.VAPI_ORG_ID = "11111111-1111-4111-8111-111111111111";
+    const { POST } = await import("./route");
+    const response = await POST(
+      new Request("http://localhost/api/voice/session", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-forwarded-for": "203.0.113.9" },
+        body: JSON.stringify({
+          visitorId,
+          sessionId,
+          pagePath: "/",
+          turnstileToken: "token",
+        }),
+      }),
+    );
+    expect(response.status).toBe(200);
+    const payload = (await response.json()) as {
+      jwt?: string;
+      assistant?: { voice?: { model?: string }; tools?: unknown[]; artifactPlan?: { recordingEnabled?: boolean } };
+    };
+    expect(payload.jwt?.split(".")).toHaveLength(3);
+    expect(payload.assistant?.voice?.model).toBe("eleven_v4_turbo");
+    expect(payload.assistant?.tools).toEqual([]);
+    expect(payload.assistant?.artifactPlan?.recordingEnabled).toBe(false);
   });
 });

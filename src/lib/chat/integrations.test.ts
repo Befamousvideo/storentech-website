@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   BRIDGE_SENTENCE,
+  hasDoubledWord,
   isNamedToolQuestion,
   isShopifyWorkWithQuestion,
   rewriteNamedToolPromises,
@@ -41,27 +42,44 @@ describe("named-tool post-filter", () => {
     ).toMatch(/jump straight into automation/i);
   });
 
-  it("drops a tool and headcount the visitor has not said", () => {
-    const next = stripUnsaidDetails(
-      "JobBOSS is a fit for a 20-person shop.",
-      "We have 3 plants and a lot of admin paperwork.",
-    );
-    expect(next).not.toMatch(/JobBOSS/i);
-    expect(next).not.toMatch(/20-person|20 person/i);
+  it("swaps ticket-in-tool and into-tool promises for any named tool", () => {
+    const leaks = [
+      "The assistant creates the ticket in ServiceTitan.",
+      "It files a ticket in Clio after hours.",
+      "Quotes go into JobBOSS from email.",
+    ];
+    for (const leak of leaks) {
+      const rewritten = rewriteNamedToolPromises(leak);
+      expect(rewritten, leak).toBe(BRIDGE_SENTENCE);
+      expect(rewritten, leak).not.toMatch(/ServiceTitan|Clio|JobBOSS/i);
+    }
   });
 
-  it("rewrites an unsaid headcount without a double article", () => {
+  it("drops a whole sentence with an unsaid tool or headcount rather than swapping a word", () => {
     const next = stripUnsaidDetails(
-      "That is exactly where a lot of time disappears in a 20-person machine shop.",
+      "JobBOSS is a fit for a 20-person shop. Paperwork like that is a common leak.",
       "We have 3 plants and a lot of admin paperwork.",
     );
-    expect(next).toBe(
-      "That is exactly where a lot of time disappears in a machine shop.",
+    expect(next).toMatch(/Paperwork like that is a common leak/i);
+    expect(next).not.toMatch(/JobBOSS/i);
+    expect(next).not.toMatch(/20-person|20 person|a team that size/i);
+    expect(hasDoubledWord(next)).toBe(false);
+  });
+
+  it("never emits the garbled size phrases or doubled words", () => {
+    const forbidden = [
+      "in a a team that size machine shop",
+      "for a a team that size shop",
+      "on your your current tools site",
+    ];
+    const next = stripUnsaidDetails(
+      "That is exactly where a lot of time disappears in a 20-person machine shop. We log that on your ServiceTitan site.",
+      "We have 3 plants.",
     );
-    expect(next).not.toMatch(/\ba a\b/);
-    expect(next).not.toMatch(/20-person|a team that size/i);
-    expect(
-      stripUnsaidDetails("A 20-person shop like yours often feels that first.", "We have 3 plants."),
-    ).toBe("A shop like yours often feels that first.");
+    for (const phrase of forbidden) {
+      expect(next.toLowerCase()).not.toContain(phrase);
+    }
+    expect(hasDoubledWord(next)).toBe(false);
+    expect(next).not.toMatch(/\ba a\b|\byour your\b/i);
   });
 });

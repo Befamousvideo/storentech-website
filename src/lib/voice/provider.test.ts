@@ -55,12 +55,10 @@ describe("Vapi voice provider adapter", () => {
 
     client.send = vi.fn();
     await provider.start({
-      maxDurationSeconds: 180,
       variableValues: { channel: "website", textChatSoFar: "Visitor: hello" },
       contextMessage: "You are on a website chat.",
     });
     expect(client.start).toHaveBeenCalledWith("asst_test", {
-      maxDurationSeconds: 180,
       variableValues: { channel: "website", textChatSoFar: "Visitor: hello" },
     });
     expect(client.send).toHaveBeenCalledWith({

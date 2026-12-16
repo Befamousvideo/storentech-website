@@ -9,26 +9,41 @@ import {
 import { fallbackForVoiceError, VOICE_COPY } from "@/lib/voice-chat/copy";
 
 describe("voice chat config", () => {
-  it("hides voice unless the flag and both public keys are set", () => {
+  it("hides voice unless the flag and JWT creds or a website assistant are set", () => {
     expect(
       isVoiceChatEnabled({
         VOICE_CHAT_ENABLED: "true",
         NEXT_PUBLIC_VAPI_PUBLIC_KEY: "pk",
-        NEXT_PUBLIC_VAPI_ASSISTANT_ID: "asst",
+        NEXT_PUBLIC_VAPI_ASSISTANT_ID: "9e0a6184-ccc7-49d2-9ef0-31acfac1cf59",
+      }),
+    ).toBe(false);
+    expect(
+      isVoiceChatEnabled({
+        NEXT_PUBLIC_VAPI_PUBLIC_KEY: "pk",
+        VAPI_WEBSITE_ASSISTANT_ID: "asst-web",
+      }),
+    ).toBe(false);
+    expect(
+      isVoiceChatEnabled({
+        VOICE_CHAT_ENABLED: "true",
+        NEXT_PUBLIC_VAPI_PUBLIC_KEY: "pk",
+        VAPI_WEBSITE_ASSISTANT_ID: "asst-web",
       }),
     ).toBe(true);
     expect(
       isVoiceChatEnabled({
-        NEXT_PUBLIC_VAPI_PUBLIC_KEY: "pk",
-        NEXT_PUBLIC_VAPI_ASSISTANT_ID: "asst",
+        VOICE_CHAT_ENABLED: "true",
+        VAPI_PRIVATE_API_KEY: "sk",
+        VAPI_ORG_ID: "11111111-1111-4111-8111-111111111111",
       }),
-    ).toBe(false);
+    ).toBe(true);
     expect(
       isVoiceChatEnabled({
         VOICE_CHAT_ENABLED: "true",
-        NEXT_PUBLIC_VAPI_PUBLIC_KEY: "pk",
+        VAPI_PRIVATE_KEY: "sk",
+        VAPI_ORG_ID: "11111111-1111-4111-8111-111111111111",
       }),
-    ).toBe(false);
+    ).toBe(true);
   });
 
   it("defaults caps to 5 minutes and 40 global sessions", () => {

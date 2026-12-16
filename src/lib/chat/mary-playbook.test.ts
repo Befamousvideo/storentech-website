@@ -771,13 +771,13 @@ describe("Mary round-4 grades", () => {
       },
       ip: "10.8.4.5g",
       complete: mockComplete(
-        "That is exactly where a lot of time disappears in a 20-person machine shop.",
+        "That is exactly where a lot of time disappears in a 20-person machine shop. Paperwork like that is a common leak.",
       ),
       env: liveEnv,
     });
     expect(grammar.ok).toBe(true);
     if (grammar.ok) {
-      expect(grammar.reply.text).toMatch(/in a machine shop/i);
+      expect(grammar.reply.text).not.toMatch(/20-person|20 person/i);
       expect(grammar.reply.text).not.toMatch(/\ba a\b/);
       expect(grammar.reply.text).not.toMatch(/a team that size/i);
     }
@@ -789,6 +789,281 @@ describe("Mary round-4 grades", () => {
       "utf8",
     );
     expect(source).toMatch(/Are you a bot\?/);
+  });
+});
+
+describe("Mary round-5 grades", () => {
+  it("24c rewrites ticket-in-tool promises", async () => {
+    resetRateLimit();
+    const result = await answerChat({
+      body: {
+        messages: [{ role: "user", content: "How would after-hours jobs get into ServiceTitan?" }],
+      },
+      ip: "10.8.5.24c",
+      complete: mockComplete("The assistant creates the ticket in ServiceTitan."),
+      env: liveEnv,
+    });
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.reply.text).not.toMatch(/creates the ticket in ServiceTitan/i);
+      expect(result.reply.text).toMatch(/small bridge|Opportunity Map decides what connects/i);
+    }
+  });
+
+  it("does not emit doubled words or the garbled size phrases (#3 1c #4 #6 #32)", async () => {
+    const { hasDoubledWord } = await import("@/lib/chat/integrations");
+    const cases = [
+      [
+        "Our RFQs come in by email and someone retypes them into our ERP.",
+        "That is a leak in a a team that size machine shop.",
+      ],
+      [
+        "Can AI help with production scheduling?",
+        "That is a fit for a a team that size shop.",
+      ],
+      [
+        "Do you work with manufacturers?",
+        "We log that on your your current tools site.",
+      ],
+    ] as const;
+    let index = 0;
+    for (const [question, leak] of cases) {
+      resetRateLimit();
+      index += 1;
+      const result = await answerChat({
+        body: { messages: [{ role: "user", content: question }] },
+        ip: `10.8.5.g.${index}`,
+        complete: mockComplete(leak),
+        env: liveEnv,
+      });
+      expect(result.ok, question).toBe(true);
+      if (!result.ok) continue;
+      expect(hasDoubledWord(result.reply.text), question).toBe(false);
+      expect(result.reply.text.toLowerCase(), question).not.toContain(
+        "in a a team that size machine shop",
+      );
+      expect(result.reply.text.toLowerCase(), question).not.toContain(
+        "for a a team that size shop",
+      );
+      expect(result.reply.text.toLowerCase(), question).not.toContain(
+        "on your your current tools site",
+      );
+    }
+  });
+
+  it("asks bottleneck after a size answer and does not repeat the tools question (19a 24a 35a 19b 24b 35b)", async () => {
+    const sizedIntros = [
+      {
+        id: "19",
+        intro: "We're a dental office with 2 locations.",
+        bottleneck: /patients slip|missed calls|no-shows|unscheduled/i,
+        tools: /scheduling or practice software/i,
+      },
+      {
+        id: "24",
+        intro: "We run an HVAC company with 6 techs.",
+        bottleneck: /no-heat|no-cool|after hours/i,
+        tools: /dispatch or field-service/i,
+      },
+    ] as const;
+    for (const thread of sizedIntros) {
+      resetRateLimit();
+      const first = await answerChat({
+        body: { messages: [{ role: "user", content: thread.intro }] },
+        ip: `10.8.5.${thread.id}.a`,
+        complete: mockComplete("What tools do you use today?"),
+        env: liveEnv,
+      });
+      expect(first.ok, `${thread.id}a`).toBe(true);
+      if (first.ok) {
+        expect(first.reply.text, `${thread.id}a`).toMatch(thread.bottleneck);
+        expect(first.reply.text, `${thread.id}a`).not.toMatch(thread.tools);
+      }
+      resetRateLimit();
+      const repeat = await answerChat({
+        body: {
+          messages: [
+            { role: "user", content: thread.intro },
+            { role: "assistant", content: first.ok ? first.reply.text : "" },
+            { role: "user", content: thread.intro },
+          ],
+        },
+        ip: `10.8.5.${thread.id}.b`,
+        complete: mockComplete("What tools do you use today?"),
+        env: liveEnv,
+      });
+      expect(repeat.ok, `${thread.id}b`).toBe(true);
+      if (repeat.ok) {
+        expect(repeat.reply.text, `${thread.id}b`).not.toMatch(thread.tools);
+      }
+    }
+
+    resetRateLimit();
+    const accounting = await answerChat({
+      body: { messages: [{ role: "user", content: "We're an accounting firm." }] },
+      ip: "10.8.5.35.0",
+      complete: mockComplete("should not run"),
+      env: liveEnv,
+    });
+    expect(accounting.ok).toBe(true);
+    const first = accounting.ok ? accounting.reply.text : "";
+    resetRateLimit();
+    const afterSize = await answerChat({
+      body: {
+        messages: [
+          { role: "user", content: "We're an accounting firm." },
+          { role: "assistant", content: first },
+          { role: "user", content: "Twelve staff." },
+        ],
+      },
+      ip: "10.8.5.35.a",
+      complete: mockComplete("What tools do you use today?"),
+      env: liveEnv,
+    });
+    expect(afterSize.ok).toBe(true);
+    if (afterSize.ok) {
+      expect(afterSize.reply.text).toMatch(/lose time|intake|documents|reminders/i);
+      expect(afterSize.reply.text).not.toMatch(/client documents and practice management/i);
+    }
+    resetRateLimit();
+    const accountingRepeat = await answerChat({
+      body: {
+        messages: [
+          { role: "user", content: "We're an accounting firm." },
+          { role: "assistant", content: first },
+          { role: "user", content: "Twelve staff." },
+          { role: "assistant", content: afterSize.ok ? afterSize.reply.text : "" },
+          { role: "user", content: "Twelve staff." },
+        ],
+      },
+      ip: "10.8.5.35.b",
+      complete: mockComplete("What tools do you use today?"),
+      env: liveEnv,
+    });
+    expect(accountingRepeat.ok).toBe(true);
+    if (accountingRepeat.ok) {
+      expect(accountingRepeat.reply.text).not.toMatch(/client documents and practice management/i);
+    }
+  });
+
+  it("#10 CRE investor asks one discovery question", async () => {
+    resetRateLimit();
+    const result = await answerChat({
+      body: {
+        messages: [{ role: "user", content: "I'm a CRE investor. What would AI do for me?" }],
+      },
+      ip: "10.8.5.10",
+      complete: mockComplete("should not run"),
+      env: liveEnv,
+    });
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.reply.text).toMatch(/CRE investor/i);
+      expect((result.reply.text.match(/\?/g) ?? []).length).toBe(1);
+    }
+  });
+
+  it("#6 does not volunteer the mechanical-design negation", async () => {
+    resetRateLimit();
+    const result = await answerChat({
+      body: { messages: [{ role: "user", content: "Do you work with manufacturers?" }] },
+      ip: "10.8.5.6",
+      complete: mockComplete(
+        "For manufacturing teams, StorenTech can take RFQ and quote intake. We are not a mechanical design or mechanical engineering shop.",
+      ),
+      env: liveEnv,
+    });
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.reply.text).not.toMatch(/not a mechanical design/i);
+    }
+  });
+
+  it("#7 opens with a welcome", async () => {
+    resetRateLimit();
+    const result = await answerChat({
+      body: {
+        messages: [{ role: "user", content: "I run a commercial real estate brokerage." }],
+      },
+      ip: "10.8.5.7",
+      complete: mockComplete("should not run"),
+      env: liveEnv,
+    });
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.reply.text).toMatch(/Glad you reached out/i);
+      expect((result.reply.text.match(/\?/g) ?? []).length).toBe(1);
+    }
+  });
+
+  it("13c does not call a law firm a shop", async () => {
+    resetRateLimit();
+    const result = await answerChat({
+      body: {
+        messages: [
+          { role: "user", content: "What would after-hours coverage look like for a small law firm?" },
+        ],
+      },
+      ip: "10.8.5.13c",
+      complete: mockComplete(
+        "A four-attorney shop like yours often feels that first on the phones.",
+      ),
+      env: liveEnv,
+    });
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.reply.text).not.toMatch(/\bshop\b/i);
+    }
+  });
+
+  it("#31 only uses the stacks-connect line when integration is asked", async () => {
+    resetRateLimit();
+    const stock = await answerChat({
+      body: {
+        messages: [
+          { role: "user", content: "Customers ask about stock and hours after we close." },
+        ],
+      },
+      ip: "10.8.5.31",
+      complete: mockComplete(
+        "Some stacks connect cleanly, some need a small bridge, and the AI Opportunity Map decides what connects.",
+      ),
+      env: liveEnv,
+    });
+    expect(stock.ok).toBe(true);
+    if (stock.ok) {
+      expect(stock.reply.text).not.toMatch(/^Some stacks connect cleanly/i);
+      expect(stock.reply.text).toMatch(/stock|hours|after-hours|after hours/i);
+    }
+  });
+
+  it("30c ties a suggestion to what the visitor said", async () => {
+    resetRateLimit();
+    const intro = await answerChat({
+      body: { messages: [{ role: "user", content: "I own a small retail store." }] },
+      ip: "10.8.5.30",
+      complete: mockComplete("should not run"),
+      env: liveEnv,
+    });
+    expect(intro.ok).toBe(true);
+    const first = intro.ok ? intro.reply.text : "";
+    resetRateLimit();
+    const result = await answerChat({
+      body: {
+        messages: [
+          { role: "user", content: "I own a small retail store." },
+          { role: "assistant", content: first },
+          { role: "user", content: "Customers ask about stock and hours after we close." },
+        ],
+      },
+      ip: "10.8.5.30c",
+      complete: mockComplete("StorenTech can help retailers in general."),
+      env: liveEnv,
+    });
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.reply.text).toMatch(/stock|hours|after-hours|after hours|after we close/i);
+    }
   });
 });
 

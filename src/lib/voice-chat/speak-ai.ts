@@ -1,24 +1,28 @@
 /**
- * Spoken “AI” is two letters. Transform for TTS only.
- * Chat transcripts keep “AI”.
+ * Spoken “AI” is two letters: “ay eye”. Transform for TTS only
+ * (live Talk to Sarah firstMessage and `npm run voice:sample`).
+ * Chat transcripts, typed chat, and stored records keep “AI” via
+ * fromSpokenAi / filterDisplayedVoiceTranscript.
+ *
+ * Live Talk to Sarah: there is no Vapi hook that rewrites the LLM token
+ * stream before ElevenLabs TTS. A pronunciation-dictionary alias on
+ * eleven_v4_turbo is ignored. So we (1) run firstMessage through toSpokenAi
+ * and (2) tell the model to write “ay eye” in spoken replies. Displayed
+ * transcripts run fromSpokenAi so visitors still see “AI”.
  */
-const MAP = "AI Opportunity Map";
-const SPOKEN_MAP = "A.I. Opportunity Map";
+const SPOKEN = "ay eye";
 
+/** Standalone AI, and AI-hyphen compounds (“AI-powered” → “ay eye powered”). Not MAIL/AIR. */
 export function toSpokenAi(text: string) {
-  const slots: string[] = [];
-  let next = text.replace(/AI Opportunity Map/g, () => {
-    const token = `⟦MAP${slots.length}⟧`;
-    slots.push(SPOKEN_MAP);
-    return token;
-  });
-  next = next.replace(/\bAI\b/g, "A.I.");
-  return slots.reduce((acc, spoken, index) => acc.replace(`⟦MAP${index}⟧`, spoken), next);
+  return text
+    .replace(/A\.\s*I\.-/g, `${SPOKEN} `)
+    .replace(/A\.\s*I\./g, SPOKEN)
+    .replace(/\bAI-/g, `${SPOKEN} `)
+    .replace(/\bAI\b/g, SPOKEN);
 }
 
 export function fromSpokenAi(text: string) {
-  let next = text.replace(/A\.I\.\s+Opportunity Map/g, MAP);
-  next = next.replace(/A\.I\./g, "AI");
-  next = next.replace(/A\.\s*I\./g, "AI");
-  return next;
+  return text
+    .replace(/\bay eye\b/gi, "AI")
+    .replace(/A\.\s*I\./g, "AI");
 }

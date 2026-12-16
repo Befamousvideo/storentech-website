@@ -79,10 +79,22 @@ describe("VoiceChat", () => {
       mute: vi.fn(),
       isMuted: () => false,
     };
+    const assistant = {
+      name: "Sarah website",
+      tools: [],
+      artifactPlan: { recordingEnabled: false, videoRecordingEnabled: false },
+      voice: { provider: "11labs", model: "eleven_v4_turbo" },
+    };
     const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = String(input);
       if (url === "/api/voice/session" && init?.method === "POST") {
-        return Response.json({ ok: true, enabled: true, maxSeconds: 300 });
+        return Response.json({
+          ok: true,
+          enabled: true,
+          maxSeconds: 300,
+          jwt: "aaa.bbb.ccc",
+          assistant,
+        });
       }
       if (url === "/api/voice/turn") {
         return Response.json({ ok: true });
@@ -119,22 +131,16 @@ describe("VoiceChat", () => {
     await waitFor(() => expect(start).toHaveBeenCalled());
     expect(start).toHaveBeenCalledWith(
       expect.objectContaining({
-        maxDurationSeconds: 300,
+        assistant,
         variableValues: expect.objectContaining({ channel: "website" }),
-        assistantOverrides: expect.objectContaining({
-          model: expect.objectContaining({
-            messages: [
-              expect.objectContaining({
-                role: "system",
-                content: expect.stringContaining("VOICE CHANNEL"),
-              }),
-            ],
-          }),
-        }),
       }),
     );
-    const startArgs = start.mock.calls[0] as unknown[] | undefined;
-    expect(startArgs?.[0]).not.toHaveProperty("contextMessage");
+    expect(start).toHaveBeenCalledWith(
+      expect.not.objectContaining({
+        assistantOverrides: expect.anything(),
+        maxDurationSeconds: expect.anything(),
+      }),
+    );
     expect(live.some((row) => (row as { text: string }).text === "missed calls after hours")).toBe(
       true,
     );
@@ -148,6 +154,61 @@ describe("VoiceChat", () => {
     expect(await screen.findByText("Listening")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "End voice" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Mute microphone" })).toBeInTheDocument();
+  });
+
+  it("starts a transient website assistant when the session returns a JWT", async () => {
+    const start = vi.fn(async () => undefined);
+    const provider: VoiceProvider = {
+      start,
+      stop: vi.fn(async () => undefined),
+      mute: vi.fn(),
+      isMuted: () => false,
+    };
+    const assistant = {
+      name: "Sarah website",
+      tools: [],
+      artifactPlan: { recordingEnabled: false, videoRecordingEnabled: false },
+      voice: { provider: "11labs", model: "eleven_v4_turbo" },
+    };
+    const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      if (url === "/api/voice/session" && init?.method === "POST") {
+        return Response.json({
+          ok: true,
+          enabled: true,
+          maxSeconds: 300,
+          jwt: "aaa.bbb.ccc",
+          assistant,
+        });
+      }
+      return Response.json({ ok: true, enabled: true, maxSeconds: 300 });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    const user = userEvent.setup();
+    render(
+      <VoiceChat
+        history={[]}
+        nextTurnIndex={1}
+        createProvider={() => provider}
+        onStart={() => {}}
+        onLiveTurns={() => {}}
+        onEnd={() => {}}
+        onFallback={() => {}}
+      />,
+    );
+    expect(await screen.findByRole("button", { name: "Talk to Sarah" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Talk to Sarah" }));
+    await user.click(screen.getByRole("button", { name: "Continue" }));
+    await waitFor(() => expect(start).toHaveBeenCalled());
+    expect(start).toHaveBeenCalledWith(
+      expect.objectContaining({
+        assistant,
+        variableValues: expect.objectContaining({ channel: "website" }),
+      }),
+    );
+    expect(start).toHaveBeenCalledWith(
+      expect.not.objectContaining({ assistantOverrides: expect.anything() }),
+    );
   });
 
   it("falls back to text when the daily cap is hit", async () => {

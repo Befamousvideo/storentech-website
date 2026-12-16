@@ -90,6 +90,8 @@ export function ChatCallbackForm({
           conversationSummary,
           sessionId,
           contactConsent: data.get("contactConsent") === "yes",
+          pagePath: window.location.pathname.slice(0, 200),
+          page_path: window.location.pathname.slice(0, 200),
         }),
       });
       const payload = (await response.json()) as {

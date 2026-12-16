@@ -3,7 +3,7 @@ import { classifyVoiceError, hasWebRtcSupport, markAudioPlaysInline } from "@/li
 
 export type VapiLike = {
   start: (
-    assistantId: string,
+    assistant: string | Record<string, unknown>,
     assistantOverrides?: Record<string, unknown>,
   ) => Promise<unknown>;
   stop: () => Promise<void> | void;
@@ -101,20 +101,18 @@ export function createVapiProvider(input: {
       const next = await (input.createClient ?? defaultCreateClient)(input.publicKey);
       client = next;
       bind(next);
-      const overrides: Record<string, unknown> = {
-        ...(options.assistantOverrides ?? {}),
-      };
-      if (options.maxDurationSeconds != null) {
-        overrides.maxDurationSeconds = options.maxDurationSeconds;
-      }
+      // Restricted public keys accept only variableValues in assistantOverrides.
+      // Transient assistants already carry maxDurationSeconds / recording / tools.
+      const overrides: Record<string, unknown> = {};
       if (options.variableValues) {
-        overrides.variableValues = {
-          ...((overrides.variableValues as Record<string, string> | undefined) ?? {}),
-          ...options.variableValues,
-        };
+        overrides.variableValues = { ...options.variableValues };
       }
       try {
-        await next.start(input.assistantId, overrides);
+        if (options.assistant) {
+          await next.start(options.assistant, overrides);
+        } else {
+          await next.start(input.assistantId, overrides);
+        }
         if (options.contextMessage && next.send) {
           next.send({
             type: "add-message",

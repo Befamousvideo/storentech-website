@@ -161,9 +161,11 @@ export default function PrivacyPage() {
             {RETENTION_PERIOD} after the last message and then delete them
             automatically. If you request a callback, the same transcript is sent
             with that request to our customer-relationship-management tool
-            (HubSpot) and by email (through Resend) so we can follow up; we keep
-            those copies for {RETENTION_PERIOD} after your request and then delete
-            them. We do not sell chat transcripts, share them for cross-context
+            (HubSpot) and by email (through Resend) so we can follow up. We keep
+            the HubSpot copy for {RETENTION_PERIOD} after your request and then
+            delete it. Notification emails are kept in our business mailbox and
+            deleted as part of regular mailbox cleanup within {RETENTION_PERIOD}.
+            We do not sell chat transcripts, share them for cross-context
             behavioral advertising, or publish them, and there is no public page
             that lists them.
           </p>
@@ -177,8 +179,10 @@ export default function PrivacyPage() {
             Sarah can hear you and reply out loud. Sarah is an AI assistant, not a
             person, and her voice is computer-generated. We save a text transcript
             of the voice conversation together with your typed messages, kept for
-            the same {RETENTION_PERIOD} as other chat transcripts. We do not keep
-            audio recordings. {VAPI_OPEN_FACTS} Your browser keeps a random ID in
+            the same {RETENTION_PERIOD} as other chat transcripts. This website
+            voice session is set not to record audio. The voice provider, Vapi,
+            processes audio to run the call under its own terms. {VAPI_OPEN_FACTS}{" "}
+            Your browser keeps a random ID in
             local storage on your device so we can limit how many voice sessions
             one visitor can start each day. You can end the voice chat at any time
             and keep typing. Please do not share sensitive information in a voice
@@ -283,9 +287,11 @@ export default function PrivacyPage() {
             Ask a Question chat transcripts, including voice chat transcripts, are
             kept for {RETENTION_PERIOD} after the last message and then deleted
             automatically. Callback requests, including the copy of the chat
-            transcript in HubSpot and in email, are kept for {RETENTION_PERIOD}
-            after your request and then deleted, unless you ask us to delete them
-            sooner or the law requires us to keep them longer. We keep a record of
+            transcript in HubSpot, are kept for {RETENTION_PERIOD} after your
+            request and then deleted, unless you ask us to delete them sooner or
+            the law requires us to keep them longer. Notification emails of those
+            requests are kept in our business mailbox and deleted as part of
+            regular mailbox cleanup within {RETENTION_PERIOD}. We keep a record of
             your call, text, and email consent (date, time, the wording shown, and
             your IP address) for as long as the law lets us rely on it, which can
             be longer than{" "}

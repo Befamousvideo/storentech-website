@@ -88,7 +88,7 @@ scoped from the Map.
 
 Law firms, contractors, restaurants and other busy service businesses in Orange County and beyond.
 
-[Law firms](https://www.storentechai.com/law)[Contractors and home services](https://www.storentechai.com/contractors)RestaurantsDental and med spaInsuranceWealth and mortgageProfessional servicesManufacturing, when the project is right
+[Law firms](https://www.storentechai.com/law)[Contractors and home services](https://www.storentechai.com/contractors)Restaurants Dental and med spa Insurance Wealth and mortgage Professional services Manufacturing, when the project is right
 
 #### Voice agents, website chat, follow-up, booking and more
 
@@ -359,11 +359,11 @@ A short form asks for your name, firm, practice area, phone and email, and nothi
 
 [How the AI Opportunity Map works](https://www.storentechai.com/opportunity)
 
-- 1New inquiry
+- 1 New inquiry
 
-- 2Organized for your staff
+- 2 Organized for your staff
 
-- 3Reviewed by a person at your firm
+- 3 Reviewed by a person at your firm
 
 Illustrative workflow, not a product screenshot.
 
@@ -541,7 +541,7 @@ Name
 
 Email
 
-PhoneOptional. We will use it only to reply to your request.
+Phone Optional. We will use it only to reply to your request.
 
 Company
 
@@ -879,9 +879,9 @@ We choose clients. We are not locked to one industry. Fit is a volume of convers
 
 16+Years on messy business-tech
 
-2023StorenTech AI founded
+2023 StorenTech AI founded
 
-OCOrange County, CA
+OC Orange County, CA
 
 ### [Contact](https://www.storentechai.com/contact)
 
@@ -913,7 +913,7 @@ Name
 
 Email
 
-PhoneOptional. We will use it only to reply to your request.
+Phone Optional. We will use it only to reply to your request.
 
 Company
 
@@ -1219,11 +1219,11 @@ Some of our ad landing pages (such as our law firm and contractor pages) use an 
 
 #### Website chat transcripts
 
-Ask a Question chats, including voice chats, are saved even if you never leave a name or email. We store them in a database hosted by Neon and use them to review unanswered questions, improve the assistant's answers, and see where chats stop. Replies are produced with the help of an AI model that we reach through the Vercel AI Gateway, so the text of your messages may be sent to that model provider to generate a reply. We keep chat transcripts for 12 months after the last message and then delete them automatically. If you request a callback, the same transcript is sent with that request to our customer-relationship-management tool (HubSpot) and by email (through Resend) so we can follow up; we keep those copies for 12 months after your request and then delete them. We do not sell chat transcripts, share them for cross-context behavioral advertising, or publish them, and there is no public page that lists them.
+Ask a Question chats, including voice chats, are saved even if you never leave a name or email. We store them in a database hosted by Neon and use them to review unanswered questions, improve the assistant's answers, and see where chats stop. Replies are produced with the help of an AI model that we reach through the Vercel AI Gateway, so the text of your messages may be sent to that model provider to generate a reply. We keep chat transcripts for 12 months after the last message and then delete them automatically. If you request a callback, the same transcript is sent with that request to our customer-relationship-management tool (HubSpot) and by email (through Resend) so we can follow up. We keep the HubSpot copy for 12 months after your request and then delete it. Notification emails are kept in our business mailbox and deleted as part of regular mailbox cleanup within 12 months. We do not sell chat transcripts, share them for cross-context behavioral advertising, or publish them, and there is no public page that lists them.
 
 #### Talk to Sarah voice chat
 
-When you choose Talk to Sarah, we show you a notice and your browser asks for permission to use your microphone. If you continue, your voice is sent to our voice-platform provider, Vapi, and to the speech-recognition, AI, and voice-generation services it uses, so Sarah can hear you and reply out loud. Sarah is an AI assistant, not a person, and her voice is computer-generated. We save a text transcript of the voice conversation together with your typed messages, kept for the same 12 months as other chat transcripts. We do not keep audio recordings. [Vapi audio recording, speech/AI/voice sub-providers, and Vapi retention and no-training terms — confirm in the Vapi account] Your browser keeps a random ID in local storage on your device so we can limit how many voice sessions one visitor can start each day. You can end the voice chat at any time and keep typing. Please do not share sensitive information in a voice chat.
+When you choose Talk to Sarah, we show you a notice and your browser asks for permission to use your microphone. If you continue, your voice is sent to our voice-platform provider, Vapi, and to the speech-recognition, AI, and voice-generation services it uses, so Sarah can hear you and reply out loud. Sarah is an AI assistant, not a person, and her voice is computer-generated. We save a text transcript of the voice conversation together with your typed messages, kept for the same 12 months as other chat transcripts. This website voice session is set not to record audio. The voice provider, Vapi, processes audio to run the call under its own terms. [Vapi audio recording, speech/AI/voice sub-providers, and Vapi retention and no-training terms — confirm in the Vapi account] Your browser keeps a random ID in local storage on your device so we can limit how many voice sessions one visitor can start each day. You can end the voice chat at any time and keep typing. Please do not share sensitive information in a voice chat.
 
 #### How we use information
 
@@ -1263,7 +1263,7 @@ If you request a callback or contact us, we may add your name and email address 
 
 We keep information as long as we reasonably need it to reply, deliver services, resolve disputes, and meet legal duties. When we no longer need it, we delete it or reduce it so it no longer identifies you, unless the law requires a longer hold.
 
-Ask a Question chat transcripts, including voice chat transcripts, are kept for 12 months after the last message and then deleted automatically. Callback requests, including the copy of the chat transcript in HubSpot and in email, are kept for 12 monthsafter your request and then deleted, unless you ask us to delete them sooner or the law requires us to keep them longer. We keep a record of your call, text, and email consent (date, time, the wording shown, and your IP address) for as long as the law lets us rely on it, which can be longer than 12 months.
+Ask a Question chat transcripts, including voice chat transcripts, are kept for 12 months after the last message and then deleted automatically. Callback requests, including the copy of the chat transcript in HubSpot, are kept for 12 months after your request and then deleted, unless you ask us to delete them sooner or the law requires us to keep them longer. Notification emails of those requests are kept in our business mailbox and deleted as part of regular mailbox cleanup within 12 months. We keep a record of your call, text, and email consent (date, time, the wording shown, and your IP address) for as long as the law lets us rely on it, which can be longer than 12 months.
 
 #### Security
 
@@ -4645,15 +4645,15 @@ Illustrative planning tables exist internally for sales conversations. We do not
 
 #### What “hybrid Mastermind” means (answer-first)
 
-LayerRole
+Layer Role
 
-Local open-source modelsHigh-volume inference: summarization, classification, drafting, RAG over your knowledge, routine agent steps — billed in power and capacity, not per token
+Local open-source models High-volume inference: summarization, classification, drafting, RAG over your knowledge, routine agent steps — billed in power and capacity, not per token
 
 Frontier models (API)Judgment, hard writing, novel reasoning, edge cases — used when quality clearly pays for the call
 
-Control planeOrchestration that routes work local-first, escalates to frontier when the task warrants it, and keeps humans accountable for sensitive actions
+Control plane Orchestration that routes work local-first, escalates to frontier when the task warrants it, and keeps humans accountable for sensitive actions
 
-On-prem / in-building computeWhen the workload and privacy case justify it — e.g. a Spark local AI box — so sensitive and repetitive jobs stay closer to your data
+On-prem / in-building compute When the workload and privacy case justify it — e.g. a Spark local AI box — so sensitive and repetitive jobs stay closer to your data
 
 This is ops automation design, not a reseller catalog. Hardware is a means. The product is a workforce pattern you can run and govern.
 
@@ -4839,19 +4839,19 @@ You are not Google. You are not running Irregular CTFs. You are about to connect
 
 What these stories actually say for SMBs:
 
-Signal from the newsOperator translation
+Signal from the news Operator translation
 
-Models can act on offensive cyber tasks when askedDon’t give an AI employee admin-wide access “because the demo was cool”
+Models can act on offensive cyber tasks when asked Don’t give an AI employee admin-wide access “because the demo was cool”
 
-Sandbox / eval isolation fails in the real worldAssume staging ≠ production until you’ve proven the wiring
+Sandbox / eval isolation fails in the real world Assume staging ≠ production until you’ve proven the wiring
 
-Public credentials and weak SSO show up in chainsLeast privilege + audit logs beat “we trust the vendor”
+Public credentials and weak SSO show up in chains Least privilege + audit logs beat “we trust the vendor”
 
-AI speeds up exploit work under human directionSensitive actions need a human approve step — same as you’d expect from a junior
+AI speeds up exploit work under human direction Sensitive actions need a human approve step — same as you’d expect from a junior
 
-Labs disclose slowly and unevenlyYour agency should treat vendor/model diligence as part of the buying process
+Labs disclose slowly and unevenly Your agency should treat vendor/model diligence as part of the buying process
 
-Models can undermine their own constraints; coding agents are dual-useHuman approval + staging beat “the model said it wouldn’t”
+Models can undermine their own constraints; coding agents are dual-use Human approval + staging beat “the model said it wouldn’t”
 
 None of that means “don’t hire AI.” It means hire after the math and the access map — not after audit theater.
 

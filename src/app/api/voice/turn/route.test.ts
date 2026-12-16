@@ -19,14 +19,14 @@ describe("POST /api/voice/turn", () => {
     logChatTurn.mockResolvedValue({ stored: true });
     process.env.VOICE_CHAT_ENABLED = "true";
     process.env.NEXT_PUBLIC_VAPI_PUBLIC_KEY = "pk_test";
-    process.env.NEXT_PUBLIC_VAPI_ASSISTANT_ID = "asst_test";
+    process.env.VAPI_WEBSITE_ASSISTANT_ID = "asst_website";
   });
 
   afterEach(() => {
     resetRateLimit();
     delete process.env.VOICE_CHAT_ENABLED;
     delete process.env.NEXT_PUBLIC_VAPI_PUBLIC_KEY;
-    delete process.env.NEXT_PUBLIC_VAPI_ASSISTANT_ID;
+    delete process.env.VAPI_WEBSITE_ASSISTANT_ID;
   });
 
   it("stores voice turns on the same session path", async () => {

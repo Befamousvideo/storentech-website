@@ -40,6 +40,15 @@ describe("htmlToMarkdown", () => {
     expect(markdown).not.toContain("alert");
     expect(shiftMarkdownHeadings("# Title", 2)).toBe("### Title");
   });
+
+  it("inserts a space when React drops newline-indent between interpolations", () => {
+    expect(
+      htmlToMarkdown(`<p>kept for 12 months<!-- -->after your request</p>`, ORIGIN),
+    ).toContain("12 months after");
+    expect(
+      htmlToMarkdown(`<p>kept for 12 months<!-- -->after your request</p>`, ORIGIN),
+    ).not.toContain("12 monthsafter");
+  });
 });
 
 describe("llms-full.txt", () => {
@@ -128,6 +137,8 @@ describe("llms-full.txt", () => {
     expect(text).not.toContain(
       "AI Opportunity Maps start at $1,000.AI Opportunity Maps start at $1,000.",
     );
+    expect(text).toContain("12 months after");
+    expect(text).not.toContain("12 monthsafter");
     const leftover = leftoverPrices(text).join("");
     expect(leftover).toBe("");
     expect(leftoverPrices(text)).toEqual([]);

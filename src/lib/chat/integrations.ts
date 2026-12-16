@@ -38,6 +38,18 @@ const TOOL_PROMISE_RE =
 const GENERIC_CONNECT_DEST_RE =
   /\b(?:straight into|directly into)\s+(?:the\s+|your\s+)?(?:(?:basic|current|existing|own)\s+)?(?:system|crm|erp|portal|practice management|scheduling system|scheduling software)\b/i;
 
+const TOOL_NAME_ALT = TOOL_NAMES.map((name) => name.replace(/\s+/g, "\\s+")).join("|");
+
+/** “creates the ticket in ServiceTitan”, “into JobBOSS”, “ticket in Clio”. */
+const NAMED_TOOL_DEST_RE = new RegExp(
+  `\\b(?:` +
+    `(?:into)\\s+(?:your\\s+|the\\s+)?(?:${TOOL_NAME_ALT})` +
+    `|(?:ticket|job|lead|record|note|call|appointment|event|invoice|estimate|order|data|details|forms?)s?\\s+in(?:to)?\\s+(?:your\\s+|the\\s+)?(?:${TOOL_NAME_ALT})` +
+    `|(?:creates?|logs?|opens?|files?|books?|writes?|sends?|puts?|posts?|enters?|retypes?|types?|drops?)\\b[^.?!]{0,60}\\bin(?:to)?\\s+(?:your\\s+|the\\s+)?(?:${TOOL_NAME_ALT})` +
+    `)\\b`,
+  "i",
+);
+
 /** Visitor-safe product names the Title Case name filter must not rewrite. */
 export const PRODUCT_SAFE_NAMES = [
   "CoStar",
@@ -109,6 +121,11 @@ export function isShopifyWorkWithQuestion(text: string) {
 function isConnectPromiseSentence(sentence: string) {
   if (GENERIC_CONNECT_DEST_RE.test(sentence)) return true;
   GENERIC_CONNECT_DEST_RE.lastIndex = 0;
+  if (NAMED_TOOL_DEST_RE.test(sentence)) {
+    NAMED_TOOL_DEST_RE.lastIndex = 0;
+    return true;
+  }
+  NAMED_TOOL_DEST_RE.lastIndex = 0;
   if (!TOOL_PROMISE_RE.test(sentence)) return false;
   TOOL_PROMISE_RE.lastIndex = 0;
   if (mentionsNamedTool(sentence)) return true;
@@ -139,37 +156,62 @@ function escapeRegExp(value: string) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-/** Drop tools and headcounts the visitor has not named in this conversation. */
+function sentenceHasUnsaidTool(part: string, userText: string) {
+  for (const tool of PRODUCT_SAFE_NAMES) {
+    const re = new RegExp(`\\b${escapeRegExp(tool)}\\b`, "i");
+    if (re.test(part) && !re.test(userText)) return true;
+  }
+  return false;
+}
+
+function sentenceHasUnsaidHeadcount(part: string, blob: string) {
+  for (const match of part.matchAll(/\b(\d+)[- ](?:person|people|employees?)\b/gi)) {
+    const digits = match[1];
+    if (digits && !new RegExp(`\\b${digits}\\b`).test(blob)) return true;
+  }
+  return false;
+}
+
+/** Collapse doubled tokens such as “a a” or “your your”. */
+export function collapseDoubledWords(text: string) {
+  let next = text;
+  for (let i = 0; i < 8; i += 1) {
+    const collapsed = next.replace(/\b(\w+)\s+\1\b/gi, "$1");
+    if (collapsed === next) break;
+    next = collapsed;
+  }
+  return next;
+}
+
+export function hasDoubledWord(text: string) {
+  return /\b(\w+)\s+\1\b/i.test(text);
+}
+
+/**
+ * Drop a whole sentence that names a tool or headcount the visitor has not
+ * said. Do not swap a word in place — that produced “a a team that size”.
+ */
 export function stripUnsaidDetails(reply: string, userText: string) {
   const blob = userText.toLowerCase();
-  let next = reply;
-  for (const tool of PRODUCT_SAFE_NAMES) {
-    const re = new RegExp(`\\b${escapeRegExp(tool)}\\b`, "gi");
-    if (!re.test(next)) continue;
-    re.lastIndex = 0;
-    if (re.test(userText)) continue;
-    re.lastIndex = 0;
-    next = joinSentences(
-      splitMarkdownSentences(next).flatMap((part) => {
-        re.lastIndex = 0;
-        if (!re.test(part)) return [part];
-        re.lastIndex = 0;
-        const swapped = part.replace(re, "your current tools");
-        if (/your current tools/i.test(swapped) && /your current tools/i.test(part)) {
-          return [part];
-        }
-        return swapped.trim() ? [swapped] : [];
-      }),
-    );
-  }
-  next = next.replace(
-    /\b(\d+)[- ](?:person|people|employees?)\b/gi,
-    (match, digits: string) => {
-      if (new RegExp(`\\b${digits}\\b`).test(blob)) return match;
-      return "";
-    },
+  const kept = splitMarkdownSentences(reply).filter(
+    (part) => !sentenceHasUnsaidTool(part, userText) && !sentenceHasUnsaidHeadcount(part, blob),
   );
-  return collapseArticles(next);
+  return collapseDoubledWords(collapseArticles(joinSentences(kept)));
+}
+
+export function stripUnpromptedStackBridge(text: string, question: string) {
+  if (
+    isConnectQuestion(question) ||
+    isNamedToolQuestion(question) ||
+    isCaseStatusQuestion(question)
+  ) {
+    return text;
+  }
+  return joinSentences(
+    splitMarkdownSentences(text).filter(
+      (part) => !/^Some stacks connect cleanly/i.test(part.trim()),
+    ),
+  );
 }
 
 function collapseArticles(text: string) {

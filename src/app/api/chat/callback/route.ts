@@ -77,17 +77,23 @@ export async function POST(request: Request) {
     consentAt: consent.consentAt,
     consentTextVersion: consent.consentTextVersion,
   };
+  const pagePathRaw =
+    typeof record.pagePath === "string"
+      ? record.pagePath
+      : typeof record.page_path === "string"
+        ? record.page_path
+        : "";
+  const pagePath = pagePathRaw.trim().slice(0, 200);
 
-  scheduleChatLog(async () => {
-    await storeCallbackConsent({
-      sessionId,
-      phone: lead.phone,
-      email: lead.email,
-      consentCallsTexts: lead.contactConsent,
-      ip,
-      userAgent: request.headers.get("user-agent") ?? "",
-      source: "ask_a_question_callback",
-    });
+  await storeCallbackConsent({
+    sessionId,
+    phone: lead.phone,
+    email: lead.email,
+    consentCallsTexts: lead.contactConsent,
+    pagePath: pagePath || undefined,
+    ip,
+    userAgent: request.headers.get("user-agent") ?? "",
+    source: "ask_a_question_callback",
   });
 
   const hubspot = await upsertHubSpotCallbackLead(lead);

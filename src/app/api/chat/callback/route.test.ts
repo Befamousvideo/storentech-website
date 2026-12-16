@@ -8,6 +8,7 @@ const sendCallbackLeadEmail = vi.fn();
 const loadSessionTranscript = vi.fn();
 const logChatEvent = vi.fn();
 const markCallbackSubmitted = vi.fn();
+const storeCallbackConsent = vi.fn();
 
 vi.mock("@/lib/turnstile", () => ({
   verifyTurnstile: (...args: unknown[]) => verifyTurnstile(...args),
@@ -19,6 +20,16 @@ vi.mock("@/lib/chat/hubspot-callback", () => ({
 
 vi.mock("@/lib/chat/email-callback", () => ({
   sendCallbackLeadEmail: (...args: unknown[]) => sendCallbackLeadEmail(...args),
+}));
+
+vi.mock("@/lib/chat/consent-store", () => ({
+  storeCallbackConsent: (...args: unknown[]) => storeCallbackConsent(...args),
+  buildConsentRecord: () => ({
+    consentAt: "2026-12-16T00:00:00.000Z",
+    consentTextVersion: "callback-consent-2026-12-v1",
+    consentCallsTexts: false,
+    consentText: "shown",
+  }),
 }));
 
 vi.mock("@/lib/chat/log-session", () => ({
@@ -57,6 +68,8 @@ describe("POST /api/chat/callback", () => {
     loadSessionTranscript.mockReset();
     logChatEvent.mockReset();
     markCallbackSubmitted.mockReset();
+    storeCallbackConsent.mockReset();
+    storeCallbackConsent.mockResolvedValue({ stored: true, version: "callback-consent-2026-12-v1" });
     loadSessionTranscript.mockResolvedValue(null);
     logChatEvent.mockResolvedValue({ stored: true });
     markCallbackSubmitted.mockResolvedValue(undefined);
@@ -173,6 +186,24 @@ describe("POST /api/chat/callback", () => {
     );
     expect(upsertHubSpotCallbackLead).toHaveBeenCalledWith(
       expect.objectContaining({ summary: transcript }),
+    );
+  });
+
+  it("awaits the consent write with page_path before responding", async () => {
+    const { POST } = await import("./route");
+    const response = await POST(
+      post({
+        ...valid,
+        pagePath: "/work",
+      }),
+    );
+    expect(response.status).toBe(200);
+    expect(storeCallbackConsent).toHaveBeenCalledTimes(1);
+    expect(storeCallbackConsent).toHaveBeenCalledWith(
+      expect.objectContaining({
+        email: valid.email,
+        pagePath: "/work",
+      }),
     );
   });
 

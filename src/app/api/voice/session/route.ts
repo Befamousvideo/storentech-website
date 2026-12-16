@@ -5,7 +5,9 @@ import { parseChatSessionId } from "@/lib/chat/session-id";
 import { clientIp } from "@/lib/rate-limit";
 import { verifyTurnstile } from "@/lib/turnstile";
 import { inspectVoiceCaps, recordVoiceCaps } from "@/lib/voice-chat/caps";
-import { isVoiceChatEnabled, voiceMaxSeconds } from "@/lib/voice-chat/config";
+import { isVoiceChatEnabled, voiceMaxSeconds, websiteAssistantId } from "@/lib/voice-chat/config";
+import { hasVapiJwtCredentials, signVapiPublicJwt } from "@/lib/voice-chat/vapi-jwt";
+import { buildWebsiteVoiceAssistant } from "@/lib/voice-chat/website-assistant";
 
 function json(body: Record<string, unknown>, status = 200) {
   return NextResponse.json(body, { status });
@@ -59,9 +61,16 @@ export async function POST(request: Request) {
   recordVoiceCaps({ ip, visitorId });
   scheduleChatLog(() => logChatEvent(ctx.sessionId, "voice_session", ctx.pagePath));
 
+  const maxSeconds = voiceMaxSeconds();
+  const jwt = hasVapiJwtCredentials() ? signVapiPublicJwt() : null;
+  const assistant = jwt ? buildWebsiteVoiceAssistant(process.env, maxSeconds) : null;
+  const fallbackId = jwt ? "" : websiteAssistantId();
+
   return json({
     ok: true,
     enabled: true,
-    maxSeconds: voiceMaxSeconds(),
+    maxSeconds,
+    ...(jwt ? { jwt, assistant } : {}),
+    ...(fallbackId ? { assistantId: fallbackId } : {}),
   });
 }

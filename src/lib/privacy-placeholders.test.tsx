@@ -50,6 +50,11 @@ describe("privacy placeholders", () => {
       ["llms-privacy", privacySection],
     ] as const;
     expect(llms).not.toMatch(/\bTBD\b/);
+    expect(privacy.textContent ?? "").not.toMatch(/we do not keep audio recordings/i);
+    expect(privacy.textContent ?? "").toMatch(/set not to record audio/i);
+    expect(privacy.textContent ?? "").toMatch(/business mailbox/i);
+    expect(VOICE_COPY.explainerBody).not.toMatch(/we do not keep audio recordings/i);
+    expect(VOICE_COPY.explainerBody).toMatch(/set not to record audio/i);
     for (const [label, text] of surfaces) {
       expect(disallowedPlaceholders(text), label).toEqual([]);
     }

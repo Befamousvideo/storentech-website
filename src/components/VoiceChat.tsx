@@ -6,7 +6,6 @@ import styles from "@/components/FaqHelper.module.css";
 import type { ChatClientContext } from "@/lib/chat/session-context";
 import { visitorChatContext } from "@/lib/chat/visitor-session";
 import { filterDisplayedVoiceTranscript } from "@/lib/voice-chat/filter";
-import { VOICE_CHAT_INSTRUCTIONS } from "@/lib/voice-chat/prompt";
 import {
   classifyVoiceError,
   createVapiProvider,
@@ -53,6 +52,9 @@ type SessionPayload = {
   enabled?: boolean;
   maxSeconds?: number;
   error?: string;
+  jwt?: string;
+  assistant?: Record<string, unknown>;
+  assistantId?: string;
 };
 
 function bubblesToTurns(bubbles: VoiceBubble[]): VoiceLiveTurn[] {
@@ -84,14 +86,6 @@ function persistPairs(
   });
 }
 
-export function hasClientVoiceKeys(
-  env: Record<string, string | undefined> = process.env as Record<string, string | undefined>,
-) {
-  return Boolean(
-    env.NEXT_PUBLIC_VAPI_PUBLIC_KEY?.trim() && env.NEXT_PUBLIC_VAPI_ASSISTANT_ID?.trim(),
-  );
-}
-
 export function VoiceChat({
   history,
   nextTurnIndex,
@@ -109,7 +103,6 @@ export function VoiceChat({
   const persistedCount = useRef(0);
   const statusRef = useRef<VoiceStatus>("idle");
   const [enabled, setEnabled] = useState(false);
-  const [maxSeconds, setMaxSeconds] = useState(300);
   const [explainerOpen, setExplainerOpen] = useState(false);
   const [status, setStatus] = useState<VoiceStatus>("idle");
   const [muted, setMuted] = useState(false);
@@ -117,21 +110,18 @@ export function VoiceChat({
   const [busy, setBusy] = useState(false);
   const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() ?? "";
   const publicKey = process.env.NEXT_PUBLIC_VAPI_PUBLIC_KEY?.trim() ?? "";
-  const assistantId = process.env.NEXT_PUBLIC_VAPI_ASSISTANT_ID?.trim() ?? "";
 
   useEffect(() => {
     statusRef.current = status;
   }, [status]);
 
   useEffect(() => {
-    if (!hasClientVoiceKeys()) return;
     let cancelled = false;
     void fetch("/api/voice/session")
       .then(async (response) => {
         const payload = (await response.json()) as SessionPayload;
         if (cancelled) return;
         setEnabled(Boolean(payload.enabled));
-        if (typeof payload.maxSeconds === "number") setMaxSeconds(payload.maxSeconds);
       })
       .catch(() => {
         if (!cancelled) setEnabled(false);
@@ -250,7 +240,6 @@ export function VoiceChat({
       return;
     }
 
-    const seconds = approved.maxSeconds ?? maxSeconds;
     bubblesRef.current = [];
     persistedCount.current = 0;
     startedRef.current = true;
@@ -258,9 +247,20 @@ export function VoiceChat({
     setStatus("connecting");
     setBusy(true);
 
+    const jwt = typeof approved.jwt === "string" ? approved.jwt.trim() : "";
+    const transient = approved.assistant && typeof approved.assistant === "object"
+      ? approved.assistant
+      : null;
+    const sessionAssistantId =
+      typeof approved.assistantId === "string" ? approved.assistantId.trim() : "";
+    const sdkKey = jwt || publicKey;
+    if (!sdkKey || (!transient && !sessionAssistantId)) {
+      fail("provider");
+      return;
+    }
     const provider = createProvider({
-      publicKey,
-      assistantId,
+      publicKey: sdkKey,
+      assistantId: transient ? "" : sessionAssistantId,
       handlers: {
         onTranscript: applyTranscript,
         onSpeaking: (speaking) => {
@@ -291,17 +291,12 @@ export function VoiceChat({
     providerRef.current = provider;
     try {
       await provider.start({
-        maxDurationSeconds: seconds,
         variableValues: {
           channel: "website",
           surface: "website_chat",
           textChatSoFar: formatTextChatSoFar(history),
         },
-        assistantOverrides: {
-          model: {
-            messages: [{ role: "system", content: VOICE_CHAT_INSTRUCTIONS }],
-          },
-        },
+        ...(transient ? { assistant: transient } : {}),
       });
     } catch (error) {
       const code =
@@ -346,7 +341,7 @@ export function VoiceChat({
     providerRef.current?.mute(next);
   }
 
-  if (!hasClientVoiceKeys() || !enabled) return null;
+  if (!enabled) return null;
 
   const live = status === "connecting" || status === "listening" || status === "speaking";
   const statusLabel =

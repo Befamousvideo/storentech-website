@@ -7,16 +7,16 @@ import {
 
 /**
  * Resend delivers the callback email to the notify inbox. There is no API
- * to delete Vincent's mailbox copy. Privacy requests and the 12-month
- * retention promise need a mailbox rule for subject
- * "Ask a Question callback request".
+ * to delete Vincent's mailbox copy, so privacy copy does not promise
+ * automated email deletion. Mailbox cleanup is a regular runbook for
+ * subject "Ask a Question callback request".
  */
 export function callbackMailboxRetentionRunbook() {
   return {
     subject: "Ask a Question callback request",
     retainFor: RETENTION_PERIOD,
     action:
-      "Delete mailbox messages with that subject older than the retention period, or when a privacy request names the sender.",
+      "Notification emails are kept in the business mailbox and deleted as part of regular mailbox cleanup within the retention period, or when a privacy request names the sender.",
   };
 }
 

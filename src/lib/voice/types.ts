@@ -39,6 +39,8 @@ export type VoiceStartOptions = {
   muted?: boolean;
   variableValues?: Record<string, string>;
   assistantOverrides?: Record<string, unknown>;
+  /** Transient website assistant from /api/voice/session. */
+  assistant?: Record<string, unknown>;
   /** Provider-specific session context. Vapi sends this as a system add-message. */
   contextMessage?: string;
 };

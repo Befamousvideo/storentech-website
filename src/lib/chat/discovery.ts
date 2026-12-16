@@ -118,7 +118,7 @@ function exampleFor(industry: Industry, question: string, blob: string) {
 export const DISCOVERY_REPLY = FIRST_QUESTION.generic;
 
 const BUSINESS_INTRO_RE =
-  /\b(?:i own|i run|we run|we own|we operate|we manage|i['’]m a|i am a|we['’]re a|we are a|i have (?:a |an )?.{0,40}\b(?:office|practice|company|shop|firm|restaurant|brokerage)|(?:my|our) (?:(?:mfg|manufacturing) (?:company|shop|firm|practice|office|team|business)|(?:company|shop|firm|practice|office|team)))\b/i;
+  /\b(?:i own|i run|we run|we own|we operate|we manage|i['’]m an?|i am an?|we['’]re an?|we are an?|i have (?:a |an )?.{0,40}\b(?:office|practice|company|shop|firm|restaurant|brokerage)|(?:my|our) (?:(?:mfg|manufacturing) (?:company|shop|firm|practice|office|team|business)|(?:company|shop|firm|practice|office|team)))\b/i;
 
 const DETAILS_RE =
   /\b(?:employees?|headcount|people|staff|agents?|team of|\d+\s+(?:people|employees|staff|locations?|plants?|techs?|agents?)|bottleneck|missed calls?|quoting|quotes|rfqs?|estimates?|reminders?|we use|using|hubspot|quickbooks|jobber|excel|jobboss|clio|servicetitan|shopify|costar|portal|scheduling(?: system)?|tools?|order updates?|dispatchers?|emergency|voicemail|after[- ]hours|after we close|don['’]?t show(?: up)?|stock|follow[- ]?ups?|follows?\s+up|listing inquir(?:y|ies)|unscheduled treatment|no-heat|lead routing|reactivation|insurance|no-shows?|confidential|client data|busy season|seasonal|tax season|slammed|tenant|maintenance|reservations?|catering|abandoned|bilingual|spanish|buy and sell|acquisitions?|deals?|paperwork|phones?|front desk)\b/i;
@@ -213,16 +213,16 @@ function remainingDiscoveryQuestion(
 ) {
   const blob = userBlob(question, messages);
   const [bottleneckQ, toolsQ] = NEXT_QUESTION[industry];
-  const hasTools =
-    /\b(?:we use|using|hubspot|quickbooks|jobber|excel|jobboss|clio|servicetitan|shopify|costar|erp|software|scheduling system|portal)\b/.test(
-      blob,
-    );
-  const hasBottleneck =
-    /\b(?:quotes?|rfqs?|estimates?|missed calls?|no-shows?|don['’]?t show|stock|follow-up|follows?\s+up|listing inquir|unscheduled treatment|no-heat|voicemail|paperwork|phones?|documents?|season(?:al)?|tax season|slammed|after[- ]hours|after we close)\b/.test(
-      blob,
-    );
-  if (!hasBottleneck && !assistantAlreadyAsked(messages, bottleneckQ)) return bottleneckQ;
-  if (!hasTools && !assistantAlreadyAsked(messages, toolsQ)) return toolsQ;
+  const hasTools = hasToolsDetail(blob);
+  const hasBottleneck = hasBottleneckDetail(blob);
+  if (!hasBottleneck) {
+    if (assistantAlreadyAsked(messages, bottleneckQ)) return null;
+    return bottleneckQ;
+  }
+  if (!hasTools) {
+    if (assistantAlreadyAsked(messages, toolsQ)) return null;
+    return toolsQ;
+  }
   return null;
 }
 
@@ -336,8 +336,25 @@ function whatWouldAiDoReply(question: string, messages: HistoryTurn[]) {
   const industry = industryOfConversation(question, messages);
   const blob = userBlob(question, messages);
   const example = exampleFor(industry, question, blob);
-  const nextQ =
-    remainingDiscoveryQuestion(question, industry, messages) ?? NEXT_QUESTION[industry][0];
+  const sizeQ =
+    industry === "cre"
+      ? "About how many agents, owners, or staff?"
+      : FIRST_QUESTION[industry];
+  const hasSize =
+    /\b(?:\d+\s+(?:people|employees?|staff|agents?|locations?|plants?|techs?|attorneys?)|headcount|team of|how many)\b/i.test(
+      blob,
+    );
+  if (
+    !hasSize &&
+    !assistantAlreadyAsked(messages, sizeQ) &&
+    !assistantAlreadyAsked(messages, FIRST_QUESTION[industry])
+  ) {
+    return `${example} ${sizeQ}`;
+  }
+  const nextQ = remainingDiscoveryQuestion(question, industry, messages);
+  if (!nextQ || assistantAlreadyAsked(messages, nextQ)) {
+    return `${example} What would you like to tackle first?`;
+  }
   return `${example} ${nextQ}`;
 }
 
@@ -352,7 +369,7 @@ export function discoveryReplyFor(question: string, messages: HistoryTurn[]) {
   if (isBusinessIntroWithoutDetails(question, messages)) {
     if (round === 0) {
       if (industry === "cre" && creRoleOf(question)) {
-        return "About how many agents, owners, or staff?";
+        return "Glad you reached out. About how many agents, owners, or staff?";
       }
       return FIRST_QUESTION[industry];
     }
@@ -369,12 +386,19 @@ export function discoveryReplyFor(question: string, messages: HistoryTurn[]) {
     const nextQ = remainingDiscoveryQuestion(question, industry, messages);
     const reflect = reflectWhatWasSaid(question, industry);
     const blob = userBlob(question, messages);
+    const [bottleneckQ, toolsQ] = NEXT_QUESTION[industry];
     if (!nextQ) {
       if (!hasBottleneckDetail(blob)) {
-        return `${reflect} ${NEXT_QUESTION[industry][0]}`;
+        if (assistantAlreadyAsked(messages, bottleneckQ)) {
+          return `${reflect} What would you like to tackle first?`;
+        }
+        return `${reflect} ${bottleneckQ}`;
       }
       if (!hasToolsDetail(blob)) {
-        return `${reflect} ${NEXT_QUESTION[industry][1]}`;
+        if (assistantAlreadyAsked(messages, toolsQ)) {
+          return `${reflect} ${exampleFor(industry, question, blob)} The AI Opportunity Map ranks what to build first.`;
+        }
+        return `${reflect} ${toolsQ}`;
       }
       return `${reflect} ${exampleFor(industry, question, blob)} The AI Opportunity Map ranks what to build first.`;
     }

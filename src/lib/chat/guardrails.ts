@@ -11,6 +11,7 @@ import {
   hasConsultPrice,
   isGetStartedQuestion,
   isMapFreeQuestion,
+  isMechanicalDesignQuestion,
   isPriceAndTimingQuestion,
   isPublishedPriceQuestion,
   leaksBannedOfferCopy,
@@ -42,10 +43,12 @@ import { BOT_IDENTITY_REPLY } from "@/lib/chat/identity";
 import {
   BRIDGE_REPLY,
   PRODUCT_SAFE_NAMES,
+  collapseDoubledWords,
   rewriteNamedToolPromises,
+  stripUnpromptedStackBridge,
   stripUnsaidDetails,
 } from "@/lib/chat/integrations";
-import { capitalizeSentences, splitMarkdownSentences } from "@/lib/chat/sentences";
+import { capitalizeSentences, joinSentences, splitMarkdownSentences } from "@/lib/chat/sentences";
 import {
   BOOK_A_CALL_LINE,
   rewriteShopWording,
@@ -656,9 +659,20 @@ export function filterReply(
   if (mapQuestion) next = ensureMapDefinitionShape(next);
   next = stripVisitorLeaks(next, closingSeed, usedClosings);
   next = rewriteClientPhrasing(next);
+  const beforePromises = next;
   next = rewriteNamedToolPromises(next);
+  const swappedPromise = next !== beforePromises;
+  if (!swappedPromise) next = stripUnpromptedStackBridge(next, question);
+  if (!isMechanicalDesignQuestion(question)) {
+    next = joinSentences(
+      splitMarkdownSentences(next).filter(
+        (part) => !/not a mechanical design/i.test(part),
+      ),
+    );
+  }
   next = stripUnsaidDetails(next, question);
   next = rewriteShopWording(next, question);
+  next = collapseDoubledWords(next);
   next = stripUnaskedMapPrice(next, question);
   next = applyRotatedClosing(next, closingSeed, usedClosings);
   if (endsWithQuestion(next)) {

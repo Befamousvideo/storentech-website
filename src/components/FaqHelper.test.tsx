@@ -20,14 +20,26 @@ function expectNormalCase(element: HTMLElement) {
   expect(style.fontVariant).not.toMatch(/small-caps/i);
 }
 
+function isVoiceSessionGet(input: RequestInfo | URL, init?: RequestInit) {
+  return String(input).includes("/api/voice/session") && init?.method !== "POST";
+}
+
+function stubFetch(
+  impl: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response> | Response = () => {
+    throw new Error("offline");
+  },
+) {
+  return vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+    if (isVoiceSessionGet(input, init)) {
+      return Response.json({ ok: true, enabled: false, maxSeconds: 300 });
+    }
+    return impl(input, init);
+  });
+}
+
 describe("FaqHelper", () => {
   beforeEach(() => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async () => {
-        throw new Error("offline");
-      }),
-    );
+    vi.stubGlobal("fetch", stubFetch());
   });
 
   afterEach(() => {
@@ -193,7 +205,7 @@ describe("FaqHelper", () => {
       'data: {"type":"done","mode":"ai","text":"Missed calls leak revenue. If you want to talk it through, [Book a call](https://calendar.app.google/7KkoctujrZtnzhjU7) and Vincent can walk you through what would help most."}',
       "",
     ].join("\n");
-    const fetchMock = vi.fn(async () =>
+    const fetchMock = stubFetch(async () =>
       new Response(body, {
         status: 200,
         headers: { "Content-Type": "text/event-stream" },
@@ -214,11 +226,10 @@ describe("FaqHelper", () => {
         headers: expect.objectContaining({ Accept: "text/event-stream" }),
       }),
     );
-    const firstCall = fetchMock.mock.calls[0] as unknown as [
-      string,
-      { body?: string },
-    ];
-    const sent = JSON.parse(firstCall[1]?.body ?? "{}") as {
+    const chatCall = fetchMock.mock.calls.find((call) => call[0] === "/api/chat") as
+      | [string, { body?: string }]
+      | undefined;
+    const sent = JSON.parse(chatCall?.[1]?.body ?? "{}") as {
       sessionId?: string;
       messages?: unknown;
     };
@@ -239,7 +250,7 @@ describe("FaqHelper", () => {
     ].join("\n");
     vi.stubGlobal(
       "fetch",
-      vi.fn(async () =>
+      stubFetch(async () =>
         new Response(body, {
           status: 200,
           headers: { "Content-Type": "text/event-stream" },
@@ -267,7 +278,7 @@ describe("FaqHelper", () => {
     ].join("\n");
     vi.stubGlobal(
       "fetch",
-      vi.fn(async () =>
+      stubFetch(async () =>
         new Response(body, {
           status: 200,
           headers: { "Content-Type": "text/event-stream" },
@@ -295,7 +306,15 @@ describe("FaqHelper", () => {
     const gate = new Promise<Response>((resolve) => {
       release = resolve;
     });
-    vi.stubGlobal("fetch", vi.fn(() => gate));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+        if (isVoiceSessionGet(input, init)) {
+          return Promise.resolve(Response.json({ ok: true, enabled: false, maxSeconds: 300 }));
+        }
+        return gate;
+      }),
+    );
 
     const user = userEvent.setup();
     render(<FaqHelper />);
@@ -334,7 +353,7 @@ describe("FaqHelper", () => {
     ].join("\n");
     vi.stubGlobal(
       "fetch",
-      vi.fn(async () =>
+      stubFetch(async () =>
         new Response(body, {
           status: 200,
           headers: { "Content-Type": "text/event-stream" },

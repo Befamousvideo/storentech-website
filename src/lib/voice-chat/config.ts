@@ -1,3 +1,5 @@
+import { hasVapiJwtCredentials } from "@/lib/voice-chat/vapi-jwt";
+
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 function envFlag(value: string | undefined) {
@@ -11,11 +13,21 @@ function envInt(value: string | undefined, fallback: number, min: number, max: n
   return Math.min(max, Math.max(min, Math.floor(n)));
 }
 
+/** Separate website assistant. Never the phone assistant 9e0a6184. */
+export function websiteAssistantId(
+  env: Record<string, string | undefined> = process.env,
+) {
+  return (
+    env.VAPI_WEBSITE_ASSISTANT_ID?.trim() ||
+    env.NEXT_PUBLIC_VAPI_WEBSITE_ASSISTANT_ID?.trim() ||
+    ""
+  );
+}
+
 export function isVoiceChatEnabled(env: Record<string, string | undefined> = process.env) {
   if (!envFlag(env.VOICE_CHAT_ENABLED)) return false;
-  if (!env.NEXT_PUBLIC_VAPI_PUBLIC_KEY?.trim()) return false;
-  if (!env.NEXT_PUBLIC_VAPI_ASSISTANT_ID?.trim()) return false;
-  return true;
+  if (hasVapiJwtCredentials(env)) return true;
+  return Boolean(env.NEXT_PUBLIC_VAPI_PUBLIC_KEY?.trim() && websiteAssistantId(env));
 }
 
 export function voiceMaxSeconds(env: Record<string, string | undefined> = process.env) {

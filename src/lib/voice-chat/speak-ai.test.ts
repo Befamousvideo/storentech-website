@@ -8,26 +8,34 @@ import { leftoverFree } from "@/lib/leftover-free";
 import { VOICE_SAMPLE_REPLIES } from "@/lib/voice-chat/samples";
 
 describe("spoken AI letters", () => {
-  it("sends AI to the voice as A.I. and keeps AI on the transcript", () => {
+  it("sends standalone AI to the voice as ay eye and keeps AI on the transcript", () => {
     const source = "An AI Opportunity Map is how we rank AI work.";
     const spoken = toSpokenAi(source);
-    expect(spoken).toContain("A.I. Opportunity Map");
-    expect(spoken).toMatch(/rank A\.I\. work/);
+    expect(spoken).toBe("An ay eye Opportunity Map is how we rank ay eye work.");
     expect(spoken).not.toMatch(/\bAI\b/);
+    expect(spoken).not.toMatch(/A\.\s*I\./);
     expect(fromSpokenAi(spoken)).toBe(source);
-    expect(filterDisplayedVoiceTranscript("A.I. Opportunity Map ranks A.I. work.")).toBe(
-      "AI Opportunity Map ranks AI work.",
+    expect(filterDisplayedVoiceTranscript("An ay eye Opportunity Map ranks ay eye work.")).toBe(
+      "An AI Opportunity Map ranks AI work.",
     );
   });
 
-  it("does not rewrite EMAIL or AIR", () => {
+  it("rewrites AI-hyphen compounds and leaves MAIL and AIR alone", () => {
+    expect(toSpokenAi("AI-powered chat for EMAIL and MAIL.")).toBe(
+      "ay eye powered chat for EMAIL and MAIL.",
+    );
     expect(toSpokenAi("Email the AIR report.")).toBe("Email the AIR report.");
+    expect(toSpokenAi("A.I.-powered tools and A. I. intake.")).toBe(
+      "ay eye powered tools and ay eye intake.",
+    );
+    expect(fromSpokenAi("ay eye powered chat")).toBe("AI powered chat");
   });
 
   it("keeps the website voice prompt leftover-free and includes spoken-letter guidance", () => {
     expect(leftoverFree(VOICE_CHANNEL_RULES)).toBeNull();
     expect(VOICE_CHAT_INSTRUCTIONS).toContain(VOICE_CHANNEL_RULES);
-    expect(VOICE_CHAT_INSTRUCTIONS).toMatch(/A\.I\./);
+    expect(VOICE_CHAT_INSTRUCTIONS).toMatch(/ay eye/);
+    expect(VOICE_CHAT_INSTRUCTIONS).not.toMatch(/A\. I\./);
     expect(VOICE_CHAT_INSTRUCTIONS).toMatch(/Do not read URLs/);
     expect(VOICE_CHAT_INSTRUCTIONS).toMatch(/Never read phone numbers/);
   });
@@ -35,13 +43,15 @@ describe("spoken AI letters", () => {
   it("transforms the three voice:sample replies the same way", () => {
     expect(VOICE_SAMPLE_REPLIES).toHaveLength(3);
     const mapSample = VOICE_SAMPLE_REPLIES.find((row) => row.slug === "opportunity-map");
-    expect(toSpokenAi(mapSample?.text ?? "")).toContain("A.I. Opportunity Map");
-    expect(toSpokenAi(VOICE_SAMPLE_REPLIES[0]?.text ?? "")).toContain("A.I. assistant");
+    expect(toSpokenAi(mapSample?.text ?? "")).toContain("ay eye Opportunity Map");
+    expect(toSpokenAi(VOICE_SAMPLE_REPLIES[0]?.text ?? "")).toContain("ay eye assistant");
+    expect(toSpokenAi(VOICE_SAMPLE_REPLIES[0]?.text ?? "")).not.toMatch(/\bAI\b/);
   });
 
   it("runs voice:sample through eleven_v4_turbo without an argv path check", () => {
     const source = readFileSync(join(process.cwd(), "scripts/voice-sample.ts"), "utf8");
     expect(source).toMatch(/model_id:\s*"eleven_v4_turbo"/);
+    expect(source).toMatch(/toSpokenAi/);
     expect(source).toMatch(/main\(\)\.catch/);
     expect(source).not.toMatch(/process\.argv\[1\]/);
   });

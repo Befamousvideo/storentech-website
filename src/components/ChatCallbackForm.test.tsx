@@ -40,8 +40,10 @@ describe("ChatCallbackForm consent", () => {
       | undefined;
     const body = JSON.parse(String(call?.[1]?.body ?? "{}")) as {
       contactConsent?: boolean;
+      pagePath?: string;
     };
     expect(body.contactConsent).toBe(false);
+    expect(body.pagePath).toBeTruthy();
     expect(confirmed[0]).toMatch(/Vincent will reach out/);
     vi.unstubAllGlobals();
   });
