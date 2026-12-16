@@ -3,6 +3,12 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { WARM_WELCOMES } from "@/lib/chat/discovery";
 import { collectChatSampleReplies } from "@/lib/chat/sample-harness";
+import {
+  ACCOUNTING_TOOLS_CLOSE_BODY,
+  HOW_MUCH_COST_BODY,
+  VOICE_43_BODY,
+} from "@/lib/chat/scripted-replies";
+import { filterDisplayedVoiceTranscript } from "@/lib/voice-chat/filter";
 
 const ROUND_7_WELCOMES = [
   "Glad you reached out.",
@@ -39,9 +45,12 @@ const ROUND_7_WELCOMES = [
  * must stay on the canned ladder/discovery/identity path so intercept drift
  * fails CI instead of being hidden by the mock.
  */
-const MODEL_PATH_KEYS = new Set([
-  "C9.1",
-]);
+const MODEL_PATH_KEYS = new Set<string>([]);
+
+const ACCOUNTING_DOCUMENTS_FOLLOWUP =
+  "Chasing documents is a common crunch for firms your size. What do you use for client documents and practice management?";
+const VOICE_43_QUESTION =
+  "We're a dental office with 2 locations, and also how do I get started?";
 
 function stripWelcome(text: string) {
   const welcomes = [...new Set([...WARM_WELCOMES, ...ROUND_7_WELCOMES])].sort(
@@ -90,6 +99,18 @@ describe("round-10 chat:sample regression", () => {
       }
     }
     expect(mismatches).toEqual([]);
+    expect(stripWelcome(currentByKey.get("35b")?.reply ?? "")).toBe(ACCOUNTING_DOCUMENTS_FOLLOWUP);
+    expect(stripWelcome(currentByKey.get("35c")?.reply ?? "").startsWith(ACCOUNTING_TOOLS_CLOSE_BODY)).toBe(
+      true,
+    );
+    expect(stripWelcome(currentByKey.get("C9.1")?.reply ?? "").startsWith(HOW_MUCH_COST_BODY)).toBe(true);
+    expect(currentByKey.get("C9.1")?.usedModel).toBe(false);
+    expect(
+      filterDisplayedVoiceTranscript(
+        "For your dental office, are missed calls or unscheduled treatments a bigger challenge?",
+        VOICE_43_QUESTION,
+      ),
+    ).toBe(VOICE_43_BODY);
     const leaks = current.filter((row) => /on the record/i.test(row.reply));
     expect(leaks.map((row) => row.key)).toEqual([]);
     expect(current.filter((row) => row.usedModel && !MODEL_PATH_KEYS.has(row.key)).map((row) => row.key)).toEqual(

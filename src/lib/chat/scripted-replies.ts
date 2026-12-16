@@ -64,8 +64,16 @@ export const MANUFACTURING_ENGINEERING_BODY =
 export const DENTAL_OFFICE_WHAT_WOULD_BODY =
   "StorenTech helps dental offices with after-hours front-desk calls, appointment reminders, and follow-up on unscheduled treatment plans so the team spends less time chasing no-shows. We can also add website chat that books or qualifies new patients without pulling staff away from the chair. To make sure we focus on what pays back fastest for you, what's your biggest current bottleneck—missed calls, no-shows, or something else?";
 
-/** 40 / E17. C9.1 ("What does it cost?") stays on the model path. */
+/** 40 / E17 / C9.1 */
 export const HOW_MUCH_COST_BODY = `${MAP_PRICE_LINE} We do not publish retainer or build pricing. Ongoing work is scoped after the Map.`;
+
+/** 35c — accounting tools close after a live conversation. */
+export const ACCOUNTING_TOOLS_CLOSE_BODY =
+  "For a CPA firm, StorenTech can help with after-hours intake, document collection, and missing-item reminders. The AI Opportunity Map ranks what to build first.";
+
+/** Voice playbook #43. Typed chat #43 stays the mixed get-started + discovery reply. */
+export const VOICE_43_BODY =
+  "For your dental office, are missed calls or unscheduled treatments a bigger issue?";
 
 export const SCRIPTED_REPLY_BODIES: Record<string, string> = {
   "4": PRODUCTION_SCHEDULING_BODY,
@@ -85,14 +93,35 @@ export const SCRIPTED_REPLY_BODIES: Record<string, string> = {
   E12: DENTAL_OFFICE_WHAT_WOULD_BODY,
   "40": HOW_MUCH_COST_BODY,
   E17: HOW_MUCH_COST_BODY,
+  "C9.1": HOW_MUCH_COST_BODY,
+  "35c": ACCOUNTING_TOOLS_CLOSE_BODY,
+  voice43: VOICE_43_BODY,
 };
 
-export function isHowMuchDoesItCostQuestion(text: string) {
-  return /^how much does it cost\??$/.test(norm(text));
+type HistoryTurn = { role: "user" | "assistant"; content: string };
+
+function hasAssistantTurn(messages: HistoryTurn[]) {
+  return messages.some((row) => row.role === "assistant");
 }
 
-export function scriptedReplyFor(question: string): ScriptedReply | null {
+export function isHowMuchDoesItCostQuestion(text: string) {
+  return /^(?:how much|what) does it cost\??$/.test(norm(text));
+}
+
+export function scriptedVoiceReplyFor(question: string) {
   const q = norm(question);
+  if (/\bdental office\b/.test(q) && /\bhow do i get started\b/.test(q)) {
+    return VOICE_43_BODY;
+  }
+  return null;
+}
+
+export function scriptedReplyFor(
+  question: string,
+  messages: HistoryTurn[] = [],
+): ScriptedReply | null {
+  const q = norm(question);
+  const inConversation = hasAssistantTurn(messages);
 
   if (/\bcre investor\b/.test(q) && /\bbuy and sell\b/.test(q)) {
     return { key: "E5", body: CRE_INVESTOR_ANALYSIS_BODY, welcome: true, rotateClose: false };
@@ -124,7 +153,16 @@ export function scriptedReplyFor(question: string): ScriptedReply | null {
   if (/\btenant maintenance\b/.test(q)) {
     return { key: "E8", body: TENANT_MAINTENANCE_BODY, welcome: true, rotateClose: false };
   }
+  if (inConversation && /\bpractice portal\b/.test(q) && /\bemail\b/.test(q)) {
+    return {
+      key: "35c",
+      body: ACCOUNTING_TOOLS_CLOSE_BODY,
+      welcome: false,
+      rotateClose: true,
+    };
+  }
   if (/\bchasing\b/.test(q) && /\bdocuments?\b/.test(q)) {
+    if (inConversation) return null;
     return { key: "36", body: CHASING_DOCUMENTS_BODY, welcome: true, rotateClose: false };
   }
   if (/\btax advice\b/.test(q)) {

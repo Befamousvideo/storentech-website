@@ -16,6 +16,7 @@ import {
   stripUnsaidDetails,
 } from "@/lib/chat/integrations";
 import { leftoverFree } from "@/lib/leftover-free";
+import { scriptedVoiceReplyFor } from "@/lib/chat/scripted-replies";
 import { joinSentences, polishReplySentences, splitMarkdownSentences } from "@/lib/chat/sentences";
 import { rewriteShopWording, stripVisitorLeaks } from "@/lib/chat/visitor-copy";
 import { fromSpokenAi, toSpokenAi } from "@/lib/voice-chat/speak-ai";
@@ -54,8 +55,11 @@ export function filterDisplayedVoiceTranscript(
   next = stripGuardWording(next);
   if (!question) return next;
 
+  const voiceScripted = scriptedVoiceReplyFor(question);
   const discovery = discoveryReplyFor(question, messages);
-  if (discovery) {
+  if (voiceScripted) {
+    next = voiceScripted;
+  } else if (discovery) {
     next = discovery;
   } else if (isScamObjection(question)) {
     next = SCAM_REPLY;

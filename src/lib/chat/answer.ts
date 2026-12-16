@@ -566,7 +566,7 @@ export async function answerChat(input: {
   }
 
   const seed = closingSeedFor(latest.content, userTurns);
-  const scripted = scriptedReplyFor(latest.content);
+  const scripted = scriptedReplyFor(latest.content, messages);
   if (scripted) {
     const filterStarted = performance.now();
     let text = polishReplySentences(rewriteClientPhrasing(scripted.body));

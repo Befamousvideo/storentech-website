@@ -5,6 +5,7 @@ import { WARM_WELCOMES } from "@/lib/chat/discovery";
 import { polishReplySentences } from "@/lib/chat/sentences";
 import { resetRateLimit } from "@/lib/rate-limit";
 import {
+  ACCOUNTING_TOOLS_CLOSE_BODY,
   CHASING_DOCUMENTS_BODY,
   CRE_FIRM_HELP_BODY,
   CRE_INVESTOR_ANALYSIS_BODY,
@@ -19,10 +20,13 @@ import {
   SCRIPTED_REPLY_BODIES,
   TAX_ADVICE_BODY,
   TENANT_MAINTENANCE_BODY,
+  VOICE_43_BODY,
   WEATHER_BODY,
   isHowMuchDoesItCostQuestion,
   scriptedReplyFor,
+  scriptedVoiceReplyFor,
 } from "@/lib/chat/scripted-replies";
+import { filterDisplayedVoiceTranscript } from "@/lib/voice-chat/filter";
 
 const liveEnv = {
   AI_CHAT_ENABLED: "true",
@@ -118,55 +122,105 @@ describe("scripted round-10 replies", () => {
     expect(scriptedReplyFor("Do you work with manufacturers?")).toBeNull();
     expect(scriptedReplyFor("I'm a CRE investor. What would AI do for me?")).toBeNull();
     expect(scriptedReplyFor("What's the best laptop for video editing?")).toBeNull();
-    expect(scriptedReplyFor("What does it cost?")).toBeNull();
+    expect(scriptedReplyFor("What do you do? What does it cost?")).toBeNull();
   });
 
-  it("scripts how much does it cost with the Map price and a rotated close, not C9.1", async () => {
+  it("scripts how much and what does it cost with the Map price and a rotated close", async () => {
     expect(isHowMuchDoesItCostQuestion("How much does it cost?")).toBe(true);
     expect(isHowMuchDoesItCostQuestion("how much does it cost")).toBe(true);
-    expect(isHowMuchDoesItCostQuestion("What does it cost?")).toBe(false);
+    expect(isHowMuchDoesItCostQuestion("What does it cost?")).toBe(true);
+    expect(isHowMuchDoesItCostQuestion("What do you do? What does it cost?")).toBe(false);
 
-    const asked = await ask("How much does it cost?", "10.20.1.1");
-    expect(asked.usedModel).toBe(false);
-    expect(asked.result.ok).toBe(true);
-    if (asked.result.ok) {
-      expect(asked.result.reply.text.startsWith(HOW_MUCH_COST_BODY)).toBe(true);
-      expect(asked.result.reply.text).toContain(BOOK_A_CALL_MARKDOWN);
-      expect(asked.result.reply.text).not.toContain(";");
-    }
-
-    resetRateLimit();
-    let usedModel = false;
-    const c91 = await answerChat({
-      body: { messages: [{ role: "user", content: "What does it cost?" }] },
-      ip: "10.20.1.2",
-      complete: mockComplete(
-        "AI Opportunity Maps start at $1,000. Typical first builds go live in a few weeks after the Map.",
-      ),
-      env: liveEnv,
-    });
-    usedModel = true;
-    void usedModel;
-    expect(c91.ok).toBe(true);
-    if (c91.ok) {
-      expect(c91.reply.text).not.toBe(asked.result.ok ? asked.result.reply.text : "");
+    for (const [index, question] of ["How much does it cost?", "What does it cost?"].entries()) {
+      const asked = await ask(question, `10.20.1.${index + 1}`);
+      expect(asked.usedModel, question).toBe(false);
+      expect(asked.result.ok, question).toBe(true);
+      if (!asked.result.ok) continue;
+      expect(asked.result.reply.text.startsWith(HOW_MUCH_COST_BODY), question).toBe(true);
+      expect(asked.result.reply.text, question).toContain(BOOK_A_CALL_MARKDOWN);
+      expect(asked.result.reply.text, question).not.toContain(";");
     }
   });
 
-  it("keeps C9.1 on the model path", async () => {
+  it("keeps #36 for a fresh chasing-documents ask and 35b/35c for a live accounting thread", async () => {
+    const fresh = await ask("Chasing clients for documents takes forever.", "10.20.2.1");
+    expect(fresh.usedModel).toBe(false);
+    expect(fresh.result.ok).toBe(true);
+    if (fresh.result.ok) {
+      expect(stripWelcome(fresh.result.reply.text)).toBe(CHASING_DOCUMENTS_BODY);
+    }
+
     resetRateLimit();
     let usedModel = false;
-    const result = await answerChat({
-      body: { messages: [{ role: "user", content: "What does it cost?" }] },
-      ip: "10.20.1.3",
+    const follow = await answerChat({
+      body: {
+        messages: [
+          { role: "user", content: "We're an accounting firm." },
+          { role: "assistant", content: "How many staff?" },
+          { role: "user", content: "Eight staff, very seasonal." },
+          {
+            role: "assistant",
+            content: "Where does the team lose time: intake, chasing documents, or reminders?",
+          },
+          { role: "user", content: "Chasing clients for documents takes forever." },
+        ],
+      },
+      ip: "10.20.2.2",
       complete: async () => {
         usedModel = true;
-        return "AI Opportunity Maps start at $1,000. Typical first builds go live in a few weeks after the Map.";
+        return "MODEL_SHOULD_NOT_RUN";
       },
       env: liveEnv,
     });
-    expect(result.ok).toBe(true);
-    expect(usedModel).toBe(true);
+    expect(follow.ok).toBe(true);
+    expect(usedModel).toBe(false);
+    if (follow.ok) {
+      expect(stripWelcome(follow.reply.text)).toBe(
+        "Chasing documents is a common crunch for firms your size. What do you use for client documents and practice management?",
+      );
+      expect(follow.reply.text).not.toBe(CHASING_DOCUMENTS_BODY);
+    }
+
+    resetRateLimit();
+    usedModel = false;
+    const tools = await answerChat({
+      body: {
+        messages: [
+          { role: "user", content: "We're an accounting firm." },
+          { role: "assistant", content: "How many staff?" },
+          { role: "user", content: "Chasing clients for documents takes forever." },
+          {
+            role: "assistant",
+            content:
+              "Chasing documents is a common crunch for firms your size. What do you use for client documents and practice management?",
+          },
+          { role: "user", content: "We use a practice portal and email." },
+        ],
+      },
+      ip: "10.20.2.3",
+      complete: async () => {
+        usedModel = true;
+        return "MODEL_SHOULD_NOT_RUN";
+      },
+      env: liveEnv,
+    });
+    expect(tools.ok).toBe(true);
+    expect(usedModel).toBe(false);
+    if (tools.ok) {
+      expect(stripWelcome(tools.reply.text).startsWith(ACCOUNTING_TOOLS_CLOSE_BODY)).toBe(true);
+      expect(tools.reply.text).toContain(BOOK_A_CALL_MARKDOWN);
+    }
+  });
+
+  it("pins voice #43 through the voice post-filter", () => {
+    const question = "We're a dental office with 2 locations, and also how do I get started?";
+    expect(scriptedVoiceReplyFor(question)).toBe(VOICE_43_BODY);
+    expect(
+      filterDisplayedVoiceTranscript(
+        "For your dental office, are missed calls or unscheduled treatments a bigger challenge?",
+        question,
+      ),
+    ).toBe(VOICE_43_BODY);
   });
 
   it("does not split approved bodies on semicolons they do not contain", () => {

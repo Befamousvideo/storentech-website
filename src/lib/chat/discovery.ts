@@ -795,7 +795,8 @@ function draftDiscoveryReply(question: string, messages: HistoryTurn[]) {
     const reflect = reflectWhatWasSaid(question, industry);
     const blob = userBlob(question, messages);
     if (!nextQ) {
-      const stock = suggestionFor(industry, question, blob);
+      const stock =
+        suggestionFor(industry, question, blob) || exampleFor(industry, question, blob);
       const body = [reflect, stock].filter(Boolean).join(" ");
       return firstTurnWelcome(
         withMapRank(body, "The AI Opportunity Map ranks what to build first."),
