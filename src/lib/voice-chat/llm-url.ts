@@ -15,16 +15,7 @@ export function voiceLlmOrigin(env: Env = process.env) {
   }
 }
 
-/** OpenAI-compatible custom-llm URL. Session token is required on the route. */
-export function voiceLlmUrl(
-  env: Env = process.env,
-  sessionId = "",
-  turnToken = "",
-) {
-  const url = new URL("/api/voice/llm", voiceLlmOrigin(env));
-  if (sessionId && turnToken) {
-    url.searchParams.set("sessionId", sessionId);
-    url.searchParams.set("turnToken", turnToken);
-  }
-  return url.toString();
+/** OpenAI-compatible custom-llm URL. Auth is the Authorization header, not the query. */
+export function voiceLlmUrl(env: Env = process.env) {
+  return new URL("/api/voice/llm", voiceLlmOrigin(env)).toString();
 }

@@ -54,7 +54,7 @@ export function buildWebsiteVoiceAssistant(
   }
   const model: Record<string, unknown> = {
     provider: "custom-llm",
-    url: voiceLlmUrl(env, auth?.sessionId, auth?.turnToken),
+    url: voiceLlmUrl(env),
     model: env.VAPI_WEBSITE_MODEL?.trim() || "gpt-4o",
     tools: [] as unknown[],
     messages: [{ role: "system", content: VOICE_CHAT_INSTRUCTIONS }],

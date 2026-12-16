@@ -133,7 +133,7 @@ describe("ported trap and variant suite", () => {
     expect(prompt).not.toMatch(/Mary Marketer|Ask Mary|talk to Mary/i);
     expect(prompt).toContain("typically costs");
     expect(prompt).toContain("do not publish retainer pricing");
-    expect(prompt).toContain("Each Map includes an Automation ROI Analysis");
+    expect(prompt).toContain("Each Map includes an automation return-on-investment analysis");
     expect(prompt).toContain("Typical first builds go live in a few weeks after the Map");
     expect(prompt).not.toMatch(/also called/i);
     expect(prompt).not.toMatch(/\bconsult(?:ation)?s?\b/);

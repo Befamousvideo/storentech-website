@@ -92,7 +92,8 @@ describe("voice session route", () => {
     expect(payload.assistant?.tools).toEqual([]);
     expect(payload.assistant?.model?.provider).toBe("custom-llm");
     expect(payload.assistant?.model?.url).toMatch(/\/api\/voice\/llm/);
-    expect(payload.assistant?.model?.url).toContain(sessionId);
+    expect(payload.assistant?.model?.url).not.toContain(sessionId);
+    expect(payload.assistant?.model?.url).not.toMatch(/turnToken=/);
     expect(verifyTurnstile).toHaveBeenCalledWith(
       expect.objectContaining({ requireInProduction: true }),
     );
@@ -220,11 +221,13 @@ describe("voice session route", () => {
     expect(payload.assistant?.voice?.model).toBe("eleven_v4_turbo");
     expect(payload.assistant?.voice?.chunkPlan?.formatPlan?.enabled).toBe(true);
     expect(payload.assistant?.voice?.chunkPlan?.formatPlan?.replacements).toEqual(
-      expect.arrayContaining([expect.objectContaining({ regex: "\\bAI\\b", value: "ay eye" })]),
+      expect.arrayContaining([expect.objectContaining({ regex: "\\bAI\\b", value: "ay, eye" })]),
     );
     expect(payload.assistant?.tools).toEqual([]);
     expect(payload.assistant?.artifactPlan?.recordingEnabled).toBe(false);
     expect(payload.assistant?.model?.provider).toBe("custom-llm");
-    expect(payload.assistant?.model?.url).toContain("turnToken=");
+    expect(payload.assistant?.model?.url).toMatch(/\/api\/voice\/llm/);
+    expect(payload.assistant?.model?.url).not.toMatch(/turnToken=/);
+    expect(payload.assistant?.model?.url).not.toMatch(/sessionId=/);
   });
 });

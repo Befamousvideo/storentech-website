@@ -29,7 +29,9 @@ describe("website transient assistant", () => {
     expect(assistant.firstMessage).toMatch(/ay, eye assistant/);
     expect(assistant.firstMessage).not.toMatch(/\bAI\b/);
     expect(assistant.model.provider).toBe("custom-llm");
-    expect(String(assistant.model.url)).toMatch(/\/api\/voice\/llm/);
+    expect(String(assistant.model.url)).toMatch(/\/api\/voice\/llm$/);
+    expect(String(assistant.model.url)).not.toMatch(/turnToken=/);
+    expect(String(assistant.model.url)).not.toMatch(/sessionId=/);
     expect(assistant.model.model).toBe("gpt-4o");
     expect(assistant.maxDurationSeconds).toBe(300);
     expect(assistant.voice.chunkPlan).toEqual({
@@ -40,5 +42,19 @@ describe("website transient assistant", () => {
       },
     });
     expect(leftoverFree(assistant.firstMessage)).toBeNull();
+  });
+
+  it("puts the turn token in Authorization, never in the custom-llm URL", () => {
+    const sessionId = "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee";
+    const turnToken = "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee.1.secret-mac";
+    const assistant = buildWebsiteVoiceAssistant({}, 300, { sessionId, turnToken });
+    expect(String(assistant.model.url)).toMatch(/\/api\/voice\/llm$/);
+    expect(String(assistant.model.url)).not.toMatch(/turnToken=/);
+    expect(String(assistant.model.url)).not.toMatch(/sessionId=/);
+    expect(String(assistant.model.url)).not.toContain(turnToken);
+    expect(assistant.model.headers).toEqual({
+      Authorization: `Bearer ${turnToken}`,
+      "x-voice-session-id": sessionId,
+    });
   });
 });

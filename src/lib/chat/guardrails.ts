@@ -364,6 +364,7 @@ export function ensureFirstTurnWelcome(
   if (isWholeGetStartedQuestion(question)) return text;
   if (/^Sorry about that/i.test(text)) return text;
   if (/I'm Sarah, StorenTech's AI assistant/i.test(text)) return text;
+  if (/^Fair to ask\./i.test(text)) return text;
   if (startsWithWarmWelcome(text)) return text;
   return `${pickWarmWelcome(question)} ${text}`;
 }
@@ -547,7 +548,7 @@ const NAME_SAFE_PHRASES = [
   DISCOVERY_REPLY,
   ...CLOSING_VARIANTS,
   "AI Opportunity Map",
-  "Automation ROI Analysis",
+  "automation return-on-investment analysis",
   "Opportunity Map",
   "Build Plan",
   "Orange County",

@@ -30,7 +30,8 @@ describe("FAQ helper answers", () => {
     expect(map.text).toMatch(/time or revenue leaks|comprehensive deep-dive report/i);
     expect(map.text).toContain("AI Opportunity Maps start at $1,000.");
     expect(map.text).toContain("[Book a call](");
-    expect(map.text).toContain("Each Map includes an Automation ROI Analysis");
+    expect(map.text).toContain("Each Map includes an automation return-on-investment analysis");
+    expect(map.text).not.toMatch(/\bROI\b/);
     expect(map.text).toContain("usually exceeds 40 pages");
     expect(map.text).toContain("major cash and time savings");
     expect(map.sources.some((item) => item.label === "Opportunity Map")).toBe(true);

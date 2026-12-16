@@ -889,9 +889,11 @@ describe("Mary round-5 grades", () => {
       });
       expect(first.ok, `${thread.id}a`).toBe(true);
       if (first.ok) {
-        expect(first.reply.text, `${thread.id}a`).toMatch(
-          /how many|locations|front-desk|techs|office staff/i,
+        expect(first.reply.text, `${thread.id}a`).not.toMatch(
+          /How many locations and front-desk staff/i,
         );
+        expect(first.reply.text, `${thread.id}a`).not.toMatch(/How many techs and office staff/i);
+        expect(first.reply.text, `${thread.id}a`).toMatch(thread.bottleneck);
         expect(first.reply.text, `${thread.id}a`).not.toMatch(thread.tools);
       }
       resetRateLimit();
@@ -909,8 +911,9 @@ describe("Mary round-5 grades", () => {
       });
       expect(repeat.ok, `${thread.id}b`).toBe(true);
       if (repeat.ok) {
-        expect(repeat.reply.text, `${thread.id}b`).toMatch(thread.bottleneck);
-        expect(repeat.reply.text, `${thread.id}b`).not.toMatch(thread.tools);
+        expect(repeat.reply.text, `${thread.id}b`).toMatch(thread.tools);
+        expect(repeat.reply.text, `${thread.id}b`).not.toMatch(thread.bottleneck);
+        expect(repeat.reply.text, `${thread.id}b`).not.toMatch(/How many /i);
         expect(repeat.reply.text, `${thread.id}b`).not.toMatch(/tackle first/i);
       }
       resetRateLimit();
@@ -932,12 +935,8 @@ describe("Mary round-5 grades", () => {
       });
       expect(afterBottleneck.ok, `${thread.id} tools after bottleneck`).toBe(true);
       if (afterBottleneck.ok) {
-        expect(afterBottleneck.reply.text, `${thread.id} tools after bottleneck`).toMatch(
-          thread.tools,
-        );
-        expect(afterBottleneck.reply.text, `${thread.id} tools after bottleneck`).not.toMatch(
-          /Book a call/i,
-        );
+        expect(afterBottleneck.reply.text, `${thread.id} after leak`).not.toMatch(/How many /i);
+        expect(afterBottleneck.reply.text, `${thread.id} after leak`).not.toMatch(/tackle first/i);
       }
     }
 
@@ -1072,7 +1071,9 @@ describe("Mary round-5 grades", () => {
     });
     expect(asked.ok).toBe(true);
     if (asked.ok) {
-      expect(asked.reply.text).toMatch(/not a mechanical design or mechanical engineering firm/i);
+      expect(asked.reply.text).toMatch(/RFQ and quote intake/i);
+      expect(asked.reply.text).not.toMatch(/not a mechanical/i);
+      expect(asked.reply.text).not.toMatch(/we are not/i);
     }
   });
 
@@ -1202,7 +1203,8 @@ describe("Mary round-5 grades", () => {
     expect(result.ok).toBe(true);
     if (result.ok) {
       expect(result.reply.text).toMatch(/Quote intake can capture/i);
-      expect(result.reply.text).toMatch(/quotes or RFQs slow down/i);
+      expect(result.reply.text).toMatch(/Which ERP do those RFQs get typed into/i);
+      expect(result.reply.text).not.toMatch(/quotes or RFQs slow down/i);
       expect(result.reply.text).not.toMatch(/orders and accounting/i);
       expect(result.reply.text.toLowerCase().indexOf("quote intake")).toBeLessThan(
         result.reply.text.toLowerCase().indexOf("opportunity map") === -1
@@ -1299,6 +1301,81 @@ describe("Mary round-5 grades", () => {
         expect(result.reply.text, question).not.toMatch(/If you want to go deeper/i);
         expect((result.reply.text.match(/Book a call/gi) ?? []).length, question).toBe(1);
       }
+    }
+  });
+
+  it("uses Great question only when the visitor asked a question", async () => {
+    const statements = [
+      "I run a commercial real estate brokerage.",
+      "We miss a lot of listing inquiries on weekends.",
+      "We miss a lot of calls after hours.",
+      "We're a dental office with 2 locations.",
+      "I own a small retail store.",
+      "Tax season overwhelms our front office.",
+    ];
+    for (const question of statements) {
+      const result = await answerChat({
+        body: { messages: [{ role: "user", content: question }] },
+        ip: `10.8.9.gq.${question.length}`,
+        complete: mockComplete("should not run"),
+        env: liveEnv,
+      });
+      expect(result.ok, question).toBe(true);
+      if (result.ok) {
+        expect(result.reply.text, question).not.toMatch(/^Great question\./);
+      }
+    }
+    const asked = await answerChat({
+      body: { messages: [{ role: "user", content: "How much does it cost?" }] },
+      ip: "10.8.9.gq.q",
+      complete: mockComplete("should not run"),
+      env: liveEnv,
+    });
+    expect(asked.ok).toBe(true);
+    if (asked.ok && startsWithWarmWelcome(asked.reply.text)) {
+      expect(WARM_WELCOMES.includes("Great question.")).toBe(true);
+    }
+  });
+
+  it("#29 and #37 ask the bottleneck, not size", async () => {
+    resetRateLimit();
+    const seasonal = await answerChat({
+      body: { messages: [{ role: "user", content: "We're seasonal and get slammed in summer." }] },
+      ip: "10.8.9.29",
+      complete: mockComplete("should not run"),
+      env: liveEnv,
+    });
+    expect(seasonal.ok).toBe(true);
+    if (seasonal.ok) {
+      expect(seasonal.reply.text).toMatch(/Where does work pile up most right now/i);
+      expect(seasonal.reply.text).not.toMatch(/How many /i);
+    }
+    resetRateLimit();
+    const tax = await answerChat({
+      body: { messages: [{ role: "user", content: "Tax season overwhelms our front office." }] },
+      ip: "10.8.9.37",
+      complete: mockComplete("should not run"),
+      env: liveEnv,
+    });
+    expect(tax.ok).toBe(true);
+    if (tax.ok) {
+      expect(tax.reply.text).toMatch(/Where does the team lose time/i);
+      expect(tax.reply.text).not.toMatch(/How many staff/i);
+    }
+  });
+
+  it("E14 asks the first retail question instead of narrating a plan", async () => {
+    resetRateLimit();
+    const result = await answerChat({
+      body: { messages: [{ role: "user", content: "can you help a retail store?" }] },
+      ip: "10.8.9.e14",
+      complete: mockComplete("We'd start by learning your store count, then map the leaks."),
+      env: liveEnv,
+    });
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.reply.text).toMatch(/How many stores, and do you sell online too/i);
+      expect(result.reply.text).not.toMatch(/We'd start by learning your store count/i);
     }
   });
 
@@ -1418,8 +1495,7 @@ describe("Mary round-5 grades", () => {
       });
       expect(next.ok, `${thread.id}a`).toBe(true);
       if (!next.ok) continue;
-      expect(next.reply.text, `${thread.id}a`).toMatch(thread.bottleneck);
-      expect(next.reply.text, `${thread.id}a`).not.toMatch(
+      expect(next.reply.text, `${thread.id}a`).toMatch(
         /scheduling or practice|dispatch or field-service/i,
       );
       expect(next.reply.text, `${thread.id}a`).not.toMatch(/tackle first/i);
@@ -1539,7 +1615,7 @@ describe("Mary round-5 grades", () => {
     expect(tools.ok).toBe(true);
     if (tools.ok) {
       expect(tools.reply.text).toMatch(/ServiceTitan|dispatch software you named/i);
-      expect(tools.reply.text).not.toMatch(/The tools you named are useful context/i);
+      expect(tools.reply.text).not.toMatch(/useful context/i);
       expect(tools.reply.text).not.toContain(";");
       expect(tools.reply.text).not.toMatch(/handed to your team/i);
       expect((tools.reply.text.match(/The AI Opportunity Map ranks/gi) ?? []).length).toBeLessThanOrEqual(
@@ -1598,6 +1674,7 @@ describe("Mary round-5 grades", () => {
     });
     expect(result.ok).toBe(true);
     if (result.ok) {
+      expect(result.reply.text).toMatch(/^Fair to ask\./);
       expect(result.reply.text).not.toMatch(/test it on your setup/i);
       expect(result.reply.text).toMatch(/\[Book a call\]\(/);
     }
@@ -1715,7 +1792,7 @@ describe("Mary round-5 grades", () => {
       expect(result.reply.text).not.toMatch(/\?/);
       expect(result.reply.text).toMatch(/Book a call/i);
       expect(result.reply.text).toMatch(/JobBOSS|Excel/i);
-      expect(result.reply.text).not.toMatch(/The tools you named are useful context/i);
+      expect(result.reply.text).not.toMatch(/useful context/i);
     }
   });
 

@@ -28,7 +28,7 @@ export const MANUFACTURING_HELP_ANSWER =
   "For manufacturing teams, StorenTech can take RFQ and quote intake, search specs, drawings, and SOP documents, answer order-status questions, and run supplier and competitor intelligence through Continuous Business Intelligence (CBI). The first paid step is an AI Opportunity Map so we rank which of those pays back first.";
 
 export const MECHANICAL_DESIGN_ANSWER =
-  "For manufacturing and engineering teams we take RFQ and quote intake, search specs, drawings, and SOP documents, answer order-status questions, and run supplier and competitor intelligence through Continuous Business Intelligence (CBI). We are not a mechanical design or mechanical engineering firm.";
+  "For manufacturing and engineering teams we take RFQ and quote intake, search specs, drawings, and SOP documents, answer order-status questions, and run supplier and competitor intelligence through Continuous Business Intelligence (CBI).";
 export const TIMELINE_LINE =
   "Typical first builds go live in a few weeks after the Map.";
 export const TIMELINE_ANSWER =

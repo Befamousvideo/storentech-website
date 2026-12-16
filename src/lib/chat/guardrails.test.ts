@@ -38,7 +38,8 @@ describe("chat reply filters", () => {
     expect(product).toContain("California");
     expect(product).toContain("AI Opportunity Map");
     expect(product).toContain("Build Plan");
-    expect(product).toContain("Automation ROI Analysis");
+    expect(product).toContain("automation return-on-investment analysis");
+    expect(product).not.toMatch(/\bROI\b/);
   });
 
   it("strips source and version lines so visitors never see them", () => {
@@ -143,11 +144,22 @@ describe("chat reply filters", () => {
 
   it("drops a repeated Map-rank sentence", () => {
     const doubled = filterReply(
-      "ServiceTitan is useful context. The AI Opportunity Map ranks how that meets the dispatch software you named. The AI Opportunity Map ranks what to build first.",
+      "ServiceTitan is on the record for dispatch. The AI Opportunity Map ranks how that meets the dispatch software you named. The AI Opportunity Map ranks what to build first.",
       CHAT_KNOWLEDGE_BASE,
       "We use ServiceTitan.",
     );
     expect((doubled.match(/The AI Opportunity Map ranks/gi) ?? []).length).toBe(1);
+    expect(doubled).not.toMatch(/useful context/i);
+  });
+
+  it("strips all-caps ROI and useful-context sentences from chat replies", () => {
+    const chat = filterReply(
+      "JobBOSS is useful context. Each Map includes an Automation ROI Analysis. Book a call.",
+      CHAT_KNOWLEDGE_BASE,
+    );
+    expect(chat).not.toMatch(/useful context/i);
+    expect(chat).not.toMatch(/\bROI\b/);
+    expect(chat).toMatch(/return-on-investment analysis/i);
   });
 
   it("keeps one CRE ask when the model pairs role and portfolio size", () => {
@@ -219,7 +231,8 @@ describe("chat reply filters", () => {
       expect(countSentences(reply), question).toBeLessThanOrEqual(CHAT_MAX_SENTENCES);
       expect(reply, question).toMatch(/^An AI Opportunity Map is /);
       expect(reply, question).not.toMatch(/^Each Map includes an Automation ROI Analysis:/);
-      expect(reply, question).toContain("Each Map includes an Automation ROI Analysis");
+      expect(reply, question).toContain("Each Map includes an automation return-on-investment analysis");
+      expect(reply, question).not.toMatch(/\bROI\b/);
       expect(reply, question).toContain("usually exceeds 40 pages");
       expect(reply, question).toContain("major cash and time savings");
       expect(reply, question).not.toMatch(/\$2,000/);
@@ -237,15 +250,15 @@ describe("chat reply filters", () => {
     expect(countSentences(inserted)).toBe(4);
 
     const awkward =
-      "Each Map includes an Automation ROI Analysis: the AI Opportunity Map is a comprehensive deep-dive report on your business — not a quick assessment or a generic checklist. A typical report identifies major cash and time savings and usually exceeds 40 pages.";
+      "Each Map includes an automation return-on-investment analysis: the AI Opportunity Map is a comprehensive deep-dive report on your business — not a quick assessment or a generic checklist. A typical report identifies major cash and time savings and usually exceeds 40 pages.";
     const rewritten = filterReply(awkward, CHAT_KNOWLEDGE_BASE, "What is an AI Opportunity Map?");
     expect(rewritten).toMatch(/^An AI Opportunity Map is /);
-    expect(rewritten).not.toMatch(/^Each Map includes an Automation ROI Analysis:/);
+    expect(rewritten).not.toMatch(/^Each Map includes an automation return-on-investment analysis:/);
     expect(rewritten).toContain(MAP_PRICE_THEN_CTA);
     expect(countSentences(rewritten)).toBe(4);
 
     const close =
-      "An AI Opportunity Map is a comprehensive deep-dive report on your business — not a quick assessment or a generic checklist. Each Map includes an Automation ROI Analysis, and a typical report identifies major cash and time savings and usually exceeds 40 pages.";
+      "An AI Opportunity Map is a comprehensive deep-dive report on your business — not a quick assessment or a generic checklist. Each Map includes an automation return-on-investment analysis, and a typical report identifies major cash and time savings and usually exceeds 40 pages.";
     const kept = filterReply(close, CHAT_KNOWLEDGE_BASE, "what's the map");
     expect(kept).toBe(`${close} ${MAP_PRICE_THEN_CTA}`);
     expect(kept.startsWith("An AI Opportunity Map is")).toBe(true);

@@ -71,6 +71,22 @@ export function stripRepeatedSentences(text: string) {
   return joinSentences(kept);
 }
 
+/** All-caps ROI is banned in visitor replies. Spell it out instead. */
+export function stripAllCapsRoi(text: string) {
+  return text
+    .replace(/\ban Automation ROI Analysis\b/g, "an automation return-on-investment analysis")
+    .replace(/\bAutomation ROI Analysis\b/g, "an automation return-on-investment analysis")
+    .replace(/\bROI\b/g, "return on investment");
+}
+
+export function stripUsefulContextSentences(text: string) {
+  return joinSentences(
+    splitMarkdownSentences(text).filter((part) => !/useful context/i.test(part)),
+  );
+}
+
 export function polishReplySentences(text: string) {
-  return stripRepeatedSentences(splitSemicolonClauses(text));
+  return stripRepeatedSentences(
+    splitSemicolonClauses(stripUsefulContextSentences(stripAllCapsRoi(text))),
+  );
 }

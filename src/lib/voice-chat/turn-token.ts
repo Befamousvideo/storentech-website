@@ -12,9 +12,24 @@ function envOf(env?: Env) {
   return env ?? process.env;
 }
 
-/** Prefer VOICE_TURN_SECRET. CRON_SECRET is an existing server HMAC secret. */
+let cronFallbackWarned = false;
+
+export function resetVoiceTurnSecretFallbackWarningForTests() {
+  cronFallbackWarned = false;
+}
+
+/** Prefer VOICE_TURN_SECRET. CRON_SECRET is a last-resort HMAC secret. */
 export function voiceTurnSecret(env: Env = process.env) {
-  return env.VOICE_TURN_SECRET?.trim() || env.CRON_SECRET?.trim() || "";
+  const dedicated = env.VOICE_TURN_SECRET?.trim() || "";
+  if (dedicated) return dedicated;
+  const fallback = env.CRON_SECRET?.trim() || "";
+  if (fallback && !cronFallbackWarned) {
+    cronFallbackWarned = true;
+    console.warn(
+      "VOICE_TURN_SECRET is unset; falling back to CRON_SECRET for voice turn HMAC.",
+    );
+  }
+  return fallback;
 }
 
 export function voiceTurnTokenTtlSeconds(env: Env = process.env) {

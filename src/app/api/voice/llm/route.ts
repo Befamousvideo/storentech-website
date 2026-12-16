@@ -86,7 +86,6 @@ export async function POST(request: Request) {
     return json({ error: "disabled" }, 403);
   }
 
-  const url = new URL(request.url);
   let body: Record<string, unknown> = {};
   try {
     const parsed = await request.json();
@@ -98,11 +97,9 @@ export async function POST(request: Request) {
   }
 
   const sessionId =
-    parseChatSessionId(url.searchParams.get("sessionId")) ||
     parseChatSessionId(request.headers.get("x-voice-session-id")) ||
     parseChatSessionId(body.sessionId);
   const turnToken =
-    url.searchParams.get("turnToken")?.trim() ||
     bearerToken(request) ||
     (typeof body.turnToken === "string" ? body.turnToken.trim() : "");
   if (!sessionId || !verifyVoiceTurnToken(turnToken, sessionId)) {

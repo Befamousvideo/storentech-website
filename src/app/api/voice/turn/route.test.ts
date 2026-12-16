@@ -56,8 +56,9 @@ describe("POST /api/voice/turn", () => {
         pagePath: "/",
         turnToken,
         turnIndex: 2,
-        question: "missed calls after hours",
-        answer: "That is a common leak.",
+        question: "What is an AI Opportunity Map?",
+        answer:
+          "Feel free to ask. JobBOSS is useful context. Each Map includes an Automation ROI Analysis.",
       }),
     );
     expect(response.status).toBe(200);
@@ -65,11 +66,16 @@ describe("POST /api/voice/turn", () => {
       expect.objectContaining({
         sessionId,
         turnIndex: 2,
-        question: "missed calls after hours",
-        answer: "That is a common leak.",
+        question: "What is an AI Opportunity Map?",
         mode: "voice",
       }),
     );
+    const stored = logChatTurn.mock.calls[0]?.[0] as { answer?: string };
+    expect(stored.answer).not.toMatch(/useful context/i);
+    expect(stored.answer).not.toMatch(/feel free/i);
+    expect(stored.answer).not.toMatch(/\bROI\b/);
+    expect(stored.answer).toMatch(/return-on-investment analysis/i);
+    expect(stored.answer).not.toMatch(/\bay,? eye\b/i);
   });
 
   it("rejects missing, expired, mismatched, and forged tokens with 401", async () => {

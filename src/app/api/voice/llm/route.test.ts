@@ -37,6 +37,26 @@ describe("POST /api/voice/llm", () => {
     delete process.env.AI_GATEWAY_API_KEY;
   });
 
+  it("does not accept a turn token from the query string", async () => {
+    const { POST } = await import("./route");
+    const turnToken = signVoiceTurnToken(sessionId);
+    const response = await POST(
+      new Request(
+        `http://localhost/api/voice/llm?sessionId=${sessionId}&turnToken=${encodeURIComponent(turnToken ?? "")}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            stream: false,
+            messages: [{ role: "user", content: "I own a mfg company." }],
+          }),
+        },
+      ),
+    );
+    expect(response.status).toBe(401);
+    expect(completeWithGateway).not.toHaveBeenCalled();
+  });
+
   it("rejects missing tokens with 401", async () => {
     const { POST } = await import("./route");
     const response = await POST(
@@ -56,17 +76,18 @@ describe("POST /api/voice/llm", () => {
     const { POST } = await import("./route");
     const turnToken = signVoiceTurnToken(sessionId);
     const response = await POST(
-      new Request(
-        `http://localhost/api/voice/llm?sessionId=${sessionId}&turnToken=${encodeURIComponent(turnToken ?? "")}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            stream: false,
-            messages: [{ role: "user", content: "I own a mfg company." }],
-          }),
+      new Request("http://localhost/api/voice/llm", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${turnToken}`,
+          "x-voice-session-id": sessionId,
         },
-      ),
+        body: JSON.stringify({
+          stream: false,
+          messages: [{ role: "user", content: "I own a mfg company." }],
+        }),
+      }),
     );
     expect(response.status).toBe(200);
     const payload = (await response.json()) as {

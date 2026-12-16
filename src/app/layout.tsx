@@ -47,7 +47,7 @@ export const metadata: Metadata = {
   keywords: [
     "AI agency Orange County",
     "AI Opportunity Map",
-    "Automation ROI analysis",
+    "automation return-on-investment analysis",
     "voice agent",
     "Orange County",
     "StorenTech AI",

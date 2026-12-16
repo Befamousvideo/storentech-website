@@ -1,5 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
+  resetVoiceTurnSecretFallbackWarningForTests,
   signVoiceTurnToken,
   verifyVoiceTurnToken,
   voiceTurnSecret,
@@ -12,9 +13,27 @@ const env = { VOICE_TURN_SECRET: "turn-secret", VOICE_MAX_SECONDS: "300" };
 
 describe("voice turn tokens", () => {
   it("prefers VOICE_TURN_SECRET, then CRON_SECRET", () => {
-    expect(voiceTurnSecret({ VOICE_TURN_SECRET: "a", CRON_SECRET: "b" })).toBe("a");
-    expect(voiceTurnSecret({ CRON_SECRET: "b" })).toBe("b");
+    resetVoiceTurnSecretFallbackWarningForTests();
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    expect(
+      voiceTurnSecret({
+        VOICE_TURN_SECRET: "dedicated-turn-secret",
+        CRON_SECRET: "cron-fallback-secret-value",
+      }),
+    ).toBe("dedicated-turn-secret");
+    expect(warn).not.toHaveBeenCalled();
+    expect(voiceTurnSecret({ CRON_SECRET: "cron-fallback-secret-value" })).toBe(
+      "cron-fallback-secret-value",
+    );
     expect(voiceTurnSecret({})).toBe("");
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn).toHaveBeenCalledWith(
+      "VOICE_TURN_SECRET is unset; falling back to CRON_SECRET for voice turn HMAC.",
+    );
+    const logged = warn.mock.calls.flat().join(" ");
+    expect(logged).not.toContain("dedicated-turn-secret");
+    expect(logged).not.toContain("cron-fallback-secret-value");
+    warn.mockRestore();
   });
 
   it("signs a short-lived HMAC over sessionId and expiry", () => {

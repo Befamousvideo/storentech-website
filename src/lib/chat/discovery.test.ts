@@ -185,7 +185,7 @@ describe("chat callback invite", () => {
 });
 
 describe("RFQ retype discovery", () => {
-  it("asks the bottleneck before which ERP", async () => {
+  it("asks which ERP those RFQs get typed into", async () => {
     resetRateLimit();
     const result = await answerChat({
       body: {
@@ -197,14 +197,13 @@ describe("RFQ retype discovery", () => {
         ],
       },
       ip: "10.0.0.73",
-      complete: mockComplete("Which ERP do those RFQs get typed into?"),
+      complete: mockComplete("Where do quotes or RFQs slow down: intake, routing, or follow-up?"),
       env: liveEnv,
     });
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    expect(result.reply.text).toMatch(/quotes or RFQs slow down/i);
-    expect(result.reply.text).not.toMatch(/Which ERP/i);
-    expect(result.reply.text).not.toMatch(/orders and accounting/i);
+    expect(result.reply.text).toMatch(/Which ERP do those RFQs get typed into/i);
+    expect(result.reply.text).not.toMatch(/quotes or RFQs slow down/i);
   });
 });
 
@@ -244,9 +243,7 @@ describe("manufacturing answers", () => {
     expect(design.ok).toBe(true);
     if (!design.ok) return;
     expect(design.reply.text).toMatch(/RFQ and quote intake/i);
-    expect(design.reply.text).toMatch(/not a mechanical design or mechanical engineering firm/i);
-    expect(design.reply.text.indexOf("RFQ")).toBeLessThan(
-      design.reply.text.toLowerCase().indexOf("not a mechanical"),
-    );
+    expect(design.reply.text).not.toMatch(/not a mechanical/i);
+    expect(design.reply.text).not.toMatch(/we are not/i);
   });
 });

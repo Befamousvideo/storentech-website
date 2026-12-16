@@ -8,7 +8,7 @@ export const MAP_WHAT_SENTENCE_1 =
   "An AI Opportunity Map is a comprehensive deep-dive report on your business, not a quick assessment or a generic checklist.";
 
 export const MAP_WHAT_SENTENCE_2 =
-  "Each Map includes an Automation ROI Analysis, and a typical report identifies major cash and time savings and usually exceeds 40 pages.";
+  "Each Map includes an automation return-on-investment analysis, and a typical report identifies major cash and time savings and usually exceeds 40 pages.";
 
 export const MAP_CTA_LINE = DEFAULT_CLOSING;
 
@@ -45,7 +45,7 @@ function rewriteMapOpening(sentence: string) {
 
 function isMapIncludesSentence(sentence: string) {
   return (
-    /Each Map includes an Automation ROI Analysis/i.test(sentence) &&
+    /Each Map includes an automation return-on-investment analysis/i.test(sentence) &&
     !/:\s*(?:the |an )?AI Opportunity Map is/i.test(sentence)
   );
 }

@@ -15,6 +15,6 @@ export const VOICE_SAMPLE_REPLIES = [
   {
     slug: "opportunity-map",
     label: "AI Opportunity Map",
-    text: "An AI Opportunity Map is a comprehensive deep-dive report on your business, not a quick assessment or a generic checklist. Each Map includes an Automation ROI Analysis.",
+    text: "An AI Opportunity Map is a comprehensive deep-dive report on your business, not a quick assessment or a generic checklist. Each Map includes an automation return-on-investment analysis.",
   },
 ] as const;

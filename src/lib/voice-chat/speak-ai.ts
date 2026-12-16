@@ -6,13 +6,16 @@
  * Chat transcripts, typed chat, and stored records keep “AI” via
  * fromSpokenAi / filterDisplayedVoiceTranscript.
  */
-export const SPOKEN_AI = "ay eye";
-/** Greeting-only pause so ElevenLabs speaks two letters, not one syllable. */
+/** Pause so ElevenLabs speaks two letters, not a short “I”. */
+export const SPOKEN_AI = "ay, eye";
 export const SPOKEN_AI_GREETING = "ay, eye";
 const SPOKEN_OPPORTUNITY_MAP = `${SPOKEN_AI_GREETING} Opportunity Map`;
+const SPOKEN_OPPORTUNITY_MAPS = `${SPOKEN_AI_GREETING} Opportunity Maps`;
 
 /** Vapi FormatPlan replacements. Applied to every spoken reply before TTS. */
 export const VAPI_SPOKEN_AI_REPLACEMENTS = [
+  { type: "regex" as const, regex: "\\bAI Opportunity Maps\\b", value: SPOKEN_OPPORTUNITY_MAPS },
+  { type: "regex" as const, regex: "\\bai Opportunity Maps\\b", value: SPOKEN_OPPORTUNITY_MAPS },
   { type: "regex" as const, regex: "\\bAI Opportunity Map\\b", value: SPOKEN_OPPORTUNITY_MAP },
   { type: "regex" as const, regex: "\\bai Opportunity Map\\b", value: SPOKEN_OPPORTUNITY_MAP },
   { type: "regex" as const, regex: "\\bAI-", value: `${SPOKEN_AI} ` },
@@ -32,10 +35,11 @@ function rewriteSpokenAi(text: string, spoken: string) {
 /** Standalone AI, and AI-hyphen compounds (“AI-powered” → “ay eye powered”). Not MAIL/AIR. */
 export function toSpokenAi(text: string) {
   return rewriteSpokenAi(
-    text.replace(/\bAI Opportunity Map\b/g, SPOKEN_OPPORTUNITY_MAP).replace(
-      /\bai Opportunity Map\b/g,
-      SPOKEN_OPPORTUNITY_MAP,
-    ),
+    text
+      .replace(/\bAI Opportunity Maps\b/g, SPOKEN_OPPORTUNITY_MAPS)
+      .replace(/\bai Opportunity Maps\b/g, SPOKEN_OPPORTUNITY_MAPS)
+      .replace(/\bAI Opportunity Map\b/g, SPOKEN_OPPORTUNITY_MAP)
+      .replace(/\bai Opportunity Map\b/g, SPOKEN_OPPORTUNITY_MAP),
     SPOKEN_AI,
   );
 }

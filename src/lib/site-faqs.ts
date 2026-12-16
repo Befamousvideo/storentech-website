@@ -17,7 +17,7 @@ export const siteFaqs = [
   {
     question: "What is an AI Opportunity Map?",
     answer:
-      "A comprehensive deep-dive report on your business. It shows where time and revenue leak, which automations pay back first, and gives you a Build Plan to keep. Each Map includes an Automation ROI Analysis.",
+      "A comprehensive deep-dive report on your business. It shows where time and revenue leak, which automations pay back first, and gives you a Build Plan to keep. Each Map includes an automation return-on-investment analysis.",
   },
   {
     question: "What does it cost?",

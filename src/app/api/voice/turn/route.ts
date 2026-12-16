@@ -2,9 +2,9 @@ import { NextResponse } from "next/server";
 import { CHAT_MAX_TURNS } from "@/lib/chat/guardrails";
 import { logChatTurn, scheduleChatLog } from "@/lib/chat/log-session";
 import { parseChatClientContext } from "@/lib/chat/session-context";
-import { stripVisitorLeaks } from "@/lib/chat/visitor-copy";
 import { checkRateLimit, clientIp } from "@/lib/rate-limit";
 import { isVoiceChatEnabled } from "@/lib/voice-chat/config";
+import { filterDisplayedVoiceTranscript } from "@/lib/voice-chat/filter";
 import { verifyVoiceTurnToken } from "@/lib/voice-chat/turn-token";
 
 function json(body: Record<string, unknown>, status = 200) {
@@ -65,7 +65,7 @@ export async function POST(request: Request) {
       ...ctx,
       turnIndex,
       question,
-      answer: stripVisitorLeaks(answer),
+      answer: filterDisplayedVoiceTranscript(answer, question),
       mode: "voice",
       ttftMs: null,
       totalMs: null,

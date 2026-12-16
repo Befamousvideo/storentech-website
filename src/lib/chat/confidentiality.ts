@@ -35,7 +35,7 @@ export function rewriteClientPhrasing(text: string) {
     .replace(/\bworks with\b/gi, "helps")
     .replace(/\bhighest-ROI opportunities\b/gi, "the opportunities that pay back first")
     .replace(/\bhighest[- ]ROI\b/gi, "highest payback")
-    .replace(/\bexact ROI\b/gi, "ROI")
+    .replace(/\bexact ROI\b/g, "return on investment")
     .replace(/\bexact payback\b/gi, "payback")
     .replace(/\branks exactly which\b/gi, "ranks which")
     .replace(/\byour exact setup\b/gi, "your setup")

@@ -153,6 +153,15 @@ describe("chat copy rules", () => {
     expect(hits).toEqual([]);
   });
 
+  it("never uses useful context or all-caps ROI in visitor copy", () => {
+    const hits: string[] = [];
+    for (const [label, text] of visitorCopies()) {
+      if (/useful context/i.test(text)) hits.push(`${label}:useful-context`);
+      if (/Automation ROI Analysis/i.test(text)) hits.push(`${label}:automation-roi`);
+    }
+    expect(hits).toEqual([]);
+  });
+
   it("does not seed If your team is juggling as an opener", () => {
     const prompt = buildChatInstructions(CHAT_KNOWLEDGE_BASE);
     expect(prompt).not.toMatch(/If your team is juggling missed calls/);

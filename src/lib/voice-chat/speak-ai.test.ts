@@ -21,7 +21,7 @@ describe("spoken AI letters", () => {
   it("sends standalone AI to the voice as ay eye and keeps AI on the transcript", () => {
     const source = "An AI Opportunity Map is how we rank AI work.";
     const spoken = toSpokenAi(source);
-    expect(spoken).toBe("An ay, eye Opportunity Map is how we rank ay eye work.");
+    expect(spoken).toBe("An ay, eye Opportunity Map is how we rank ay, eye work.");
     expect(spoken).not.toMatch(/\bAI\b/);
     expect(spoken).not.toMatch(/A\.\s*I\./);
     expect(fromSpokenAi(spoken)).toBe(source);
@@ -35,12 +35,13 @@ describe("spoken AI letters", () => {
 
   it("rewrites AI-hyphen compounds and leaves MAIL and AIR alone", () => {
     expect(toSpokenAi("AI-powered chat for EMAIL and MAIL.")).toBe(
-      "ay eye powered chat for EMAIL and MAIL.",
+      "ay, eye powered chat for EMAIL and MAIL.",
     );
     expect(toSpokenAi("Email the AIR report.")).toBe("Email the AIR report.");
     expect(toSpokenAi("A.I.-powered tools and A. I. intake.")).toBe(
-      "ay eye powered tools and ay eye intake.",
+      "ay, eye powered tools and ay, eye intake.",
     );
+    expect(fromSpokenAi("ay, eye powered chat")).toBe("AI powered chat");
     expect(fromSpokenAi("ay eye powered chat")).toBe("AI powered chat");
   });
 
@@ -65,6 +66,16 @@ describe("spoken AI letters", () => {
     expect(
       VAPI_SPOKEN_AI_REPLACEMENTS.find((row) => row.regex === "\\bAI Opportunity Map\\b")?.value,
     ).toBe("ay, eye Opportunity Map");
+    expect(
+      VAPI_SPOKEN_AI_REPLACEMENTS.find((row) => row.regex === "\\bAI Opportunity Maps\\b")?.value,
+    ).toBe("ay, eye Opportunity Maps");
+    expect(toSpokenAi("AI Opportunity Maps start at $1,000.")).toBe(
+      "ay, eye Opportunity Maps start at $1,000.",
+    );
+    expect(toSpokenAi("AI Opportunity Maps start at $1,000.")).not.toMatch(/\bII\b/);
+    expect(VAPI_SPOKEN_AI_REPLACEMENTS.find((row) => row.regex === "\\bAI\\b")?.value).toBe(
+      "ay, eye",
+    );
   });
 
   it("strips feel free and unapproved closes, and keeps one question", () => {
@@ -122,7 +133,17 @@ describe("spoken AI letters", () => {
     expect(spoken).not.toMatch(/feel free/i);
     expect(spoken).not.toMatch(/^Welcome!/i);
     expect(spoken).not.toMatch(/\bAI\b/);
-    expect(spoken).toMatch(/ay eye|people or plants/i);
+    expect(spoken).toMatch(/ay,? eye|people or plants/i);
+  });
+
+  it("strips all-caps ROI and useful-context sentences from spoken replies", () => {
+    const spoken = filterSpokenVoiceReply(
+      "JobBOSS is useful context. Each Map includes an Automation ROI Analysis.",
+      "What is an AI Opportunity Map?",
+    );
+    expect(spoken).not.toMatch(/useful context/i);
+    expect(spoken).not.toMatch(/\bROI\b/);
+    expect(spoken).toMatch(/return-on-investment analysis/i);
   });
 
   it("speaks AI Opportunity Map as ay, eye Opportunity Map and splits semicolons", () => {

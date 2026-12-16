@@ -54,7 +54,7 @@ Routine jobs run on lower-cost AI models and harder ones on stronger models, and
 
 - A deep-dive report on your business, not a quick assessment or a generic checklist.
 
-- It usually runs over 40 pages and includes an Automation ROI Analysis.
+- It usually runs over 40 pages and includes an automation return-on-investment analysis.
 
 - It shows where time and money are leaking and which automations pay back first.
 
@@ -108,7 +108,7 @@ Book a call so Vincent can learn about your business. Next is an AI Opportunity 
 
 ##### What is an AI Opportunity Map?
 
-A comprehensive deep-dive report on your business. It shows where time and revenue leak, which automations pay back first, and gives you a Build Plan to keep. Each Map includes an Automation ROI Analysis.
+A comprehensive deep-dive report on your business. It shows where time and revenue leak, which automations pay back first, and gives you a Build Plan to keep. Each Map includes an automation return-on-investment analysis.
 
 ##### What does it cost?
 
@@ -413,7 +413,7 @@ Step 2
 
 ##### AI Opportunity Map (paid report)
 
-Automation ROI Analysis
+automation return-on-investment analysis
 
 If there's a fit, we review your workflow in depth and deliver a written report: where time is going, which opportunities to consider, the assumptions behind them, and what to do first. It's an analysis, not a setup. Details and pricing are on the AI Opportunity Map page.
 

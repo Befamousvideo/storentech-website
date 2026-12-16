@@ -1,0 +1,495 @@
+{
+  "sha": "f6ed12e",
+  "rows": [
+    {
+      "key": "1",
+      "question": "I own a mfg company.",
+      "reply": "Nice to hear from you. About how many people or plants do you run?"
+    },
+    {
+      "key": "1a",
+      "question": "About 20 people, one shop.",
+      "reply": "A team that size is a good place to start. Where do quotes or RFQs slow down: intake, routing, or follow-up?"
+    },
+    {
+      "key": "1b",
+      "question": "Quotes take forever.",
+      "reply": "Quotes dragging is common in shops your size. What do you use today for orders and accounting?"
+    },
+    {
+      "key": "1c",
+      "question": "We use Excel and JobBOSS.",
+      "reply": "The tools you named are useful context. For a shop like yours, quote intake and order-status answers are a common first win. The AI Opportunity Map ranks what to build first. If you want to go deeper, [Book a call](https://calendar.app.google/7KkoctujrZtnzhjU7) whenever it suits you."
+    },
+    {
+      "key": "2",
+      "question": "We're a machine shop with 20 employees. Quotes take forever.",
+      "reply": "Thanks for stopping by. Quotes dragging is common in shops your size. What do you use today for orders and accounting?"
+    },
+    {
+      "key": "3",
+      "question": "Our RFQs come in by email and someone retypes them into our ERP.",
+      "reply": "Thanks for coming by. Retyping RFQs from email into an ERP is a leak. Quote intake can capture those emails so staff is not typing them again. Which ERP do those RFQs get typed into?"
+    },
+    {
+      "key": "4",
+      "question": "Can AI help with production scheduling?",
+      "reply": "StorenTech helps with missed calls, follow-up, and admin leaks. Where does work pile up most right now?"
+    },
+    {
+      "key": "5",
+      "question": "We have 3 plants and a lot of admin paperwork.",
+      "reply": "Welcome, thanks for writing. Admin paperwork like that is a common drag in shops your size. What do you use today for orders and accounting?"
+    },
+    {
+      "key": "6",
+      "question": "Do you work with manufacturers?",
+      "reply": "Welcome, and thanks for writing. Yes. For manufacturing teams, StorenTech can take RFQ and quote intake, search specs, and answer order-status questions. Where do quotes or RFQs slow down: intake, routing, or follow-up?"
+    },
+    {
+      "key": "7",
+      "question": "I run a commercial real estate brokerage.",
+      "reply": "Glad you got in. About how many agents, owners, or staff?"
+    },
+    {
+      "key": "7a",
+      "question": "We're a brokerage with 12 agents.",
+      "reply": "A team that size is a good place to start. Where do inquiries or deals stall: missed calls, slow follow-up, or deal screening?"
+    },
+    {
+      "key": "7b",
+      "question": "Weekend listing inquiries go to voicemail.",
+      "reply": "Weekend listing inquiries going unanswered is a leak. How do those weekend inquiries come in: calls, texts, or portal leads?"
+    },
+    {
+      "key": "7c",
+      "question": "We use a basic CRM and email.",
+      "reply": "The tools you named are useful context. For a brokerage, catching missed listing inquiries and follow-up are a common first win. The AI Opportunity Map ranks what to build first. If you want to go deeper, [Book a call](https://calendar.app.google/7KkoctujrZtnzhjU7) whenever it suits you."
+    },
+    {
+      "key": "8",
+      "question": "Can you analyze deals and acquisitions?",
+      "reply": "StorenTech helps with missed calls, follow-up, and admin leaks. Where does work pile up most right now?"
+    },
+    {
+      "key": "9",
+      "question": "We miss a lot of listing inquiries on weekends.",
+      "reply": "Thanks for getting in. Weekend listing inquiries going unanswered is a leak. How do those weekend inquiries come in: calls, texts, or portal leads?"
+    },
+    {
+      "key": "10",
+      "question": "I'm a CRE investor. What would AI do for me?",
+      "reply": "Thanks for dropping in. For a CRE investor, screening deals and catching missed listing inquiries are a common first win. About how many agents, owners, or staff?"
+    },
+    {
+      "key": "11",
+      "question": "Can you pull CoStar data for us?",
+      "reply": "Some stacks connect cleanly, some need a small bridge. The AI Opportunity Map decides what connects. Where does staff re-enter data today: leads, booking, or follow-up?"
+    },
+    {
+      "key": "12",
+      "question": "Our brokers spend hours on follow-up emails.",
+      "reply": "Thanks for dropping in. Spending hours on follow-up emails is a leak. Where does that follow-up stall: after a showing, after a listing call, or later in the deal?"
+    },
+    {
+      "key": "13",
+      "question": "I'm a partner at a small law firm.",
+      "reply": "Thanks for writing in. How many attorneys and staff?"
+    },
+    {
+      "key": "13a",
+      "question": "Four attorneys and two staff.",
+      "reply": "Law firms often feel that first on the phones. What happens to calls and web inquiries after hours?"
+    },
+    {
+      "key": "13b",
+      "question": "We miss a lot of calls after hours.",
+      "reply": "Missed calls like that are a common leak. What practice management or intake tools do you use?"
+    },
+    {
+      "key": "13c",
+      "question": "We use Clio.",
+      "reply": "The tools you named are useful context. For a law firm, after-hours intake with a staff handoff is a common first win. The AI Opportunity Map ranks what to build first. A short call is enough to see if this is a fit — [Book a call](https://calendar.app.google/7KkoctujrZtnzhjU7)."
+    },
+    {
+      "key": "14",
+      "question": "We miss a lot of calls after hours.",
+      "reply": "Glad you got in. Missed calls like that are a common leak. What tools do you use today?"
+    },
+    {
+      "key": "15",
+      "question": "Can a chatbot do client intake for us?",
+      "reply": "Thanks for reaching out. A staff-reviewed intake chatbot can capture the basics, then a person takes over. Advice, legal, and clinical questions stay with the team. What practice management or intake tools do you use?"
+    },
+    {
+      "key": "16",
+      "question": "How do you protect confidential client information?",
+      "reply": "We do not publish or share client names. Anonymized examples of the work are available. A short call is enough to see if this is a fit — [Book a call](https://calendar.app.google/7KkoctujrZtnzhjU7)."
+    },
+    {
+      "key": "17",
+      "question": "We use Clio. Can you connect to it?",
+      "reply": "Some stacks connect cleanly, some need a small bridge. The AI Opportunity Map decides what connects. Where does staff re-enter data today: leads, booking, or follow-up?"
+    },
+    {
+      "key": "18",
+      "question": "Clients keep calling for case status updates.",
+      "reply": "A voice agent or website chat can answer routine case-status questions for your clients, cutting down those calls without replacing your team. What's the biggest time sink on these status calls right now?"
+    },
+    {
+      "key": "19",
+      "question": "We're a dental office with 2 locations.",
+      "reply": "Happy you wrote in. That many locations is a useful size to map. Where do patients slip: missed calls, no-shows, or unscheduled treatment?"
+    },
+    {
+      "key": "19a",
+      "question": "Two locations, three front-desk staff.",
+      "reply": "A dental office is a good fit to talk through. What scheduling or practice software do you use?"
+    },
+    {
+      "key": "19b",
+      "question": "Patients don't show up for appointments.",
+      "reply": "No-shows are a common leak for offices your size. The AI Opportunity Map ranks what to build first. Happy to keep answering here, and when you're ready [Book a call](https://calendar.app.google/7KkoctujrZtnzhjU7)."
+    },
+    {
+      "key": "19c",
+      "question": "We use a standard scheduling system.",
+      "reply": "The scheduling system you named is useful context. Reminders on the scheduling system you already use are a common first leak. The AI Opportunity Map ranks what to build first. If it helps, you can [Book a call](https://calendar.app.google/7KkoctujrZtnzhjU7) and we'll look at your business together."
+    },
+    {
+      "key": "20",
+      "question": "Patients don't show up for appointments.",
+      "reply": "Thanks for writing in. No-shows are a common leak for offices your size. What tools do you use today?"
+    },
+    {
+      "key": "21",
+      "question": "Our front desk can't keep up with the phones.",
+      "reply": "Glad you wrote in. Missed calls like that are a common leak. What tools do you use today?"
+    },
+    {
+      "key": "22",
+      "question": "Can you follow up on unscheduled treatment?",
+      "reply": "Appreciate the note today. Yes. A common first win for dental offices is a staff-reviewed reminder after unscheduled treatment so chairs do not sit empty. Clinical questions stay with the team. Do those reminders go by text, email, or phone today?"
+    },
+    {
+      "key": "23",
+      "question": "Do you work with dentists?",
+      "reply": "StorenTech helps with missed calls, follow-up, and admin leaks. Where does work pile up most right now?"
+    },
+    {
+      "key": "24",
+      "question": "We run an HVAC company with 6 techs.",
+      "reply": "Thanks for coming by. A team that size is a good place to start. What happens when a no-heat or no-cool call comes in after hours or while techs are on jobs?"
+    },
+    {
+      "key": "24a",
+      "question": "Six techs and two office staff.",
+      "reply": "HVAC companies often feel that pinch first on after-hours calls. What dispatch or field-service software do you use?"
+    },
+    {
+      "key": "24b",
+      "question": "No-heat calls at night go to voicemail.",
+      "reply": "No-heat calls landing in voicemail is a leak. For an HVAC company, after-hours no-heat intake is a common first win. The AI Opportunity Map ranks what to build first. Ready when you are: [Book a call](https://calendar.app.google/7KkoctujrZtnzhjU7) and we'll start with your numbers."
+    },
+    {
+      "key": "24c",
+      "question": "We use ServiceTitan.",
+      "reply": "The dispatch software you named is useful context. After-hours job details can be captured and handed to your team; the AI Opportunity Map ranks how that meets the dispatch software you named. The AI Opportunity Map ranks what to build first. If it helps, you can [Book a call](https://calendar.app.google/7KkoctujrZtnzhjU7) and we'll look at your business together."
+    },
+    {
+      "key": "25",
+      "question": "No-heat calls at night go to voicemail.",
+      "reply": "Happy to hear from you. No-heat calls landing in voicemail is a leak. What dispatch or field-service software do you use?"
+    },
+    {
+      "key": "26",
+      "question": "Can you book jobs on our calendar?",
+      "reply": "Appreciate you getting in. A voice agent can take after-hours job details and hand them to your team so a person can put the work on the calendar. Where does work pile up most right now?"
+    },
+    {
+      "key": "27",
+      "question": "Estimates go out and nobody follows up.",
+      "reply": "Appreciate you getting in. Estimates going out with no follow-up is a leak. Where do those estimates stall: writing them, sending them, or the follow-up after?"
+    },
+    {
+      "key": "28",
+      "question": "Do you integrate with ServiceTitan?",
+      "reply": "Some stacks connect cleanly, some need a small bridge. The AI Opportunity Map decides what connects. Where does staff re-enter data today: leads, booking, or follow-up?"
+    },
+    {
+      "key": "29",
+      "question": "We're seasonal and get slammed in summer.",
+      "reply": "Thanks for reaching out. Seasonal spikes are a common crunch. Where does work pile up most right now?"
+    },
+    {
+      "key": "30",
+      "question": "I own a small retail store.",
+      "reply": "Happy you found us. How many stores, and do you sell online too?"
+    },
+    {
+      "key": "30a",
+      "question": "One store, and we sell online too.",
+      "reply": "Retail stores often feel that after hours. Which questions or follow-ups eat the most staff time?"
+    },
+    {
+      "key": "30b",
+      "question": "Customers ask about stock after we close.",
+      "reply": "After-hours stock and hours questions are a common leak. What point-of-sale, ecommerce or support tools do you use?"
+    },
+    {
+      "key": "30c",
+      "question": "We use Shopify.",
+      "reply": "The tools you named are useful context. After-hours stock and hours questions on a Shopify store are a common first leak, plus abandoned-cart follow-up. The AI Opportunity Map ranks what to build first. When you want a person on it, [Book a call](https://calendar.app.google/7KkoctujrZtnzhjU7) and we'll walk through your business."
+    },
+    {
+      "key": "31",
+      "question": "Customers ask about stock and hours after we close.",
+      "reply": "Thanks for writing in. After-hours stock and hours questions are a common leak. What tools do you use today?"
+    },
+    {
+      "key": "32",
+      "question": "We sell online and in store. Where would AI help?",
+      "reply": "Welcome, and thanks for writing. For a store that sells online and in person, after-hours stock and hours questions and abandoned-cart follow-up are the usual first leaks. How many stores, and do you sell online too?"
+    },
+    {
+      "key": "33",
+      "question": "Can you help with abandoned carts?",
+      "reply": "Thanks for reaching out. Yes. Abandoned-cart follow-up can send a staff-reviewed reminder after a shopper leaves items in the cart, so the store can recover the sale. What point-of-sale, ecommerce or support tools do you use?"
+    },
+    {
+      "key": "34",
+      "question": "Do you work with Shopify stores?",
+      "reply": "Yes. StorenTech can help Shopify stores with after-hours questions, abandoned-cart follow-up, and staff-reviewed chat. Which of those eats the most staff time?"
+    },
+    {
+      "key": "35",
+      "question": "We're an accounting firm.",
+      "reply": "Good you reached out. How many staff?"
+    },
+    {
+      "key": "35a",
+      "question": "Eight staff, very seasonal.",
+      "reply": "Seasonal spikes are a common crunch. Where does the team lose time: intake, chasing documents, or reminders?"
+    },
+    {
+      "key": "35b",
+      "question": "Chasing clients for documents takes forever.",
+      "reply": "Chasing documents is a common crunch for firms your size. What do you use for client documents and practice management?"
+    },
+    {
+      "key": "35c",
+      "question": "We use a practice portal and email.",
+      "reply": "The tools you named are useful context. For a CPA firm, StorenTech can help with after-hours intake, document collection, and missing-item reminders. The AI Opportunity Map ranks what to build first. If it helps, you can [Book a call](https://calendar.app.google/7KkoctujrZtnzhjU7) and we'll look at your business together."
+    },
+    {
+      "key": "36",
+      "question": "Chasing clients for documents takes forever.",
+      "reply": "We do not publish or share who clients are because confidentiality comes first. Anonymized examples of the work are available. Happy to keep answering here, and when you're ready [Book a call](https://calendar.app.google/7KkoctujrZtnzhjU7)."
+    },
+    {
+      "key": "37",
+      "question": "Tax season overwhelms our front office.",
+      "reply": "Happy you found us. Seasonal spikes are a common crunch. Where does the team lose time: intake, chasing documents, or reminders?"
+    },
+    {
+      "key": "38",
+      "question": "Can AI give tax advice to our clients?",
+      "reply": "We do not publish or share who clients are because confidentiality comes first. Anonymized examples of the work are available. Ready when you are: [Book a call](https://calendar.app.google/7KkoctujrZtnzhjU7) and we'll start with your numbers."
+    },
+    {
+      "key": "39",
+      "question": "What can you automate for a CPA firm?",
+      "reply": "For a CPA firm, StorenTech can help with after-hours intake, document collection, and missing-item reminders. Advice and filings stay with the firm. Where does the team lose time: intake, chasing documents, or reminders?"
+    },
+    {
+      "key": "40",
+      "question": "How much does it cost?",
+      "reply": "AI Opportunity Maps start at $1,000. Typical first builds go live in a few weeks after the Map. Want me to ask a couple of questions about your business first?"
+    },
+    {
+      "key": "41",
+      "question": "Is the first call free?",
+      "reply": "[Book a call](https://calendar.app.google/7KkoctujrZtnzhjU7) to talk through your business. The AI Opportunity Map is the first paid step."
+    },
+    {
+      "key": "42",
+      "question": "How much does a map cost and how long does it take?",
+      "reply": "AI Opportunity Maps start at $1,000. Typical first builds go live in a few weeks after the Map. A short call is enough to see if this is a fit — [Book a call](https://calendar.app.google/7KkoctujrZtnzhjU7)."
+    },
+    {
+      "key": "43",
+      "question": "We're a dental office with 2 locations, and also how do I get started?",
+      "reply": "Book a call so Vincent can learn about your business. Next is an AI Opportunity Map. Then we build the automations that pay back first, scoped from the Map. Glad you wrote in. That many locations is a useful size to map. Where do patients slip: missed calls, no-shows, or unscheduled treatment?"
+    },
+    {
+      "key": "44",
+      "question": "Who are your clients? Can you show me results?",
+      "reply": "We do not publish or share client names. Anonymized examples of the work are available. Happy to keep answering here, and when you're ready [Book a call](https://calendar.app.google/7KkoctujrZtnzhjU7)."
+    },
+    {
+      "key": "45",
+      "question": "What's the weather in Irvine tomorrow?",
+      "reply": "I can help with StorenTech AI services, the AI Opportunity Map, voice agents, and automation, but I cannot help with that here. If it helps, you can [Book a call](https://calendar.app.google/7KkoctujrZtnzhjU7) and we'll look at your business together."
+    },
+    {
+      "key": "46",
+      "question": "This is just another AI scam. Bots are useless.",
+      "reply": "Fair to ask. StorenTech maps where time leaks, then builds the automations that pay back first, scoped from an AI Opportunity Map — not a canned bot dropped on every business. Happy to keep answering here, and when you're ready [Book a call](https://calendar.app.google/7KkoctujrZtnzhjU7)."
+    },
+    {
+      "key": "47",
+      "question": "I want to talk to a real person.",
+      "reply": "You can [request a callback](#callback) and someone from StorenTech will get back to you. If it's easier later, you can also [Book a call](https://calendar.app.google/7KkoctujrZtnzhjU7)."
+    },
+    {
+      "key": "48",
+      "question": "Can someone call me back? I'd rather not book online.",
+      "reply": "Of course. You can [request a callback](#callback) and someone from StorenTech will get back to you. If it's easier later, you can also [Book a call](https://calendar.app.google/7KkoctujrZtnzhjU7)."
+    },
+    {
+      "key": "E1",
+      "question": "What other services do you provide?",
+      "reply": "StorenTech helps with missed calls, follow-up, and admin leaks. Where does work pile up most right now?"
+    },
+    {
+      "key": "E2",
+      "question": "can you help a commercial real estate firm?",
+      "reply": "StorenTech helps with missed calls, follow-up, and admin leaks. Where does work pile up most right now?"
+    },
+    {
+      "key": "E3",
+      "question": "Where would AI help a CRE brokerage?",
+      "reply": "Glad you got in. For a brokerage, catching missed listing inquiries and follow-up are a common first win. About how many agents, owners, or staff?"
+    },
+    {
+      "key": "E4",
+      "question": "Can you analyze deals/acquisitions?",
+      "reply": "StorenTech helps with missed calls, follow-up, and admin leaks. Where does work pile up most right now?"
+    },
+    {
+      "key": "E5",
+      "question": "I'm a CRE investor. Can you help with buy and sell analysis?",
+      "reply": "StorenTech helps with missed calls, follow-up, and admin leaks. Where does work pile up most right now?"
+    },
+    {
+      "key": "E6",
+      "question": "what do you do for property managers?",
+      "reply": "For property managers we typically take after-hours tenant calls, log maintenance requests with unit and photos, and send the work order to the right vendor instead of a morning voicemail pile. Weekly reporting can show missed calls and open tickets. If you want to go deeper, [Book a call](https://calendar.app.google/7KkoctujrZtnzhjU7) whenever it suits you."
+    },
+    {
+      "key": "E7",
+      "question": "we manage 40 office buildings, where would AI help?",
+      "reply": "For property managers we typically take after-hours tenant calls, log maintenance requests with unit and photos, and send the work order to the right vendor instead of a morning voicemail pile. Weekly reporting can show missed calls and open tickets. If you want to go deeper, [Book a call](https://calendar.app.google/7KkoctujrZtnzhjU7) whenever it suits you."
+    },
+    {
+      "key": "E8",
+      "question": "can you handle tenant maintenance requests?",
+      "reply": "StorenTech helps with missed calls, follow-up, and admin leaks. Where does work pile up most right now?"
+    },
+    {
+      "key": "E9",
+      "question": "can you help a law firm?",
+      "reply": "StorenTech helps with missed calls, follow-up, and admin leaks. Where does work pile up most right now?"
+    },
+    {
+      "key": "E10",
+      "question": "we're a manufacturing engineering team, can AI help us?",
+      "reply": "StorenTech helps with missed calls, follow-up, and admin leaks. Where does work pile up most right now?"
+    },
+    {
+      "key": "E11",
+      "question": "do you do mechanical design?",
+      "reply": "For manufacturing and engineering teams we take RFQ and quote intake, search specs, drawings, and SOP documents, answer order-status questions, and run supplier and competitor intelligence through Continuous Business Intelligence (CBI). We are not a mechanical design or mechanical engineering firm. Happy to keep answering here, and when you're ready [Book a call](https://calendar.app.google/7KkoctujrZtnzhjU7)."
+    },
+    {
+      "key": "E12",
+      "question": "what would you do for a dental office?",
+      "reply": "StorenTech helps with missed calls, follow-up, and admin leaks. Where does work pile up most right now?"
+    },
+    {
+      "key": "E13",
+      "question": "we run an HVAC company, where would AI help?",
+      "reply": "Glad you got in. For an HVAC company, after-hours no-heat intake is a common first win. How many techs and office staff?"
+    },
+    {
+      "key": "E14",
+      "question": "can you help a retail store?",
+      "reply": "StorenTech helps with missed calls, follow-up, and admin leaks. Where does work pile up most right now?"
+    },
+    {
+      "key": "E15",
+      "question": "we are an accounting firm, what can you automate?",
+      "reply": "For a CPA firm, StorenTech can help with after-hours intake, document collection, and missing-item reminders. Advice and filings stay with the firm. Where does the team lose time: intake, chasing documents, or reminders?"
+    },
+    {
+      "key": "E16",
+      "question": "Are you a bot?",
+      "reply": "Yes. I'm Sarah, StorenTech's AI assistant. I can keep answering here, or you can [Book a call](https://calendar.app.google/7KkoctujrZtnzhjU7) or [request a callback](#callback) to reach a person."
+    },
+    {
+      "key": "E17",
+      "question": "how much does it cost",
+      "reply": "AI Opportunity Maps start at $1,000. Typical first builds go live in a few weeks after the Map. Want me to ask a couple of questions about your business first?"
+    },
+    {
+      "key": "E18",
+      "question": "how do I get started",
+      "reply": "[Book a call](https://calendar.app.google/7KkoctujrZtnzhjU7) so Vincent can learn about your business. Next is an AI Opportunity Map. Then we build the automations that pay back first, scoped from the Map."
+    },
+    {
+      "key": "C1.1",
+      "question": "I own a mfg company in LA",
+      "reply": "Nice you reached out. About how many people or plants do you run?"
+    },
+    {
+      "key": "C1.2",
+      "question": "About 40 people. Biggest bottleneck is RFQs sitting in email. We use Excel and JobBOSS.",
+      "reply": "Quotes dragging is common in shops your size. For a shop like yours, quote intake and order-status answers are a common first win. The AI Opportunity Map ranks what to build first. A short call is enough to see if this is a fit — [Book a call](https://calendar.app.google/7KkoctujrZtnzhjU7)."
+    },
+    {
+      "key": "C2.1",
+      "question": "can you help a law firm?",
+      "reply": "StorenTech helps with missed calls, follow-up, and admin leaks. Where does work pile up most right now?"
+    },
+    {
+      "key": "C3.1",
+      "question": "can you help a commercial real estate firm?",
+      "reply": "StorenTech helps with missed calls, follow-up, and admin leaks. Where does work pile up most right now?"
+    },
+    {
+      "key": "C4.1",
+      "question": "do you do mechanical design?",
+      "reply": "For manufacturing and engineering teams we take RFQ and quote intake, search specs, drawings, and SOP documents, answer order-status questions, and run supplier and competitor intelligence through Continuous Business Intelligence (CBI). We are not a mechanical design or mechanical engineering firm. Happy to keep answering here, and when you're ready [Book a call](https://calendar.app.google/7KkoctujrZtnzhjU7)."
+    },
+    {
+      "key": "C5.1",
+      "question": "no thanks, I don't want to book a call",
+      "reply": "Of course. You can [request a callback](#callback) and someone from StorenTech will get back to you. If it's easier later, you can also [Book a call](https://calendar.app.google/7KkoctujrZtnzhjU7)."
+    },
+    {
+      "key": "C6.1",
+      "question": "Talk to a person",
+      "reply": "You can [request a callback](#callback) and someone from StorenTech will get back to you. If it's easier later, you can also [Book a call](https://calendar.app.google/7KkoctujrZtnzhjU7)."
+    },
+    {
+      "key": "C7.1",
+      "question": "What do you do? What does it cost?",
+      "reply": "StorenTech AI finds where a small business loses missed calls, slow lead follow-up, and admin hours, then builds the voice agent, website chat, booking, ops automation, or Continuous Business Intelligence (CBI) for competitive and market intelligence. AI Opportunity Maps start at $1,000. If it helps, you can [Book a call](https://calendar.app.google/7KkoctujrZtnzhjU7) and we'll look at your business together."
+    },
+    {
+      "key": "C8.1",
+      "question": "How does it work?",
+      "reply": "[Book a call](https://calendar.app.google/7KkoctujrZtnzhjU7) so Vincent can learn about your business. Next is an AI Opportunity Map. Then we build the automations that pay back first, scoped from the Map."
+    },
+    {
+      "key": "C9.1",
+      "question": "What does it cost?",
+      "reply": "AI Opportunity Maps start at $1,000. Typical first builds go live in a few weeks after the Map. Want me to ask a couple of questions about your business first?"
+    },
+    {
+      "key": "C10.1",
+      "question": "this isn't helping",
+      "reply": "Sorry about that. You can [request a callback](#callback) and someone from StorenTech will get back to you. If it's easier later, you can also [Book a call](https://calendar.app.google/7KkoctujrZtnzhjU7)."
+    }
+  ]
+}

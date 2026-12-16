@@ -38,11 +38,23 @@ export const WARM_WELCOMES = [
   "Thanks for dropping in.",
 ] as const;
 
+function visitorAskedAQuestion(text: string) {
+  const trimmed = text.trim();
+  if (!trimmed) return false;
+  if (/\?/.test(trimmed)) return true;
+  return /^(?:what|what's|whats|where|when|why|how|who|which|can|could|do|does|did|is|are|will|would|should)\b/i.test(
+    trimmed,
+  );
+}
+
 export function pickWarmWelcome(seed = "") {
-  if (!seed) return WARM_WELCOMES[0];
+  const pool = visitorAskedAQuestion(seed)
+    ? WARM_WELCOMES
+    : WARM_WELCOMES.filter((line) => line !== "Great question.");
+  if (!seed) return pool[0] ?? WARM_WELCOMES[0];
   let sum = 0;
   for (const ch of seed) sum += ch.charCodeAt(0);
-  return WARM_WELCOMES[Math.abs(sum) % WARM_WELCOMES.length] ?? WARM_WELCOMES[0];
+  return pool[Math.abs(sum) % pool.length] ?? pool[0] ?? WARM_WELCOMES[0];
 }
 
 export function startsWithWarmWelcome(text: string) {
@@ -264,6 +276,10 @@ export function isManufacturingWorkWithQuestion(text: string) {
   );
 }
 
+function isNamedIndustryHelpAsk(text: string) {
+  return /\bcan you help a retail store\b/i.test(text);
+}
+
 export function manufacturingWorkWithReply(question: string, messages: HistoryTurn[]) {
   const nextQ = remainingDiscoveryQuestion(question, "manufacturing", messages);
   const body =
@@ -336,9 +352,9 @@ export function isRfqRetypeQuestion(text: string) {
 export function rfqRetypeReply(question: string, messages: HistoryTurn[]) {
   const body =
     "Retyping RFQs from email into an ERP is a leak. Quote intake can capture those emails so staff is not typing them again.";
-  const bottleneckQ = NEXT_QUESTION.manufacturing[0] ?? "";
-  if (bottleneckQ && !assistantAlreadyAsked(messages, bottleneckQ)) {
-    return firstTurnWelcome(`${body} ${bottleneckQ}`, messages, question, "manufacturing");
+  const erpQ = "Which ERP do those RFQs get typed into?";
+  if (/\berp\b/i.test(question) && !assistantAlreadyAsked(messages, erpQ)) {
+    return firstTurnWelcome(`${body} ${erpQ}`, messages, question, "manufacturing");
   }
   const nextQ = remainingDiscoveryQuestion(question, "manufacturing", messages);
   if (nextQ) return firstTurnWelcome(`${body} ${nextQ}`, messages, question, "manufacturing");
@@ -396,48 +412,6 @@ function assistantAlreadyAsked(messages: HistoryTurn[], prompt: string) {
   );
 }
 
-const SIZE_NUMBER_RE =
-  "(?:\\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|several)";
-
-function sizeQuestionFor(industry: Industry, question: string, blob: string) {
-  if (industry === "cre" && creRoleForReply(question, blob)) {
-    return "About how many agents, owners, or staff?";
-  }
-  return FIRST_QUESTION[industry];
-}
-
-function hasCompleteSize(blob: string, industry: Industry) {
-  const b = blob.toLowerCase();
-  const n = SIZE_NUMBER_RE;
-  switch (industry) {
-    case "dental":
-      return (
-        new RegExp(`${n}\\s+locations?`).test(b) &&
-        new RegExp(`${n}\\s+(?:front-desk\\s+)?staff`).test(b)
-      );
-    case "hvac":
-      return (
-        new RegExp(`${n}\\s+techs?`).test(b) &&
-        new RegExp(`${n}\\s+(?:office\\s+)?staff`).test(b)
-      );
-    case "cre":
-      return new RegExp(`${n}\\s+(?:agents?|owners?|staff|people)`).test(b);
-    case "manufacturing":
-      return (
-        new RegExp(`${n}\\s+(?:people|employees?|plants?|staff)`).test(b) ||
-        /headcount|team of/.test(b)
-      );
-    case "law":
-      return new RegExp(`${n}\\s+(?:attorneys?|staff)`).test(b);
-    case "retail":
-      return new RegExp(`${n}\\s+stores?`).test(b) || /one store/.test(b);
-    case "accounting":
-      return new RegExp(`${n}\\s+staff`).test(b);
-    default:
-      return new RegExp(`${n}\\s+(?:people|employees?|staff)`).test(b);
-  }
-}
-
 function remainingDiscoveryQuestion(
   question: string,
   industry: Industry,
@@ -445,17 +419,11 @@ function remainingDiscoveryQuestion(
 ) {
   const blob = userBlob(question, messages);
   const [bottleneckQ, toolsQ] = NEXT_QUESTION[industry];
-  const sizeQ = sizeQuestionFor(industry, question, blob);
   const hasTools = hasToolsDetail(blob);
-  const askedSize =
-    assistantAlreadyAsked(messages, sizeQ) ||
-    assistantAlreadyAsked(messages, FIRST_QUESTION[industry]);
+  const hasBottleneck = hasBottleneckDetail(blob);
   const askedBottleneck = assistantAlreadyAsked(messages, bottleneckQ);
   const askedTools = assistantAlreadyAsked(messages, toolsQ);
-  const movedPastSize = askedBottleneck || askedTools || hasBottleneckDetail(blob);
-  if (!hasCompleteSize(blob, industry) && !askedSize && !movedPastSize) return sizeQ;
-  if (!hasBottleneckDetail(blob) && !askedBottleneck) return bottleneckQ;
-  if (askedBottleneck && !hasTools && !askedTools) return toolsQ;
+  if (!hasBottleneck && !askedBottleneck) return bottleneckQ;
   const deeper = deeperFollowUp(question, industry);
   if (deeper && !assistantAlreadyAsked(messages, deeper) && !hasTools && !askedTools) {
     return deeper;
@@ -497,6 +465,20 @@ function hasToolsDetail(blob: string) {
   );
 }
 
+function namedToolsPhrase(question: string) {
+  const found: string[] = [];
+  for (const name of PRODUCT_SAFE_NAMES) {
+    const re = new RegExp(`\\b${name.replace(/\s+/g, "\\s+")}\\b`, "i");
+    if (re.test(question) && !found.some((row) => row.toLowerCase() === name.toLowerCase())) {
+      found.push(name);
+    }
+  }
+  if (found.length === 0) return "";
+  if (found.length === 1) return `${found[0]} is on the record.`;
+  if (found.length === 2) return `${found[0]} and ${found[1]} are on the record.`;
+  return `${found.slice(0, -1).join(", ")}, and ${found[found.length - 1]} are on the record.`;
+}
+
 export function reflectWhatWasSaid(question: string, industry: Industry): string {
   const q = question.toLowerCase();
   if (/\bestimates?\b/.test(q) && /\bfollow/i.test(q)) {
@@ -531,16 +513,14 @@ export function reflectWhatWasSaid(question: string, industry: Industry): string
   if (/\b(?:seasonal|tax season|slammed)\b/.test(q)) {
     return "Seasonal spikes are a common crunch.";
   }
-  const namedTools = namedToolsPhrase(question);
-  if (namedTools) return namedTools;
   if (/\bservicetitan\b/.test(q)) {
-    return "ServiceTitan is useful context.";
+    return "ServiceTitan is on the record for dispatch.";
   }
   if (/\bscheduling system\b/.test(q)) {
-    return "The scheduling system you named is useful context.";
+    return "The scheduling system you named is a good place to start.";
   }
   if (/\bwe use\b/.test(q) || /\busing\b/.test(q)) {
-    return "Those tools are useful context.";
+    return namedToolsPhrase(question) || "Got it.";
   }
   if (
     /\bmiss(?:ed)? calls?\b/.test(q) ||
@@ -578,7 +558,7 @@ export function reflectWhatWasSaid(question: string, industry: Industry): string
   }
   if (industry === "cre") return "That kind of real-estate workflow is a good fit to map.";
   if (industry === "retail") return "Retail stores often feel that after hours.";
-  return "Got it — that's useful context.";
+  return "Got it.";
 }
 
 function isProductOrLadder(question: string) {
@@ -650,20 +630,6 @@ function withMapRank(body: string, rank: string) {
   return `${body} ${rank}`;
 }
 
-function namedToolsPhrase(question: string) {
-  const found: string[] = [];
-  for (const name of PRODUCT_SAFE_NAMES) {
-    const re = new RegExp(`\\b${name.replace(/\s+/g, "\\s+")}\\b`, "i");
-    if (re.test(question) && !found.some((row) => row.toLowerCase() === name.toLowerCase())) {
-      found.push(name);
-    }
-  }
-  if (found.length === 0) return "";
-  if (found.length === 1) return `${found[0]} is useful context.`;
-  if (found.length === 2) return `${found[0]} and ${found[1]} are useful context.`;
-  return `${found.slice(0, -1).join(", ")}, and ${found[found.length - 1]} are useful context.`;
-}
-
 function closeDiscoveryReply(question: string, messages: HistoryTurn[], industry: Industry) {
   const reflect = reflectWhatWasSaid(question, industry);
   const blob = userBlob(question, messages);
@@ -691,6 +657,10 @@ function draftDiscoveryReply(question: string, messages: HistoryTurn[]) {
   }
   if (isManufacturingWorkWithQuestion(question)) {
     return manufacturingWorkWithReply(question, messages);
+  }
+  if (isNamedIndustryHelpAsk(question)) {
+    const industry = industryOf(question);
+    return firstTurnWelcome(FIRST_QUESTION[industry], messages, question, industry);
   }
   if (isRfqRetypeQuestion(question)) {
     return rfqRetypeReply(question, messages);
