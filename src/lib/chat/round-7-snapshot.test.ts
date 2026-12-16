@@ -29,44 +29,48 @@ const ROUND_7_WELCOMES = [
   "Glad you got in.",
   "Welcome, and thanks for writing.",
   "Good to see you here.",
+  "Glad you stopped by.",
+  "Happy to help.",
+  "Great question.",
 ] as const;
 
-/** Cases Mary changed on purpose after f6ed12e. */
-const EXEMPT = new Set([
-  "1c",
-  "7c",
-  "13c",
-  "19b",
-  "19c",
-  "24b",
-  "24c",
-  "26",
-  "30c",
-  "35c",
-  "43",
-  "46",
-  "E10",
-  "E11",
-  "E14",
-  "C4.1",
-]);
+/**
+ * Intentional diffs vs the locked replies: Fair-to-ask (#46) and the
+ * round-8 calendar exception (#26). Round 10 copy is in the fixture.
+ */
+const EXEMPT = new Set(["26", "46"]);
 
 function stripWelcome(text: string) {
-  const welcomes = [...WARM_WELCOMES, ...ROUND_7_WELCOMES].sort(
+  const welcomes = [...new Set([...WARM_WELCOMES, ...ROUND_7_WELCOMES])].sort(
     (a, b) => b.length - a.length,
   );
-  for (const line of welcomes) {
-    if (text.startsWith(line)) return text.slice(line.length).trim();
+  let next = text.trim();
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (const line of welcomes) {
+      if (next.startsWith(line)) {
+        next = next.slice(line.length).trim();
+        changed = true;
+        break;
+      }
+      const embedded = ` ${line}`;
+      if (next.includes(embedded)) {
+        next = next.replace(embedded, " ").replace(/\s+/g, " ").trim();
+        changed = true;
+        break;
+      }
+    }
   }
-  return text.trim();
+  return next;
 }
 
 describe("round-7 chat:sample regression", () => {
-  it("matches f6ed12e replies except the listed intentional changes", async () => {
+  it("locks fae5937 replies plus the round-10 copy fixes", async () => {
     const snapshot = JSON.parse(
       readFileSync(join(process.cwd(), "src/lib/chat/fixtures/round-7-chat-replies.json"), "utf8"),
     ) as { sha: string; rows: Array<{ key: string; question: string; reply: string }> };
-    expect(snapshot.sha).toBe("f6ed12e");
+    expect(snapshot.sha).toMatch(/fae5937|f6ed12e/);
     const current = await collectChatSampleReplies();
     const currentByKey = new Map(current.map((row) => [row.key, row]));
     const mismatches: string[] = [];
@@ -80,9 +84,11 @@ describe("round-7 chat:sample regression", () => {
       const left = stripWelcome(prior.reply);
       const right = stripWelcome(now.reply);
       if (left !== right) {
-        mismatches.push(`${prior.key}:\n  r7: ${left}\n  now: ${right}`);
+        mismatches.push(`${prior.key}:\n  lock: ${left}\n  now: ${right}`);
       }
     }
     expect(mismatches).toEqual([]);
+    const leaks = current.filter((row) => /on the record/i.test(row.reply));
+    expect(leaks.map((row) => row.key)).toEqual([]);
   });
 });

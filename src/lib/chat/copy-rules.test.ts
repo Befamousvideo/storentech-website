@@ -157,6 +157,7 @@ describe("chat copy rules", () => {
     const hits: string[] = [];
     for (const [label, text] of visitorCopies()) {
       if (/useful context/i.test(text)) hits.push(`${label}:useful-context`);
+      if (/on the record/i.test(text)) hits.push(`${label}:on-the-record`);
       if (/Automation ROI Analysis/i.test(text)) hits.push(`${label}:automation-roi`);
     }
     expect(hits).toEqual([]);

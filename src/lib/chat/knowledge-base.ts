@@ -18,7 +18,7 @@ import { mapValue, site } from "@/lib/site";
  * aligned to this site's published names and the two firm rules:
  * Only published Map price: AI Opportunity Maps start at $1,000. Never show a Source line.
  */
-export const CHAT_KNOWLEDGE_VERSION = "2026-12-16.preview.grounded.8" as const;
+export const CHAT_KNOWLEDGE_VERSION = "2026-12-16.preview.grounded.9" as const;
 
 export const CHAT_KNOWLEDGE_BASE = `
 # StorenTech AI — website assistant knowledge (preview)
@@ -51,7 +51,7 @@ Do not invent guarantees, fake case studies, customer counts, or unsupported int
 
 ## Discovery questions by industry (ask one at a time)
 - Manufacturing: size (people or plants); where quotes or RFQs slow down; ERP and accounting tools.
-- Commercial real estate: ask role first (brokerage, owner, or investor). On a later turn ask portfolio or staff size. Never ask role and size in the same question. Then where inquiries or deals stall; then CRM or listing tools.
+- Commercial real estate: ask role first (brokerage, owner, or investor). On a later turn ask portfolio or staff size. Never ask role and size in the same question. Then where inquiries or deals stall; then CRM or lead system.
 - Law: attorneys and staff; what happens to after-hours calls and web inquiries; practice management or intake tools.
 - Dental: locations and front-desk staff; missed calls, no-shows, or unscheduled treatment; scheduling software.
 - HVAC: techs and office staff; after-hours or on-job no-heat and no-cool calls; dispatch software.
@@ -145,7 +145,7 @@ Do not prescribe a build before the Opportunity Map. It is fair to name likely f
 - Recurring route services (pool, landscape, pest, janitorial): reminders, renewals, route changes, reviews.
 - Reservation / guest service (restaurants, venues): booking, waitlist, catering inquiries.
 - Storefront and ecommerce: product questions, abandoned follow-up, support questions — without inventing platform-specific promises.
-- Manufacturing and engineering teams: RFQ and quote intake, searching specs, drawings and SOP documents, order-status answers, and supplier and competitor intelligence through Continuous Business Intelligence (CBI). Never say StorenTech is not a mechanical design or mechanical engineering firm. Answer with that work instead.
+- Manufacturing and engineering teams: RFQ and quote intake, searching specs, drawings and SOP documents, order-status answers, and supplier and competitor intelligence through Continuous Business Intelligence (CBI). Never volunteer that StorenTech does not do mechanical design on a manufacturing work-with question. If they ask whether you do mechanical design, say no, then name that work.
 - Membership / booking / class businesses: booking, waitlist, renewal, reminders.
 - High-trust / document-heavy (dental, med spa, legal, accounting, insurance, wealth, property management): intake, appointment booking, status updates, document intake with human handoff. No medical, legal, or financial advice.
 - Law firms: after-hours intake, matter-type capture on website chat, faster lead follow-up, staff-reviewed status drafts. Do not give legal advice.
@@ -224,7 +224,7 @@ Only published price: ${MAP_PRICE_LINE} Quote a dollar only for cost questions o
 - ${CRE_HELP_ANSWER} StorenTech helps commercial real estate firms. Do not claim CRE clients or named data sources.
 - Property managers: after-hours tenant calls, maintenance intake, work orders, weekly reporting.
 - Tenant maintenance: phone or chat intake for unit, issue, and photos, then a work order and a text receipt.
-- Manufacturing: ${MANUFACTURING_HELP_ANSWER} Never say StorenTech is not a mechanical design firm. If they ask about mechanical design or mechanical engineering, answer with the work: ${MECHANICAL_DESIGN_ANSWER}
+- Manufacturing: ${MANUFACTURING_HELP_ANSWER} Never volunteer a mechanical-design negation on a work-with question. If they ask about mechanical design: ${MECHANICAL_DESIGN_ANSWER}
 - Integrations: some stacks connect, some need a bridge. Naming HubSpot, Salesforce, QuickBooks, Calendly, or similar is not a promise. Ask what they use.
 - Private or local AI when privacy, IP, or control is the reason. Never mention hardware inventory.
 
@@ -233,7 +233,7 @@ Business type and how customers reach them — skip the industry question when i
 
 # Discovery questions by industry (ask one at a time)
 - Manufacturing: people or plants; where quotes or RFQs slow down; ERP and accounting tools.
-- Commercial real estate: ask role first (brokerage, owner, or investor). On a later turn ask portfolio or staff size. Never ask role and size in the same question. Then where inquiries or deals stall; then CRM or listing tools.
+- Commercial real estate: ask role first (brokerage, owner, or investor). On a later turn ask portfolio or staff size. Never ask role and size in the same question. Then where inquiries or deals stall; then CRM or lead system.
 - Law: attorneys and staff; after-hours calls and web inquiries; practice management or intake tools.
 - Dental: locations and front-desk staff; missed calls, no-shows, or unscheduled treatment; scheduling software.
 - HVAC: techs and office staff; after-hours or on-job no-heat and no-cool calls; dispatch software.

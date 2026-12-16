@@ -242,8 +242,8 @@ describe("manufacturing answers", () => {
     });
     expect(design.ok).toBe(true);
     if (!design.ok) return;
-    expect(design.reply.text).toMatch(/RFQ and quote intake/i);
-    expect(design.reply.text).not.toMatch(/not a mechanical/i);
-    expect(design.reply.text).not.toMatch(/we are not/i);
+    expect(design.reply.text).toMatch(/^No, StorenTech doesn't do mechanical design\./);
+    expect(design.reply.text).toMatch(/we automate RFQ and quote intake/i);
+    expect(design.reply.text).toMatch(/Happy to keep answering here/i);
   });
 });

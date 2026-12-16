@@ -1,4 +1,4 @@
-import { linkFirstBookACall, pickClosing } from "@/lib/chat/closing";
+import { BOOK_A_CALL_MARKDOWN, linkFirstBookACall, pickClosing } from "@/lib/chat/closing";
 import { MAP_CTA_LINE, MAP_PRICE_LINE } from "@/lib/chat/map-answer";
 import { splitVisitorQuestions } from "@/lib/chat/questions";
 import { splitMarkdownSentences } from "@/lib/chat/sentences";
@@ -20,7 +20,7 @@ export const MAP_PAID_WITH_PRICE_LINE =
   "The AI Opportunity Map is paid, and AI Opportunity Maps start at $1,000.";
 export const BUILDS_SCOPED_LINE = "Automation builds are scoped from the Map.";
 export const SERVICES_ANSWER =
-  "StorenTech AI finds where a small business loses missed calls, slow lead follow-up, and admin hours, then builds the voice agent, website chat, booking, ops automation, or Continuous Business Intelligence (CBI) for competitive and market intelligence. The first paid step is an AI Opportunity Map so we rank those leaks for your business. After the Map we can add website chat, sales follow-up, website builds, monthly AI support, and CBI scoped from that ranking.";
+  "StorenTech AI finds where a small business loses missed calls, slow lead follow-up, and admin hours, then builds the voice agent, website chat, booking, ops automation, or Continuous Business Intelligence (CBI) for competitive and market intelligence. The first paid step is an AI Opportunity Map so we rank those leaks for your business. We also build voice agents, ops automation, and private or local AI when privacy or control matters.";
 export const CRE_HELP_ANSWER =
   "StorenTech helps commercial real estate firms with missed listing and tour inquiries, website chat, and lead follow-up, plus an AI logic engine that analyzes buy and sell opportunities. That engine is tied to Continuous Business Intelligence (CBI) for competitive and market intelligence. The AI Opportunity Map decides what the analysis covers.";
 
@@ -28,7 +28,7 @@ export const MANUFACTURING_HELP_ANSWER =
   "For manufacturing teams, StorenTech can take RFQ and quote intake, search specs, drawings, and SOP documents, answer order-status questions, and run supplier and competitor intelligence through Continuous Business Intelligence (CBI). The first paid step is an AI Opportunity Map so we rank which of those pays back first.";
 
 export const MECHANICAL_DESIGN_ANSWER =
-  "For manufacturing and engineering teams we take RFQ and quote intake, search specs, drawings, and SOP documents, answer order-status questions, and run supplier and competitor intelligence through Continuous Business Intelligence (CBI).";
+  "No, StorenTech doesn't do mechanical design. For manufacturing and engineering teams, we automate RFQ and quote intake, search specs, drawings and SOPs, answer order-status questions, and run supplier and competitor intelligence.";
 export const TIMELINE_LINE =
   "Typical first builds go live in a few weeks after the Map.";
 export const TIMELINE_ANSWER =
@@ -193,7 +193,12 @@ export function offerLadderEntryId(question: string) {
   if (isCallOrConsultQuestion(question)) return "consult-offer";
   if (isPriceAndTimingQuestion(question)) return "timeline";
   if (isAccountingAutomateQuestion(question)) return "accounting-automate";
+  if (isServicesQuestion(question)) return "services";
   return null;
+}
+
+export function isServicesQuestion(text: string) {
+  return /\bwhat other services do you provide\b/i.test(text);
 }
 
 export function isMechanicalDesignQuestion(text: string) {
@@ -210,7 +215,7 @@ export function manufacturingHelpReply() {
 }
 
 export function mechanicalDesignReply() {
-  return `${MECHANICAL_DESIGN_ANSWER} ${MAP_CTA_LINE}`;
+  return `${MECHANICAL_DESIGN_ANSWER} Happy to keep answering here, and when you're ready ${BOOK_A_CALL_MARKDOWN}.`;
 }
 
 export function offerLadderReplyFor(question: string, seed = "") {
@@ -220,6 +225,7 @@ export function offerLadderReplyFor(question: string, seed = "") {
   if (isCallOrConsultQuestion(question)) return callTalkReply(seed);
   if (isPriceAndTimingQuestion(question)) return priceAndTimingReply(seed);
   if (isAccountingAutomateQuestion(question)) return accountingAutomateReply();
+  if (isServicesQuestion(question)) return SERVICES_ANSWER;
   if (isMechanicalDesignQuestion(question)) return mechanicalDesignReply();
   return null;
 }

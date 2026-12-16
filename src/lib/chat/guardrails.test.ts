@@ -150,6 +150,7 @@ describe("chat reply filters", () => {
     );
     expect((doubled.match(/The AI Opportunity Map ranks/gi) ?? []).length).toBe(1);
     expect(doubled).not.toMatch(/useful context/i);
+    expect(doubled).not.toMatch(/on the record/i);
   });
 
   it("strips all-caps ROI and useful-context sentences from chat replies", () => {

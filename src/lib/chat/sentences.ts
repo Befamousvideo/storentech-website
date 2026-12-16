@@ -81,7 +81,9 @@ export function stripAllCapsRoi(text: string) {
 
 export function stripUsefulContextSentences(text: string) {
   return joinSentences(
-    splitMarkdownSentences(text).filter((part) => !/useful context/i.test(part)),
+    splitMarkdownSentences(text).filter(
+      (part) => !/useful context/i.test(part) && !/on the record/i.test(part),
+    ),
   );
 }
 

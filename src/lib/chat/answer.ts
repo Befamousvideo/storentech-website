@@ -71,6 +71,7 @@ import {
   GET_STARTED_LINE_1,
   getStartedBody,
   isGetStartedQuestion,
+  isMechanicalDesignQuestion,
   isPriceAndTimingQuestion,
 } from "@/lib/chat/offer-ladder";
 import { firstSentence, splitVisitorQuestions } from "@/lib/chat/questions";
@@ -563,12 +564,10 @@ export async function answerChat(input: {
   const ladder = offerLadderReplyFor(latest.content, seed);
   if (ladder) {
     const filterStarted = performance.now();
-    const text = applyRotatedClosing(
-      stripVisitorLeaks(ladder, seed, usedClosings),
-      seed,
-      usedClosings,
-      latest.content,
-    );
+    const cleaned = stripVisitorLeaks(ladder, seed, usedClosings);
+    const text = isMechanicalDesignQuestion(latest.content)
+      ? cleaned
+      : applyRotatedClosing(cleaned, seed, usedClosings, latest.content);
     timing.filterMs = elapsedMs(filterStarted);
     timing.totalMs = elapsedMs(started);
     logChat({

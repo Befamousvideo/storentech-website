@@ -9,7 +9,6 @@ import {
   isMechanicalDesignQuestion,
   isPriceAndTimingQuestion,
 } from "@/lib/chat/offer-ladder";
-import { PRODUCT_SAFE_NAMES } from "@/lib/chat/integrations";
 import { polishReplySentences } from "@/lib/chat/sentences";
 import { splitVisitorQuestions } from "@/lib/chat/questions";
 
@@ -80,7 +79,7 @@ const NEXT_QUESTION: Record<Industry, string[]> = {
   ],
   cre: [
     "Where do inquiries or deals stall: missed calls, slow follow-up, or deal screening?",
-    "What CRM or listing tools do you use now?",
+    "What CRM or lead system do you use?",
   ],
   law: [
     "What happens to calls and web inquiries after hours?",
@@ -164,8 +163,14 @@ function suggestionFor(industry: Industry, question: string, blob: string) {
     }
     return "On Shopify, after-hours product questions and abandoned-cart follow-up are a common first leak.";
   }
+  if (/\bjobboss\b/i.test(q) || /\bexcel\b/i.test(q)) {
+    return "For a shop like yours, quote intake and order-status answers on JobBOSS and Excel are a common first win.";
+  }
+  if (/\bclio\b/i.test(q)) {
+    return "For a law firm, after-hours intake with a staff handoff through Clio is a common first win.";
+  }
   if (/\bservicetitan\b/i.test(q)) {
-    return "After-hours calls can be captured against the dispatch software you named.";
+    return "After-hours calls can be captured against ServiceTitan.";
   }
   if (/\bscheduling system\b/i.test(q)) {
     return "Automated reminders through the scheduling system you already use are a common first win.";
@@ -238,7 +243,7 @@ export function isDiscoveryReply(text: string) {
     /brokerage, an owner, or an investor/i.test(lower) ||
     /where do (?:quotes or rfqs|inquiries or deals|patients|work)/i.test(lower) ||
     /what happens (?:to calls|when a no-heat)/i.test(lower) ||
-    /what (?:do you use|crm or listing|practice management|scheduling|dispatch|point-of-sale)/i.test(
+    /what (?:do you use|crm or listing|crm or lead|practice management|scheduling|dispatch|point-of-sale)/i.test(
       lower,
     ) ||
     /where does (?:the team lose time|work pile up|that follow-up stall)/i.test(lower) ||
@@ -279,6 +284,9 @@ export function isManufacturingWorkWithQuestion(text: string) {
 function isNamedIndustryHelpAsk(text: string) {
   return /\bcan you help a retail store\b/i.test(text);
 }
+
+const RETAIL_HELP_REPLY =
+  "Yes, StorenTech helps retail stores. How many stores, and do you sell online too?";
 
 export function manufacturingWorkWithReply(question: string, messages: HistoryTurn[]) {
   const nextQ = remainingDiscoveryQuestion(question, "manufacturing", messages);
@@ -421,10 +429,12 @@ function remainingDiscoveryQuestion(
   const [bottleneckQ, toolsQ] = NEXT_QUESTION[industry];
   const hasTools = hasToolsDetail(blob);
   const hasBottleneck = hasBottleneckDetail(blob);
-  const askedBottleneck = assistantAlreadyAsked(messages, bottleneckQ);
   const askedTools = assistantAlreadyAsked(messages, toolsQ);
-  if (!hasBottleneck && !askedBottleneck) return bottleneckQ;
-  const deeper = deeperFollowUp(question, industry);
+  if (!hasBottleneck) return bottleneckQ;
+  const q = question.toLowerCase();
+  const skipDeeper =
+    /\blisting inquir/.test(q) || (/\bweekend\b/.test(q) && /\binquir/.test(q));
+  const deeper = skipDeeper ? null : deeperFollowUp(question, industry);
   if (deeper && !assistantAlreadyAsked(messages, deeper) && !hasTools && !askedTools) {
     return deeper;
   }
@@ -465,20 +475,6 @@ function hasToolsDetail(blob: string) {
   );
 }
 
-function namedToolsPhrase(question: string) {
-  const found: string[] = [];
-  for (const name of PRODUCT_SAFE_NAMES) {
-    const re = new RegExp(`\\b${name.replace(/\s+/g, "\\s+")}\\b`, "i");
-    if (re.test(question) && !found.some((row) => row.toLowerCase() === name.toLowerCase())) {
-      found.push(name);
-    }
-  }
-  if (found.length === 0) return "";
-  if (found.length === 1) return `${found[0]} is on the record.`;
-  if (found.length === 2) return `${found[0]} and ${found[1]} are on the record.`;
-  return `${found.slice(0, -1).join(", ")}, and ${found[found.length - 1]} are on the record.`;
-}
-
 export function reflectWhatWasSaid(question: string, industry: Industry): string {
   const q = question.toLowerCase();
   if (/\bestimates?\b/.test(q) && /\bfollow/i.test(q)) {
@@ -514,13 +510,13 @@ export function reflectWhatWasSaid(question: string, industry: Industry): string
     return "Seasonal spikes are a common crunch.";
   }
   if (/\bservicetitan\b/.test(q)) {
-    return "ServiceTitan is on the record for dispatch.";
+    return "";
   }
   if (/\bscheduling system\b/.test(q)) {
-    return "The scheduling system you named is a good place to start.";
+    return "";
   }
   if (/\bwe use\b/.test(q) || /\busing\b/.test(q)) {
-    return namedToolsPhrase(question) || "Got it.";
+    return "";
   }
   if (
     /\bmiss(?:ed)? calls?\b/.test(q) ||
@@ -634,7 +630,8 @@ function closeDiscoveryReply(question: string, messages: HistoryTurn[], industry
   const reflect = reflectWhatWasSaid(question, industry);
   const blob = userBlob(question, messages);
   const stock = suggestionFor(industry, question, blob) || exampleFor(industry, question, blob);
-  return withMapRank(`${reflect} ${stock}`, "The AI Opportunity Map ranks what to build first.");
+  const body = [reflect, stock].filter(Boolean).join(" ");
+  return withMapRank(body, "The AI Opportunity Map ranks what to build first.");
 }
 
 export function discoveryReplyFor(question: string, messages: HistoryTurn[]) {
@@ -659,8 +656,7 @@ function draftDiscoveryReply(question: string, messages: HistoryTurn[]) {
     return manufacturingWorkWithReply(question, messages);
   }
   if (isNamedIndustryHelpAsk(question)) {
-    const industry = industryOf(question);
-    return firstTurnWelcome(FIRST_QUESTION[industry], messages, question, industry);
+    return RETAIL_HELP_REPLY;
   }
   if (isRfqRetypeQuestion(question)) {
     return rfqRetypeReply(question, messages);
@@ -709,9 +705,9 @@ function draftDiscoveryReply(question: string, messages: HistoryTurn[]) {
     const nextQ = remainingDiscoveryQuestion(question, industry, messages);
     const reflect = reflectWhatWasSaid(question, industry);
     const blob = userBlob(question, messages);
-    if (!nextQ || assistantAlreadyAsked(messages, nextQ)) {
+    if (!nextQ) {
       const stock = suggestionFor(industry, question, blob);
-      const body = stock ? `${reflect} ${stock}` : reflect;
+      const body = [reflect, stock].filter(Boolean).join(" ");
       return firstTurnWelcome(
         withMapRank(body, "The AI Opportunity Map ranks what to build first."),
         messages,
@@ -719,7 +715,12 @@ function draftDiscoveryReply(question: string, messages: HistoryTurn[]) {
         industry,
       );
     }
-    return firstTurnWelcome(`${reflect} ${nextQ}`, messages, question, industry);
+    return firstTurnWelcome(
+      [reflect, nextQ].filter(Boolean).join(" "),
+      messages,
+      question,
+      industry,
+    );
   }
   return null;
 }

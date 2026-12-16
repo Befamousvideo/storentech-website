@@ -21,6 +21,7 @@ import {
   mapNotFreeReply,
   offerLadderReplyFor,
 } from "@/lib/chat/offer-ladder";
+import { BOOK_A_CALL_MARKDOWN } from "@/lib/chat/closing";
 import { CHAT_BOOK_CTA } from "@/lib/chat/public-flag";
 
 describe("offer ladder", () => {
@@ -133,6 +134,13 @@ describe("offer ladder", () => {
     expect(offerLadderReplyFor("I own a mfg company. How do I get started?")).toBeNull();
   });
 
+  it("answers E1 with the private or local AI line", () => {
+    const services = offerLadderReplyFor("What other services do you provide?");
+    expect(services).toContain(
+      "We also build voice agents, ops automation, and private or local AI when privacy or control matters.",
+    );
+  });
+
   it("leads manufacturing answers with the work, and names mechanical design only when asked", () => {
     const help = manufacturingHelpReply();
     expect(offerLadderReplyFor("we're a manufacturing engineering team, can AI help us?")).toBeNull();
@@ -144,9 +152,8 @@ describe("offer ladder", () => {
     expect(help).not.toMatch(/mechanical (design|engineering)/i);
 
     const design = offerLadderReplyFor("do you do mechanical design?");
-    expect(design).toMatch(/RFQ and quote intake/i);
-    expect(design).not.toMatch(/not a mechanical/i);
-    expect(design).not.toMatch(/we are not/i);
-    expect(design).toContain("[Book a call](");
+    expect(design).toBe(
+      `No, StorenTech doesn't do mechanical design. For manufacturing and engineering teams, we automate RFQ and quote intake, search specs, drawings and SOPs, answer order-status questions, and run supplier and competitor intelligence. Happy to keep answering here, and when you're ready ${BOOK_A_CALL_MARKDOWN}.`,
+    );
   });
 });

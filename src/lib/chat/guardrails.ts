@@ -297,11 +297,11 @@ export function capReplyLength(text: string, max = CHAT_MAX_SENTENCES) {
 export function keepToOneQuestion(text: string) {
   const splitCompound = text
     .replace(
-      /(Are you a brokerage, an owner, or an investor)[,;]?\s+and\s+(?:about )?(?:how many|what's|what is|the portfolio)[^?]*\?/gi,
+      /(Are you a brokerage, an owner, or an investor)(?:,|;)?\s+and about how many properties are in the portfolio\?/gi,
       "$1?",
     )
     .replace(
-      /(How many (?:locations and front-desk staff|techs and office staff|people or plants|attorneys and staff|stores, and do you sell online too|staff))\s+and\s+[^?]+\?/gi,
+      /(How many (?:locations and front-desk staff|techs and office staff|people or plants|attorneys and staff|stores, and do you sell online too|staff))\s+and\s+(?:where|what|which)[^?]{0,120}\?/gi,
       "$1?",
     );
   const parts = splitMarkdownSentences(splitCompound);
@@ -365,6 +365,7 @@ export function ensureFirstTurnWelcome(
   if (/^Sorry about that/i.test(text)) return text;
   if (/I'm Sarah, StorenTech's AI assistant/i.test(text)) return text;
   if (/^Fair to ask\./i.test(text)) return text;
+  if (/^Yes, StorenTech helps retail stores\./i.test(text)) return text;
   if (startsWithWarmWelcome(text)) return text;
   return `${pickWarmWelcome(question)} ${text}`;
 }
@@ -695,12 +696,9 @@ export function filterReply(
 ) {
   const ladder = offerLadderReplyFor(question, closingSeed);
   if (ladder) {
-    return applyRotatedClosing(
-      stripVisitorLeaks(ladder, closingSeed, usedClosings),
-      closingSeed,
-      usedClosings,
-      question,
-    );
+    const cleaned = stripVisitorLeaks(ladder, closingSeed, usedClosings);
+    if (isMechanicalDesignQuestion(question)) return cleaned;
+    return applyRotatedClosing(cleaned, closingSeed, usedClosings, question);
   }
   if (isConfidentialityQuestion(question)) {
     return applyRotatedClosing(CONFIDENTIALITY_REPLY, closingSeed, usedClosings, question);

@@ -911,10 +911,11 @@ describe("Mary round-5 grades", () => {
       });
       expect(repeat.ok, `${thread.id}b`).toBe(true);
       if (repeat.ok) {
-        expect(repeat.reply.text, `${thread.id}b`).toMatch(thread.tools);
-        expect(repeat.reply.text, `${thread.id}b`).not.toMatch(thread.bottleneck);
+        expect(repeat.reply.text, `${thread.id}b`).toMatch(thread.bottleneck);
+        expect(repeat.reply.text, `${thread.id}b`).not.toMatch(thread.tools);
         expect(repeat.reply.text, `${thread.id}b`).not.toMatch(/How many /i);
         expect(repeat.reply.text, `${thread.id}b`).not.toMatch(/tackle first/i);
+        expect(repeat.reply.text, `${thread.id}b`).not.toMatch(/Book a call/i);
       }
       resetRateLimit();
       const leak =
@@ -935,8 +936,10 @@ describe("Mary round-5 grades", () => {
       });
       expect(afterBottleneck.ok, `${thread.id} tools after bottleneck`).toBe(true);
       if (afterBottleneck.ok) {
+        expect(afterBottleneck.reply.text, `${thread.id} after leak`).toMatch(thread.tools);
         expect(afterBottleneck.reply.text, `${thread.id} after leak`).not.toMatch(/How many /i);
         expect(afterBottleneck.reply.text, `${thread.id} after leak`).not.toMatch(/tackle first/i);
+        expect(afterBottleneck.reply.text, `${thread.id} after leak`).not.toMatch(/Book a call/i);
       }
     }
 
@@ -1007,6 +1010,57 @@ describe("Mary round-5 grades", () => {
     }
   });
 
+  it("7b asks the CRM or lead-system question after the bottleneck, with no close", async () => {
+    resetRateLimit();
+    const intro = await answerChat({
+      body: { messages: [{ role: "user", content: "I run a commercial real estate brokerage." }] },
+      ip: "10.8.5.7.0",
+      complete: mockComplete("should not run"),
+      env: liveEnv,
+    });
+    expect(intro.ok).toBe(true);
+    resetRateLimit();
+    const size = await answerChat({
+      body: {
+        messages: [
+          { role: "user", content: "I run a commercial real estate brokerage." },
+          { role: "assistant", content: intro.ok ? intro.reply.text : "" },
+          { role: "user", content: "We're a brokerage with 12 agents." },
+        ],
+      },
+      ip: "10.8.5.7.a",
+      complete: mockComplete("should not run"),
+      env: liveEnv,
+    });
+    expect(size.ok).toBe(true);
+    if (size.ok) {
+      expect(size.reply.text).toMatch(/inquiries or deals stall/i);
+      expect(size.reply.text).not.toMatch(/CRM or lead system/i);
+      expect(size.reply.text).not.toMatch(/Book a call/i);
+    }
+    resetRateLimit();
+    const tools = await answerChat({
+      body: {
+        messages: [
+          { role: "user", content: "I run a commercial real estate brokerage." },
+          { role: "assistant", content: intro.ok ? intro.reply.text : "" },
+          { role: "user", content: "We're a brokerage with 12 agents." },
+          { role: "assistant", content: size.ok ? size.reply.text : "" },
+          { role: "user", content: "Weekend listing inquiries go to voicemail." },
+        ],
+      },
+      ip: "10.8.5.7.b",
+      complete: mockComplete("How do those weekend inquiries come in: calls, texts, or portal leads?"),
+      env: liveEnv,
+    });
+    expect(tools.ok).toBe(true);
+    if (tools.ok) {
+      expect(tools.reply.text).toMatch(/What CRM or lead system do you use\?/);
+      expect(tools.reply.text).not.toMatch(/How do those weekend inquiries come in/i);
+      expect(tools.reply.text).not.toMatch(/Book a call/i);
+    }
+  });
+
   it("#10 CRE investor asks one discovery question", async () => {
     resetRateLimit();
     const result = await answerChat({
@@ -1071,9 +1125,9 @@ describe("Mary round-5 grades", () => {
     });
     expect(asked.ok).toBe(true);
     if (asked.ok) {
-      expect(asked.reply.text).toMatch(/RFQ and quote intake/i);
-      expect(asked.reply.text).not.toMatch(/not a mechanical/i);
-      expect(asked.reply.text).not.toMatch(/we are not/i);
+      expect(asked.reply.text).toMatch(/^No, StorenTech doesn't do mechanical design\./);
+      expect(asked.reply.text).toMatch(/we automate RFQ and quote intake/i);
+      expect(asked.reply.text).toMatch(/Happy to keep answering here/i);
     }
   });
 
@@ -1374,8 +1428,9 @@ describe("Mary round-5 grades", () => {
     });
     expect(result.ok).toBe(true);
     if (result.ok) {
-      expect(result.reply.text).toMatch(/How many stores, and do you sell online too/i);
-      expect(result.reply.text).not.toMatch(/We'd start by learning your store count/i);
+      expect(result.reply.text).toBe(
+        "Yes, StorenTech helps retail stores. How many stores, and do you sell online too?",
+      );
     }
   });
 
@@ -1453,6 +1508,8 @@ describe("Mary round-5 grades", () => {
       expect(result.reply.text).toMatch(/Shopify/i);
       expect(result.reply.text).toMatch(/stock|hours|abandoned-cart/i);
       expect(result.reply.text).not.toMatch(/^Some stacks connect cleanly/i);
+      expect(result.reply.text).not.toMatch(/on the record/i);
+      expect(result.reply.text).not.toMatch(/^Got it\./i);
     }
   });
 
@@ -1495,10 +1552,12 @@ describe("Mary round-5 grades", () => {
       });
       expect(next.ok, `${thread.id}a`).toBe(true);
       if (!next.ok) continue;
-      expect(next.reply.text, `${thread.id}a`).toMatch(
+      expect(next.reply.text, `${thread.id}a`).toMatch(thread.bottleneck);
+      expect(next.reply.text, `${thread.id}a`).not.toMatch(
         /scheduling or practice|dispatch or field-service/i,
       );
       expect(next.reply.text, `${thread.id}a`).not.toMatch(/tackle first/i);
+      expect(next.reply.text, `${thread.id}a`).not.toMatch(/Book a call/i);
     }
   });
 
@@ -1614,7 +1673,8 @@ describe("Mary round-5 grades", () => {
     });
     expect(tools.ok).toBe(true);
     if (tools.ok) {
-      expect(tools.reply.text).toMatch(/ServiceTitan|dispatch software you named/i);
+      expect(tools.reply.text).toMatch(/ServiceTitan/i);
+      expect(tools.reply.text).not.toMatch(/on the record/i);
       expect(tools.reply.text).not.toMatch(/useful context/i);
       expect(tools.reply.text).not.toContain(";");
       expect(tools.reply.text).not.toMatch(/handed to your team/i);
@@ -1680,7 +1740,7 @@ describe("Mary round-5 grades", () => {
     }
   });
 
-  it("#9 goes one level deeper instead of restating the missed-inquiry bottleneck", async () => {
+  it("#9 asks the CRM or lead-system question after a named listing bottleneck", async () => {
     resetRateLimit();
     const result = await answerChat({
       body: {
@@ -1693,8 +1753,9 @@ describe("Mary round-5 grades", () => {
     expect(result.ok).toBe(true);
     if (result.ok) {
       expect(result.reply.text).toMatch(/listing inquiries/i);
-      expect(result.reply.text).toMatch(/calls, texts, or portal leads/i);
+      expect(result.reply.text).toMatch(/What CRM or lead system do you use\?/);
       expect(result.reply.text).not.toMatch(/Where do inquiries or deals stall/i);
+      expect(result.reply.text).not.toMatch(/Book a call/i);
     }
   });
 
@@ -1791,8 +1852,49 @@ describe("Mary round-5 grades", () => {
     if (result.ok) {
       expect(result.reply.text).not.toMatch(/\?/);
       expect(result.reply.text).toMatch(/Book a call/i);
-      expect(result.reply.text).toMatch(/JobBOSS|Excel/i);
+      expect(result.reply.text).toMatch(/JobBOSS and Excel/i);
       expect(result.reply.text).not.toMatch(/useful context/i);
+      expect(result.reply.text).not.toMatch(/on the record/i);
+      expect(result.reply.text).not.toMatch(/^Got it\./i);
+    }
+  });
+
+  it("13c opens with the Clio suggestion and never says on the record", async () => {
+    resetRateLimit();
+    const result = await answerChat({
+      body: {
+        messages: [
+          { role: "user", content: "I'm a partner at a small law firm." },
+          {
+            role: "assistant",
+            content: "Glad you reached out. How many attorneys and staff?",
+          },
+          { role: "user", content: "Four attorneys and two staff." },
+          {
+            role: "assistant",
+            content:
+              "A team that size is a good place to start. What happens to after-hours calls and web inquiries today?",
+          },
+          { role: "user", content: "We miss a lot of calls after hours." },
+          {
+            role: "assistant",
+            content:
+              "Missed calls like that are a common leak. What practice management or intake tools do you use?",
+          },
+          { role: "user", content: "We use Clio." },
+        ],
+      },
+      ip: "10.8.6.13c",
+      complete: mockComplete("Clio is on the record. What would you like to tackle first?"),
+      env: liveEnv,
+    });
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.reply.text).toMatch(/^For a law firm, after-hours intake with a staff handoff through Clio/);
+      expect(result.reply.text).not.toMatch(/on the record/i);
+      expect(result.reply.text).not.toMatch(/^Got it\./i);
+      expect(result.reply.text).not.toMatch(/\?/);
+      expect(result.reply.text).toMatch(/Book a call/i);
     }
   });
 
