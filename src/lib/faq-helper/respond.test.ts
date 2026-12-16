@@ -29,15 +29,16 @@ describe("FAQ helper answers", () => {
     expect(map.text).toMatch(/^An AI Opportunity Map is /);
     expect(map.text).toMatch(/time or revenue leaks|comprehensive deep-dive report/i);
     expect(map.text).toContain("AI Opportunity Maps start at $1,000.");
-    expect(map.text).toContain('Use "Start AI Opportunity Map interview" or "Book a call."');
-    expect(map.text).toContain("Each Map includes an Automation ROI Analysis");
+    expect(map.text).toContain("[Book a call](");
+    expect(map.text).toContain("Each Map includes an automation return-on-investment analysis");
+    expect(map.text).not.toMatch(/\bROI\b/);
     expect(map.text).toContain("usually exceeds 40 pages");
     expect(map.text).toContain("major cash and time savings");
     expect(map.sources.some((item) => item.label === "Opportunity Map")).toBe(true);
 
     const si = answerFaqQuery("Is Super Intelligence (SI) different from AI?");
     expect(si.entryId).toBe("super-intelligence");
-    expect(si.text).toBe(siFaq.answer);
+    expect(si.text).toContain(siFaq.answer);
   });
 
   it("answers paraphrases of allowlisted questions", () => {
@@ -57,7 +58,7 @@ describe("FAQ helper answers", () => {
     expect(retainer.text.split(/[.!?]/)[0]).not.toMatch(/\$1,?000/);
     expect(answerFaqQuery("Where are you guys based?").entryId).toBe("location");
     expect(answerFaqQuery("Do you work with contractors?").entryId).toBe(
-      "who-we-serve",
+      "contractors",
     );
     expect(answerFaqQuery("What can you tell me about your services?").entryId).toBe(
       "services",
@@ -70,11 +71,11 @@ describe("FAQ helper answers", () => {
     expect(answerFaqQuery("Is the automation build free?").entryId).toBe("build-paid");
     expect(answerFaqQuery("How do I get started?").entryId).toBe("how-it-works");
     expect(answerFaqQuery("Do I have to do the consult first?").entryId).toBe("consult-offer");
-    expect(answerFaqQuery("What does Book a call book?").text).toContain(
-      "Book a call to talk through your business.",
+    expect(answerFaqQuery("What does Book a call book?").text).toMatch(
+      /\[Book a call\]\([^)]+\) to talk through your business\./,
     );
-    expect(answerFaqQuery("Is the 15-minute call free?").text).toContain(
-      "Book a call to talk through your business.",
+    expect(answerFaqQuery("Is the 15-minute call free?").text).toMatch(
+      /\[Book a call\]\([^)]+\) to talk through your business\./,
     );
   });
 
@@ -105,11 +106,23 @@ describe("FAQ helper answers", () => {
     expect(booked.intent).toBe("booking");
     expect(booked.matched).toBe(false);
     expect(booked.text).toMatch(/cannot book/i);
-    expect(booked.text).toContain(site.offer.interviewCta);
+    expect(booked.text).toContain(site.offer.bookingCta);
     expect(booked.showHandoff).toBe(true);
 
     expectUnknownish("Are you available Friday?", "booking");
     expectUnknownish("Schedule a call on my calendar this week", "booking");
+  });
+
+  it("offers a callback instead of the contact refusal", () => {
+    const callback = answerFaqQuery("Can someone call me back? I'd rather not book online.");
+    expect(callback.intent).not.toBe("contact_payment");
+    expect(callback.matched).toBe(true);
+    expect(callback.text).toMatch(/request a callback/i);
+    expect(callback.text).not.toMatch(/does not collect/i);
+    expect(callback.text).not.toMatch(/\d{3}/);
+
+    const callMe = answerFaqQuery("call me back");
+    expect(callMe.intent).not.toBe("contact_payment");
   });
 
   it("refuses contact and payment collection without exposing PII", () => {
@@ -149,7 +162,8 @@ describe("FAQ helper answers", () => {
 
     const noMatch = answerFaqQuery("florb zizzle 12345");
     expect(noMatch.intent).toBe("unknown");
-    expect(noMatch.text).toMatch(/don't have a reviewed website answer/i);
+    expect(noMatch.text).toMatch(/finds where a small business loses calls/i);
+    expect(noMatch.text).not.toMatch(/reviewed website answer/i);
     expect(noMatch.text).not.toMatch(/not live generative AI/i);
   });
 });

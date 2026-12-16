@@ -20,19 +20,26 @@ Open [http://localhost:3000](http://localhost:3000).
 | `npm run build` | Production build |
 | `npm run start` | Serve the production build |
 | `npm run lint` | ESLint |
+| `npm run chat:report` | Weekly Ask a Question Markdown/CSV report (needs `DATABASE_URL`; no public endpoint) |
 
 Environment:
 
 - `NEXT_PUBLIC_SITE_URL` — public origin for metadata, sitemap, and Open Graph (default `https://www.storentechai.com`). If this is set on Vercel, it must be `https://www.storentechai.com` or it will override the default.
 - `NEXT_PUBLIC_INTAKE_URL` — Start your map CTA. Default is the Google Calendar booking link. Set to `https://onboarding.storentechai.com` when ONB1 is live. Not Stripe `/pay`.
 - `INQUIRY_WEBHOOK_URL` — optional. If set, each inquiry is `POST`ed as JSON (`name`, `email`, `company`, `broken`, `submittedAt`, `source`)
-- `DATABASE_URL` — Neon/Postgres URL for `/free-ai-map` leads (`free_map_leads`). If unset, a valid submit still shows the prompt and nothing is stored. Create the table with `npm run migrate:free-map-leads`.
+- `DATABASE_URL` — Neon/Postgres URL for `/free-ai-map` leads (`free_map_leads`) and Ask a Question transcripts (`chat_sessions`, `chat_turns`, `chat_events`). If unset, chat still answers and a valid map submit still shows the prompt; nothing is stored. Create `free_map_leads` with `npm run migrate:free-map-leads`. Apply `scripts/migrations/002_chat_sessions.sql` only after Vincent approves — do not run it against a live database from this PR. Weekly transcript review for Mary is `npm run chat:report` (CLI only; no public transcript endpoint).
 - Google Search Console verification is hardcoded in the root layout (`google-site-verification`) and is emitted on every page in every environment. `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` is unused for that tag.
 - `NEXT_PUBLIC_BING_SITE_VERIFICATION` — optional. Bing Webmaster Tools token. Emitted as `msvalidate.01` only when set; empty values produce no tag.
-- `AI_CHAT_ENABLED` — preview-only. Set `true` on Vercel Preview to allow the floating FAQ widget to call the model. Forced off when `VERCEL_ENV=production`. If unset, or if no AI Gateway key is present, the widget keeps the scripted FAQ.
-- `NEXT_PUBLIC_AI_CHAT_ENABLED` — preview-only client flag. Set `true` on Preview builds so the widget posts to `/api/chat`. Leave unset in Production.
+- `AI_CHAT_ENABLED` — optional opt-out. The Ask a Question widget uses the existing AI Gateway (OIDC on Vercel, including production) when a credential is present. Set `false` to keep grounded site answers only. If unset, the Gateway still runs when OIDC or `AI_GATEWAY_API_KEY` is present. If no credential is present, the widget uses grounded site answers.
+- `NEXT_PUBLIC_AI_CHAT_ENABLED` — unused by the widget (it always posts to `/api/chat` and falls back locally). Kept so older Preview env vars stay valid.
 - `AI_GATEWAY_API_KEY` — optional. Authenticates the AI SDK to Vercel AI Gateway. On Vercel Preview, Functions send OIDC as the `x-vercel-oidc-token` request header (not `VERCEL_OIDC_TOKEN`); that is enough, so do not buy a key.
-- `AI_CHAT_MODEL` or `AI_GATEWAY_MODEL` — optional Gateway model id (`provider/model`). Default `spacexai/grok-4.7`.
+- `AI_CHAT_MODEL` or `AI_GATEWAY_MODEL` — optional Gateway model id (`provider/model`). Default `spacexai/grok-4.20-non-reasoning` (fast, non-reasoning). Preview can set `AI_CHAT_MODEL` without changing Production.
+- Callback form (Ask a Question). Preview and Production need these only if you want captcha, HubSpot, and email. Missing keys degrade; a lead is not silently dropped if both HubSpot and email fail.
+  - `TURNSTILE_SECRET_KEY` — if unset, Turnstile is skipped.
+  - `NEXT_PUBLIC_TURNSTILE_SITE_KEY` — if unset, the form has no captcha widget.
+  - `HUBSPOT_ACCESS_TOKEN` — if unset, skip HubSpot and still email.
+  - `RESEND_API_KEY` and `RESEND_FROM_EMAIL` — if either is unset, skip email and still write HubSpot.
+  - `CALLBACK_NOTIFY_EMAIL` — optional. Defaults to vincent@storentech.com.
 
 ## Pages
 

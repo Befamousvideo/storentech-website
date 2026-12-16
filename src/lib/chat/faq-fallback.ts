@@ -1,7 +1,8 @@
 import { answerFaqQuery, type FaqHelperResponse } from "@/lib/faq-helper";
+import { isCallbackInvite } from "@/lib/chat/callback";
 import { CHAT_KNOWLEDGE_VERSION } from "@/lib/chat/knowledge-base";
 
-export type ChatMode = "faq" | "ai";
+export type ChatMode = "ai" | "matched";
 
 export type ChatReply = {
   mode: ChatMode;
@@ -12,10 +13,15 @@ export type ChatReply = {
   sources: FaqHelperResponse["sources"];
   matched: boolean;
   showHandoff: boolean;
+  showCallbackForm?: boolean;
 };
 
-export function faqFallback(query: string, mode: ChatMode = "faq"): ChatReply {
-  const reply = answerFaqQuery(query);
+export function faqFallback(
+  query: string,
+  mode: ChatMode = "matched",
+  priorUser: string[] = [],
+): ChatReply {
+  const reply = answerFaqQuery(query, priorUser);
   return {
     mode,
     text: reply.text,
@@ -25,10 +31,15 @@ export function faqFallback(query: string, mode: ChatMode = "faq"): ChatReply {
     sources: reply.sources,
     matched: reply.matched,
     showHandoff: reply.showHandoff,
+    showCallbackForm: isCallbackInvite(reply.text),
   };
 }
 
-export function aiReply(text: string, fallbackQuery: string): ChatReply {
+export function aiReply(
+  text: string,
+  fallbackQuery: string,
+  extra?: { showCallbackForm?: boolean; showHandoff?: boolean },
+): ChatReply {
   const retrieved = answerFaqQuery(fallbackQuery);
   return {
     mode: "ai",
@@ -38,6 +49,7 @@ export function aiReply(text: string, fallbackQuery: string): ChatReply {
     knowledgeVersion: CHAT_KNOWLEDGE_VERSION,
     sources: [],
     matched: false,
-    showHandoff: true,
+    showHandoff: extra?.showHandoff ?? true,
+    showCallbackForm: extra?.showCallbackForm ?? false,
   };
 }

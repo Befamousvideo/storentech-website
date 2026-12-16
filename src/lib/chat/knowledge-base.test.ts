@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { CHAT_KNOWLEDGE_BASE, CHAT_KNOWLEDGE_VERSION } from "@/lib/chat/knowledge-base";
+import {
+  CHAT_KNOWLEDGE_BASE,
+  CHAT_KNOWLEDGE_COMPACT,
+  CHAT_KNOWLEDGE_VERSION,
+} from "@/lib/chat/knowledge-base";
+import { CHAT_INSTRUCTIONS, buildChatInstructions } from "@/lib/chat/prompt";
 import { GET_STARTED_LINE_1 } from "@/lib/chat/offer-ladder";
 import { faqKnowledgeEntries } from "@/lib/faq-helper/knowledge";
 import { site } from "@/lib/site";
@@ -14,14 +19,15 @@ describe("ported chatbot knowledge", () => {
     expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/\$2,000/);
     expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/\$3,000/);
     expect(CHAT_KNOWLEDGE_BASE).toContain("AI Opportunity Map");
-    expect(CHAT_KNOWLEDGE_BASE).toContain("Automation ROI Analysis");
+    expect(CHAT_KNOWLEDGE_BASE).toContain("automation return-on-investment analysis");
+    expect(CHAT_KNOWLEDGE_BASE).not.toContain("Automation ROI Analysis");
     expect(CHAT_KNOWLEDGE_BASE).toContain("An AI Opportunity Map is a comprehensive deep-dive report");
-    expect(CHAT_KNOWLEDGE_BASE).toContain("Each Map includes an Automation ROI Analysis");
+    expect(CHAT_KNOWLEDGE_BASE).toContain("Each Map includes an automation return-on-investment analysis");
     expect(CHAT_KNOWLEDGE_BASE).toContain("AI Opportunity Maps start at $1,000.");
     expect(CHAT_KNOWLEDGE_BASE).toContain("usually exceeds 40 pages");
     expect(CHAT_KNOWLEDGE_BASE).toContain("major cash and time savings");
     expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/also called/i);
-    expect(CHAT_KNOWLEDGE_BASE).toContain("timing depends on the business");
+    expect(CHAT_KNOWLEDGE_BASE).toContain("Typical first builds go live in a few weeks after the Map");
     expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/I will not guess/i);
     expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/\bOpp\b/);
     expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/\bROIA\b/);
@@ -32,7 +38,6 @@ describe("ported chatbot knowledge", () => {
     expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/pci[-\s]?dss/i);
     expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/\bSarah\b/i);
     expect(CHAT_KNOWLEDGE_BASE).toContain(GET_STARTED_LINE_1);
-    expect(CHAT_KNOWLEDGE_BASE.split(GET_STARTED_LINE_1).join("")).not.toMatch(/\bVincent\b/i);
     expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/\bVince\b/i);
     expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/\bMary\b/i);
     expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/,\s*Operator\b/);
@@ -41,15 +46,40 @@ describe("ported chatbot knowledge", () => {
     expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/\b1[- ]hour\b/i);
     expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/free 15[- ]minute/i);
     expect(CHAT_KNOWLEDGE_BASE).toContain("Automation builds are paid too");
+    expect(CHAT_KNOWLEDGE_BASE).toContain("small businesses of all kinds");
+    expect(CHAT_KNOWLEDGE_BASE).toContain("Continuous Business Intelligence");
+    expect(CHAT_KNOWLEDGE_BASE).toContain("helps commercial real estate firms");
+    expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/works with commercial real estate/i);
+    expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/\/restaurants/);
+    expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/\/contractors/);
+    expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/\/law\b/);
+    expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/\/for\//);
     expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/Never say complimentary, free, or typical fee/);
   });
 
   it("never states a DGX Spark inventory count", () => {
-    expect(CHAT_KNOWLEDGE_BASE).toMatch(/DGX Spark/);
-    expect(CHAT_KNOWLEDGE_BASE).toMatch(/Never state how many DGX Sparks/);
+    expect(CHAT_KNOWLEDGE_BASE).toMatch(/Never mention DGX/);
+    expect(CHAT_KNOWLEDGE_BASE).not.toMatch(/\bDGX Spark\b/);
     expect(CHAT_KNOWLEDGE_BASE).not.toMatch(
       /\b(?:\d+|one|two|three|four|five)\s+DGX Sparks?\b/i,
     );
+  });
+
+  it("keeps a smaller static compact prompt for the live model", () => {
+    expect(CHAT_KNOWLEDGE_COMPACT.length).toBeLessThan(CHAT_KNOWLEDGE_BASE.length);
+    expect(CHAT_INSTRUCTIONS.length).toBeLessThan(
+      buildChatInstructions(CHAT_KNOWLEDGE_BASE).length,
+    );
+    expect(CHAT_KNOWLEDGE_COMPACT).toContain("Continuous Business Intelligence");
+    expect(CHAT_KNOWLEDGE_COMPACT).toContain("helps commercial real estate firms");
+    expect(CHAT_KNOWLEDGE_COMPACT).not.toMatch(/works with commercial real estate/i);
+    expect(CHAT_KNOWLEDGE_BASE).toContain("What to learn before recommending a build");
+    expect(CHAT_KNOWLEDGE_BASE).toContain("Discovery questions by industry");
+    expect(CHAT_KNOWLEDGE_COMPACT).toContain("Discovery questions by industry");
+    expect(CHAT_KNOWLEDGE_COMPACT).toContain(GET_STARTED_LINE_1);
+    expect(CHAT_KNOWLEDGE_COMPACT).not.toMatch(/\bconsult(?:ation)?s?\b/i);
+    expect(CHAT_KNOWLEDGE_COMPACT).not.toMatch(/\bfree\b/i);
+    expect(CHAT_INSTRUCTIONS).toBe(buildChatInstructions(CHAT_KNOWLEDGE_COMPACT));
   });
 
   it("covers the scripted FAQ allowlist topics", () => {

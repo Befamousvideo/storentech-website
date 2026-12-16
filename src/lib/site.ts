@@ -60,7 +60,7 @@ export const mapValue = {
 
 export const offer = {
   primaryTitle: "AI Opportunity Map",
-  explanatoryName: "Automation ROI Analysis",
+  explanatoryName: "automation return-on-investment analysis",
   primary:
     "An AI Opportunity Map shows where time or revenue leaks, and which AI moves pay back first.",
   later:

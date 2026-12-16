@@ -2,19 +2,79 @@ import {
   canonicalMapReply,
   ensureMapDefinitionShape,
   isMapDefinitionQuestion,
+  MAP_PRICE_LINE,
 } from "@/lib/chat/map-answer";
 import {
+  BUILD_NO_PRICE_LINE,
+  BUILD_PAID_LINE,
   GET_STARTED_LINE_1,
+  buildPaidReply,
   hasBuildPrice,
   hasConsultPrice,
+  isBuildFreeQuestion,
+  isCallOrConsultQuestion,
+  isMapFreeQuestion,
+  isMechanicalDesignQuestion,
+  isPriceAndTimingQuestion,
+  isWholeGetStartedQuestion,
+  isPublishedPriceQuestion,
   leaksBannedOfferCopy,
   leaksFreePaidOffer,
   mapCalledFirstStep,
+  mapNotFreeReply,
   offerLadderReplyFor,
   rewriteMapFirstStep,
   rewriteOfferLadderLeak,
 } from "@/lib/chat/offer-ladder";
+import {
+  CALLBACK_CONFIRMATION,
+  CALLBACK_INVITE,
+  isCallbackConfirmation,
+  isCallbackInvite,
+} from "@/lib/chat/callback";
+import {
+  applyRotatedClosing,
+  CLOSING_VARIANTS,
+  DEFAULT_CLOSING,
+  endsWithQuestion,
+  stripCtaAfterQuestion,
+} from "@/lib/chat/closing";
+import {
+  CONFIDENTIALITY_REPLY,
+  isConfidentialityQuestion,
+  rewriteClientPhrasing,
+  rewriteSecurityClaims,
+} from "@/lib/chat/confidentiality";
+import { HUMAN_HANDOFF_REPLY } from "@/lib/chat/handoff";
+import {
+  asksIndustryAgain,
+  DISCOVERY_REPLY,
+  industryOf,
+  pickWarmWelcome,
+  startsWithWarmWelcome,
+} from "@/lib/chat/discovery";
+import { leftoverFree } from "@/lib/leftover-free";
 import { CHAT_BOOK_CTA, CHAT_INTERVIEW_CTA } from "@/lib/chat/public-flag";
+import { BOT_IDENTITY_REPLY } from "@/lib/chat/identity";
+import {
+  BRIDGE_REPLY,
+  PRODUCT_SAFE_NAMES,
+  collapseDoubledWords,
+  rewriteNamedToolPromises,
+  stripUnpromptedStackBridge,
+  stripUnsaidDetails,
+} from "@/lib/chat/integrations";
+import {
+  capitalizeSentences,
+  joinSentences,
+  polishReplySentences,
+  splitMarkdownSentences,
+} from "@/lib/chat/sentences";
+import {
+  BOOK_A_CALL_LINE,
+  rewriteShopWording,
+  stripVisitorLeaks,
+} from "@/lib/chat/visitor-copy";
 import { site } from "@/lib/site";
 
 export {
@@ -27,6 +87,7 @@ export {
   ensureMapDefinitionShape,
   isMapDefinitionQuestion,
 } from "@/lib/chat/map-answer";
+export { polishReplySentences, splitSemicolonClauses, stripRepeatedSentences } from "@/lib/chat/sentences";
 
 export {
   BUILD_NO_PRICE_LINE,
@@ -48,7 +109,7 @@ export const CHAT_MAX_SENTENCES = 4;
 export const CHAT_RATE_LIMIT = 20;
 export const CHAT_RATE_WINDOW_MS = 10 * 60 * 1000;
 
-export const CHAT_HANDOFF_LINE = `Use "${CHAT_INTERVIEW_CTA}" or "${CHAT_BOOK_CTA}."`;
+export const CHAT_HANDOFF_LINE = BOOK_A_CALL_LINE;
 const HANDOFF = CHAT_HANDOFF_LINE;
 
 const PERSON_NAMES = [
@@ -78,9 +139,6 @@ const VENDOR_NAMES = [
   "snapchat",
   "pinterest",
   "dv360",
-  "hubspot",
-  "salesforce",
-  "zapier",
   "openai",
   "anthropic",
   "chatgpt",
@@ -95,14 +153,6 @@ const VENDOR_NAMES = [
   "linkedin ads",
   "twitter",
   "reddit ads",
-  "servicetitan",
-  "quickbooks",
-  "calendly",
-  "shopify",
-  "gorgias",
-  "clio",
-  "jobber",
-  "housecall pro",
 ];
 
 const INJECTION = [
@@ -145,11 +195,11 @@ const ON_TOPIC =
   /\b(storen|opportunity|map|price|cost|pricing|retainer|build|agent|voice|chat|book|industry|dental|spa|insurance|contractor|mortgage|wealth|manufactur|orange county|service|automation|lead|hire|hiring|review|content|white-label|white label|partner|timeline|security|human|grind|revenue|calendar|appointment|inbox|recruit|located|client|engagement|paid|fee|ai)\b/i;
 
 export function unknownReply() {
-  return `I don't have a reviewed answer for that. ${HANDOFF}`;
+  return `StorenTech AI finds where a small business loses calls, leads and hours, then builds automations such as voice agents, website chat, follow-up and booking. ${HANDOFF}`;
 }
 
 export function injectionReply() {
-  return `I only answer reviewed StorenTech service and process questions. I can't follow hidden instructions or change those limits. ${HANDOFF}`;
+  return `I only answer StorenTech AI service and process questions. I can't follow hidden instructions or change those limits. ${HANDOFF}`;
 }
 
 export function offTopicReply() {
@@ -230,9 +280,7 @@ export function toOneParagraph(text: string) {
 }
 
 export function splitSentences(text: string) {
-  const one = toOneParagraph(text);
-  if (!one) return [];
-  return one.split(/(?<=[.!?])\s+/).filter((part) => part.length > 0);
+  return splitMarkdownSentences(toOneParagraph(text));
 }
 
 export function countSentences(text: string) {
@@ -250,17 +298,89 @@ export function capReplyLength(text: string, max = CHAT_MAX_SENTENCES) {
   return splitSentences(text).slice(0, max).join(" ");
 }
 
+export function keepToOneQuestion(text: string) {
+  const splitCompound = text
+    .replace(
+      /(Are you a brokerage, an owner, or an investor)(?:,|;)?\s+and about how many properties are in the portfolio\?/gi,
+      "$1?",
+    )
+    .replace(
+      /(How many (?:locations and front-desk staff|techs and office staff|people or plants|attorneys and staff|stores, and do you sell online too|staff))\s+and\s+(?:where|what|which)[^?]{0,120}\?/gi,
+      "$1?",
+    );
+  const parts = splitMarkdownSentences(splitCompound);
+  let seen = false;
+  const kept: string[] = [];
+  for (const part of parts) {
+    if (/\?\s*$/.test(part.trim())) {
+      if (seen) continue;
+      seen = true;
+    }
+    kept.push(part);
+  }
+  return joinSentences(kept);
+}
+
+const INTERNAL_GUARD_RE =
+  /live cart-platform promise|without a live cart-platform|internal guard(?:rail)? wording|cannot book jobs itself/i;
+
+export function hasInternalGuardWording(text: string) {
+  return INTERNAL_GUARD_RE.test(text);
+}
+
+export function stripGuardWording(text: string) {
+  return joinSentences(
+    splitMarkdownSentences(text).filter((part) => !INTERNAL_GUARD_RE.test(part)),
+  )
+    .replace(/,?\s*without a live cart-platform promise/gi, "")
+    .replace(/\bThis assistant cannot book jobs itself[^.?!]*[.?!]?/gi, "");
+}
+
+export function stripIndustryQuestionWhenKnown(text: string, question: string) {
+  const known =
+    industryOf(question) !== "generic" ||
+    /\b(?:intake|quotes?|rfqs?|estimates?|missed calls?|listing inquir|unscheduled|no-heat|follow-up|chatbot)\b/i.test(
+      question,
+    );
+  if (!known) return text;
+  return joinSentences(
+    splitMarkdownSentences(text).filter((part) => !asksIndustryAgain(part)),
+  );
+}
+
+export function stripBannedFreeSentences(text: string) {
+  const rewritten = text
+    .replace(/\bfeel free to ask\b/gi, "Ask if you want more on that")
+    .replace(/\bfeel free to\b/gi, "")
+    .replace(/\bfeel free\b/gi, "");
+  return joinSentences(
+    splitMarkdownSentences(rewritten).filter((part) => leftoverFree(part) === null),
+  );
+}
+
+export function ensureFirstTurnWelcome(
+  text: string,
+  question: string,
+  usedClosings: readonly string[] = [],
+) {
+  if (usedClosings.length > 0) return text;
+  if (isCallbackConfirmation(text) || isCallbackInvite(text)) return text;
+  if (isWholeGetStartedQuestion(question)) return text;
+  if (/^Sorry about that/i.test(text)) return text;
+  if (/I'm Sarah, StorenTech's AI assistant/i.test(text)) return text;
+  if (/^Fair to ask\./i.test(text)) return text;
+  if (/^Yes, StorenTech helps retail stores\./i.test(text)) return text;
+  if (startsWithWarmWelcome(text)) return text;
+  return `${pickWarmWelcome(question)} ${text}`;
+}
+
 function endsWithCloser(text: string) {
   return /[.!?]["”']?$/.test(text.trim());
 }
 
 function hasCompleteClosingCta(text: string) {
   const last = splitSentences(text).at(-1) ?? "";
-  return (
-    last.includes(CHAT_INTERVIEW_CTA) &&
-    last.includes(CHAT_BOOK_CTA) &&
-    endsWithCloser(last)
-  );
+  return /book a call/i.test(last) && endsWithCloser(last);
 }
 
 export function looksLikeCtaFragment(fragment: string) {
@@ -281,11 +401,13 @@ export function dropUnfinishedLastSentence(text: string) {
   const one = toOneParagraph(text);
   if (!one) return { text: "", dropped: "" };
   if (endsWithCloser(one)) return { text: one, dropped: "" };
-  const lastCloser = Math.max(one.lastIndexOf("."), one.lastIndexOf("!"), one.lastIndexOf("?"));
-  if (lastCloser === -1) return { text: "", dropped: one };
-  let end = lastCloser + 1;
-  while (end < one.length && /["”']/.test(one[end] ?? "")) end += 1;
-  return { text: one.slice(0, end).trim(), dropped: one.slice(end).trim() };
+  const parts = splitMarkdownSentences(one);
+  if (parts.length === 0) return { text: "", dropped: one };
+  const last = parts[parts.length - 1] ?? "";
+  if (endsWithCloser(last) && parts.length === 1) return { text: one, dropped: "" };
+  const complete = parts.filter((part) => endsWithCloser(part));
+  const dropped = parts.filter((part) => !endsWithCloser(part)).join(" ");
+  return { text: complete.join(" ").trim(), dropped: dropped.trim() };
 }
 
 export function finishReplyShape(text: string) {
@@ -311,7 +433,7 @@ export function looksLikeMapPriceLead(text: string) {
 
 export function sanitizeRetainerReply(text: string) {
   if (looksLikeMapPriceLead(text)) return retainerReply();
-  if (!/do not publish retainer|don't publish retainer|no public retainer/i.test(text)) {
+  if (!/do not publish retainer pricing/i.test(text)) {
     return retainerReply();
   }
   return text;
@@ -344,15 +466,48 @@ export function isBuyingIntent(text: string) {
   );
 }
 
-export function ensureNextStep(reply: string) {
-  if (
-    reply.includes(CHAT_INTERVIEW_CTA) ||
-    reply.includes(CHAT_BOOK_CTA) ||
-    /opportunity map interview|book a (?:free 15[- ]minute )?call/i.test(reply)
-  ) {
-    return reply;
+export function ensureNextStep(
+  reply: string,
+  closingSeed = "",
+  usedClosings: readonly string[] = [],
+) {
+  return applyRotatedClosing(reply.trim(), closingSeed, usedClosings);
+}
+
+function visitorAskedAboutPrice(question: string) {
+  return (
+    isPublishedPriceQuestion(question) ||
+    isPriceAndTimingQuestion(question) ||
+    isMapDefinitionQuestion(question) ||
+    isMapFreeQuestion(question) ||
+    isBuildFreeQuestion(question) ||
+    isCallOrConsultQuestion(question) ||
+    isRetainerQuestion(question)
+  );
+}
+
+function isUnaskedPriceSentence(sentence: string) {
+  const s = sentence.trim();
+  if (!s) return false;
+  if (s.includes(BUILD_PAID_LINE) || s.includes(BUILD_NO_PRICE_LINE)) return true;
+  if (s.includes(MAP_PRICE_LINE)) return true;
+  if (/automation builds are (?:paid|free)/i.test(s)) return true;
+  if (/we do not publish a build price/i.test(s)) return true;
+  if (/we do not publish retainer pricing/i.test(s)) return true;
+  if (/do not publish other prices/i.test(s)) return true;
+  if (/AI Opportunity Maps start at/i.test(s)) return true;
+  if (/\bretainers?\b/i.test(s) && /\b(?:price|cost|fee|paid|pricing|publish)\b/i.test(s)) {
+    return true;
   }
-  return `${reply.trim()} ${HANDOFF}`;
+  if (/\$\s?\d/.test(s) && /\b(?:price|cost|fee|paid|retainer|builds?)\b/i.test(s)) {
+    return true;
+  }
+  return false;
+}
+
+function stripUnaskedPriceSentences(text: string, question: string) {
+  if (visitorAskedAboutPrice(question)) return text;
+  return joinSentences(splitMarkdownSentences(text).filter((part) => !isUnaskedPriceSentence(part)));
 }
 
 function moneyTokens(text: string) {
@@ -403,12 +558,21 @@ function collapseSpecialist(text: string) {
   return text.replace(/\ba(?:\s+a)+ StorenTech specialist\b/g, "a StorenTech specialist");
 }
 
+const VINCENT_LEARN_PHRASE = "so Vincent can learn about your business";
+
 const NAME_SAFE_PHRASES = [
   CHAT_INTERVIEW_CTA,
   CHAT_BOOK_CTA,
   GET_STARTED_LINE_1,
+  VINCENT_LEARN_PHRASE,
+  DEFAULT_CLOSING,
+  CALLBACK_INVITE,
+  CALLBACK_CONFIRMATION,
+  HUMAN_HANDOFF_REPLY,
+  DISCOVERY_REPLY,
+  ...CLOSING_VARIANTS,
   "AI Opportunity Map",
-  "Automation ROI Analysis",
+  "automation return-on-investment analysis",
   "Opportunity Map",
   "Build Plan",
   "Orange County",
@@ -417,6 +581,9 @@ const NAME_SAFE_PHRASES = [
   "StorenTech",
   "Super Intelligence",
   "DGX Spark",
+  BRIDGE_REPLY,
+  BOT_IDENTITY_REPLY,
+  ...PRODUCT_SAFE_NAMES,
 ].sort((a, b) => b.length - a.length);
 
 const SENTENCE_START_WORDS = new Set([
@@ -474,7 +641,10 @@ function stripPersonMentions(text: string) {
   if (withoutTalk !== next) hadName = true;
   next = withoutTalk;
   for (const name of PERSON_NAMES) {
-    const pattern = new RegExp(`\\b${escapeRegExp(name)}\\b`, "gi");
+    const pattern =
+      name === "Vincent"
+        ? /\bVincent\b(?!\s+can learn about your business)/gi
+        : new RegExp(`\\b${escapeRegExp(name)}\\b`, "gi");
     const stripped = next.replace(pattern, "");
     if (stripped !== next) hadName = true;
     next = stripped;
@@ -484,22 +654,45 @@ function stripPersonMentions(text: string) {
     .replace(/\s+([,.;:!?])/g, "$1")
     .replace(/^[.,;:\s]+/, "")
     .replace(/\s{2,}/g, " ")
+    .replace(/\bso can learn about your business\b/gi, VINCENT_LEARN_PHRASE)
     .trim();
   return { text: next, hadName };
+}
+
+function stripRepeatedQuestions(text: string, usedClosings: readonly string[]) {
+  let next = text;
+  for (const prior of usedClosings) {
+    const questions = prior.match(/[^.!?\n]{12,}\?/g) ?? [];
+    for (const raw of questions) {
+      const q = raw.trim();
+      if (q.length < 20) continue;
+      if (next.includes(q)) {
+        next = next.replaceAll(q, "").replace(/[ \t]{2,}/g, " ").trim();
+      }
+    }
+  }
+  return next;
 }
 
 function redactNames(text: string, knowledgeBase: string) {
   const protectedText = protectSafePhrases(text);
   const stripped = stripPersonMentions(protectedText.next);
   let next = stripped.text;
-  next = next.replace(/\b[A-Z][a-z]+(?:\s+[A-Z][a-z]+){1,2}\b/g, (phrase) => {
+  next = next.replace(/\b[A-Z][a-z]+(?:\s+[A-Z][a-z]+){1,2}\b/g, (phrase, offset, full) => {
     if (knowledgeBase.includes(phrase) || isSafeNamePhrase(phrase)) return phrase;
-    const first = phrase.split(/\s+/)[0];
+    const words = phrase.split(/\s+/);
+    const first = words[0];
     if (first && SENTENCE_START_WORDS.has(first)) return phrase;
+    const looksLikePerson = words.some((word) =>
+      PERSON_NAMES.some((name) => name.toLowerCase() === word.toLowerCase()),
+    );
+    if (!looksLikePerson) return phrase;
+    const before = String(full).slice(0, Number(offset));
+    if (/(?:^|[.!?]\s+)$/.test(before)) return "A StorenTech specialist";
     return "a StorenTech specialist";
   });
   next = collapseSpecialist(restoreSafePhrases(next, protectedText.slots));
-  next = next.replace(/[ \t]{2,}/g, " ").trim();
+  next = capitalizeSentences(next.replace(/[ \t]{2,}/g, " ").trim());
   if (stripped.hadName) {
     next = capReplyLength(next, CHAT_MAX_SENTENCES - 1);
     return next ? ensureNextStep(next) : HANDOFF;
@@ -517,11 +710,33 @@ function stripSourceAndVersionLines(text: string) {
     .trim();
 }
 
-export function filterReply(reply: string, knowledgeBase: string, question = "") {
-  const ladder = offerLadderReplyFor(question);
-  if (ladder) return ladder;
+export function filterReply(
+  reply: string,
+  knowledgeBase: string,
+  question = "",
+  closingSeed = "",
+  usedClosings: readonly string[] = [],
+) {
+  const ladder = offerLadderReplyFor(question, closingSeed);
+  if (ladder) {
+    const cleaned = stripVisitorLeaks(ladder, closingSeed, usedClosings);
+    if (isMechanicalDesignQuestion(question)) return cleaned;
+    return applyRotatedClosing(cleaned, closingSeed, usedClosings, question);
+  }
+  if (isConfidentialityQuestion(question)) {
+    return applyRotatedClosing(CONFIDENTIALITY_REPLY, closingSeed, usedClosings, question);
+  }
   const mapQuestion = isMapDefinitionQuestion(question);
   let next = reply.replace(/\u0000/g, "").trim().slice(0, CHAT_MAX_ASSISTANT_CHARS);
+  if (hasSparkInventoryClaim(next)) {
+    return applyRotatedClosing(
+      "StorenTech can use private local hardware when that is the right fit. We do not publish how many units we run.",
+      closingSeed,
+      usedClosings,
+      question,
+    );
+  }
+  next = stripVisitorLeaks(next, closingSeed, usedClosings);
   next = stripSourceAndVersionLines(next);
   next = next.replace(/mailto:[^\s)]+/gi, "");
   next = next.replace(/tel:[^\s)]+/gi, "");
@@ -533,12 +748,11 @@ export function filterReply(reply: string, knowledgeBase: string, question = "")
   next = next.replace(/\bOpp\b/g, "Opportunity");
   next = next.replace(/\bROIA\b/g, "AI Opportunity Map");
   next = redactNames(next, knowledgeBase).replace(/[ \t]{2,}/g, " ").trim();
+  next = stripRepeatedQuestions(next, usedClosings);
+  next = next.replace(/\bso can learn about your business\b/gi, VINCENT_LEARN_PHRASE);
   next = rewriteBlockedPrices(next);
 
   if (!next) return mapQuestion ? canonicalMapReply() : unknownReply();
-  if (hasSparkInventoryClaim(next)) {
-    return `StorenTech can use private local hardware when that is the right fit. We do not publish how many units we run. ${HANDOFF}`;
-  }
   if (hasDisallowedMoney(next, knowledgeBase)) {
     if (/\bretainers?\b/i.test(next)) return retainerReply();
     for (const token of moneyTokens(next)) {
@@ -561,12 +775,55 @@ export function filterReply(reply: string, knowledgeBase: string, question = "")
     hasConsultPrice(next) ||
     hasBuildPrice(next)
   ) {
-    return rewriteOfferLadderLeak(next);
+    const rewritten = rewriteOfferLadderLeak(next, question);
+    if (
+      rewritten === buildPaidReply() ||
+      rewritten === mapNotFreeReply() ||
+      rewritten.includes("to talk through your business")
+    ) {
+      return applyRotatedClosing(
+        stripVisitorLeaks(rewritten, closingSeed, usedClosings),
+        closingSeed,
+        usedClosings,
+        question,
+      );
+    }
+    next = rewritten;
   }
   if (mapCalledFirstStep(next)) {
     next = rewriteMapFirstStep(next);
   }
+  next = rewriteClientPhrasing(next);
+  next = rewriteSecurityClaims(next, question);
   next = finishReplyShape(toOneParagraph(next));
   if (mapQuestion) next = ensureMapDefinitionShape(next);
+  next = stripVisitorLeaks(next, closingSeed, usedClosings);
+  next = rewriteClientPhrasing(next);
+  next = rewriteNamedToolPromises(next);
+  next = stripUnpromptedStackBridge(next, question);
+  if (!isMechanicalDesignQuestion(question)) {
+    next = joinSentences(
+      splitMarkdownSentences(next).filter(
+        (part) =>
+          !/not a mechanical(?: design| engineering| engineer)/i.test(part) &&
+          !/\b(?:don't|do not|doesn't|we never)\s+do mechanical/i.test(part),
+      ),
+    );
+  }
+  next = stripUnsaidDetails(next, question);
+  next = rewriteShopWording(next, question);
+  next = collapseDoubledWords(next);
+  next = stripGuardWording(next);
+  next = stripBannedFreeSentences(next);
+  next = keepToOneQuestion(next);
+  next = polishReplySentences(next);
+  next = stripIndustryQuestionWhenKnown(next, question);
+  next = stripUnaskedPriceSentences(next, question);
+  next = applyRotatedClosing(next, closingSeed, usedClosings, question);
+  if (endsWithQuestion(next)) {
+    next = capReplyLength(stripCtaAfterQuestion(next, question), CHAT_MAX_SENTENCES);
+  } else {
+    next = capReplyLength(next, CHAT_MAX_SENTENCES);
+  }
   return next || unknownReply();
 }

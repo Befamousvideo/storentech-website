@@ -11,8 +11,7 @@ import {
   writeAdRetargetingChoice,
 } from "@/lib/ad-consent";
 
-const vendorCopy = /Trade Desk|TradeDesk|Brandzooka|adsrvr|\bMeta\b|\bGoogle\b/i;
-const emailPattern = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i;
+const bannedVendorCopy = /Brandzooka|adsrvr|\bMeta\b/i;
 
 const source = readFileSync(
   join(process.cwd(), "src/app/privacy-choices/page.tsx"),
@@ -45,7 +44,7 @@ describe("/privacy-choices", () => {
     ).toBe(false);
   });
 
-  it("links data requests to the contact form and names no vendor", () => {
+  it("says the Trade Desk pixel is on by default and links opt-out email", () => {
     const { container } = render(<PrivacyChoicesPage />);
 
     expect(
@@ -54,14 +53,16 @@ describe("/privacy-choices", () => {
     expect(
       screen.getByText(/Do Not Sell or Share My Personal Information/),
     ).toBeInTheDocument();
+    expect(container.textContent).toMatch(/The Trade Desk/);
+    expect(container.textContent).toMatch(/pixel is on by default/i);
+    expect(container.textContent).toMatch(/Global Privacy Control/);
     expect(screen.getByRole("link", { name: "contact form" })).toHaveAttribute(
       "href",
       "/contact",
     );
-    expect(container.innerHTML).not.toMatch(vendorCopy);
-    expect(source).not.toMatch(vendorCopy);
-    expect(container.innerHTML).not.toMatch(emailPattern);
-    expect(container.innerHTML).not.toContain("mailto:");
+    expect(container.innerHTML).toContain("mailto:vincent@storentech.com");
+    expect(container.innerHTML).not.toMatch(bannedVendorCopy);
+    expect(source).not.toMatch(bannedVendorCopy);
   });
 });
 

@@ -5,6 +5,7 @@ type Inquiry = {
   name?: unknown;
   email?: unknown;
   company?: unknown;
+  phone?: unknown;
   broken?: unknown;
   page?: unknown;
   utm_source?: unknown;
@@ -38,6 +39,7 @@ export async function POST(request: Request) {
   const name = asString(body.name);
   const email = asString(body.email);
   const company = asString(body.company);
+  const phone = asString(body.phone);
   const broken = asString(body.broken);
 
   if (!name || !email || !company || !broken) {
@@ -48,7 +50,13 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, error: "Enter a valid email." }, { status: 400 });
   }
 
-  if (name.length > 200 || email.length > 200 || company.length > 200 || broken.length > 8000) {
+  if (
+    name.length > 200 ||
+    email.length > 200 ||
+    company.length > 200 ||
+    phone.length > 40 ||
+    broken.length > 8000
+  ) {
     return NextResponse.json({ ok: false, error: "A field is too long." }, { status: 400 });
   }
 
@@ -62,6 +70,7 @@ export async function POST(request: Request) {
     name,
     email,
     company,
+    phone: phone || undefined,
     broken,
     page: asOptional(body.page),
     ...utm,
