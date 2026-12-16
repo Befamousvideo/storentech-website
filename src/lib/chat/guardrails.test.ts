@@ -141,6 +141,26 @@ describe("chat reply filters", () => {
     expect(clipped).not.toMatch(/sixth sentence/i);
   });
 
+  it("drops a repeated Map-rank sentence", () => {
+    const doubled = filterReply(
+      "ServiceTitan is useful context. The AI Opportunity Map ranks how that meets the dispatch software you named. The AI Opportunity Map ranks what to build first.",
+      CHAT_KNOWLEDGE_BASE,
+      "We use ServiceTitan.",
+    );
+    expect((doubled.match(/The AI Opportunity Map ranks/gi) ?? []).length).toBe(1);
+  });
+
+  it("keeps one CRE ask when the model pairs role and portfolio size", () => {
+    const text = filterReply(
+      "StorenTech helps commercial real estate firms. Are you a brokerage, an owner, or an investor, and about how many properties are in the portfolio?",
+      CHAT_KNOWLEDGE_BASE,
+      "Can you analyze deals and acquisitions?",
+    );
+    expect(text).toMatch(/Are you a brokerage, an owner, or an investor\?/);
+    expect(text).not.toMatch(/how many properties/i);
+    expect((text.match(/\?/g) ?? []).length).toBe(1);
+  });
+
   it("uses start at $1,000 only for published Map prices", () => {
     expect(publishedPriceReply()).toMatch(/start at \$1,000/);
     expect(publishedPriceReply()).not.toMatch(/\$2,000/);

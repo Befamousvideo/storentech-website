@@ -28,7 +28,8 @@ describe("website transient assistant", () => {
     expect(assistant.firstMessage).toBe(toSpokenGreeting(WEBSITE_VOICE_FIRST_MESSAGE));
     expect(assistant.firstMessage).toMatch(/ay, eye assistant/);
     expect(assistant.firstMessage).not.toMatch(/\bAI\b/);
-    expect(assistant.model.provider).toBe("openai");
+    expect(assistant.model.provider).toBe("custom-llm");
+    expect(String(assistant.model.url)).toMatch(/\/api\/voice\/llm/);
     expect(assistant.model.model).toBe("gpt-4o");
     expect(assistant.maxDurationSeconds).toBe(300);
     expect(assistant.voice.chunkPlan).toEqual({

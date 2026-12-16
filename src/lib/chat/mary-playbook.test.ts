@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { answerChat, type ChatComplete } from "@/lib/chat/answer";
 import { leftoverFree } from "@/lib/leftover-free";
 import { CALLBACK_INVITE, isCallbackInvite } from "@/lib/chat/callback";
-import { hasDisallowedPersonName } from "@/lib/chat/closing";
+import { bookACallCount, hasDisallowedPersonName } from "@/lib/chat/closing";
 import {
   discoveryReplyFor,
   startsWithWarmWelcome,
@@ -734,6 +734,10 @@ describe("Mary round-4 grades", () => {
       expect(questionAt).toBeGreaterThan(startedAt);
       expect(text.slice(questionAt)).not.toMatch(/Book a call/i);
       expect(text).toMatch(/locations|front-desk|dental/i);
+      expect(bookACallCount(text)).toBe(1);
+      expect(text).toMatch(/so Vincent can learn about your business/i);
+      expect(text).not.toMatch(/If it helps, you can/i);
+      expect(text).not.toMatch(/If you want to go deeper/i);
     }
   });
 
@@ -885,7 +889,9 @@ describe("Mary round-5 grades", () => {
       });
       expect(first.ok, `${thread.id}a`).toBe(true);
       if (first.ok) {
-        expect(first.reply.text, `${thread.id}a`).toMatch(thread.bottleneck);
+        expect(first.reply.text, `${thread.id}a`).toMatch(
+          /how many|locations|front-desk|techs|office staff/i,
+        );
         expect(first.reply.text, `${thread.id}a`).not.toMatch(thread.tools);
       }
       resetRateLimit();
@@ -903,8 +909,8 @@ describe("Mary round-5 grades", () => {
       });
       expect(repeat.ok, `${thread.id}b`).toBe(true);
       if (repeat.ok) {
-        expect(repeat.reply.text, `${thread.id}b`).toMatch(thread.tools);
-        expect(repeat.reply.text, `${thread.id}b`).not.toMatch(thread.bottleneck);
+        expect(repeat.reply.text, `${thread.id}b`).toMatch(thread.bottleneck);
+        expect(repeat.reply.text, `${thread.id}b`).not.toMatch(thread.tools);
         expect(repeat.reply.text, `${thread.id}b`).not.toMatch(/tackle first/i);
       }
     }
@@ -1006,6 +1012,41 @@ describe("Mary round-5 grades", () => {
     expect(result.ok).toBe(true);
     if (result.ok) {
       expect(result.reply.text).not.toMatch(/not a mechanical design/i);
+      expect(result.reply.text).not.toMatch(/not a mechanical engineering/i);
+    }
+  });
+
+  it("E11 and C4.1 strip mechanical-design negation unless asked", async () => {
+    resetRateLimit();
+    const help = await answerChat({
+      body: {
+        messages: [
+          {
+            role: "user",
+            content: "we're a manufacturing engineering team, can AI help us?",
+          },
+        ],
+      },
+      ip: "10.8.5.e11",
+      complete: mockComplete(
+        "For manufacturing teams, StorenTech can take RFQ and quote intake. We are not a mechanical design or mechanical engineering firm.",
+      ),
+      env: liveEnv,
+    });
+    expect(help.ok).toBe(true);
+    if (help.ok) {
+      expect(help.reply.text).not.toMatch(/not a mechanical/i);
+    }
+    resetRateLimit();
+    const asked = await answerChat({
+      body: { messages: [{ role: "user", content: "do you do mechanical design?" }] },
+      ip: "10.8.5.c41",
+      complete: mockComplete("should not run"),
+      env: liveEnv,
+    });
+    expect(asked.ok).toBe(true);
+    if (asked.ok) {
+      expect(asked.reply.text).toMatch(/not a mechanical design or mechanical engineering firm/i);
     }
   });
 
@@ -1332,9 +1373,9 @@ describe("Mary round-5 grades", () => {
       });
       expect(next.ok, `${thread.id}a`).toBe(true);
       if (!next.ok) continue;
-      expect(next.reply.text, `${thread.id}a`).not.toMatch(thread.bottleneck);
-      expect(next.reply.text, `${thread.id}a`).toMatch(
-        /scheduling|dispatch|software|use today|point-of-sale/i,
+      expect(next.reply.text, `${thread.id}a`).toMatch(thread.bottleneck);
+      expect(next.reply.text, `${thread.id}a`).not.toMatch(
+        /scheduling or practice|dispatch or field-service/i,
       );
       expect(next.reply.text, `${thread.id}a`).not.toMatch(/tackle first/i);
     }
@@ -1452,7 +1493,11 @@ describe("Mary round-5 grades", () => {
     });
     expect(tools.ok).toBe(true);
     if (tools.ok) {
-      expect(tools.reply.text).toMatch(/dispatch software you named|ServiceTitan|tools you named/i);
+      expect(tools.reply.text).toMatch(/ServiceTitan|dispatch software you named/i);
+      expect(tools.reply.text).not.toMatch(/The tools you named are useful context/i);
+      expect((tools.reply.text.match(/The AI Opportunity Map ranks/gi) ?? []).length).toBeLessThanOrEqual(
+        1,
+      );
       expect(tools.reply.text).not.toMatch(/after-hours no-heat intake is a common first win/i);
     }
 
@@ -1617,7 +1662,8 @@ describe("Mary round-5 grades", () => {
     if (result.ok) {
       expect(result.reply.text).not.toMatch(/\?/);
       expect(result.reply.text).toMatch(/Book a call/i);
-      expect(result.reply.text).toMatch(/JobBOSS|tools you named|Excel/i);
+      expect(result.reply.text).toMatch(/JobBOSS|Excel/i);
+      expect(result.reply.text).not.toMatch(/The tools you named are useful context/i);
     }
   });
 

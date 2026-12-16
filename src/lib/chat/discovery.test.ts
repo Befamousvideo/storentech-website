@@ -184,6 +184,29 @@ describe("chat callback invite", () => {
   });
 });
 
+describe("RFQ retype discovery", () => {
+  it("asks the bottleneck before which ERP", async () => {
+    resetRateLimit();
+    const result = await answerChat({
+      body: {
+        messages: [
+          {
+            role: "user",
+            content: "Our RFQs come in by email and someone retypes them into our ERP.",
+          },
+        ],
+      },
+      ip: "10.0.0.73",
+      complete: mockComplete("Which ERP do those RFQs get typed into?"),
+      env: liveEnv,
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.reply.text).toMatch(/quotes or RFQs slow down|intake, routing|Opportunity Map ranks/i);
+    expect(result.reply.text).not.toMatch(/Which ERP/i);
+  });
+});
+
 describe("manufacturing answers", () => {
   it("leads with the work, and names mechanical design only when asked", async () => {
     resetRateLimit();
@@ -205,6 +228,7 @@ describe("manufacturing answers", () => {
     expect(help.reply.text).toMatch(/RFQ and quote intake/i);
     expect(help.reply.text).toMatch(/Book a call/i);
     expect(help.reply.text).not.toMatch(/not a mechanical design or mechanical engineering shop/i);
+    expect(help.reply.text).not.toMatch(/not a mechanical engineering firm/i);
     expect(help.reply.text).not.toBe(DISCOVERY_REPLY);
     expect(bookACallCount(help.reply.text)).toBe(1);
 

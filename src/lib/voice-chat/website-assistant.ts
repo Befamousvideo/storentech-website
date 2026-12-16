@@ -1,5 +1,6 @@
 import "server-only";
 import { SARAH_ELEVENLABS_VOICE_ID } from "@/lib/voice-chat/samples";
+import { voiceLlmUrl } from "@/lib/voice-chat/llm-url";
 import { VOICE_CHAT_INSTRUCTIONS } from "@/lib/voice-chat/prompt";
 import { toSpokenGreeting, VAPI_SPOKEN_AI_REPLACEMENTS } from "@/lib/voice-chat/speak-ai";
 
@@ -23,6 +24,7 @@ export const WEBSITE_VOICE_RECORDING_OFF = {
 export function buildWebsiteVoiceAssistant(
   env: Record<string, string | undefined> = process.env,
   maxDurationSeconds = 300,
+  auth?: { sessionId: string; turnToken: string },
 ) {
   // Optional locators are accepted by Vapi's 11labs voice object, but an
   // alias for “AI” on eleven_v4_turbo is ignored. Spoken AI on every reply
@@ -50,18 +52,26 @@ export function buildWebsiteVoiceAssistant(
       },
     ];
   }
+  const model: Record<string, unknown> = {
+    provider: "custom-llm",
+    url: voiceLlmUrl(env, auth?.sessionId, auth?.turnToken),
+    model: env.VAPI_WEBSITE_MODEL?.trim() || "gpt-4o",
+    tools: [] as unknown[],
+    messages: [{ role: "system", content: VOICE_CHAT_INSTRUCTIONS }],
+  };
+  if (auth?.turnToken && auth.sessionId) {
+    model.headers = {
+      Authorization: `Bearer ${auth.turnToken}`,
+      "x-voice-session-id": auth.sessionId,
+    };
+  }
   return {
     name: "Sarah website",
     firstMessage: toSpokenGreeting(WEBSITE_VOICE_FIRST_MESSAGE),
     maxDurationSeconds,
     tools: [] as unknown[],
     artifactPlan: { ...WEBSITE_VOICE_RECORDING_OFF },
-    model: {
-      provider: "openai",
-      model: env.VAPI_WEBSITE_MODEL?.trim() || "gpt-4o",
-      tools: [] as unknown[],
-      messages: [{ role: "system", content: VOICE_CHAT_INSTRUCTIONS }],
-    },
+    model,
     voice,
   };
 }

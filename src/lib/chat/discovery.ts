@@ -9,6 +9,7 @@ import {
   isMechanicalDesignQuestion,
   isPriceAndTimingQuestion,
 } from "@/lib/chat/offer-ladder";
+import { PRODUCT_SAFE_NAMES } from "@/lib/chat/integrations";
 import { splitVisitorQuestions } from "@/lib/chat/questions";
 
 type HistoryTurn = {
@@ -352,10 +353,6 @@ export function isRfqRetypeQuestion(text: string) {
 export function rfqRetypeReply(question: string, messages: HistoryTurn[]) {
   const body =
     "Retyping RFQs from email into an ERP is a leak. Quote intake can capture those emails so staff is not typing them again.";
-  const erpQ = "Which ERP do those RFQs get typed into?";
-  if (/\berp\b/i.test(question) && !assistantAlreadyAsked(messages, erpQ)) {
-    return firstTurnWelcome(`${body} ${erpQ}`, messages, question, "manufacturing");
-  }
   const nextQ = remainingDiscoveryQuestion(question, "manufacturing", messages);
   if (nextQ) return firstTurnWelcome(`${body} ${nextQ}`, messages, question, "manufacturing");
   return firstTurnWelcome(
@@ -411,6 +408,48 @@ function assistantAlreadyAsked(messages: HistoryTurn[], prompt: string) {
   );
 }
 
+const SIZE_NUMBER_RE =
+  "(?:\\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|several)";
+
+function sizeQuestionFor(industry: Industry, question: string, blob: string) {
+  if (industry === "cre" && creRoleForReply(question, blob)) {
+    return "About how many agents, owners, or staff?";
+  }
+  return FIRST_QUESTION[industry];
+}
+
+function hasCompleteSize(blob: string, industry: Industry) {
+  const b = blob.toLowerCase();
+  const n = SIZE_NUMBER_RE;
+  switch (industry) {
+    case "dental":
+      return (
+        new RegExp(`${n}\\s+locations?`).test(b) &&
+        new RegExp(`${n}\\s+(?:front-desk\\s+)?staff`).test(b)
+      );
+    case "hvac":
+      return (
+        new RegExp(`${n}\\s+techs?`).test(b) &&
+        new RegExp(`${n}\\s+(?:office\\s+)?staff`).test(b)
+      );
+    case "cre":
+      return new RegExp(`${n}\\s+(?:agents?|owners?|staff|people)`).test(b);
+    case "manufacturing":
+      return (
+        new RegExp(`${n}\\s+(?:people|employees?|plants?|staff)`).test(b) ||
+        /headcount|team of/.test(b)
+      );
+    case "law":
+      return new RegExp(`${n}\\s+(?:attorneys?|staff)`).test(b);
+    case "retail":
+      return new RegExp(`${n}\\s+stores?`).test(b) || /one store/.test(b);
+    case "accounting":
+      return new RegExp(`${n}\\s+staff`).test(b);
+    default:
+      return new RegExp(`${n}\\s+(?:people|employees?|staff)`).test(b);
+  }
+}
+
 function remainingDiscoveryQuestion(
   question: string,
   industry: Industry,
@@ -418,11 +457,16 @@ function remainingDiscoveryQuestion(
 ) {
   const blob = userBlob(question, messages);
   const [bottleneckQ, toolsQ] = NEXT_QUESTION[industry];
+  const sizeQ = sizeQuestionFor(industry, question, blob);
   const hasTools = hasToolsDetail(blob);
-  const hasBottleneck = hasBottleneckDetail(blob);
+  const askedSize =
+    assistantAlreadyAsked(messages, sizeQ) ||
+    assistantAlreadyAsked(messages, FIRST_QUESTION[industry]);
   const askedBottleneck = assistantAlreadyAsked(messages, bottleneckQ);
   const askedTools = assistantAlreadyAsked(messages, toolsQ);
-  if (!hasBottleneck && !askedBottleneck) return bottleneckQ;
+  const movedPastSize = askedBottleneck || askedTools || hasBottleneckDetail(blob);
+  if (!hasCompleteSize(blob, industry) && !askedSize && !movedPastSize) return sizeQ;
+  if (!hasBottleneckDetail(blob) && !askedBottleneck) return bottleneckQ;
   const deeper = deeperFollowUp(question, industry);
   if (deeper && !assistantAlreadyAsked(messages, deeper) && !hasTools && !askedTools) {
     return deeper;
@@ -498,14 +542,16 @@ export function reflectWhatWasSaid(question: string, industry: Industry): string
   if (/\b(?:seasonal|tax season|slammed)\b/.test(q)) {
     return "Seasonal spikes are a common crunch.";
   }
+  const namedTools = namedToolsPhrase(question);
+  if (namedTools) return namedTools;
   if (/\bservicetitan\b/.test(q)) {
-    return "The dispatch software you named is useful context.";
+    return "ServiceTitan is useful context.";
   }
   if (/\bscheduling system\b/.test(q)) {
     return "The scheduling system you named is useful context.";
   }
   if (/\bwe use\b/.test(q) || /\busing\b/.test(q)) {
-    return "The tools you named are useful context.";
+    return "Those tools are useful context.";
   }
   if (
     /\bmiss(?:ed)? calls?\b/.test(q) ||
@@ -610,11 +656,30 @@ function whatWouldAiDoReply(question: string, messages: HistoryTurn[]) {
   return firstTurnWelcome(`${example} ${nextQ}`, messages, question, industry);
 }
 
+function withMapRank(body: string, rank: string) {
+  if (/The AI Opportunity Map ranks/i.test(body)) return body;
+  return `${body} ${rank}`;
+}
+
+function namedToolsPhrase(question: string) {
+  const found: string[] = [];
+  for (const name of PRODUCT_SAFE_NAMES) {
+    const re = new RegExp(`\\b${name.replace(/\s+/g, "\\s+")}\\b`, "i");
+    if (re.test(question) && !found.some((row) => row.toLowerCase() === name.toLowerCase())) {
+      found.push(name);
+    }
+  }
+  if (found.length === 0) return "";
+  if (found.length === 1) return `${found[0]} is useful context.`;
+  if (found.length === 2) return `${found[0]} and ${found[1]} are useful context.`;
+  return `${found.slice(0, -1).join(", ")}, and ${found[found.length - 1]} are useful context.`;
+}
+
 function closeDiscoveryReply(question: string, messages: HistoryTurn[], industry: Industry) {
   const reflect = reflectWhatWasSaid(question, industry);
   const blob = userBlob(question, messages);
   const stock = suggestionFor(industry, question, blob) || exampleFor(industry, question, blob);
-  return `${reflect} ${stock} The AI Opportunity Map ranks what to build first.`;
+  return withMapRank(`${reflect} ${stock}`, "The AI Opportunity Map ranks what to build first.");
 }
 
 export function discoveryReplyFor(question: string, messages: HistoryTurn[]) {
@@ -684,7 +749,7 @@ export function discoveryReplyFor(question: string, messages: HistoryTurn[]) {
       const stock = suggestionFor(industry, question, blob);
       const body = stock ? `${reflect} ${stock}` : reflect;
       return firstTurnWelcome(
-        `${body} The AI Opportunity Map ranks what to build first.`,
+        withMapRank(body, "The AI Opportunity Map ranks what to build first."),
         messages,
         question,
         industry,

@@ -7,7 +7,10 @@ import {
   toSpokenGreeting,
   VAPI_SPOKEN_AI_REPLACEMENTS,
 } from "@/lib/voice-chat/speak-ai";
-import { filterDisplayedVoiceTranscript } from "@/lib/voice-chat/filter";
+import {
+  filterDisplayedVoiceTranscript,
+  filterSpokenVoiceReply,
+} from "@/lib/voice-chat/filter";
 import { VOICE_CHANNEL_RULES, VOICE_CHAT_INSTRUCTIONS } from "@/lib/voice-chat/prompt";
 import { leftoverFree } from "@/lib/leftover-free";
 import { CLOSING_VARIANTS } from "@/lib/chat/closing";
@@ -97,6 +100,17 @@ describe("spoken AI letters", () => {
     expect(greetingSpoken).not.toMatch(/\bAI\b/);
     expect(fromSpokenAi(greetingSpoken)).toContain("AI assistant");
     expect(toSpokenAi(VOICE_SAMPLE_REPLIES[0]?.text ?? "")).not.toMatch(/\bAI\b/);
+  });
+
+  it("speaks the post-filtered reply, not the raw model text", () => {
+    const raw =
+      "Welcome! Feel free to Book a call. The AI Opportunity Map ranks that. What tools do you use?";
+    const spoken = filterSpokenVoiceReply(raw, "I own a mfg company.");
+    expect(spoken).toMatch(/people or plants/i);
+    expect(spoken).not.toMatch(/feel free/i);
+    expect(spoken).not.toMatch(/^Welcome!/i);
+    expect(spoken).not.toMatch(/\bAI\b/);
+    expect(spoken).toMatch(/ay eye|people or plants/i);
   });
 
   it("runs voice:sample through eleven_v4_turbo without an argv path check", () => {

@@ -6,6 +6,7 @@ import { clientIp } from "@/lib/rate-limit";
 import { verifyTurnstile } from "@/lib/turnstile";
 import { inspectVoiceCaps, recordVoiceCaps } from "@/lib/voice-chat/caps";
 import { isVoiceChatEnabled, voiceMaxSeconds } from "@/lib/voice-chat/config";
+import { signVoiceTurnToken, voiceTurnSecret } from "@/lib/voice-chat/turn-token";
 import { hasVapiJwtCredentials, signVapiPublicJwt } from "@/lib/voice-chat/vapi-jwt";
 import { buildWebsiteVoiceAssistant } from "@/lib/voice-chat/website-assistant";
 
@@ -23,7 +24,7 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  if (!isVoiceChatEnabled() || !hasVapiJwtCredentials()) {
+  if (!isVoiceChatEnabled() || !hasVapiJwtCredentials() || !voiceTurnSecret()) {
     return json(
       { ok: false, enabled: false, error: "Voice chat is not configured." },
       503,
@@ -44,6 +45,9 @@ export async function POST(request: Request) {
   const ctx = parseChatClientContext(body);
   if (!visitorId) {
     return json({ ok: false, error: "Invalid visitor." }, 400);
+  }
+  if (!ctx.sessionId) {
+    return json({ ok: false, error: "Invalid session." }, 400);
   }
 
   const turnstileToken =
@@ -70,19 +74,24 @@ export async function POST(request: Request) {
 
   const maxSeconds = voiceMaxSeconds();
   const jwt = signVapiPublicJwt();
-  if (!jwt) {
+  const turnToken = signVoiceTurnToken(ctx.sessionId);
+  if (!jwt || !turnToken) {
     return json(
       { ok: false, enabled: false, error: "Voice chat is not configured." },
       503,
     );
   }
-  const assistant = buildWebsiteVoiceAssistant(process.env, maxSeconds);
+  const assistant = buildWebsiteVoiceAssistant(process.env, maxSeconds, {
+    sessionId: ctx.sessionId,
+    turnToken,
+  });
 
   return json({
     ok: true,
     enabled: true,
     maxSeconds,
     jwt,
+    turnToken,
     assistant,
   });
 }

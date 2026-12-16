@@ -40,6 +40,7 @@ describe("voice session route", () => {
     process.env.VAPI_WEBSITE_ASSISTANT_ID = "asst_website";
     process.env.VAPI_PRIVATE_API_KEY = "sk_test";
     process.env.VAPI_ORG_ID = "11111111-1111-4111-8111-111111111111";
+    process.env.VOICE_TURN_SECRET = "voice-turn-test-secret";
     delete process.env.VOICE_MAX_SECONDS;
   });
 
@@ -52,6 +53,8 @@ describe("voice session route", () => {
     delete process.env.VAPI_PRIVATE_API_KEY;
     delete process.env.VAPI_PRIVATE_KEY;
     delete process.env.VAPI_ORG_ID;
+    delete process.env.VOICE_TURN_SECRET;
+    delete process.env.CRON_SECRET;
   });
 
   it("GET reports disabled when the flag is missing", async () => {
@@ -78,12 +81,18 @@ describe("voice session route", () => {
     expect(response.status).toBe(200);
     const payload = (await response.json()) as {
       jwt?: string;
+      turnToken?: string;
       assistantId?: string;
-      assistant?: { tools?: unknown[] };
+      assistant?: { tools?: unknown[]; model?: { provider?: string; url?: string } };
     };
     expect(payload.jwt?.split(".")).toHaveLength(3);
+    expect(payload.turnToken?.split(".")).toHaveLength(3);
+    expect(payload.turnToken?.startsWith(`${sessionId}.`)).toBe(true);
     expect(payload.assistantId).toBeUndefined();
     expect(payload.assistant?.tools).toEqual([]);
+    expect(payload.assistant?.model?.provider).toBe("custom-llm");
+    expect(payload.assistant?.model?.url).toMatch(/\/api\/voice\/llm/);
+    expect(payload.assistant?.model?.url).toContain(sessionId);
     expect(verifyTurnstile).toHaveBeenCalledWith(
       expect.objectContaining({ requireInProduction: true }),
     );
@@ -130,6 +139,25 @@ describe("voice session route", () => {
     expect(response.status).toBe(400);
   });
 
+  it("POST fails closed when the turn-token secret is missing", async () => {
+    delete process.env.VOICE_TURN_SECRET;
+    delete process.env.CRON_SECRET;
+    const { POST } = await import("./route");
+    const response = await POST(
+      new Request("http://localhost/api/voice/session", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          visitorId,
+          sessionId,
+          turnstileToken: "token",
+        }),
+      }),
+    );
+    expect(response.status).toBe(503);
+    expect(recordVoiceCaps).not.toHaveBeenCalled();
+  });
+
   it("POST fails closed when JWT credentials are missing", async () => {
     delete process.env.VAPI_PRIVATE_API_KEY;
     delete process.env.VAPI_PRIVATE_KEY;
@@ -174,6 +202,7 @@ describe("voice session route", () => {
     expect(response.status).toBe(200);
     const payload = (await response.json()) as {
       jwt?: string;
+      turnToken?: string;
       assistantId?: string;
       assistant?: {
         voice?: {
@@ -182,9 +211,11 @@ describe("voice session route", () => {
         };
         tools?: unknown[];
         artifactPlan?: { recordingEnabled?: boolean };
+        model?: { provider?: string; url?: string };
       };
     };
     expect(payload.jwt?.split(".")).toHaveLength(3);
+    expect(payload.turnToken?.startsWith(`${sessionId}.`)).toBe(true);
     expect(payload.assistantId).toBeUndefined();
     expect(payload.assistant?.voice?.model).toBe("eleven_v4_turbo");
     expect(payload.assistant?.voice?.chunkPlan?.formatPlan?.enabled).toBe(true);
@@ -193,5 +224,7 @@ describe("voice session route", () => {
     );
     expect(payload.assistant?.tools).toEqual([]);
     expect(payload.assistant?.artifactPlan?.recordingEnabled).toBe(false);
+    expect(payload.assistant?.model?.provider).toBe("custom-llm");
+    expect(payload.assistant?.model?.url).toContain("turnToken=");
   });
 });

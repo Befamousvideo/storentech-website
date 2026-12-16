@@ -13,6 +13,7 @@ import {
   stripCtaAfterQuestion,
   upgradeBareClosing,
 } from "@/lib/chat/closing";
+import { getStartedReply } from "@/lib/chat/offer-ladder";
 import { BOOKING_CTA_HREF } from "@/lib/site";
 
 describe("chat closing", () => {
@@ -90,6 +91,16 @@ describe("chat closing", () => {
     expect(
       applyRotatedClosing(doubled, "how-it-works:1", [], "How does it work?"),
     ).toMatch(/so Vincent can learn/);
+    const started = applyRotatedClosing(
+      getStartedReply(),
+      "how-it-works:1",
+      [],
+      "How does it work?",
+    );
+    expect(started).toBe(getStartedReply());
+    expect(bookACallCount(started)).toBe(1);
+    expect(started).not.toMatch(/If it helps, you can/i);
+    expect(started).not.toMatch(/If you want to go deeper/i);
     expect(
       bookACallCount(applyRotatedClosing(doubled, "how-it-works:1", [], "How does it work?")),
     ).toBe(1);

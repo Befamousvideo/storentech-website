@@ -214,6 +214,9 @@ export function applyRotatedClosing(
   if (hasQuestionSentence(stripped)) return stripCtaAfterQuestion(stripped, prompt);
   const one = stripped ? dedupeBookACall(stripped) : "";
   if (endsWithQuestion(one) || hasQuestionSentence(one)) return one;
+  if (/so Vincent can learn about your business/i.test(one)) {
+    return linkFirstBookACall(one);
+  }
   if (/book a call/i.test(one)) {
     return replaceBareBookACallClose(one, seed, usedClosings, prompt);
   }

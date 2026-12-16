@@ -49,6 +49,14 @@ describe("verifyTurnstile", () => {
       verifyTurnstile({
         token: "tok",
         ip: "1.1.1.1",
+        requireInProduction: true,
+        env: { NEXT_PUBLIC_VERCEL_ENV: "preview" },
+      }),
+    ).resolves.toEqual({ ok: true, skipped: true });
+    await expect(
+      verifyTurnstile({
+        token: "tok",
+        ip: "1.1.1.1",
         env: { VERCEL_ENV: "production" },
       }),
     ).resolves.toEqual({ ok: true, skipped: true });
@@ -66,6 +74,14 @@ describe("verifyTurnstile", () => {
       }),
     ).resolves.toEqual({ ok: false, skipped: false });
     expect(fetchMock).not.toHaveBeenCalled();
+    await expect(
+      verifyTurnstile({
+        token: "tok",
+        ip: "1.1.1.1",
+        requireInProduction: true,
+        env: { NEXT_PUBLIC_VERCEL_ENV: "production" },
+      }),
+    ).resolves.toEqual({ ok: false, skipped: false });
   });
 
   it("verifies with Cloudflare when the secret is set", async () => {

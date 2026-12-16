@@ -53,6 +53,7 @@ type SessionPayload = {
   maxSeconds?: number;
   error?: string;
   jwt?: string;
+  turnToken?: string;
   assistant?: Record<string, unknown>;
   assistantId?: string;
 };
@@ -70,13 +71,16 @@ function persistPairs(
   pairs: Array<{ question: string; answer: string }>,
   startIndex: number,
   ctx: ChatClientContext,
+  turnToken: string,
 ) {
+  if (!turnToken) return;
   pairs.forEach((pair, offset) => {
     void fetch("/api/voice/turn", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         ...ctx,
+        turnToken,
         turnIndex: startIndex + offset,
         question: pair.question,
         answer: filterDisplayedVoiceTranscript(pair.answer, pair.question),
@@ -101,6 +105,7 @@ export function VoiceChat({
   const providerRef = useRef<VoiceProvider | null>(null);
   const bubblesRef = useRef<VoiceBubble[]>([]);
   const persistedCount = useRef(0);
+  const turnTokenRef = useRef("");
   const statusRef = useRef<VoiceStatus>("idle");
   const [enabled, setEnabled] = useState(false);
   const [explainerOpen, setExplainerOpen] = useState(false);
@@ -199,7 +204,12 @@ export function VoiceChat({
     onLiveTurns(bubblesToTurns(next));
     const { pairs } = pairFinalTurns(next);
     if (pairs.length > persistedCount.current) {
-      persistPairs(pairs.slice(persistedCount.current), nextTurnIndex + persistedCount.current, visitorChatContext());
+      persistPairs(
+        pairs.slice(persistedCount.current),
+        nextTurnIndex + persistedCount.current,
+        visitorChatContext(),
+        turnTokenRef.current,
+      );
       persistedCount.current = pairs.length;
     }
   }
@@ -240,22 +250,24 @@ export function VoiceChat({
       return;
     }
 
-    bubblesRef.current = [];
-    persistedCount.current = 0;
-    startedRef.current = true;
-    onStart();
-    setStatus("connecting");
-    setBusy(true);
-
     const jwt = typeof approved.jwt === "string" ? approved.jwt.trim() : "";
+    const turnToken = typeof approved.turnToken === "string" ? approved.turnToken.trim() : "";
     const transient = approved.assistant && typeof approved.assistant === "object"
       ? approved.assistant
       : null;
     const sdkKey = jwt || publicKey;
-    if (!sdkKey || !transient) {
+    if (!sdkKey || !transient || !turnToken) {
       fail("provider");
       return;
     }
+
+    bubblesRef.current = [];
+    persistedCount.current = 0;
+    turnTokenRef.current = turnToken;
+    startedRef.current = true;
+    onStart();
+    setStatus("connecting");
+    setBusy(true);
     const provider = createProvider({
       publicKey: sdkKey,
       assistantId: "",

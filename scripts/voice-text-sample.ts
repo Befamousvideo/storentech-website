@@ -13,8 +13,10 @@ import { dirname, join } from "node:path";
 import { createGateway, streamText } from "ai";
 import { MARY_PLAYBOOK_MESSAGES } from "@/lib/chat/mary-playbook";
 import { VOICE_CHAT_INSTRUCTIONS } from "@/lib/voice-chat/prompt";
-import { filterDisplayedVoiceTranscript } from "@/lib/voice-chat/filter";
-import { toSpokenAi } from "@/lib/voice-chat/speak-ai";
+import {
+  filterDisplayedVoiceTranscript,
+  filterSpokenVoiceReply,
+} from "@/lib/voice-chat/filter";
 
 const SAMPLE_IDS = [1, 3, 7, 10, 12, 19, 24, 27, 29, 32, 33, 35, 40, 43, 46];
 
@@ -104,8 +106,8 @@ async function main() {
   const lines: string[] = [
     "# Talk to Sarah voice text sample",
     "",
-    `Model: \`${model}\` via ${provider}. Prompt: website voice instructions. Post-filter: \`filterDisplayedVoiceTranscript\` (transcripts keep AI).`,
-    "Each numbered item is a fresh conversation. Live Talk to Sarah uses the same model on the transient assistant.",
+    `Model: \`${model}\` via ${provider}. Spoken text is \`filterSpokenVoiceReply\` (post-filter then ay eye), matching /api/voice/llm. Transcripts keep AI.`,
+    "Each numbered item is a fresh conversation. Live Talk to Sarah uses the custom-llm endpoint so callers hear this filtered text.",
     "",
   ];
 
@@ -116,19 +118,19 @@ async function main() {
   for (const item of items) {
     const raw = await completeVoice([{ role: "user", content: item.question }]);
     if (raw == null) continue;
-    const spoken = toSpokenAi(raw);
     const displayed = filterDisplayedVoiceTranscript(raw, item.question);
+    const spoken = filterSpokenVoiceReply(raw, item.question);
     console.log(`#${item.id} ${item.section}`);
     console.log(`Q: ${item.question}`);
-    console.log(`A: ${displayed}\n`);
+    console.log(`Spoken: ${spoken}\n`);
     lines.push(`### ${item.id}. ${item.section}`, "");
     lines.push(`**Visitor:** ${item.question}`, "");
     lines.push(`Expect: ${item.expect}`, "");
-    lines.push("**Assistant** (after post-filter, transcripts keep AI):", "");
-    lines.push(displayed || "(empty)", "");
-    if (spoken !== displayed) {
-      lines.push("Spoken (ay eye rewrite, not the transcript):", "");
-      lines.push(spoken, "");
+    lines.push("**Spoken** (after post-filter + ay eye, what callers hear):", "");
+    lines.push(spoken || "(empty)", "");
+    if (displayed !== spoken) {
+      lines.push("Transcript (AI kept):", "");
+      lines.push(displayed, "");
     }
   }
 

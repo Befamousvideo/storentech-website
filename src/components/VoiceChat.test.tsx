@@ -93,6 +93,7 @@ describe("VoiceChat", () => {
           enabled: true,
           maxSeconds: 300,
           jwt: "aaa.bbb.ccc",
+          turnToken: "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee.1.sig",
           assistant,
         });
       }
@@ -149,7 +150,10 @@ describe("VoiceChat", () => {
     );
     expect(fetchMock).toHaveBeenCalledWith(
       "/api/voice/turn",
-      expect.objectContaining({ method: "POST" }),
+      expect.objectContaining({
+        method: "POST",
+        body: expect.stringContaining("\"turnToken\":\"eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee.1.sig\""),
+      }),
     );
     expect(await screen.findByText("Listening")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "End voice" })).toBeInTheDocument();
@@ -178,6 +182,7 @@ describe("VoiceChat", () => {
           enabled: true,
           maxSeconds: 300,
           jwt: "aaa.bbb.ccc",
+          turnToken: "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee.1.sig",
           assistant,
         });
       }

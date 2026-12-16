@@ -289,7 +289,16 @@ export function capReplyLength(text: string, max = CHAT_MAX_SENTENCES) {
 }
 
 export function keepToOneQuestion(text: string) {
-  const parts = splitMarkdownSentences(text);
+  const splitCompound = text
+    .replace(
+      /(Are you a brokerage, an owner, or an investor)[,;]?\s+and\s+(?:about )?(?:how many|what's|what is|the portfolio)[^?]*\?/gi,
+      "$1?",
+    )
+    .replace(
+      /(How many (?:locations and front-desk staff|techs and office staff|people or plants|attorneys and staff|stores, and do you sell online too|staff))\s+and\s+[^?]+\?/gi,
+      "$1?",
+    );
+  const parts = splitMarkdownSentences(splitCompound);
   let seen = false;
   const kept: string[] = [];
   for (const part of parts) {
@@ -297,6 +306,25 @@ export function keepToOneQuestion(text: string) {
       if (seen) continue;
       seen = true;
     }
+    kept.push(part);
+  }
+  return joinSentences(kept);
+}
+
+/** Drop later sentences that repeat an earlier one, including Map-rank twins. */
+export function stripRepeatedSentences(text: string) {
+  const parts = splitMarkdownSentences(text);
+  const seen = new Set<string>();
+  const kept: string[] = [];
+  for (const part of parts) {
+    let key = part.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    if (/the ai opportunity map ranks/.test(key)) {
+      key = "the ai opportunity map ranks";
+    } else {
+      key = key.slice(0, 56);
+    }
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
     kept.push(part);
   }
   return joinSentences(kept);
@@ -767,7 +795,9 @@ export function filterReply(
   if (!isMechanicalDesignQuestion(question)) {
     next = joinSentences(
       splitMarkdownSentences(next).filter(
-        (part) => !/not a mechanical design/i.test(part),
+        (part) =>
+          !/not a mechanical(?: design| engineering| engineer)/i.test(part) &&
+          !/\b(?:don't|do not|doesn't|we never)\s+do mechanical/i.test(part),
       ),
     );
   }
@@ -777,6 +807,7 @@ export function filterReply(
   next = stripGuardWording(next);
   next = stripBannedFreeSentences(next);
   next = keepToOneQuestion(next);
+  next = stripRepeatedSentences(next);
   next = stripIndustryQuestionWhenKnown(next, question);
   next = stripUnaskedMapPrice(next, question);
   next = applyRotatedClosing(next, closingSeed, usedClosings, question);
