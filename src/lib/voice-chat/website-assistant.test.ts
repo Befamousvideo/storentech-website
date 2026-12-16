@@ -33,6 +33,7 @@ describe("website transient assistant", () => {
     expect(String(assistant.model.url)).not.toMatch(/turnToken=/);
     expect(String(assistant.model.url)).not.toMatch(/sessionId=/);
     expect(assistant.model.model).toBe("gpt-4o");
+    expect(assistant.model.temperature).toBe(0);
     expect(assistant.maxDurationSeconds).toBe(300);
     expect(assistant.voice.chunkPlan).toEqual({
       enabled: true,

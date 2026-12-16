@@ -167,7 +167,7 @@ function suggestionFor(industry: Industry, question: string, blob: string) {
     return "For a shop like yours, quote intake and order-status answers on JobBOSS and Excel are a common first win.";
   }
   if (/\bclio\b/i.test(q)) {
-    return "For a law firm, after-hours intake with a staff handoff through Clio is a common first win.";
+    return "After-hours intake with a clean handoff to your staff is a common first win for law firms.";
   }
   if (/\bservicetitan\b/i.test(q)) {
     return "After-hours calls can be captured against ServiceTitan.";

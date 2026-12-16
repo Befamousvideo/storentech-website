@@ -130,17 +130,27 @@ async function runTurn(
   ip: string,
 ) {
   resetRateLimit();
+  let usedModel = false;
+  const complete = mockComplete(question);
   const result = await answerChat({
     body: { messages: [...history, { role: "user" as const, content: question }] },
     ip,
-    complete: mockComplete(question),
+    complete: async (input) => {
+      usedModel = true;
+      return complete(input);
+    },
     env: liveEnv,
   });
   const reply = result.ok ? result.reply.text : `ERROR: ${result.error}`;
-  return { reply, ok: result.ok };
+  return { reply, ok: result.ok, usedModel };
 }
 
-export type HarnessReply = { key: string; question: string; reply: string };
+export type HarnessReply = {
+  key: string;
+  question: string;
+  reply: string;
+  usedModel: boolean;
+};
 
 export async function collectChatSampleReplies() {
   const rows: HarnessReply[] = [];
@@ -151,7 +161,12 @@ export async function collectChatSampleReplies() {
     for (const [index, item] of group.items.entries()) {
       const first = await runTurn(item.question, [], `11.0.${ipIndex}.${item.id}`);
       ipIndex += 1;
-      rows.push({ key: String(item.id), question: item.question, reply: first.reply });
+      rows.push({
+        key: String(item.id),
+        question: item.question,
+        reply: first.reply,
+        usedModel: first.usedModel,
+      });
       if (index === 0 && threaded) {
         const followHistory: Array<{ role: "user" | "assistant"; content: string }> = [
           { role: "user", content: item.question },
@@ -166,6 +181,7 @@ export async function collectChatSampleReplies() {
             key: `${item.id}${letter}`,
             question: follow,
             reply: followResult.reply,
+            usedModel: followResult.usedModel,
           });
           followHistory.push({ role: "user", content: follow });
           if (followResult.ok) {
@@ -178,7 +194,12 @@ export async function collectChatSampleReplies() {
 
   for (const [index, question] of QUESTIONS.entries()) {
     const result = await runTurn(question, [], `13.0.0.${index + 1}`);
-    rows.push({ key: `E${index + 1}`, question, reply: result.reply });
+    rows.push({
+      key: `E${index + 1}`,
+      question,
+      reply: result.reply,
+      usedModel: result.usedModel,
+    });
   }
 
   let convIndex = 0;
@@ -191,6 +212,7 @@ export async function collectChatSampleReplies() {
         key: `C${conversationIndex + 1}.${turnIndex + 1}`,
         question,
         reply: result.reply,
+        usedModel: result.usedModel,
       });
       history.push({ role: "user", content: question });
       if (result.ok) history.push({ role: "assistant", content: result.reply });

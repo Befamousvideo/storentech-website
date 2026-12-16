@@ -35,10 +35,30 @@ const ROUND_7_WELCOMES = [
 ] as const;
 
 /**
- * Intentional diffs vs the locked replies: Fair-to-ask (#46) and the
- * round-8 calendar exception (#26). Round 10 copy is in the fixture.
+ * Keys that still reach the model (hermetic mock). Every other playbook key
+ * must stay on the canned ladder/discovery/identity path so intercept drift
+ * fails CI instead of being hidden by the mock.
  */
-const EXEMPT = new Set(["26", "46"]);
+const MODEL_PATH_KEYS = new Set([
+  "4",
+  "8",
+  "23",
+  "36",
+  "38",
+  "40",
+  "45",
+  "E2",
+  "E4",
+  "E5",
+  "E8",
+  "E9",
+  "E10",
+  "E12",
+  "E17",
+  "C2.1",
+  "C3.1",
+  "C9.1",
+]);
 
 function stripWelcome(text: string) {
   const welcomes = [...new Set([...WARM_WELCOMES, ...ROUND_7_WELCOMES])].sort(
@@ -65,17 +85,16 @@ function stripWelcome(text: string) {
   return next;
 }
 
-describe("round-7 chat:sample regression", () => {
-  it("locks fae5937 replies plus the round-10 copy fixes", async () => {
+describe("round-10 chat:sample regression", () => {
+  it("locks 3896ea1 replies plus the 13c and E1 copy fixes", async () => {
     const snapshot = JSON.parse(
       readFileSync(join(process.cwd(), "src/lib/chat/fixtures/round-7-chat-replies.json"), "utf8"),
     ) as { sha: string; rows: Array<{ key: string; question: string; reply: string }> };
-    expect(snapshot.sha).toMatch(/fae5937|f6ed12e/);
+    expect(snapshot.sha).toBe("3896ea1");
     const current = await collectChatSampleReplies();
     const currentByKey = new Map(current.map((row) => [row.key, row]));
     const mismatches: string[] = [];
     for (const prior of snapshot.rows) {
-      if (EXEMPT.has(prior.key)) continue;
       const now = currentByKey.get(prior.key);
       if (!now) {
         mismatches.push(`${prior.key}: missing in current harness`);
@@ -90,5 +109,11 @@ describe("round-7 chat:sample regression", () => {
     expect(mismatches).toEqual([]);
     const leaks = current.filter((row) => /on the record/i.test(row.reply));
     expect(leaks.map((row) => row.key)).toEqual([]);
+    expect(current.filter((row) => row.usedModel && !MODEL_PATH_KEYS.has(row.key)).map((row) => row.key)).toEqual(
+      [],
+    );
+    expect(
+      [...MODEL_PATH_KEYS].filter((key) => currentByKey.get(key) && !currentByKey.get(key)?.usedModel),
+    ).toEqual([]);
   });
 });

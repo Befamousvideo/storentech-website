@@ -18,7 +18,7 @@ import { mapValue, site } from "@/lib/site";
  * aligned to this site's published names and the two firm rules:
  * Only published Map price: AI Opportunity Maps start at $1,000. Never show a Source line.
  */
-export const CHAT_KNOWLEDGE_VERSION = "2026-12-16.preview.grounded.9" as const;
+export const CHAT_KNOWLEDGE_VERSION = "2026-12-16.preview.grounded.10" as const;
 
 export const CHAT_KNOWLEDGE_BASE = `
 # StorenTech AI — website assistant knowledge (preview)

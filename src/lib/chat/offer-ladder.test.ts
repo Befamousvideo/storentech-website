@@ -137,7 +137,10 @@ describe("offer ladder", () => {
   it("answers E1 with the private or local AI line", () => {
     const services = offerLadderReplyFor("What other services do you provide?");
     expect(services).toContain(
-      "We also build voice agents, ops automation, and private or local AI when privacy or control matters.",
+      "We also build private or local AI when privacy or control matters.",
+    );
+    expect(services).not.toMatch(
+      /We also build voice agents, ops automation, and private or local AI/,
     );
   });
 

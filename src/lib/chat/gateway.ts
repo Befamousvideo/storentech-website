@@ -10,6 +10,9 @@ export const CHAT_MAX_OUTPUT_TOKENS = 200;
 export const CHAT_MAX_RETRIES = 0;
 export const CHAT_GATEWAY_TIMEOUT_MS = 8_000;
 export const CHAT_CACHE_SESSION = "storentech-ask-a-question";
+/** Deterministic sampling. Seed is passed when the Gateway/provider supports it. */
+export const CHAT_GATEWAY_TEMPERATURE = 0;
+export const CHAT_GATEWAY_SEED = 3896;
 
 function gatewayFor(apiKey: string) {
   return apiKey.trim()
@@ -27,7 +30,8 @@ function streamOptions(input: {
     instructions: input.instructions || CHAT_INSTRUCTIONS,
     messages: input.messages,
     maxOutputTokens: CHAT_MAX_OUTPUT_TOKENS,
-    temperature: 0.2,
+    temperature: CHAT_GATEWAY_TEMPERATURE,
+    seed: CHAT_GATEWAY_SEED,
     maxRetries: CHAT_MAX_RETRIES,
     abortSignal: AbortSignal.timeout(CHAT_GATEWAY_TIMEOUT_MS),
     headers: { "x-session-affinity": CHAT_CACHE_SESSION },

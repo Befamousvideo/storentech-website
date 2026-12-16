@@ -43,7 +43,8 @@ async function completeOpenRouter(
     },
     body: JSON.stringify({
       model: voiceModelId(),
-      temperature: 0.2,
+      temperature: 0,
+      seed: 3896,
       max_tokens: VOICE_MAX_OUTPUT_TOKENS,
       messages: [
         { role: "system", content: VOICE_CHAT_INSTRUCTIONS },
@@ -70,7 +71,8 @@ async function completeGateway(
     instructions: VOICE_CHAT_INSTRUCTIONS,
     messages,
     maxOutputTokens: VOICE_MAX_OUTPUT_TOKENS,
-    temperature: 0.2,
+    temperature: 0,
+    seed: 3896,
     maxRetries: 0,
   });
   let text = "";

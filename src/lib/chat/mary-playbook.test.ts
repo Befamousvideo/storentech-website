@@ -1890,7 +1890,10 @@ describe("Mary round-5 grades", () => {
     });
     expect(result.ok).toBe(true);
     if (result.ok) {
-      expect(result.reply.text).toMatch(/^For a law firm, after-hours intake with a staff handoff through Clio/);
+      expect(result.reply.text).toMatch(
+        /^After-hours intake with a clean handoff to your staff is a common first win for law firms\./,
+      );
+      expect(result.reply.text).not.toMatch(/through Clio/i);
       expect(result.reply.text).not.toMatch(/on the record/i);
       expect(result.reply.text).not.toMatch(/^Got it\./i);
       expect(result.reply.text).not.toMatch(/\?/);

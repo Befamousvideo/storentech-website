@@ -56,6 +56,7 @@ export function buildWebsiteVoiceAssistant(
     provider: "custom-llm",
     url: voiceLlmUrl(env),
     model: env.VAPI_WEBSITE_MODEL?.trim() || "gpt-4o",
+    temperature: 0,
     tools: [] as unknown[],
     messages: [{ role: "system", content: VOICE_CHAT_INSTRUCTIONS }],
   };

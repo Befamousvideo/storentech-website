@@ -10,6 +10,8 @@ vi.mock("ai", () => ({
 
 import {
   CHAT_CACHE_SESSION,
+  CHAT_GATEWAY_SEED,
+  CHAT_GATEWAY_TEMPERATURE,
   CHAT_GATEWAY_TIMEOUT_MS,
   CHAT_MAX_OUTPUT_TOKENS,
   CHAT_MAX_RETRIES,
@@ -47,11 +49,14 @@ describe("completeWithGateway", () => {
     expect(streamText).toHaveBeenCalledWith(
       expect.objectContaining({
         maxOutputTokens: CHAT_MAX_OUTPUT_TOKENS,
+        temperature: CHAT_GATEWAY_TEMPERATURE,
+        seed: CHAT_GATEWAY_SEED,
         maxRetries: CHAT_MAX_RETRIES,
         headers: { "x-session-affinity": CHAT_CACHE_SESSION },
         providerOptions: { gateway: { caching: "auto" } },
       }),
     );
+    expect(CHAT_GATEWAY_TEMPERATURE).toBe(0);
     expect(CHAT_MAX_OUTPUT_TOKENS).toBe(200);
     expect(CHAT_MAX_RETRIES).toBe(0);
     expect(CHAT_GATEWAY_TIMEOUT_MS).toBe(8_000);
