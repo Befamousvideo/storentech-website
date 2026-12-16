@@ -39,7 +39,7 @@ describe("VoiceChat", () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(async () =>
-        Response.json({ ok: true, enabled: false, maxSeconds: 180 }),
+        Response.json({ ok: true, enabled: false, maxSeconds: 300 }),
       ),
     );
     render(
@@ -82,12 +82,12 @@ describe("VoiceChat", () => {
     const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = String(input);
       if (url === "/api/voice/session" && init?.method === "POST") {
-        return Response.json({ ok: true, enabled: true, maxSeconds: 180 });
+        return Response.json({ ok: true, enabled: true, maxSeconds: 300 });
       }
       if (url === "/api/voice/turn") {
         return Response.json({ ok: true });
       }
-      return Response.json({ ok: true, enabled: true, maxSeconds: 180 });
+      return Response.json({ ok: true, enabled: true, maxSeconds: 300 });
     });
     vi.stubGlobal("fetch", fetchMock);
     const live: unknown[] = [];
@@ -116,7 +116,7 @@ describe("VoiceChat", () => {
     await waitFor(() => expect(start).toHaveBeenCalled());
     expect(start).toHaveBeenCalledWith(
       expect.objectContaining({
-        maxDurationSeconds: 180,
+        maxDurationSeconds: 300,
         variableValues: expect.objectContaining({ channel: "website" }),
       }),
     );
@@ -140,7 +140,7 @@ describe("VoiceChat", () => {
       if (String(input) === "/api/voice/session" && init?.method === "POST") {
         return Response.json({ ok: false, error: "cap", reason: "visitor" }, { status: 429 });
       }
-      return Response.json({ ok: true, enabled: true, maxSeconds: 180 });
+      return Response.json({ ok: true, enabled: true, maxSeconds: 300 });
     });
     vi.stubGlobal("fetch", fetchMock);
     const fallbacks: string[] = [];
@@ -175,7 +175,7 @@ describe("VoiceChat", () => {
     });
     vi.stubGlobal(
       "fetch",
-      vi.fn(async () => Response.json({ ok: true, enabled: true, maxSeconds: 180 })),
+      vi.fn(async () => Response.json({ ok: true, enabled: true, maxSeconds: 300 })),
     );
     const fallbacks: string[] = [];
     const user = userEvent.setup();

@@ -108,7 +108,7 @@ export function VoiceChat({
   const persistedCount = useRef(0);
   const statusRef = useRef<VoiceStatus>("idle");
   const [enabled, setEnabled] = useState(false);
-  const [maxSeconds, setMaxSeconds] = useState(180);
+  const [maxSeconds, setMaxSeconds] = useState(300);
   const [explainerOpen, setExplainerOpen] = useState(false);
   const [status, setStatus] = useState<VoiceStatus>("idle");
   const [muted, setMuted] = useState(false);

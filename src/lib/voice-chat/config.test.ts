@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { leftoverFree } from "@/lib/leftover-free";
-import { isVoiceChatEnabled, voiceDailySessionCap, voiceMaxSeconds } from "@/lib/voice-chat/config";
+import {
+  isVoiceChatEnabled,
+  voiceDailySessionCap,
+  voiceMaxSeconds,
+  voiceVisitorDailyCap,
+} from "@/lib/voice-chat/config";
 import { fallbackForVoiceError, VOICE_COPY } from "@/lib/voice-chat/copy";
 
 describe("voice chat config", () => {
@@ -26,9 +31,10 @@ describe("voice chat config", () => {
     ).toBe(false);
   });
 
-  it("defaults caps to 3 minutes and 50 global sessions", () => {
-    expect(voiceMaxSeconds({})).toBe(180);
-    expect(voiceDailySessionCap({})).toBe(50);
+  it("defaults caps to 5 minutes and 40 global sessions", () => {
+    expect(voiceMaxSeconds({})).toBe(300);
+    expect(voiceDailySessionCap({})).toBe(40);
+    expect(voiceVisitorDailyCap({})).toBe(2);
     expect(voiceMaxSeconds({ VOICE_MAX_SECONDS: "120" })).toBe(120);
   });
 });

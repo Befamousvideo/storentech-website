@@ -38,7 +38,7 @@ describe("voice session route", () => {
     process.env.VOICE_CHAT_ENABLED = "true";
     process.env.NEXT_PUBLIC_VAPI_PUBLIC_KEY = "pk_test";
     process.env.NEXT_PUBLIC_VAPI_ASSISTANT_ID = "asst_test";
-    process.env.VOICE_MAX_SECONDS = "180";
+    delete process.env.VOICE_MAX_SECONDS;
   });
 
   afterEach(() => {
@@ -53,7 +53,7 @@ describe("voice session route", () => {
     delete process.env.VOICE_CHAT_ENABLED;
     const { GET } = await import("./route");
     const response = await GET();
-    expect(await response.json()).toMatchObject({ ok: true, enabled: false, maxSeconds: 180 });
+    expect(await response.json()).toMatchObject({ ok: true, enabled: false, maxSeconds: 300 });
   });
 
   it("POST approves a session after Turnstile and logs voice_session", async () => {
@@ -74,7 +74,7 @@ describe("voice session route", () => {
     expect(await response.json()).toEqual({
       ok: true,
       enabled: true,
-      maxSeconds: 180,
+      maxSeconds: 300,
     });
     expect(verifyTurnstile).toHaveBeenCalled();
     expect(recordVoiceCaps).toHaveBeenCalledWith({

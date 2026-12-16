@@ -19,11 +19,11 @@ export function isVoiceChatEnabled(env: Record<string, string | undefined> = pro
 }
 
 export function voiceMaxSeconds(env: Record<string, string | undefined> = process.env) {
-  return envInt(env.VOICE_MAX_SECONDS, 180, 15, 600);
+  return envInt(env.VOICE_MAX_SECONDS, 300, 15, 600);
 }
 
 export function voiceDailySessionCap(env: Record<string, string | undefined> = process.env) {
-  return envInt(env.VOICE_DAILY_SESSION_CAP, 50, 0, 10_000);
+  return envInt(env.VOICE_DAILY_SESSION_CAP, 40, 0, 10_000);
 }
 
 export function voiceVisitorDailyCap(env: Record<string, string | undefined> = process.env) {
