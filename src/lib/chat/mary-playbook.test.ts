@@ -532,6 +532,23 @@ describe("Mary round-4 grades", () => {
       expect(result.reply.text).not.toMatch(/straight into|directly into|pulling data from|pairs cleanly|connects well/i);
       expect(result.reply.text).not.toMatch(/JobBOSS/i);
     }
+
+    resetRateLimit();
+    const generic = await answerChat({
+      body: {
+        messages: [{ role: "user", content: "How do after-hours intake forms get to our staff?" }],
+      },
+      ip: "10.8.4.1b",
+      complete: mockComplete(
+        "We pull the details straight into your system. The assistant logs them straight into your basic CRM and logs straight into your practice management. Intake forms that feed straight into your scheduling system.",
+      ),
+      env: liveEnv,
+    });
+    expect(generic.ok).toBe(true);
+    if (generic.ok) {
+      expect(generic.reply.text).not.toMatch(/straight into|directly into/i);
+      expect(generic.reply.text).toMatch(/small bridge|Opportunity Map decides what connects/i);
+    }
   });
 
   it("#34 answers working with Shopify stores instead of only the bridge line", async () => {
@@ -742,6 +759,27 @@ describe("Mary round-4 grades", () => {
     expect(five.ok).toBe(true);
     if (five.ok) {
       expect(five.reply.text).not.toMatch(/20-person|20 person/i);
+      expect(five.reply.text).not.toMatch(/\ba a\b/);
+    }
+
+    resetRateLimit();
+    const grammar = await answerChat({
+      body: {
+        messages: [
+          { role: "user", content: "How would you cut admin paperwork at our plants?" },
+        ],
+      },
+      ip: "10.8.4.5g",
+      complete: mockComplete(
+        "That is exactly where a lot of time disappears in a 20-person machine shop.",
+      ),
+      env: liveEnv,
+    });
+    expect(grammar.ok).toBe(true);
+    if (grammar.ok) {
+      expect(grammar.reply.text).toMatch(/in a machine shop/i);
+      expect(grammar.reply.text).not.toMatch(/\ba a\b/);
+      expect(grammar.reply.text).not.toMatch(/a team that size/i);
     }
   });
 

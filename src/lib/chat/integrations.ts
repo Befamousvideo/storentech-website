@@ -32,7 +32,11 @@ const CONNECT_RE =
   /\b(?:connect(?:s|ed|ion)?|integrate|integration|pull(?:s|ing)?|sync(?:s|ed|ing)?|plug(?:\s+|-)?in|compatible|directly into|straight into)\b/i;
 
 const TOOL_PROMISE_RE =
-  /\b(?:straight into|directly into|pulling data from|pulls data from|pairs cleanly|connects well|connects cleanly|connects directly|using your [\w. ]{1,40} data)\b/i;
+  /\b(?:straight into|directly into|feed(?:s|ing)? straight into|pulling data from|pulls data from|pairs cleanly|connects well|connects cleanly|connects directly|using your [\w. ]{1,40} data)\b/i;
+
+/** Destinations that count as a connection promise even without a product name. */
+const GENERIC_CONNECT_DEST_RE =
+  /\b(?:straight into|directly into)\s+(?:the\s+|your\s+)?(?:(?:basic|current|existing|own)\s+)?(?:system|crm|erp|portal|practice management|scheduling system|scheduling software)\b/i;
 
 /** Visitor-safe product names the Title Case name filter must not rewrite. */
 export const PRODUCT_SAFE_NAMES = [
@@ -102,19 +106,26 @@ export function isShopifyWorkWithQuestion(text: string) {
   return isWorkWithIndustryQuestion(text) && /\bshopify\b/i.test(text);
 }
 
-function isNamedToolPromiseSentence(sentence: string) {
-  if (!mentionsNamedTool(sentence)) return false;
-  return TOOL_PROMISE_RE.test(sentence);
+function isConnectPromiseSentence(sentence: string) {
+  if (GENERIC_CONNECT_DEST_RE.test(sentence)) return true;
+  GENERIC_CONNECT_DEST_RE.lastIndex = 0;
+  if (!TOOL_PROMISE_RE.test(sentence)) return false;
+  TOOL_PROMISE_RE.lastIndex = 0;
+  if (mentionsNamedTool(sentence)) return true;
+  return /\b(?:straight into|directly into)\b/i.test(sentence) &&
+    /\b(?:your system|crm|erp|portal|practice management|scheduling system)\b/i.test(
+      sentence,
+    );
 }
 
-/** Swap named-tool connect promises for the bridge sentence. */
+/** Swap connect promises (named tool or generic system) for the bridge sentence. */
 export function rewriteNamedToolPromises(text: string) {
   const parts = splitMarkdownSentences(text);
   if (parts.length === 0) return text;
   let swapped = false;
   const next: string[] = [];
   for (const part of parts) {
-    if (isNamedToolPromiseSentence(part)) {
+    if (isConnectPromiseSentence(part)) {
       if (!swapped) next.push(BRIDGE_SENTENCE);
       swapped = true;
       continue;
@@ -155,8 +166,19 @@ export function stripUnsaidDetails(reply: string, userText: string) {
     /\b(\d+)[- ](?:person|people|employees?)\b/gi,
     (match, digits: string) => {
       if (new RegExp(`\\b${digits}\\b`).test(blob)) return match;
-      return "a team that size";
+      return "";
     },
   );
-  return next.replace(/[ \t]{2,}/g, " ").trim();
+  return collapseArticles(next);
+}
+
+function collapseArticles(text: string) {
+  return text
+    .replace(/[ \t]{2,}/g, " ")
+    .replace(/\b(a|an)\s+\1\b/gi, "$1")
+    .replace(/\ba\s+an\b/gi, "an")
+    .replace(/\ban\s+a\b/gi, "a")
+    .replace(/[ \t]{2,}/g, " ")
+    .replace(/\s+([,.;:!?])/g, "$1")
+    .trim();
 }

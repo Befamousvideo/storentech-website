@@ -33,7 +33,7 @@ async function renderSample(apiKey: string, slug: string, spoken: string) {
     },
     body: JSON.stringify({
       text: spoken,
-      model_id: "eleven_multilingual_v2",
+      model_id: "eleven_v4_turbo",
     }),
   });
   if (!response.ok) {
@@ -62,10 +62,7 @@ async function main() {
   }
 }
 
-const invoked = process.argv[1]?.includes("voice-sample");
-if (invoked) {
-  main().catch((error) => {
-    console.error(error instanceof Error ? error.message : error);
-    process.exit(1);
-  });
-}
+main().catch((error) => {
+  console.error(error instanceof Error ? error.message : error);
+  process.exit(1);
+});

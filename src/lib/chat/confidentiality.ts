@@ -34,7 +34,9 @@ export function rewriteClientPhrasing(text: string) {
     .replace(/\b(?:storen ?tech |we )works with\b/gi, "StorenTech helps")
     .replace(/\bworks with\b/gi, "helps")
     .replace(/\bexact ROI\b/gi, "ROI")
-    .replace(/\bexact payback\b/gi, "payback");
+    .replace(/\bexact payback\b/gi, "payback")
+    .replace(/\branks exactly which\b/gi, "ranks which")
+    .replace(/\byour exact setup\b/gi, "your setup");
 }
 
 export function rewriteSecurityClaims(text: string, question = "") {

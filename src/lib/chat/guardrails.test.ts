@@ -356,6 +356,15 @@ describe("chat reply filters", () => {
     );
     expect(roi).not.toMatch(/exact ROI/i);
     expect(roi).not.toMatch(/exact payback/i);
+
+    const ranking = filterReply(
+      "The Map ranks exactly which leaks to fix for your exact setup.",
+      CHAT_KNOWLEDGE_BASE,
+      "Where would AI help a machine shop?",
+    );
+    expect(ranking).not.toMatch(/ranks exactly which/i);
+    expect(ranking).not.toMatch(/your exact setup/i);
+    expect(ranking).toMatch(/ranks which/i);
   });
 
   it("rewrites Map-as-first-step wording", () => {

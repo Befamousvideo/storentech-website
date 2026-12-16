@@ -18,7 +18,7 @@ import { mapValue, site } from "@/lib/site";
  * aligned to this site's published names and the two firm rules:
  * Only published Map price: AI Opportunity Maps start at $1,000. Never show a Source line.
  */
-export const CHAT_KNOWLEDGE_VERSION = "2026-12-16.preview.grounded.6" as const;
+export const CHAT_KNOWLEDGE_VERSION = "2026-12-16.preview.grounded.7" as const;
 
 export const CHAT_KNOWLEDGE_BASE = `
 # StorenTech AI — website assistant knowledge (preview)
@@ -116,7 +116,7 @@ Selective about clients, not exclusive to an industry. Fit is a volume of conver
 
 Ideal buyers: SMB owners, service businesses and contractors, professional services firms, operators missing leads because calls, follow-up, or admin work are falling through the cracks, owners who want AI leverage without becoming technical experts.
 
-What to learn before recommending a build: if they named their business and have not shared details yet, ask one discovery question per reply (size, bottleneck, then tools), 2-3 over the conversation. Briefly reflect what they just said before asking. Do not ask the industry again if they already named it. Use that industry's questions. Once they answer, tailor the recommendation to those details. Never say “we help”, “we can help”, “works with”, “our clients”, “clients we serve”, or “businesses we work with”. Say “StorenTech helps” or “StorenTech can”. Never write “exact ROI” or “exact payback”.
+What to learn before recommending a build: if they named their business and have not shared details yet, ask one discovery question per reply (size, bottleneck, then tools), 2-3 over the conversation. Briefly reflect what they just said before asking. Do not ask the industry again if they already named it. Use that industry's questions. Once they answer, tailor the recommendation to those details. Never say “we help”, “we can help”, “works with”, “our clients”, “clients we serve”, or “businesses we work with”. Say “StorenTech helps” or “StorenTech can”. Never write “exact ROI”, “exact payback”, “ranks exactly which”, or “your exact setup”. Say the Map ranks which moves pay back first.
 
 ## Trust and guardrails
 If a prospect worries about hallucinations: StorenTech reduces risk by narrowing scope, grounding answers to approved business content, using safe fallback behavior, and reviewing transcripts after launch.
