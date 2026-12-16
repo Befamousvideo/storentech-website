@@ -6,7 +6,6 @@ import {
   stripBannedFreeSentences,
   stripGuardWording,
   stripIndustryQuestionWhenKnown,
-  stripRepeatedSentences,
 } from "@/lib/chat/guardrails";
 import { isMechanicalDesignQuestion } from "@/lib/chat/offer-ladder";
 import { SCAM_REPLY, isScamObjection } from "@/lib/chat/identity";
@@ -17,7 +16,7 @@ import {
   stripUnsaidDetails,
 } from "@/lib/chat/integrations";
 import { leftoverFree } from "@/lib/leftover-free";
-import { joinSentences, splitMarkdownSentences } from "@/lib/chat/sentences";
+import { joinSentences, polishReplySentences, splitMarkdownSentences } from "@/lib/chat/sentences";
 import { rewriteShopWording, stripVisitorLeaks } from "@/lib/chat/visitor-copy";
 import { fromSpokenAi, toSpokenAi } from "@/lib/voice-chat/speak-ai";
 
@@ -74,7 +73,7 @@ export function filterDisplayedVoiceTranscript(
   next = next.replace(/^Welcome!\s*/i, "");
   next = stripBannedFreeSentences(next);
   next = keepToOneQuestion(next);
-  next = stripRepeatedSentences(next);
+  next = polishReplySentences(next);
   next = stripIndustryQuestionWhenKnown(next, question);
   next = applyRotatedClosing(next, question, [], question);
   if (leftoverFree(next)) next = stripBannedFreeSentences(next);

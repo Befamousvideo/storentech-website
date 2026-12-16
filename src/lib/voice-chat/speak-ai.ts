@@ -9,9 +9,12 @@
 export const SPOKEN_AI = "ay eye";
 /** Greeting-only pause so ElevenLabs speaks two letters, not one syllable. */
 export const SPOKEN_AI_GREETING = "ay, eye";
+const SPOKEN_OPPORTUNITY_MAP = `${SPOKEN_AI_GREETING} Opportunity Map`;
 
 /** Vapi FormatPlan replacements. Applied to every spoken reply before TTS. */
 export const VAPI_SPOKEN_AI_REPLACEMENTS = [
+  { type: "regex" as const, regex: "\\bAI Opportunity Map\\b", value: SPOKEN_OPPORTUNITY_MAP },
+  { type: "regex" as const, regex: "\\bai Opportunity Map\\b", value: SPOKEN_OPPORTUNITY_MAP },
   { type: "regex" as const, regex: "\\bAI-", value: `${SPOKEN_AI} ` },
   { type: "regex" as const, regex: "\\bAI\\b", value: SPOKEN_AI },
   { type: "regex" as const, regex: "\\bai\\b", value: SPOKEN_AI },
@@ -28,7 +31,13 @@ function rewriteSpokenAi(text: string, spoken: string) {
 
 /** Standalone AI, and AI-hyphen compounds (“AI-powered” → “ay eye powered”). Not MAIL/AIR. */
 export function toSpokenAi(text: string) {
-  return rewriteSpokenAi(text, SPOKEN_AI);
+  return rewriteSpokenAi(
+    text.replace(/\bAI Opportunity Map\b/g, SPOKEN_OPPORTUNITY_MAP).replace(
+      /\bai Opportunity Map\b/g,
+      SPOKEN_OPPORTUNITY_MAP,
+    ),
+    SPOKEN_AI,
+  );
 }
 
 /** Greeting TTS: comma pause so “ay, eye” is two beats. */

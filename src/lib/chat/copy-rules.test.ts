@@ -24,7 +24,7 @@ import { BOT_IDENTITY_REPLY } from "@/lib/chat/identity";
 import { BRIDGE_REPLY, CASE_STATUS_REPLY } from "@/lib/chat/integrations";
 import { CHAT_PERSONA } from "@/lib/chat/persona";
 import { hasDefensiveGuessing } from "@/lib/chat/closing";
-import { DISCOVERY_REPLY } from "@/lib/chat/discovery";
+import { CALENDAR_JOBS_ANSWER, DISCOVERY_REPLY, WARM_WELCOMES } from "@/lib/chat/discovery";
 import { CHAT_KNOWLEDGE_BASE, CHAT_KNOWLEDGE_COMPACT } from "@/lib/chat/knowledge-base";
 import { mapCalledFirstStep } from "@/lib/chat/offer-ladder";
 import { buildChatInstructions } from "@/lib/chat/prompt";
@@ -56,6 +56,8 @@ function visitorCopies() {
     ["getStartedReply", getStartedReply()],
     ["bookCallReply", bookCallReply()],
     ["discovery", DISCOVERY_REPLY],
+    ["calendarJobs", CALENDAR_JOBS_ANSWER],
+    ...WARM_WELCOMES.map((line, index) => [`welcome:${index}`, line] as [string, string]),
     ["callbackInvite", CALLBACK_INVITE],
     ["callbackConfirmation", CALLBACK_CONFIRMATION],
     ["humanHandoff", HUMAN_HANDOFF_REPLY],

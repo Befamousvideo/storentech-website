@@ -10,6 +10,7 @@ import {
   isPriceAndTimingQuestion,
 } from "@/lib/chat/offer-ladder";
 import { PRODUCT_SAFE_NAMES } from "@/lib/chat/integrations";
+import { polishReplySentences } from "@/lib/chat/sentences";
 import { splitVisitorQuestions } from "@/lib/chat/questions";
 
 type HistoryTurn = {
@@ -29,30 +30,12 @@ export type Industry =
 
 /** Short first-turn welcomes. First four words stay unique so openers do not clone. */
 export const WARM_WELCOMES = [
-  "Glad you reached out.",
-  "Thanks for writing in.",
-  "Good to hear from you.",
-  "Happy you found us.",
-  "Appreciate you getting in.",
-  "Nice to hear from you.",
-  "Thanks for stopping by.",
-  "Welcome, thanks for writing.",
-  "Good you reached out.",
-  "Thanks for getting in.",
-  "Happy to hear from you.",
-  "Appreciate the note today.",
   "Thanks for reaching out.",
-  "Glad you wrote in.",
-  "Good you found us.",
-  "Happy you wrote in.",
-  "Thanks for coming by.",
-  "Glad this came in.",
-  "Appreciate you writing in.",
-  "Nice you reached out.",
+  "Glad you stopped by.",
+  "Happy to help.",
+  "Great question.",
+  "Happy you found us.",
   "Thanks for dropping in.",
-  "Glad you got in.",
-  "Welcome, and thanks for writing.",
-  "Good to see you here.",
 ] as const;
 
 export function pickWarmWelcome(seed = "") {
@@ -170,10 +153,10 @@ function suggestionFor(industry: Industry, question: string, blob: string) {
     return "On Shopify, after-hours product questions and abandoned-cart follow-up are a common first leak.";
   }
   if (/\bservicetitan\b/i.test(q)) {
-    return "After-hours job details can be captured and handed to your team; the AI Opportunity Map ranks how that meets the dispatch software you named.";
+    return "After-hours calls can be captured against the dispatch software you named.";
   }
   if (/\bscheduling system\b/i.test(q)) {
-    return "Reminders on the scheduling system you already use are a common first leak.";
+    return "Automated reminders through the scheduling system you already use are a common first win.";
   }
   if (!stockFitsQuestion(industry, question)) return "";
   return exampleFor(industry, question, blob);
@@ -353,6 +336,10 @@ export function isRfqRetypeQuestion(text: string) {
 export function rfqRetypeReply(question: string, messages: HistoryTurn[]) {
   const body =
     "Retyping RFQs from email into an ERP is a leak. Quote intake can capture those emails so staff is not typing them again.";
+  const bottleneckQ = NEXT_QUESTION.manufacturing[0] ?? "";
+  if (bottleneckQ && !assistantAlreadyAsked(messages, bottleneckQ)) {
+    return firstTurnWelcome(`${body} ${bottleneckQ}`, messages, question, "manufacturing");
+  }
   const nextQ = remainingDiscoveryQuestion(question, "manufacturing", messages);
   if (nextQ) return firstTurnWelcome(`${body} ${nextQ}`, messages, question, "manufacturing");
   return firstTurnWelcome(
@@ -371,14 +358,15 @@ export function isCalendarJobsQuestion(text: string) {
   );
 }
 
+export const CALENDAR_JOBS_ANSWER =
+  "A voice agent can answer after-hours calls, capture the job details and urgency, and line the work up for your team first thing in the morning.";
+
 export function calendarJobsReply(question: string, messages: HistoryTurn[]) {
   const industry = industryOfConversation(question, messages);
   const nextQ = remainingDiscoveryQuestion(question, industry, messages);
-  const body =
-    "A voice agent can take after-hours job details and hand them to your team so a person can put the work on the calendar.";
   const text = nextQ
-    ? `${body} ${nextQ}`
-    : `${body} The AI Opportunity Map ranks which of those pays back first.`;
+    ? `${CALENDAR_JOBS_ANSWER} ${nextQ}`
+    : `${CALENDAR_JOBS_ANSWER} The AI Opportunity Map ranks which of those pays back first.`;
   return firstTurnWelcome(text, messages, question, industry);
 }
 
@@ -467,6 +455,7 @@ function remainingDiscoveryQuestion(
   const movedPastSize = askedBottleneck || askedTools || hasBottleneckDetail(blob);
   if (!hasCompleteSize(blob, industry) && !askedSize && !movedPastSize) return sizeQ;
   if (!hasBottleneckDetail(blob) && !askedBottleneck) return bottleneckQ;
+  if (askedBottleneck && !hasTools && !askedTools) return toolsQ;
   const deeper = deeperFollowUp(question, industry);
   if (deeper && !assistantAlreadyAsked(messages, deeper) && !hasTools && !askedTools) {
     return deeper;
@@ -683,6 +672,11 @@ function closeDiscoveryReply(question: string, messages: HistoryTurn[], industry
 }
 
 export function discoveryReplyFor(question: string, messages: HistoryTurn[]) {
+  const text = draftDiscoveryReply(question, messages);
+  return text ? polishReplySentences(text) : null;
+}
+
+function draftDiscoveryReply(question: string, messages: HistoryTurn[]) {
   const industry = industryOfConversation(question, messages);
   const round = discoveryRoundCount(messages);
   if (discoveryAlreadyAsked(messages)) {

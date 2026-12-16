@@ -411,6 +411,16 @@ describe("chat reply filters", () => {
     expect(ranking).toMatch(/ranks which/i);
   });
 
+  it("turns semicolons into sentences and drops a repeated Map-rank line", () => {
+    const rewritten = filterReply(
+      "After-hours job details can be captured and handed to your team; the AI Opportunity Map ranks how that meets the dispatch software you named. The AI Opportunity Map ranks what to build first.",
+      CHAT_KNOWLEDGE_BASE,
+      "What would you automate first?",
+    );
+    expect(rewritten).not.toContain(";");
+    expect((rewritten.match(/The AI Opportunity Map ranks/gi) ?? []).length).toBe(1);
+  });
+
   it("rewrites Map-as-first-step wording", () => {
     const rewritten = filterReply(
       "The paid first step is the AI Opportunity Map. AI Opportunity Maps start at $1,000. We do not publish other prices here.",

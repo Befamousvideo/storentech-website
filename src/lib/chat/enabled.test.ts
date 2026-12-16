@@ -25,6 +25,12 @@ describe("AI chat feature flag", () => {
     vi.unstubAllEnvs();
   });
 
+  it("treats NEXT_PUBLIC_VERCEL_ENV=production as a production deployment", () => {
+    expect(isProductionDeployment({ NEXT_PUBLIC_VERCEL_ENV: "production" })).toBe(true);
+    expect(isProductionDeployment({ VERCEL_ENV: "preview" })).toBe(false);
+    expect(isProductionDeployment({ NEXT_PUBLIC_VERCEL_ENV: "preview" })).toBe(false);
+  });
+
   it("is live in production when a key is present", () => {
     const env = {
       AI_CHAT_ENABLED: "true",

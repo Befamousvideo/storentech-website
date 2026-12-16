@@ -60,7 +60,12 @@ import {
   stripUnpromptedStackBridge,
   stripUnsaidDetails,
 } from "@/lib/chat/integrations";
-import { capitalizeSentences, joinSentences, splitMarkdownSentences } from "@/lib/chat/sentences";
+import {
+  capitalizeSentences,
+  joinSentences,
+  polishReplySentences,
+  splitMarkdownSentences,
+} from "@/lib/chat/sentences";
 import {
   BOOK_A_CALL_LINE,
   rewriteShopWording,
@@ -78,6 +83,7 @@ export {
   ensureMapDefinitionShape,
   isMapDefinitionQuestion,
 } from "@/lib/chat/map-answer";
+export { polishReplySentences, splitSemicolonClauses, stripRepeatedSentences } from "@/lib/chat/sentences";
 
 export {
   BUILD_NO_PRICE_LINE,
@@ -306,25 +312,6 @@ export function keepToOneQuestion(text: string) {
       if (seen) continue;
       seen = true;
     }
-    kept.push(part);
-  }
-  return joinSentences(kept);
-}
-
-/** Drop later sentences that repeat an earlier one, including Map-rank twins. */
-export function stripRepeatedSentences(text: string) {
-  const parts = splitMarkdownSentences(text);
-  const seen = new Set<string>();
-  const kept: string[] = [];
-  for (const part of parts) {
-    let key = part.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
-    if (/the ai opportunity map ranks/.test(key)) {
-      key = "the ai opportunity map ranks";
-    } else {
-      key = key.slice(0, 56);
-    }
-    if (!key || seen.has(key)) continue;
-    seen.add(key);
     kept.push(part);
   }
   return joinSentences(kept);
@@ -807,7 +794,7 @@ export function filterReply(
   next = stripGuardWording(next);
   next = stripBannedFreeSentences(next);
   next = keepToOneQuestion(next);
-  next = stripRepeatedSentences(next);
+  next = polishReplySentences(next);
   next = stripIndustryQuestionWhenKnown(next, question);
   next = stripUnaskedMapPrice(next, question);
   next = applyRotatedClosing(next, closingSeed, usedClosings, question);

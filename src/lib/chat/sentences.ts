@@ -45,3 +45,32 @@ export function capitalizeSentences(text: string) {
   );
   return unmaskMarkdownAndUrls(capped, slots);
 }
+
+/** Semicolons are a hard fail. Turn each clause into its own sentence. */
+export function splitSemicolonClauses(text: string) {
+  if (!text.includes(";")) return text;
+  return capitalizeSentences(text.replace(/\s*;+\s*/g, ". "));
+}
+
+/** Drop later sentences that repeat an earlier one, including Map-rank twins. */
+export function stripRepeatedSentences(text: string) {
+  const parts = splitMarkdownSentences(text);
+  const seen = new Set<string>();
+  const kept: string[] = [];
+  for (const part of parts) {
+    let key = part.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    if (/the ai opportunity map ranks/.test(key)) {
+      key = "the ai opportunity map ranks";
+    } else {
+      key = key.slice(0, 56);
+    }
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    kept.push(part);
+  }
+  return joinSentences(kept);
+}
+
+export function polishReplySentences(text: string) {
+  return stripRepeatedSentences(splitSemicolonClauses(text));
+}

@@ -913,6 +913,32 @@ describe("Mary round-5 grades", () => {
         expect(repeat.reply.text, `${thread.id}b`).not.toMatch(thread.tools);
         expect(repeat.reply.text, `${thread.id}b`).not.toMatch(/tackle first/i);
       }
+      resetRateLimit();
+      const leak =
+        thread.id === "19" ? "No-shows." : "After-hours no-heat calls.";
+      const afterBottleneck = await answerChat({
+        body: {
+          messages: [
+            { role: "user", content: thread.intro },
+            { role: "assistant", content: first.ok ? first.reply.text : "" },
+            { role: "user", content: thread.intro },
+            { role: "assistant", content: repeat.ok ? repeat.reply.text : "" },
+            { role: "user", content: leak },
+          ],
+        },
+        ip: `10.8.5.${thread.id}.c`,
+        complete: mockComplete("The AI Opportunity Map ranks what to build first. Book a call."),
+        env: liveEnv,
+      });
+      expect(afterBottleneck.ok, `${thread.id} tools after bottleneck`).toBe(true);
+      if (afterBottleneck.ok) {
+        expect(afterBottleneck.reply.text, `${thread.id} tools after bottleneck`).toMatch(
+          thread.tools,
+        );
+        expect(afterBottleneck.reply.text, `${thread.id} tools after bottleneck`).not.toMatch(
+          /Book a call/i,
+        );
+      }
     }
 
     resetRateLimit();
@@ -1176,6 +1202,8 @@ describe("Mary round-5 grades", () => {
     expect(result.ok).toBe(true);
     if (result.ok) {
       expect(result.reply.text).toMatch(/Quote intake can capture/i);
+      expect(result.reply.text).toMatch(/quotes or RFQs slow down/i);
+      expect(result.reply.text).not.toMatch(/orders and accounting/i);
       expect(result.reply.text.toLowerCase().indexOf("quote intake")).toBeLessThan(
         result.reply.text.toLowerCase().indexOf("opportunity map") === -1
           ? Number.POSITIVE_INFINITY
@@ -1247,7 +1275,10 @@ describe("Mary round-5 grades", () => {
     expect(result.ok).toBe(true);
     if (result.ok) {
       expect(result.reply.text).not.toMatch(/book jobs directly/i);
-      expect(result.reply.text).toMatch(/hand them to your team/i);
+      expect(result.reply.text).toContain(
+        "A voice agent can answer after-hours calls, capture the job details and urgency, and line the work up for your team first thing in the morning.",
+      );
+      expect(result.reply.text).not.toMatch(/put the work on the calendar/i);
     }
   });
 
@@ -1264,11 +1295,25 @@ describe("Mary round-5 grades", () => {
       if (result.ok) {
         expect(result.reply.text, question).not.toContain("AI Opportunity Maps start at $1,000.");
         expect(result.reply.text, question).toMatch(/so Vincent can learn about your business/);
+        expect(result.reply.text, question).not.toMatch(/If it helps, you can/i);
+        expect(result.reply.text, question).not.toMatch(/If you want to go deeper/i);
+        expect((result.reply.text.match(/Book a call/gi) ?? []).length, question).toBe(1);
       }
     }
   });
 
   it("opens every first reply with a short rotating welcome", async () => {
+    expect([...WARM_WELCOMES]).toEqual([
+      "Thanks for reaching out.",
+      "Glad you stopped by.",
+      "Happy to help.",
+      "Great question.",
+      "Happy you found us.",
+      "Thanks for dropping in.",
+    ]);
+    expect(WARM_WELCOMES.join(" ")).not.toMatch(
+      /Glad you got in|Appreciate you getting in|Appreciate the note today|Good you reached out/,
+    );
     const prefixes = new Set(WARM_WELCOMES);
     expect(prefixes.size).toBe(WARM_WELCOMES.length);
     const four = WARM_WELCOMES.map((line) => line.split(/\s+/).slice(0, 4).join(" ").toLowerCase());
@@ -1495,6 +1540,8 @@ describe("Mary round-5 grades", () => {
     if (tools.ok) {
       expect(tools.reply.text).toMatch(/ServiceTitan|dispatch software you named/i);
       expect(tools.reply.text).not.toMatch(/The tools you named are useful context/i);
+      expect(tools.reply.text).not.toContain(";");
+      expect(tools.reply.text).not.toMatch(/handed to your team/i);
       expect((tools.reply.text.match(/The AI Opportunity Map ranks/gi) ?? []).length).toBeLessThanOrEqual(
         1,
       );
@@ -1528,7 +1575,9 @@ describe("Mary round-5 grades", () => {
     });
     expect(dentalTools.ok).toBe(true);
     if (dentalTools.ok) {
-      expect(dentalTools.reply.text).toMatch(/scheduling system/i);
+      expect(dentalTools.reply.text).toContain(
+        "Automated reminders through the scheduling system you already use are a common first win.",
+      );
       expect(dentalTools.reply.text).not.toMatch(
         /missed-call coverage and appointment reminders are a common first win/i,
       );
@@ -1587,7 +1636,10 @@ describe("Mary round-5 grades", () => {
     expect(result.ok).toBe(true);
     if (result.ok) {
       expect(result.reply.text).not.toMatch(/cannot book jobs itself/i);
-      expect(result.reply.text).toMatch(/hand them to your team/i);
+      expect(result.reply.text).toContain(
+        "A voice agent can answer after-hours calls, capture the job details and urgency, and line the work up for your team first thing in the morning.",
+      );
+      expect(result.reply.text).not.toMatch(/put the work on the calendar/i);
     }
   });
 

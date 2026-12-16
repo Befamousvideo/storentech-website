@@ -21,10 +21,13 @@ describe("spoken AI letters", () => {
   it("sends standalone AI to the voice as ay eye and keeps AI on the transcript", () => {
     const source = "An AI Opportunity Map is how we rank AI work.";
     const spoken = toSpokenAi(source);
-    expect(spoken).toBe("An ay eye Opportunity Map is how we rank ay eye work.");
+    expect(spoken).toBe("An ay, eye Opportunity Map is how we rank ay eye work.");
     expect(spoken).not.toMatch(/\bAI\b/);
     expect(spoken).not.toMatch(/A\.\s*I\./);
     expect(fromSpokenAi(spoken)).toBe(source);
+    expect(filterDisplayedVoiceTranscript("An ay, eye Opportunity Map ranks ay eye work.")).toBe(
+      "An AI Opportunity Map ranks AI work.",
+    );
     expect(filterDisplayedVoiceTranscript("An ay eye Opportunity Map ranks ay eye work.")).toBe(
       "An AI Opportunity Map ranks AI work.",
     );
@@ -53,7 +56,15 @@ describe("spoken AI letters", () => {
 
   it("exposes Vapi formatPlan replacements for every spoken reply", () => {
     expect(VAPI_SPOKEN_AI_REPLACEMENTS.some((row) => row.regex === "\\bAI\\b")).toBe(true);
-    expect(VAPI_SPOKEN_AI_REPLACEMENTS.every((row) => row.value.includes("ay eye"))).toBe(true);
+    expect(VAPI_SPOKEN_AI_REPLACEMENTS.some((row) => row.regex === "\\bAI Opportunity Map\\b")).toBe(
+      true,
+    );
+    expect(
+      VAPI_SPOKEN_AI_REPLACEMENTS.every((row) => /ay,? eye/.test(row.value)),
+    ).toBe(true);
+    expect(
+      VAPI_SPOKEN_AI_REPLACEMENTS.find((row) => row.regex === "\\bAI Opportunity Map\\b")?.value,
+    ).toBe("ay, eye Opportunity Map");
   });
 
   it("strips feel free and unapproved closes, and keeps one question", () => {
@@ -94,7 +105,8 @@ describe("spoken AI letters", () => {
     expect(VOICE_SAMPLE_REPLIES.find((row) => row.slug === "price")?.text).not.toMatch(
       /talk it through/i,
     );
-    expect(toSpokenAi(mapSample?.text ?? "")).toContain("ay eye Opportunity Map");
+    expect(toSpokenAi(mapSample?.text ?? "")).toContain("ay, eye Opportunity Map");
+    expect(toSpokenAi(mapSample?.text ?? "")).not.toContain("ay eye Opportunity Map");
     const greetingSpoken = toSpokenGreeting(VOICE_SAMPLE_REPLIES[0]?.text ?? "");
     expect(greetingSpoken).toContain("ay, eye assistant");
     expect(greetingSpoken).not.toMatch(/\bAI\b/);
@@ -111,6 +123,19 @@ describe("spoken AI letters", () => {
     expect(spoken).not.toMatch(/^Welcome!/i);
     expect(spoken).not.toMatch(/\bAI\b/);
     expect(spoken).toMatch(/ay eye|people or plants/i);
+  });
+
+  it("speaks AI Opportunity Map as ay, eye Opportunity Map and splits semicolons", () => {
+    const raw =
+      "After-hours job details can be captured and handed to your team; the AI Opportunity Map ranks how that meets the dispatch software you named. The AI Opportunity Map ranks what to build first.";
+    const displayed = filterDisplayedVoiceTranscript(raw, "What would you automate first?");
+    expect(displayed).not.toContain(";");
+    expect((displayed.match(/The AI Opportunity Map ranks/gi) ?? []).length).toBeLessThanOrEqual(1);
+    const spoken = filterSpokenVoiceReply(raw, "What would you automate first?");
+    expect(spoken).toContain("ay, eye Opportunity Map");
+    expect(spoken).not.toMatch(/\bay eye Opportunity Map\b/);
+    expect(spoken).not.toMatch(/\bAI\b/);
+    expect(fromSpokenAi(spoken)).toMatch(/AI Opportunity Map/);
   });
 
   it("runs voice:sample through eleven_v4_turbo without an argv path check", () => {

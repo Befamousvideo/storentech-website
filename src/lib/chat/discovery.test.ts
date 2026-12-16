@@ -202,8 +202,9 @@ describe("RFQ retype discovery", () => {
     });
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    expect(result.reply.text).toMatch(/quotes or RFQs slow down|intake, routing|Opportunity Map ranks/i);
+    expect(result.reply.text).toMatch(/quotes or RFQs slow down/i);
     expect(result.reply.text).not.toMatch(/Which ERP/i);
+    expect(result.reply.text).not.toMatch(/orders and accounting/i);
   });
 });
 
