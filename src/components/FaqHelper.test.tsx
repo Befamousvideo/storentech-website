@@ -141,6 +141,7 @@ describe("FaqHelper", () => {
       "href",
       "/privacy",
     );
+    expect(screen.queryByRole("button", { name: "Talk to Sarah" })).not.toBeInTheDocument();
     expectNormalCase(screen.getByText(/You're chatting with an AI assistant/));
   });
 

@@ -365,9 +365,164 @@
 }
 
 .submit:disabled,
-.input:disabled {
+.input:disabled,
+.micButton:disabled {
   opacity: 0.6;
   cursor: not-allowed;
+}
+
+.micButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 44px;
+  padding: 0 0.7rem;
+  border: 1px solid var(--gold);
+  background: var(--navy);
+  color: var(--cream);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.micButton:hover,
+.micButton:focus-visible {
+  background: var(--navy-soft);
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.micGlyph {
+  width: 0.7rem;
+  height: 0.95rem;
+  border: 1.5px solid currentColor;
+  border-bottom-width: 2px;
+  border-radius: 999px 999px 0.35rem 0.35rem;
+  position: relative;
+}
+
+.micGlyph::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -0.32rem;
+  width: 0.7rem;
+  height: 0.22rem;
+  border: 1.5px solid currentColor;
+  border-top: 0;
+  border-radius: 0 0 0.35rem 0.35rem;
+  transform: translateX(-50%);
+}
+
+.voiceLive {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  min-height: 44px;
+}
+
+.voiceMeter {
+  width: 0.7rem;
+  height: 1.15rem;
+  border-radius: 999px;
+  background: linear-gradient(
+    to top,
+    var(--gold) 0%,
+    var(--gold) var(--voice-level, 20%),
+    rgba(232, 197, 71, 0.22) var(--voice-level, 20%)
+  );
+  box-shadow: 0 0 0 3px rgba(232, 197, 71, 0.12);
+  animation: voicePulse 1.4s ease-in-out infinite;
+}
+
+.voiceMeter[data-status="connecting"] {
+  opacity: 0.55;
+}
+
+.voiceStatusLabel {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--navy);
+}
+
+.voiceControl {
+  min-height: 36px;
+  padding: 0 0.55rem;
+  border: 1px solid var(--navy);
+  background: var(--cream);
+  color: var(--navy);
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.voiceControl:hover,
+.voiceControl:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 1px;
+}
+
+.voiceExplainer {
+  margin: 0 0 0.55rem;
+  padding: 0.7rem 0.75rem;
+  border: 1px solid var(--navy);
+  background: var(--cream);
+  color: var(--navy);
+}
+
+.voiceExplainerTitle {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+  font-weight: 500;
+}
+
+.voiceExplainerBody {
+  margin: 0.4rem 0 0.55rem;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.voiceExplainerBody a {
+  color: var(--navy);
+  text-decoration: underline;
+}
+
+.voiceExplainerActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.micMark {
+  display: inline-block;
+  width: 0.55rem;
+  height: 0.7rem;
+  margin-right: 0.28rem;
+  border: 1.5px solid currentColor;
+  border-radius: 999px 999px 0.2rem 0.2rem;
+  vertical-align: -0.05rem;
+}
+
+.turnVoice .turnLabel {
+  display: inline-flex;
+  align-items: center;
+}
+
+@keyframes voicePulse {
+  0%,
+  100% {
+    transform: scaleY(0.72);
+  }
+  50% {
+    transform: scaleY(1);
+  }
 }
 
 .callback {
@@ -469,12 +624,19 @@
     opacity: 0.7;
   }
 
+  .voiceMeter {
+    animation: none;
+    transform: none;
+  }
+
   .chip,
   .close,
   .submit,
   .launcher,
   .input,
-  .callbackField input {
+  .callbackField input,
+  .micButton,
+  .voiceControl {
     transition: none;
   }
 }

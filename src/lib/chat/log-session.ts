@@ -126,9 +126,11 @@ export async function logChatTurn(entry: ChatTurnLog) {
   }
 }
 
+export type ChatEventType = "book_a_call_click" | "callback_submit" | "voice_session";
+
 export async function logChatEvent(
   sessionId: string | null,
-  eventType: "book_a_call_click" | "callback_submit",
+  eventType: ChatEventType,
   pagePath: string | null = null,
 ) {
   const id = parseChatSessionId(sessionId);

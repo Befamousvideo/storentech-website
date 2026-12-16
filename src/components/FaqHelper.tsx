@@ -20,6 +20,7 @@ import {
   visitorChatContext,
 } from "@/lib/chat/visitor-session";
 import { answerFaqQuery, type FaqHelperResponse } from "@/lib/faq-helper";
+import { VoiceChat, type VoiceLiveTurn } from "@/components/VoiceChat";
 
 const ASK_A_QUESTION = "Ask a Question";
 
@@ -35,6 +36,8 @@ type Turn = {
   pending?: boolean;
   greeting?: boolean;
   showCallbackForm?: boolean;
+  channel?: "text" | "voice";
+  partial?: boolean;
 };
 
 type ChatApiPayload = {
@@ -179,6 +182,8 @@ export function FaqHelper() {
   const [draft, setDraft] = useState("");
   const [turns, setTurns] = useState<Turn[]>([]);
   const [pending, setPending] = useState(false);
+  const [voiceLive, setVoiceLive] = useState(false);
+  const voiceBaseRef = useRef<Turn[]>([]);
   const launcherRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLElement>(null);
@@ -411,7 +416,7 @@ export function FaqHelper() {
             className={styles.log}
             role="log"
             aria-live="polite"
-            aria-busy={pending}
+            aria-busy={pending || voiceLive}
             aria-relevant="additions text"
           >
             {turns.map((turn, index) => (
@@ -419,9 +424,12 @@ export function FaqHelper() {
                 key={`${turn.role}-${index}`}
                 className={`${styles.turn} ${
                   turn.role === "user" ? styles.turnUser : styles.turnHelper
-                }`}
+                } ${turn.channel === "voice" ? styles.turnVoice : ""}`}
               >
                 <span className={styles.turnLabel}>
+                  {turn.channel === "voice" ? (
+                    <span className={styles.micMark} aria-hidden="true" />
+                  ) : null}
                   {turn.role === "user" ? "You" : CHAT_PERSONA.name}
                 </span>
                 {turn.role === "helper" && turn.pending && !turn.text ? (
@@ -477,7 +485,7 @@ export function FaqHelper() {
                     key={item}
                     className={styles.chip}
                     type="button"
-                    disabled={pending}
+                    disabled={pending || voiceLive}
                     onClick={() => onChip(item)}
                   >
                     {item}
@@ -500,13 +508,30 @@ export function FaqHelper() {
                 maxLength={500}
                 autoComplete="off"
                 enterKeyHint="send"
-                disabled={pending}
+                disabled={pending || voiceLive}
                 onChange={(event) => setDraft(event.target.value)}
                 placeholder="Ask about services or process"
               />
-              <button className={styles.submit} type="submit" disabled={pending}>
+              <button className={styles.submit} type="submit" disabled={pending || voiceLive}>
                 {pending ? "Sending" : "Ask"}
               </button>
+              <VoiceChat
+                history={turns}
+                nextTurnIndex={turns.filter((turn) => turn.role === "user" && !turn.pending).length + 1}
+                disabled={pending}
+                onStart={() => {
+                  voiceBaseRef.current = turns;
+                  setVoiceLive(true);
+                }}
+                onLiveTurns={(live: VoiceLiveTurn[]) => {
+                  setTurns([...voiceBaseRef.current, ...live]);
+                }}
+                onEnd={() => setVoiceLive(false)}
+                onFallback={(text) => {
+                  setVoiceLive(false);
+                  setTurns((current) => [...current, { role: "helper", text }]);
+                }}
+              />
             </form>
             <div className={styles.handoffs}>
               <IntakeLink

@@ -1,0 +1,46 @@
+import { describe, expect, it } from "vitest";
+import { leftoverFree } from "@/lib/leftover-free";
+import { isVoiceChatEnabled, voiceDailySessionCap, voiceMaxSeconds } from "@/lib/voice-chat/config";
+import { fallbackForVoiceError, VOICE_COPY } from "@/lib/voice-chat/copy";
+
+describe("voice chat config", () => {
+  it("hides voice unless the flag and both public keys are set", () => {
+    expect(
+      isVoiceChatEnabled({
+        VOICE_CHAT_ENABLED: "true",
+        NEXT_PUBLIC_VAPI_PUBLIC_KEY: "pk",
+        NEXT_PUBLIC_VAPI_ASSISTANT_ID: "asst",
+      }),
+    ).toBe(true);
+    expect(
+      isVoiceChatEnabled({
+        NEXT_PUBLIC_VAPI_PUBLIC_KEY: "pk",
+        NEXT_PUBLIC_VAPI_ASSISTANT_ID: "asst",
+      }),
+    ).toBe(false);
+    expect(
+      isVoiceChatEnabled({
+        VOICE_CHAT_ENABLED: "true",
+        NEXT_PUBLIC_VAPI_PUBLIC_KEY: "pk",
+      }),
+    ).toBe(false);
+  });
+
+  it("defaults caps to 3 minutes and 50 global sessions", () => {
+    expect(voiceMaxSeconds({})).toBe(180);
+    expect(voiceDailySessionCap({})).toBe(50);
+    expect(voiceMaxSeconds({ VOICE_MAX_SECONDS: "120" })).toBe(120);
+  });
+});
+
+describe("voice chat copy", () => {
+  it("keeps leftover-free wording and no phone numbers", () => {
+    const blob = Object.values(VOICE_COPY).join("\n");
+    expect(leftoverFree(blob)).toBeNull();
+    expect(blob).not.toMatch(/\bfree\b/i);
+    expect(blob).not.toMatch(/tel:/);
+    expect(blob).not.toMatch(/\d{3}[-.\s]?\d{3}[-.\s]?\d{4}/);
+    expect(fallbackForVoiceError("permission_denied")).toBe(VOICE_COPY.fallbackPermission);
+    expect(fallbackForVoiceError("cap")).toBe(VOICE_COPY.fallbackCap);
+  });
+});

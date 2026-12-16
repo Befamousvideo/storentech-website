@@ -84,6 +84,15 @@ describe("chat session logging", () => {
     });
   });
 
+  it("stores a voice turn on the same session path", async () => {
+    const { logChatTurn } = await import("./log-session");
+    const result = await logChatTurn({ ...entry, mode: "voice", turnIndex: 2 });
+    expect(result.stored).toBe(true);
+    const params = query.mock.calls.flatMap((call) => call[1] as unknown[]);
+    expect(params).toContain("voice");
+    expect(params).toContain(2);
+  });
+
   it("formats a transcript without contact fields", async () => {
     const { formatSessionTranscript } = await import("./log-session");
     const text = formatSessionTranscript([
