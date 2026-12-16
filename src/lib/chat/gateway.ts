@@ -10,7 +10,16 @@ export const CHAT_MAX_OUTPUT_TOKENS = 200;
 export const CHAT_MAX_RETRIES = 0;
 export const CHAT_GATEWAY_TIMEOUT_MS = 8_000;
 export const CHAT_CACHE_SESSION = "storentech-ask-a-question";
-/** Deterministic sampling. Seed is passed when the Gateway/provider supports it. */
+/**
+ * Temperature 0 plus seed 3896.
+ * Grok/xAI Chat Completions documents `seed` as best-effort only —
+ * "Determinism is not guaranteed" — and two live chat:sample runs at
+ * feca34c still drifted on 13 model-written replies with this pair.
+ * The Responses API (Grok's preferred path) does not list seed.
+ * Keep spacexai/grok-4.20-non-reasoning (already provider-pinned in the
+ * model id) and script predictable intents instead of switching models
+ * to chase a seed the provider does not honour.
+ */
 export const CHAT_GATEWAY_TEMPERATURE = 0;
 export const CHAT_GATEWAY_SEED = 3896;
 

@@ -5,10 +5,14 @@ import {
   MAP_PRICE_LINE,
 } from "@/lib/chat/map-answer";
 import {
+  BUILD_NO_PRICE_LINE,
+  BUILD_PAID_LINE,
   GET_STARTED_LINE_1,
   buildPaidReply,
   hasBuildPrice,
   hasConsultPrice,
+  isBuildFreeQuestion,
+  isCallOrConsultQuestion,
   isMapFreeQuestion,
   isMechanicalDesignQuestion,
   isPriceAndTimingQuestion,
@@ -475,16 +479,35 @@ function visitorAskedAboutPrice(question: string) {
     isPublishedPriceQuestion(question) ||
     isPriceAndTimingQuestion(question) ||
     isMapDefinitionQuestion(question) ||
-    isMapFreeQuestion(question)
+    isMapFreeQuestion(question) ||
+    isBuildFreeQuestion(question) ||
+    isCallOrConsultQuestion(question) ||
+    isRetainerQuestion(question)
   );
 }
 
-function stripUnaskedMapPrice(text: string, question: string) {
+function isUnaskedPriceSentence(sentence: string) {
+  const s = sentence.trim();
+  if (!s) return false;
+  if (s.includes(BUILD_PAID_LINE) || s.includes(BUILD_NO_PRICE_LINE)) return true;
+  if (s.includes(MAP_PRICE_LINE)) return true;
+  if (/automation builds are (?:paid|free)/i.test(s)) return true;
+  if (/we do not publish a build price/i.test(s)) return true;
+  if (/we do not publish retainer pricing/i.test(s)) return true;
+  if (/do not publish other prices/i.test(s)) return true;
+  if (/AI Opportunity Maps start at/i.test(s)) return true;
+  if (/\bretainers?\b/i.test(s) && /\b(?:price|cost|fee|paid|pricing|publish)\b/i.test(s)) {
+    return true;
+  }
+  if (/\$\s?\d/.test(s) && /\b(?:price|cost|fee|paid|retainer|builds?)\b/i.test(s)) {
+    return true;
+  }
+  return false;
+}
+
+function stripUnaskedPriceSentences(text: string, question: string) {
   if (visitorAskedAboutPrice(question)) return text;
-  return text
-    .replace(new RegExp(`${escapeRegExp(MAP_PRICE_LINE)}\\s*`, "g"), "")
-    .replace(/[ \t]{2,}/g, " ")
-    .trim();
+  return joinSentences(splitMarkdownSentences(text).filter((part) => !isUnaskedPriceSentence(part)));
 }
 
 function moneyTokens(text: string) {
@@ -795,7 +818,7 @@ export function filterReply(
   next = keepToOneQuestion(next);
   next = polishReplySentences(next);
   next = stripIndustryQuestionWhenKnown(next, question);
-  next = stripUnaskedMapPrice(next, question);
+  next = stripUnaskedPriceSentences(next, question);
   next = applyRotatedClosing(next, closingSeed, usedClosings, question);
   if (endsWithQuestion(next)) {
     next = capReplyLength(stripCtaAfterQuestion(next, question), CHAT_MAX_SENTENCES);

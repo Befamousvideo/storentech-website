@@ -431,17 +431,24 @@ describe("Mary playbook fixture", () => {
     }
 
     resetRateLimit();
+    let usedModel = false;
     const docs = await answerChat({
       body: { messages: [{ role: "user", content: "Chasing clients for documents takes forever." }] },
       ip: "10.8.2.36",
-      complete: mockComplete(
-        "Document chasing is common. AI Opportunity Maps start at $1,000. Where does the team lose time?",
-      ),
+      complete: async () => {
+        usedModel = true;
+        return "Automation builds are paid and scoped after the AI Opportunity Map. We do not publish a build price. Book a call.";
+      },
       env: liveEnv,
     });
     expect(docs.ok).toBe(true);
+    expect(usedModel).toBe(false);
     if (docs.ok) {
       expect(docs.reply.text).not.toContain("AI Opportunity Maps start at $1,000.");
+      expect(docs.reply.text).not.toMatch(/Automation builds are paid/i);
+      expect(docs.reply.text).not.toMatch(/We do not publish a build price/i);
+      expect(docs.reply.text).not.toMatch(/retainer/i);
+      expect(docs.reply.text).toMatch(/documents/i);
     }
   });
 

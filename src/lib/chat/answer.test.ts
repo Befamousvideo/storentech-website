@@ -202,7 +202,7 @@ describe("answerChat", () => {
     expect(complete).not.toHaveBeenCalled();
   });
 
-  it("lets the model handle off-topic questions in AI mode", async () => {
+  it("answers off-topic questions with the canned guard, not the model", async () => {
     const complete = mockComplete(
       `This chat is for StorenTech services and process. Use Start AI Opportunity Map interview or ${CHAT_BOOK_CTA} if you want help with that.`,
     );
@@ -214,8 +214,9 @@ describe("answerChat", () => {
     });
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    expect(complete).toHaveBeenCalled();
+    expect(complete).not.toHaveBeenCalled();
     expect(result.reply.mode).toBe("ai");
+    expect(result.reply.text).toMatch(/cannot help with that here/i);
     expect(result.reply.text).toMatch(/StorenTech/i);
     expect(result.reply.text).not.toMatch(/That's outside StorenTech service and process facts\./);
   });

@@ -18,9 +18,11 @@ import {
   filterReply,
   injectionReply,
   isBuyingIntent,
+  isOffTopic,
   isPromptInjection,
   isRetainerQuestion,
   offerLadderReplyFor,
+  offTopicReply,
   rateLimitReply,
   sanitizeRetainerReply,
   turnLimitReply,
@@ -561,6 +563,23 @@ export async function answerChat(input: {
   }
 
   const seed = closingSeedFor(latest.content, userTurns);
+  if (isOffTopic(latest.content)) {
+    timing.totalMs = elapsedMs(started);
+    logChat({
+      outcome: "ai",
+      reason: "off_topic",
+      userTurns,
+      userChars,
+      ...timing,
+    });
+    return ok(
+      aiReply(
+        applyRotatedClosing(offTopicReply(), seed, usedClosings, latest.content),
+        latest.content,
+      ),
+    );
+  }
+
   const ladder = offerLadderReplyFor(latest.content, seed);
   if (ladder) {
     const filterStarted = performance.now();

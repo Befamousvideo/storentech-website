@@ -186,12 +186,21 @@ export function accountingAutomateReply() {
   return `${ACCOUNTING_AUTOMATE_ANSWER} Where does the team lose time: intake, chasing documents, or reminders?`;
 }
 
+export function isTaxAdviceQuestion(text: string) {
+  return /\btax advice\b/i.test(text);
+}
+
+export function taxAdviceReply() {
+  return "StorenTech does not give tax advice. Advice and filings stay with the firm. Where does the team lose time: intake, chasing documents, or reminders?";
+}
+
 export function offerLadderEntryId(question: string) {
   if (isWholeGetStartedQuestion(question)) return "how-it-works";
   if (isBuildFreeQuestion(question)) return "build-paid";
   if (isMapFreeQuestion(question)) return "map-free";
   if (isCallOrConsultQuestion(question)) return "consult-offer";
   if (isPriceAndTimingQuestion(question)) return "timeline";
+  if (isTaxAdviceQuestion(question)) return "tax-advice";
   if (isAccountingAutomateQuestion(question)) return "accounting-automate";
   if (isServicesQuestion(question)) return "services";
   return null;
@@ -224,6 +233,7 @@ export function offerLadderReplyFor(question: string, seed = "") {
   if (isMapFreeQuestion(question)) return mapNotFreeReply();
   if (isCallOrConsultQuestion(question)) return callTalkReply(seed);
   if (isPriceAndTimingQuestion(question)) return priceAndTimingReply(seed);
+  if (isTaxAdviceQuestion(question)) return taxAdviceReply();
   if (isAccountingAutomateQuestion(question)) return accountingAutomateReply();
   if (isServicesQuestion(question)) return SERVICES_ANSWER;
   if (isMechanicalDesignQuestion(question)) return mechanicalDesignReply();
@@ -284,19 +294,13 @@ function stripBannedOfferWords(text: string) {
 }
 
 export function rewriteOfferLadderLeak(text: string, question = "") {
-  if (
-    isBuildFreeQuestion(question) ||
-    isBuildFreeQuestion(text) ||
-    hasBuildPrice(text) ||
-    (/\bbuilds?\b/i.test(text) && /\bfree\b/i.test(text))
-  ) {
+  // Only the visitor question can swap in a canned paid-offer reply.
+  // Matching model text (build + free, a dollar+build sentence) used to
+  // replace an on-topic answer with buildPaidReply — that was the #36 leak.
+  if (isBuildFreeQuestion(question)) {
     return buildPaidReply();
   }
-  if (
-    isMapFreeQuestion(question) ||
-    isMapFreeQuestion(text) ||
-    (/\bmaps?\b/i.test(text) && /\bfree\b/i.test(text))
-  ) {
+  if (isMapFreeQuestion(question)) {
     return mapNotFreeReply();
   }
   if (isCallOrConsultQuestion(question)) {

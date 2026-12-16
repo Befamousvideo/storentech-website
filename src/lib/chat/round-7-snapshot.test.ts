@@ -40,23 +40,8 @@ const ROUND_7_WELCOMES = [
  * fails CI instead of being hidden by the mock.
  */
 const MODEL_PATH_KEYS = new Set([
-  "4",
-  "8",
-  "23",
-  "36",
-  "38",
   "40",
-  "45",
-  "E2",
-  "E4",
-  "E5",
-  "E8",
-  "E9",
-  "E10",
-  "E12",
   "E17",
-  "C2.1",
-  "C3.1",
   "C9.1",
 ]);
 

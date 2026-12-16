@@ -226,11 +226,12 @@ describe("manufacturing answers", () => {
     expect(help.ok).toBe(true);
     if (!help.ok) return;
     expect(help.reply.text).toMatch(/RFQ and quote intake/i);
-    expect(help.reply.text).toMatch(/Book a call/i);
+    expect(help.reply.text).toMatch(/Where do quotes or RFQs slow down/i);
+    expect(help.reply.text).not.toMatch(/Book a call/i);
     expect(help.reply.text).not.toMatch(/not a mechanical design or mechanical engineering shop/i);
     expect(help.reply.text).not.toMatch(/not a mechanical engineering firm/i);
     expect(help.reply.text).not.toBe(DISCOVERY_REPLY);
-    expect(bookACallCount(help.reply.text)).toBe(1);
+    expect(bookACallCount(help.reply.text)).toBe(0);
 
     const design = await answerChat({
       body: {
@@ -245,5 +246,43 @@ describe("manufacturing answers", () => {
     expect(design.reply.text).toMatch(/^No, StorenTech doesn't do mechanical design\./);
     expect(design.reply.text).toMatch(/we automate RFQ and quote intake/i);
     expect(design.reply.text).toMatch(/Happy to keep answering here/i);
+  });
+});
+
+describe("scripted intercepts for previously drifting replies", () => {
+  it("does not call the model for industry, bottleneck, tax, weather, or help asks", async () => {
+    const cases = [
+      ["Can AI help with production scheduling?", /RFQ and quote intake/i],
+      ["Do you work with dentists?", /dental office/i],
+      ["Chasing clients for documents takes forever.", /documents/i],
+      ["Can AI give tax advice to our clients?", /does not give tax advice/i],
+      ["What's the weather in Irvine tomorrow?", /cannot help with that here/i],
+      ["can you help a commercial real estate firm?", /helps commercial real estate firms/i],
+      ["Can you analyze deals/acquisitions?", /buy and sell opportunities/i],
+      ["I'm a CRE investor. Can you help with buy and sell analysis?", /helps commercial real estate firms/i],
+      ["can you handle tenant maintenance requests?", /tenant maintenance|work order/i],
+      ["can you help a law firm?", /helps law firms/i],
+      ["we're a manufacturing engineering team, can AI help us?", /RFQ and quote intake/i],
+      ["what would you do for a dental office?", /dental office/i],
+    ] as const;
+    for (const [index, [question, pattern]] of cases.entries()) {
+      resetRateLimit();
+      let usedModel = false;
+      const result = await answerChat({
+        body: { messages: [{ role: "user", content: question }] },
+        ip: `10.0.12.${index + 1}`,
+        complete: async () => {
+          usedModel = true;
+          return "Automation builds are paid and scoped after the AI Opportunity Map. We do not publish a build price.";
+        },
+        env: liveEnv,
+      });
+      expect(result.ok, question).toBe(true);
+      expect(usedModel, question).toBe(false);
+      if (!result.ok) continue;
+      expect(result.reply.text, question).toMatch(pattern);
+      expect(result.reply.text, question).not.toMatch(/Automation builds are paid/i);
+      expect(result.reply.text, question).not.toMatch(/We do not publish a build price/i);
+    }
   });
 });

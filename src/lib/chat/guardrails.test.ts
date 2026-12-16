@@ -15,7 +15,7 @@ import {
   sanitizeRetainerReply,
 } from "@/lib/chat/guardrails";
 import { CHAT_KNOWLEDGE_BASE } from "@/lib/chat/knowledge-base";
-import { SERVICES_ANSWER, getStartedReply } from "@/lib/chat/offer-ladder";
+import { BUILD_NO_PRICE_LINE, BUILD_PAID_LINE, SERVICES_ANSWER, getStartedReply } from "@/lib/chat/offer-ladder";
 import { CHAT_BOOK_CTA, CHAT_INTERVIEW_CTA } from "@/lib/chat/public-flag";
 
 describe("chat reply filters", () => {
@@ -140,6 +140,26 @@ describe("chat reply filters", () => {
     expect(clipped).toMatch(/Missed calls/i);
     expect(clipped).not.toMatch(/fifth sentence/i);
     expect(clipped).not.toMatch(/sixth sentence/i);
+  });
+
+  it("strips unasked build, retainer, and price sentences", () => {
+    const leaked = filterReply(
+      "Chasing documents is a common crunch for firms your size. Automation builds are paid and scoped after the AI Opportunity Map. We do not publish a build price. We do not publish retainer pricing. AI Opportunity Maps start at $1,000. What do you use for client documents and practice management?",
+      CHAT_KNOWLEDGE_BASE,
+      "Chasing clients for documents takes forever.",
+    );
+    expect(leaked).not.toContain(BUILD_PAID_LINE);
+    expect(leaked).not.toContain(BUILD_NO_PRICE_LINE);
+    expect(leaked).not.toMatch(/retainer pricing/i);
+    expect(leaked).not.toContain(MAP_PRICE_LINE);
+    expect(leaked).toMatch(/Chasing documents is a common crunch/i);
+
+    const asked = filterReply(
+      `${MAP_PRICE_LINE} Typical first builds go live in a few weeks after the Map.`,
+      CHAT_KNOWLEDGE_BASE,
+      "How much does it cost?",
+    );
+    expect(asked).toContain(MAP_PRICE_LINE);
   });
 
   it("drops a repeated Map-rank sentence", () => {

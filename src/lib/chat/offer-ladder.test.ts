@@ -20,6 +20,8 @@ import {
   mapCalledFirstStep,
   mapNotFreeReply,
   offerLadderReplyFor,
+  rewriteOfferLadderLeak,
+  taxAdviceReply,
 } from "@/lib/chat/offer-ladder";
 import { BOOK_A_CALL_MARKDOWN } from "@/lib/chat/closing";
 import { CHAT_BOOK_CTA } from "@/lib/chat/public-flag";
@@ -157,6 +159,23 @@ describe("offer ladder", () => {
     const design = offerLadderReplyFor("do you do mechanical design?");
     expect(design).toBe(
       `No, StorenTech doesn't do mechanical design. For manufacturing and engineering teams, we automate RFQ and quote intake, search specs, drawings and SOPs, answer order-status questions, and run supplier and competitor intelligence. Happy to keep answering here, and when you're ready ${BOOK_A_CALL_MARKDOWN}.`,
+    );
+  });
+
+  it("answers tax-advice asks with a no-advice line, not a paid-build swap", () => {
+    expect(offerLadderReplyFor("Can AI give tax advice to our clients?")).toBe(taxAdviceReply());
+    expect(taxAdviceReply()).toMatch(/does not give tax advice/i);
+    expect(taxAdviceReply()).toMatch(/Advice and filings stay with the firm/);
+  });
+
+  it("does not replace an on-topic model leak with the canned build-paid reply", () => {
+    const leaked =
+      "Document chasing is a leak. Automation builds are paid and scoped after the AI Opportunity Map. We do not publish a build price.";
+    const question = "Chasing clients for documents takes forever.";
+    expect(rewriteOfferLadderLeak(leaked, question)).not.toBe(buildPaidReply());
+    expect(rewriteOfferLadderLeak(leaked, question)).toMatch(/Document chasing is a leak/);
+    expect(rewriteOfferLadderLeak("Is the automation build free?", "Is the automation build free?")).toBe(
+      buildPaidReply(),
     );
   });
 });

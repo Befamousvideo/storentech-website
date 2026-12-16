@@ -1,6 +1,7 @@
 import { isCallbackRequest } from "@/lib/chat/callback";
 import { isMapDefinitionQuestion } from "@/lib/chat/map-answer";
 import {
+  CRE_HELP_ANSWER,
   isAccountingAutomateQuestion,
   isBuildFreeQuestion,
   isCallOrConsultQuestion,
@@ -8,6 +9,7 @@ import {
   isMapFreeQuestion,
   isMechanicalDesignQuestion,
   isPriceAndTimingQuestion,
+  isTaxAdviceQuestion,
 } from "@/lib/chat/offer-ladder";
 import { polishReplySentences } from "@/lib/chat/sentences";
 import { splitVisitorQuestions } from "@/lib/chat/questions";
@@ -201,7 +203,7 @@ const BUSINESS_INTRO_RE =
   /\b(?:i own|i run|we run|we own|we operate|we manage|i['’]m an?|i am an?|we['’]re an?|we are an?|i have (?:a |an )?.{0,40}\b(?:office|practice|company|shop|firm|restaurant|brokerage)|(?:my|our) (?:(?:mfg|manufacturing) (?:company|shop|firm|practice|office|team|business)|(?:company|shop|firm|practice|office|team)))\b/i;
 
 const DETAILS_RE =
-  /\b(?:employees?|headcount|people|staff|agents?|team of|\d+\s+(?:people|employees|staff|locations?|plants?|techs?|agents?)|bottleneck|missed calls?|quoting|quotes|rfqs?|estimates?|reminders?|we use|using|hubspot|quickbooks|jobber|excel|jobboss|clio|servicetitan|shopify|costar|portal|scheduling(?: system)?|tools?|order updates?|dispatchers?|emergency|voicemail|after[- ]hours|after we close|don['’]?t show(?: up)?|stock|follow[- ]?ups?|follows?\s+up|listing inquir(?:y|ies)|unscheduled treatment|no-heat|lead routing|reactivation|insurance|no-shows?|confidential|client data|busy season|seasonal|tax season|slammed|tenant|maintenance|reservations?|catering|abandoned|bilingual|spanish|buy and sell|acquisitions?|deals?|paperwork|phones?|front desk)\b/i;
+  /\b(?:employees?|headcount|people|staff|agents?|team of|\d+\s+(?:people|employees|staff|locations?|plants?|techs?|agents?)|bottleneck|missed calls?|quoting|quotes|rfqs?|estimates?|reminders?|we use|using|hubspot|quickbooks|jobber|excel|jobboss|clio|servicetitan|shopify|costar|portal|scheduling(?: system)?|tools?|order updates?|dispatchers?|emergency|voicemail|after[- ]hours|after we close|don['’]?t show(?: up)?|stock|follow[- ]?ups?|follows?\s+up|listing inquir(?:y|ies)|unscheduled treatment|no-heat|lead routing|reactivation|insurance|no-shows?|confidential|client data|busy season|seasonal|tax season|slammed|tenant|maintenance|reservations?|catering|abandoned|bilingual|spanish|buy and sell|acquisitions?|deals?|paperwork|phones?|front desk|documents?|chasing)\b/i;
 
 const PRODUCT_QUESTION_RE =
   /\?|\b(?:can (?:ai |you )?help|do you (?:write|do|offer|build|handle|work|integrate|connect|follow|analyze|pull|book|give)|what would|how would|where would|what can you|custom solutions|how do you protect|how much|how long)\b/i;
@@ -220,6 +222,7 @@ export function industryOf(text: string): Industry {
   if (/\b(?:hvac|no-heat|no-cool)\b/.test(q)) return "hvac";
   if (/\b(?:retail|store|stores|shopify)\b/.test(q)) return "retail";
   if (/\b(?:accounting|accountant|cpa|tax season)\b/.test(q)) return "accounting";
+  if (/\bchasing\b/.test(q) && /\bdocuments?\b/.test(q)) return "accounting";
   return "generic";
 }
 
@@ -272,18 +275,50 @@ export function discoveryAlreadyAsked(messages: HistoryTurn[]) {
 }
 
 export function isWhatWouldAiDoQuestion(text: string) {
-  return /\b(?:what would ai do|where would ai help)\b/i.test(text);
+  return /\b(?:what would (?:ai|you) do|where would ai help)\b/i.test(text);
 }
 
 export function isManufacturingWorkWithQuestion(text: string) {
+  if (isMechanicalDesignQuestion(text)) return false;
+  if (/\bproduction scheduling\b/i.test(text)) return true;
+  if (!/\b(?:mfg|manufactur)/i.test(text)) return false;
   return (
-    /\b(?:do you |can you )?work with\b/i.test(text) && /\bmanufactur/i.test(text)
+    /\b(?:do you |can you )?work with\b/i.test(text) ||
+    /\bcan (?:ai|you) help\b/i.test(text)
+  );
+}
+
+export function isIndustryWorkWithQuestion(text: string) {
+  if (isManufacturingWorkWithQuestion(text)) return false;
+  if (/\bshopify\b/i.test(text)) return false;
+  return (
+    /\b(?:do you |can you )?work with\b/i.test(text) && industryOf(text) !== "generic"
   );
 }
 
 function isNamedIndustryHelpAsk(text: string) {
-  return /\bcan you help a retail store\b/i.test(text);
+  return (
+    /\bcan you help a retail store\b/i.test(text) ||
+    /\bcan you help a law firm\b/i.test(text) ||
+    /\bcan you help a (?:commercial )?real estate firm\b/i.test(text)
+  );
 }
+
+export function isCreAnalysisQuestion(text: string) {
+  return (
+    /\banalyze (?:deals?|acquisitions?)\b/i.test(text) ||
+    /\bdeals? and acquisitions?\b/i.test(text) ||
+    /\bbuy and sell\b/i.test(text) ||
+    /\bdeal analysis\b/i.test(text)
+  );
+}
+
+export function isTenantMaintenanceQuestion(text: string) {
+  return /\btenant maintenance\b/i.test(text);
+}
+
+const TENANT_MAINTENANCE_BODY =
+  "Yes. Tenant maintenance can go through an AI phone or chat intake that captures the unit, the issue, and photos, then opens a work order and texts the tenant a receipt while your team handles access and vendors.";
 
 const RETAIL_HELP_REPLY =
   "Yes, StorenTech helps retail stores. How many stores, and do you sell online too?";
@@ -296,6 +331,43 @@ export function manufacturingWorkWithReply(question: string, messages: HistoryTu
     ? `${body} ${nextQ}`
     : `${body} The AI Opportunity Map ranks which of those pays back first.`;
   return firstTurnWelcome(text, messages, question, "manufacturing");
+}
+
+function industryWorkWithReply(question: string, messages: HistoryTurn[]) {
+  const industry = industryOfConversation(question, messages);
+  const nextQ = remainingDiscoveryQuestion(question, industry, messages);
+  const body = `Yes. ${exampleFor(industry, question, userBlob(question, messages))}`;
+  const text = nextQ
+    ? `${body} ${nextQ}`
+    : `${body} The AI Opportunity Map ranks which of those pays back first.`;
+  return firstTurnWelcome(text, messages, question, industry);
+}
+
+function namedIndustryHelpReply(question: string, messages: HistoryTurn[]) {
+  const industry = industryOfConversation(question, messages);
+  if (industry === "retail") return RETAIL_HELP_REPLY;
+  if (industry === "cre") {
+    const nextQ = remainingDiscoveryQuestion(question, "cre", messages);
+    const text = nextQ ? `${CRE_HELP_ANSWER} ${nextQ}` : CRE_HELP_ANSWER;
+    return firstTurnWelcome(text, messages, question, "cre");
+  }
+  const nextQ = remainingDiscoveryQuestion(question, industry, messages);
+  const body =
+    industry === "law" ? "Yes, StorenTech helps law firms." : `Yes. ${exampleFor(industry, question, userBlob(question, messages))}`;
+  const text = nextQ ? `${body} ${nextQ}` : body;
+  return firstTurnWelcome(text, messages, question, industry);
+}
+
+function creAnalysisReply(question: string, messages: HistoryTurn[]) {
+  const nextQ = remainingDiscoveryQuestion(question, "cre", messages);
+  const text = nextQ ? `${CRE_HELP_ANSWER} ${nextQ}` : CRE_HELP_ANSWER;
+  return firstTurnWelcome(text, messages, question, "cre");
+}
+
+function tenantMaintenanceReply(question: string, messages: HistoryTurn[]) {
+  const nextQ = remainingDiscoveryQuestion(question, "generic", messages);
+  const text = nextQ ? `${TENANT_MAINTENANCE_BODY} ${nextQ}` : TENANT_MAINTENANCE_BODY;
+  return firstTurnWelcome(text, messages, question, "generic");
 }
 
 export function isClientIntakeQuestion(text: string) {
@@ -568,6 +640,7 @@ function isProductOrLadder(question: string) {
   if (isCallbackRequest(question)) return true;
   if (isPriceAndTimingQuestion(question)) return true;
   if (isAccountingAutomateQuestion(question)) return true;
+  if (isTaxAdviceQuestion(question)) return true;
   return false;
 }
 
@@ -655,8 +728,17 @@ function draftDiscoveryReply(question: string, messages: HistoryTurn[]) {
   if (isManufacturingWorkWithQuestion(question)) {
     return manufacturingWorkWithReply(question, messages);
   }
+  if (isIndustryWorkWithQuestion(question)) {
+    return industryWorkWithReply(question, messages);
+  }
   if (isNamedIndustryHelpAsk(question)) {
-    return RETAIL_HELP_REPLY;
+    return namedIndustryHelpReply(question, messages);
+  }
+  if (isCreAnalysisQuestion(question)) {
+    return creAnalysisReply(question, messages);
+  }
+  if (isTenantMaintenanceQuestion(question)) {
+    return tenantMaintenanceReply(question, messages);
   }
   if (isRfqRetypeQuestion(question)) {
     return rfqRetypeReply(question, messages);
