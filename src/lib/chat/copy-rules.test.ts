@@ -27,6 +27,7 @@ import { hasDefensiveGuessing } from "@/lib/chat/closing";
 import { CALENDAR_JOBS_ANSWER, DISCOVERY_REPLY, WARM_WELCOMES } from "@/lib/chat/discovery";
 import { CHAT_KNOWLEDGE_BASE, CHAT_KNOWLEDGE_COMPACT } from "@/lib/chat/knowledge-base";
 import { mapCalledFirstStep, taxAdviceReply } from "@/lib/chat/offer-ladder";
+import { SCRIPTED_REPLY_BODIES } from "@/lib/chat/scripted-replies";
 import { buildChatInstructions } from "@/lib/chat/prompt";
 import { CHAT_BOOK_CTA } from "@/lib/chat/public-flag";
 import { GOLDEN_TRAP_ANSWERS } from "@/lib/chat/trap-suite";
@@ -56,6 +57,9 @@ function visitorCopies() {
     ["getStartedReply", getStartedReply()],
     ["bookCallReply", bookCallReply()],
     ["taxAdviceReply", taxAdviceReply()],
+    ...Object.entries(SCRIPTED_REPLY_BODIES).map(
+      ([id, text]) => [`scripted:${id}`, text] as [string, string],
+    ),
     ["discovery", DISCOVERY_REPLY],
     ["calendarJobs", CALENDAR_JOBS_ANSWER],
     ...WARM_WELCOMES.map((line, index) => [`welcome:${index}`, line] as [string, string]),

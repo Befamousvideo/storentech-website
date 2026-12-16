@@ -46,8 +46,11 @@ import { CALLBACK_INVITE, isCallbackRequest } from "@/lib/chat/callback";
 import {
   CONFIDENTIALITY_REPLY,
   isConfidentialityQuestion,
+  rewriteClientPhrasing,
 } from "@/lib/chat/confidentiality";
-import { discoveryReplyFor, industryOf } from "@/lib/chat/discovery";
+import { discoveryReplyFor, firstTurnWelcome, industryOf } from "@/lib/chat/discovery";
+import { polishReplySentences } from "@/lib/chat/sentences";
+import { scriptedReplyFor } from "@/lib/chat/scripted-replies";
 import {
   FRUSTRATION_REPLY,
   HUMAN_HANDOFF_REPLY,
@@ -563,6 +566,29 @@ export async function answerChat(input: {
   }
 
   const seed = closingSeedFor(latest.content, userTurns);
+  const scripted = scriptedReplyFor(latest.content);
+  if (scripted) {
+    const filterStarted = performance.now();
+    let text = polishReplySentences(rewriteClientPhrasing(scripted.body));
+    if (scripted.welcome) {
+      text = firstTurnWelcome(text, messages, latest.content);
+    }
+    text = stripVisitorLeaks(text, seed, usedClosings);
+    if (scripted.rotateClose) {
+      text = applyRotatedClosing(text, seed, usedClosings, latest.content);
+    }
+    timing.filterMs = elapsedMs(filterStarted);
+    timing.totalMs = elapsedMs(started);
+    logChat({
+      outcome: "ai",
+      reason: "scripted",
+      userTurns,
+      userChars,
+      ...timing,
+    });
+    return ok(aiReply(text, latest.content));
+  }
+
   if (isOffTopic(latest.content)) {
     timing.totalMs = elapsedMs(started);
     logChat({

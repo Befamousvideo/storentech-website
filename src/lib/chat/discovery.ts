@@ -280,7 +280,10 @@ export function isWhatWouldAiDoQuestion(text: string) {
 
 export function isManufacturingWorkWithQuestion(text: string) {
   if (isMechanicalDesignQuestion(text)) return false;
-  if (/\bproduction scheduling\b/i.test(text)) return true;
+  if (/\bproduction scheduling\b/i.test(text)) return false;
+  if (/\bmanufacturing engineering\b/i.test(text) && /\bcan ai help\b/i.test(text)) {
+    return false;
+  }
   if (!/\b(?:mfg|manufactur)/i.test(text)) return false;
   return (
     /\b(?:do you |can you )?work with\b/i.test(text) ||
@@ -305,9 +308,13 @@ function isNamedIndustryHelpAsk(text: string) {
 }
 
 export function isCreAnalysisQuestion(text: string) {
+  if (/\bcre investor\b/i.test(text) && /\bbuy and sell\b/i.test(text)) return false;
+  if (/\banalyze deals\/acquisitions\b/i.test(text)) return false;
+  if (/\banalyze deals and acquisitions\b/i.test(text) || /\bdeals and acquisitions\b/i.test(text)) {
+    return false;
+  }
   return (
     /\banalyze (?:deals?|acquisitions?)\b/i.test(text) ||
-    /\bdeals? and acquisitions?\b/i.test(text) ||
     /\bbuy and sell\b/i.test(text) ||
     /\bdeal analysis\b/i.test(text)
   );
@@ -473,7 +480,7 @@ function userBlob(question: string, messages: HistoryTurn[]) {
     .join(" ")}`.toLowerCase();
 }
 
-function firstTurnWelcome(
+export function firstTurnWelcome(
   text: string,
   messages: HistoryTurn[],
   question = "",

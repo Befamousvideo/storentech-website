@@ -2,6 +2,7 @@ import { BOOK_A_CALL_MARKDOWN, linkFirstBookACall, pickClosing } from "@/lib/cha
 import { MAP_CTA_LINE, MAP_PRICE_LINE } from "@/lib/chat/map-answer";
 import { splitVisitorQuestions } from "@/lib/chat/questions";
 import { splitMarkdownSentences } from "@/lib/chat/sentences";
+import { TAX_ADVICE_BODY } from "@/lib/chat/scripted-replies";
 
 export const MAP_PAID_LINE = "The AI Opportunity Map is paid.";
 export const BUILD_PAID_LINE =
@@ -191,7 +192,7 @@ export function isTaxAdviceQuestion(text: string) {
 }
 
 export function taxAdviceReply() {
-  return "StorenTech does not give tax advice. Advice and filings stay with the firm. Where does the team lose time: intake, chasing documents, or reminders?";
+  return TAX_ADVICE_BODY;
 }
 
 export function offerLadderEntryId(question: string) {

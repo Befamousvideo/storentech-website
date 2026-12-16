@@ -164,8 +164,8 @@ describe("offer ladder", () => {
 
   it("answers tax-advice asks with a no-advice line, not a paid-build swap", () => {
     expect(offerLadderReplyFor("Can AI give tax advice to our clients?")).toBe(taxAdviceReply());
-    expect(taxAdviceReply()).toMatch(/does not give tax advice/i);
-    expect(taxAdviceReply()).toMatch(/Advice and filings stay with the firm/);
+    expect(taxAdviceReply()).toMatch(/should not give tax advice/i);
+    expect(taxAdviceReply()).toMatch(/keeping all advice with your team/);
   });
 
   it("does not replace an on-topic model leak with the canned build-paid reply", () => {

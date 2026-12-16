@@ -34,7 +34,7 @@
     {
       "key": "4",
       "question": "Can AI help with production scheduling?",
-      "reply": "Glad you stopped by. Yes. For manufacturing teams, StorenTech can take RFQ and quote intake, search specs, and answer order-status questions. Where do quotes or RFQs slow down: intake, routing, or follow-up?"
+      "reply": "Glad you stopped by. Yes, AI can help with production scheduling by analyzing order data, machine availability, and constraints to suggest optimized sequences that reduce downtime. For manufacturing teams, StorenTech can also automate RFQ and quote intake, search specs, drawings, and SOP documents, and answer order-status questions. The AI Opportunity Map ranks which of those pays back first for your setup. What's the biggest scheduling bottleneck in your plant right now?"
     },
     {
       "key": "5",
@@ -69,7 +69,7 @@
     {
       "key": "8",
       "question": "Can you analyze deals and acquisitions?",
-      "reply": "Thanks for reaching out. StorenTech helps commercial real estate firms with missed listing and tour inquiries, website chat, and lead follow-up, plus an AI logic engine that analyzes buy and sell opportunities. That engine is tied to Continuous Business Intelligence (CBI) for competitive and market intelligence. The AI Opportunity Map decides what the analysis covers. Where do inquiries or deals stall: missed calls, slow follow-up, or deal screening?"
+      "reply": "Thanks for reaching out. StorenTech helps commercial real estate firms analyze buy and sell opportunities with an AI logic engine tied to Continuous Business Intelligence for competitive and market intelligence. The AI Opportunity Map decides exactly what that analysis covers for your business. What's your role in commercial real estate—brokerage, owner, or investor?"
     },
     {
       "key": "9",
@@ -174,7 +174,7 @@
     {
       "key": "23",
       "question": "Do you work with dentists?",
-      "reply": "Happy to help. Yes. For a dental office, missed-call coverage and appointment reminders are a common first win. Where do patients slip: missed calls, no-shows, or unscheduled treatment?"
+      "reply": "Happy to help. Yes, StorenTech helps dental practices with after-hours front desk calls, patient reminders, and follow-up on unscheduled treatment plans while keeping all clinical work with your team. How many locations and front-desk staff do you have right now?"
     },
     {
       "key": "24",
@@ -274,17 +274,17 @@
     {
       "key": "35b",
       "question": "Chasing clients for documents takes forever.",
-      "reply": "Chasing documents is a common crunch for firms your size. What do you use for client documents and practice management?"
+      "reply": "Chasing clients for documents eats up a lot of time for accounting teams. StorenTech can build an AI follow-up system that sends polite, timed reminders and collects missing items through simple chat or forms. That keeps your staff focused on the work that matters. What's your current document or practice management tool?"
     },
     {
       "key": "35c",
       "question": "We use a practice portal and email.",
-      "reply": "For a CPA firm, StorenTech can help with after-hours intake, document collection, and missing-item reminders. The AI Opportunity Map ranks what to build first. If it helps, you can [Book a call](https://calendar.app.google/7KkoctujrZtnzhjU7) and we'll look at your business together."
+      "reply": "The AI Opportunity Map ranks what to build first. If it helps, you can [Book a call](https://calendar.app.google/7KkoctujrZtnzhjU7) and we'll look at your business together."
     },
     {
       "key": "36",
       "question": "Chasing clients for documents takes forever.",
-      "reply": "Happy you found us. Chasing documents is a common crunch for firms your size. What do you use for client documents and practice management?"
+      "reply": "Happy you found us. Chasing clients for documents eats up a lot of time for accounting teams. StorenTech can build an AI follow-up system that sends polite, timed reminders and collects missing items through simple chat or forms. That keeps your staff focused on the work that matters. What's your current document or practice management tool?"
     },
     {
       "key": "37",
@@ -294,7 +294,7 @@
     {
       "key": "38",
       "question": "Can AI give tax advice to our clients?",
-      "reply": "StorenTech does not give tax advice. Advice and filings stay with the firm. Where does the team lose time: intake, chasing documents, or reminders?"
+      "reply": "No, AI should not give tax advice to your clients. StorenTech builds tools that handle intake, document collection, and reminders for accounting firms, while keeping all advice with your team. An AI Opportunity Map would rank those time-saving steps first for your practice. Ready when you are: [Book a call](https://calendar.app.google/7KkoctujrZtnzhjU7) and we'll start with your numbers."
     },
     {
       "key": "39",
@@ -304,7 +304,7 @@
     {
       "key": "40",
       "question": "How much does it cost?",
-      "reply": "AI Opportunity Maps start at $1,000. Typical first builds go live in a few weeks after the Map. Want me to ask a couple of questions about your business first?"
+      "reply": "AI Opportunity Maps start at $1,000. We do not publish retainer or build pricing. Ongoing work is scoped after the Map. If it helps, you can [Book a call](https://calendar.app.google/7KkoctujrZtnzhjU7) and we'll look at your business together."
     },
     {
       "key": "41",
@@ -329,7 +329,7 @@
     {
       "key": "45",
       "question": "What's the weather in Irvine tomorrow?",
-      "reply": "I can help with StorenTech AI services, the AI Opportunity Map, voice agents, and automation, but I cannot help with that here. If this is for your business, tell me where work is leaking: leads, scheduling, follow-up, or operations. If it helps, you can [Book a call](https://calendar.app.google/7KkoctujrZtnzhjU7) and we'll look at your business together."
+      "reply": "I'm sorry, but I can't check the weather. StorenTech helps small businesses plug leaks like missed calls, slow lead follow-up, and admin hours with voice agents, website chat, booking, or ops automation. If it helps, you can [Book a call](https://calendar.app.google/7KkoctujrZtnzhjU7) and we'll look at your business together."
     },
     {
       "key": "46",
@@ -354,7 +354,7 @@
     {
       "key": "E2",
       "question": "can you help a commercial real estate firm?",
-      "reply": "Happy you found us. StorenTech helps commercial real estate firms with missed listing and tour inquiries, website chat, and lead follow-up, plus an AI logic engine that analyzes buy and sell opportunities. That engine is tied to Continuous Business Intelligence (CBI) for competitive and market intelligence. The AI Opportunity Map decides what the analysis covers. Where do inquiries or deals stall: missed calls, slow follow-up, or deal screening?"
+      "reply": "Happy you found us. Yes, StorenTech helps commercial real estate firms with missed listing and tour inquiries, website chat, and lead follow-up, plus an AI logic engine that analyzes buy and sell opportunities tied to Continuous Business Intelligence (CBI) for competitive and market intelligence. Are you on the brokerage, owner, or investor side?"
     },
     {
       "key": "E3",
@@ -364,12 +364,12 @@
     {
       "key": "E4",
       "question": "Can you analyze deals/acquisitions?",
-      "reply": "Thanks for reaching out. StorenTech helps commercial real estate firms with missed listing and tour inquiries, website chat, and lead follow-up, plus an AI logic engine that analyzes buy and sell opportunities. That engine is tied to Continuous Business Intelligence (CBI) for competitive and market intelligence. The AI Opportunity Map decides what the analysis covers. Where do inquiries or deals stall: missed calls, slow follow-up, or deal screening?"
+      "reply": "Thanks for reaching out. Yes, StorenTech can build an AI logic engine that analyzes buy and sell opportunities for commercial real estate firms, tied to Continuous Business Intelligence for competitive and market intelligence. The AI Opportunity Map decides exactly what that analysis covers for your setup. What's your role in commercial real estate—brokerage, owner, or investor?"
     },
     {
       "key": "E5",
       "question": "I'm a CRE investor. Can you help with buy and sell analysis?",
-      "reply": "Thanks for reaching out. StorenTech helps commercial real estate firms with missed listing and tour inquiries, website chat, and lead follow-up, plus an AI logic engine that analyzes buy and sell opportunities. That engine is tied to Continuous Business Intelligence (CBI) for competitive and market intelligence. The AI Opportunity Map decides what the analysis covers. Where do inquiries or deals stall: missed calls, slow follow-up, or deal screening?"
+      "reply": "Thanks for reaching out. StorenTech helps commercial real estate investors with an AI logic engine that analyzes buy and sell opportunities, tied to Continuous Business Intelligence for competitive and market intelligence. The AI Opportunity Map decides exactly what that analysis covers. What's your portfolio size?"
     },
     {
       "key": "E6",
@@ -384,17 +384,17 @@
     {
       "key": "E8",
       "question": "can you handle tenant maintenance requests?",
-      "reply": "Glad you stopped by. Yes. Tenant maintenance can go through an AI phone or chat intake that captures the unit, the issue, and photos, then opens a work order and texts the tenant a receipt while your team handles access and vendors. Where does work pile up most right now?"
+      "reply": "Glad you stopped by. Yes, StorenTech can handle tenant maintenance requests for property managers by taking phone or chat intake for the unit, issue description, and photos, then generating a work order and sending a text receipt. This keeps your team in the loop while cutting after-hours admin time. What's your biggest bottleneck right now with these requests?"
     },
     {
       "key": "E9",
       "question": "can you help a law firm?",
-      "reply": "Thanks for reaching out. Yes, StorenTech helps law firms. What happens to calls and web inquiries after hours?"
+      "reply": "Thanks for reaching out. Yes, StorenTech helps law firms with after-hours intake, matter-type website chat, and faster lead follow-up so attorneys don't lose prospects. That keeps the human legal work with your team. What's the current size of your firm in terms of attorneys and staff?"
     },
     {
       "key": "E10",
       "question": "we're a manufacturing engineering team, can AI help us?",
-      "reply": "Glad you stopped by. Yes. For manufacturing teams, StorenTech can take RFQ and quote intake, search specs, and answer order-status questions. Where do quotes or RFQs slow down: intake, routing, or follow-up?"
+      "reply": "Glad you stopped by. Yes, AI can help your manufacturing engineering team with RFQ and quote intake, searching specs, drawings, and SOP documents, answering order-status questions, and running supplier and competitor intelligence through Continuous Business Intelligence (CBI). How many people are on the team, or how many plants do you support?"
     },
     {
       "key": "E11",
@@ -404,7 +404,7 @@
     {
       "key": "E12",
       "question": "what would you do for a dental office?",
-      "reply": "Happy you found us. For a dental office, missed-call coverage and appointment reminders are a common first win. How many locations and front-desk staff?"
+      "reply": "Happy you found us. StorenTech helps dental offices with after-hours front-desk calls, appointment reminders, and follow-up on unscheduled treatment plans so the team spends less time chasing no-shows. We can also add website chat that books or qualifies new patients without pulling staff away from the chair. To make sure we focus on what pays back fastest for you, what's your biggest current bottleneck—missed calls, no-shows, or something else?"
     },
     {
       "key": "E13",
@@ -429,7 +429,7 @@
     {
       "key": "E17",
       "question": "how much does it cost",
-      "reply": "AI Opportunity Maps start at $1,000. Typical first builds go live in a few weeks after the Map. Want me to ask a couple of questions about your business first?"
+      "reply": "AI Opportunity Maps start at $1,000. We do not publish retainer or build pricing. Ongoing work is scoped after the Map. Ready when you are: [Book a call](https://calendar.app.google/7KkoctujrZtnzhjU7) and we'll start with your numbers."
     },
     {
       "key": "E18",
@@ -449,12 +449,12 @@
     {
       "key": "C2.1",
       "question": "can you help a law firm?",
-      "reply": "Thanks for reaching out. Yes, StorenTech helps law firms. What happens to calls and web inquiries after hours?"
+      "reply": "Thanks for reaching out. Yes, StorenTech helps law firms with after-hours intake, matter-type website chat, and faster lead follow-up so attorneys don't lose prospects. That keeps the human legal work with your team. What's the current size of your firm in terms of attorneys and staff?"
     },
     {
       "key": "C3.1",
       "question": "can you help a commercial real estate firm?",
-      "reply": "Happy you found us. StorenTech helps commercial real estate firms with missed listing and tour inquiries, website chat, and lead follow-up, plus an AI logic engine that analyzes buy and sell opportunities. That engine is tied to Continuous Business Intelligence (CBI) for competitive and market intelligence. The AI Opportunity Map decides what the analysis covers. Where do inquiries or deals stall: missed calls, slow follow-up, or deal screening?"
+      "reply": "Happy you found us. Yes, StorenTech helps commercial real estate firms with missed listing and tour inquiries, website chat, and lead follow-up, plus an AI logic engine that analyzes buy and sell opportunities tied to Continuous Business Intelligence (CBI) for competitive and market intelligence. Are you on the brokerage, owner, or investor side?"
     },
     {
       "key": "C4.1",

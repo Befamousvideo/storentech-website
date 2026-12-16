@@ -226,7 +226,8 @@ describe("manufacturing answers", () => {
     expect(help.ok).toBe(true);
     if (!help.ok) return;
     expect(help.reply.text).toMatch(/RFQ and quote intake/i);
-    expect(help.reply.text).toMatch(/Where do quotes or RFQs slow down/i);
+    expect(help.reply.text).toMatch(/manufacturing engineering team/i);
+    expect(help.reply.text).toMatch(/How many people are on the team, or how many plants do you support/i);
     expect(help.reply.text).not.toMatch(/Book a call/i);
     expect(help.reply.text).not.toMatch(/not a mechanical design or mechanical engineering shop/i);
     expect(help.reply.text).not.toMatch(/not a mechanical engineering firm/i);
@@ -252,18 +253,20 @@ describe("manufacturing answers", () => {
 describe("scripted intercepts for previously drifting replies", () => {
   it("does not call the model for industry, bottleneck, tax, weather, or help asks", async () => {
     const cases = [
-      ["Can AI help with production scheduling?", /RFQ and quote intake/i],
-      ["Do you work with dentists?", /dental office/i],
-      ["Chasing clients for documents takes forever.", /documents/i],
-      ["Can AI give tax advice to our clients?", /does not give tax advice/i],
-      ["What's the weather in Irvine tomorrow?", /cannot help with that here/i],
-      ["can you help a commercial real estate firm?", /helps commercial real estate firms/i],
-      ["Can you analyze deals/acquisitions?", /buy and sell opportunities/i],
-      ["I'm a CRE investor. Can you help with buy and sell analysis?", /helps commercial real estate firms/i],
-      ["can you handle tenant maintenance requests?", /tenant maintenance|work order/i],
-      ["can you help a law firm?", /helps law firms/i],
-      ["we're a manufacturing engineering team, can AI help us?", /RFQ and quote intake/i],
-      ["what would you do for a dental office?", /dental office/i],
+      ["Can AI help with production scheduling?", /production scheduling/i],
+      ["Do you work with dentists?", /dental practices/i],
+      ["Chasing clients for documents takes forever.", /timed reminders/i],
+      ["Can AI give tax advice to our clients?", /should not give tax advice/i],
+      ["What's the weather in Irvine tomorrow?", /I'm sorry, but I can't check the weather/i],
+      ["can you help a commercial real estate firm?", /missed listing and tour inquiries/i],
+      ["Can you analyze deals/acquisitions?", /for commercial real estate firms/i],
+      ["I'm a CRE investor. Can you help with buy and sell analysis?", /commercial real estate investors/i],
+      ["can you handle tenant maintenance requests?", /generating a work order/i],
+      ["can you help a law firm?", /don't lose prospects/i],
+      ["we're a manufacturing engineering team, can AI help us?", /manufacturing engineering team/i],
+      ["what would you do for a dental office?", /unscheduled treatment plans/i],
+      ["How much does it cost?", /We do not publish retainer or build pricing/i],
+      ["how much does it cost", /We do not publish retainer or build pricing/i],
     ] as const;
     for (const [index, [question, pattern]] of cases.entries()) {
       resetRateLimit();
