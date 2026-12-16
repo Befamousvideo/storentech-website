@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   hasVapiJwtCredentials,
@@ -22,6 +24,19 @@ describe("vapi public JWT", () => {
     expect(claims.token.tag).toBe("public");
     expect(claims.token.restrictions.allowTransientAssistant).toBe(true);
     expect(claims.token.restrictions.allowedAssistantIds).toBeUndefined();
+  });
+
+  it("keeps JWT signing in a server-only module so node:crypto stays off the client", () => {
+    const jwtSource = readFileSync(join(process.cwd(), "src/lib/voice-chat/vapi-jwt.ts"), "utf8");
+    const assistantSource = readFileSync(
+      join(process.cwd(), "src/lib/voice-chat/website-assistant.ts"),
+      "utf8",
+    );
+    const configSource = readFileSync(join(process.cwd(), "src/lib/voice-chat/config.ts"), "utf8");
+    expect(jwtSource.startsWith('import "server-only"')).toBe(true);
+    expect(assistantSource.startsWith('import "server-only"')).toBe(true);
+    expect(configSource).not.toContain("vapi-jwt");
+    expect(configSource).not.toContain("node:crypto");
   });
 
   it("accepts VAPI_PRIVATE_KEY as the signing secret", () => {

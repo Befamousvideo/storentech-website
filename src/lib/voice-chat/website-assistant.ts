@@ -1,3 +1,4 @@
+import "server-only";
 import { SARAH_ELEVENLABS_VOICE_ID } from "@/lib/voice-chat/samples";
 import { VOICE_CHAT_INSTRUCTIONS } from "@/lib/voice-chat/prompt";
 import { toSpokenAi } from "@/lib/voice-chat/speak-ai";

@@ -1,4 +1,4 @@
-import { hasVapiJwtCredentials } from "@/lib/voice-chat/vapi-jwt";
+import { hasVapiJwtCredentials } from "@/lib/voice-chat/vapi-credentials";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
