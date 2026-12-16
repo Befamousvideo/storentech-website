@@ -214,6 +214,9 @@ describe("scripted round-10 replies", () => {
 
   it("pins voice #43 through the voice post-filter", () => {
     const question = "We're a dental office with 2 locations, and also how do I get started?";
+    expect(VOICE_43_BODY).toBe(
+      "Book a call so Vincent can learn about your business. Next is an AI Opportunity Map. Then we build the automations that pay back first, scoped from the Map. For your dental office, are missed calls or unscheduled treatments a bigger issue?",
+    );
     expect(scriptedVoiceReplyFor(question)).toBe(VOICE_43_BODY);
     expect(
       filterDisplayedVoiceTranscript(

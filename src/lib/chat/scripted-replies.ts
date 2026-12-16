@@ -73,7 +73,7 @@ export const ACCOUNTING_TOOLS_CLOSE_BODY =
 
 /** Voice playbook #43. Typed chat #43 stays the mixed get-started + discovery reply. */
 export const VOICE_43_BODY =
-  "For your dental office, are missed calls or unscheduled treatments a bigger issue?";
+  "Book a call so Vincent can learn about your business. Next is an AI Opportunity Map. Then we build the automations that pay back first, scoped from the Map. For your dental office, are missed calls or unscheduled treatments a bigger issue?";
 
 export const SCRIPTED_REPLY_BODIES: Record<string, string> = {
   "4": PRODUCTION_SCHEDULING_BODY,
