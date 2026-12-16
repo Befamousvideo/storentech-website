@@ -110,6 +110,9 @@ describe("VoiceChat", () => {
     expect(await screen.findByRole("button", { name: "Talk to Sarah" })).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Talk to Sarah" }));
     expect(screen.getByRole("dialog", { name: "Talk to Sarah" })).toBeInTheDocument();
+    expect(screen.getByRole("dialog", { name: "Talk to Sarah" }).textContent).toMatch(
+      /Your voice is sent to our voice provider, Vapi/,
+    );
     expect(screen.getByRole("link", { name: "Privacy Policy" })).toHaveAttribute("href", "/privacy");
     expect(leftoverFree(screen.getByRole("dialog", { name: "Talk to Sarah" }).textContent ?? "")).toBeNull();
     await user.click(screen.getByRole("button", { name: "Continue" }));
@@ -118,8 +121,20 @@ describe("VoiceChat", () => {
       expect.objectContaining({
         maxDurationSeconds: 300,
         variableValues: expect.objectContaining({ channel: "website" }),
+        assistantOverrides: expect.objectContaining({
+          model: expect.objectContaining({
+            messages: [
+              expect.objectContaining({
+                role: "system",
+                content: expect.stringContaining("VOICE CHANNEL"),
+              }),
+            ],
+          }),
+        }),
       }),
     );
+    const startArgs = start.mock.calls[0] as unknown[] | undefined;
+    expect(startArgs?.[0]).not.toHaveProperty("contextMessage");
     expect(live.some((row) => (row as { text: string }).text === "missed calls after hours")).toBe(
       true,
     );

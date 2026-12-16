@@ -572,6 +572,27 @@
   text-decoration: underline;
 }
 
+.callbackCheck {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  margin: 0.2rem 0 0.35rem;
+  color: var(--navy);
+  font-size: 0.8rem;
+  line-height: 1.4;
+  text-transform: none;
+}
+
+.callbackCheck input {
+  margin-top: 0.2rem;
+  flex: 0 0 auto;
+}
+
+.callbackCheck a {
+  color: var(--navy);
+  text-decoration: underline;
+}
+
 .honeypot {
   position: absolute;
   width: 1px;

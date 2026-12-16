@@ -5,7 +5,8 @@ import Link from "next/link";
 import styles from "@/components/FaqHelper.module.css";
 import type { ChatClientContext } from "@/lib/chat/session-context";
 import { visitorChatContext } from "@/lib/chat/visitor-session";
-import { stripVisitorLeaks } from "@/lib/chat/visitor-copy";
+import { filterDisplayedVoiceTranscript } from "@/lib/voice-chat/filter";
+import { VOICE_CHAT_INSTRUCTIONS } from "@/lib/voice-chat/prompt";
 import {
   classifyVoiceError,
   createVapiProvider,
@@ -57,7 +58,7 @@ type SessionPayload = {
 function bubblesToTurns(bubbles: VoiceBubble[]): VoiceLiveTurn[] {
   return bubbles.map((bubble) => ({
     role: bubble.role === "user" ? "user" : "helper",
-    text: bubble.role === "assistant" ? stripVisitorLeaks(bubble.text) : bubble.text,
+    text: bubble.role === "assistant" ? filterDisplayedVoiceTranscript(bubble.text) : bubble.text,
     channel: "voice",
     partial: !bubble.isFinal,
   }));
@@ -76,7 +77,7 @@ function persistPairs(
         ...ctx,
         turnIndex: startIndex + offset,
         question: pair.question,
-        answer: stripVisitorLeaks(pair.answer),
+        answer: filterDisplayedVoiceTranscript(pair.answer, pair.question),
       }),
       keepalive: true,
     }).catch(() => {});
@@ -201,7 +202,7 @@ export function VoiceChat({
   function applyTranscript(event: TranscriptEvent) {
     const nextEvent =
       event.role === "assistant"
-        ? { ...event, text: stripVisitorLeaks(event.text) }
+        ? { ...event, text: filterDisplayedVoiceTranscript(event.text) }
         : event;
     const next = mergeTranscript(bubblesRef.current, nextEvent);
     bubblesRef.current = next;
@@ -296,8 +297,11 @@ export function VoiceChat({
           surface: "website_chat",
           textChatSoFar: formatTextChatSoFar(history),
         },
-        contextMessage:
-          "You are talking on the StorenTech website chat, not the phone. Keep the same persona. The typed chat so far is in textChatSoFar.",
+        assistantOverrides: {
+          model: {
+            messages: [{ role: "system", content: VOICE_CHAT_INSTRUCTIONS }],
+          },
+        },
       });
     } catch (error) {
       const code =

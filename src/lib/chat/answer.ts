@@ -53,7 +53,14 @@ import {
 } from "@/lib/chat/handoff";
 import { trimConversationHistory } from "@/lib/chat/history";
 import { BOT_IDENTITY_REPLY, isBotIdentityQuestion } from "@/lib/chat/identity";
-import { BRIDGE_REPLY, isNamedToolQuestion } from "@/lib/chat/integrations";
+import {
+  BRIDGE_REPLY,
+  CASE_STATUS_REPLY,
+  SHOPIFY_WORK_REPLY,
+  isCaseStatusQuestion,
+  isNamedToolQuestion,
+  isShopifyWorkWithQuestion,
+} from "@/lib/chat/integrations";
 import {
   GET_STARTED_LINE_1,
   getStartedBody,
@@ -366,6 +373,30 @@ export async function answerChat(input: {
     );
   }
 
+  if (isCaseStatusQuestion(latest.content)) {
+    timing.totalMs = elapsedMs(started);
+    logChat({
+      outcome: "ai",
+      reason: "case_status",
+      userTurns,
+      userChars,
+      ...timing,
+    });
+    return ok(aiReply(CASE_STATUS_REPLY, latest.content));
+  }
+
+  if (isShopifyWorkWithQuestion(latest.content)) {
+    timing.totalMs = elapsedMs(started);
+    logChat({
+      outcome: "ai",
+      reason: "shopify_work_with",
+      userTurns,
+      userChars,
+      ...timing,
+    });
+    return ok(aiReply(SHOPIFY_WORK_REPLY, latest.content));
+  }
+
   if (
     isNamedToolQuestion(latest.content) &&
     industryOf(latest.content) !== "law"
@@ -401,7 +432,10 @@ export async function answerChat(input: {
         userChars,
         ...timing,
       });
-      return ok(fallback);
+      return ok({
+        ...fallback,
+        text: applyPostFilter(fallback.text, latest.content, userTurns, usedClosings),
+      });
     }
   }
 
@@ -648,10 +682,18 @@ function multiQuestionReply(
   if (isPriceAndTimingQuestion(question)) return null;
   const parts = splitVisitorQuestions(question);
   if (parts.length < 2) return null;
-  const heads = parts.slice(0, 3).map((part) => groundedSentence(part, messages, priorUser));
-  if (heads.some((head) => !head)) return null;
+  const items = parts.slice(0, 3).map((part) => ({
+    getStarted: isGetStartedQuestion(part),
+    head: groundedSentence(part, messages, priorUser),
+  }));
+  if (items.some((item) => !item.head)) return null;
+  items.sort((a, b) => Number(b.getStarted) - Number(a.getStarted));
   const text = applyRotatedClosing(
-    stripVisitorLeaks(heads.join(" "), question, usedClosingsFrom(messages)),
+    stripVisitorLeaks(
+      items.map((item) => item.head).join(" "),
+      question,
+      usedClosingsFrom(messages),
+    ),
     question,
     usedClosingsFrom(messages),
   );

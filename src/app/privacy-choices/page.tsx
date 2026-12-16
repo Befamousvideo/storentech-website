@@ -42,14 +42,22 @@ export default function PrivacyChoicesPage() {
       <section className="section" style={{ paddingTop: "1.5rem" }}>
         <div className="wrap-narrow blog-prose">
           <p>
-            Some of our law firm and contractor ad landing pages can load an
-            advertising pixel from a connected-TV advertising partner. That
-            pixel is off unless you leave ad retargeting cookies on, and it
-            stays off if your browser sends a Global Privacy Control signal.
+            Some of our law firm and contractor ad landing pages load an
+            advertising pixel from The Trade Desk, a connected-TV and online
+            advertising partner. Under California law, that may be a
+            &quot;sale&quot; or &quot;sharing&quot; of personal information for
+            cross-context behavioral advertising. The pixel is on by default on
+            those pages. Use the switch below to turn ad retargeting cookies off.
+            They also stay off, and Google Analytics does not load, if your
+            browser sends a Global Privacy Control signal, which we treat as an
+            opt-out request. You can also email{" "}
+            <a href="mailto:vincent@storentech.com">vincent@storentech.com</a> to
+            opt out.
           </p>
           <AdRetargetingToggle />
           <p>
-            This choice is stored in your browser. More detail is on our{" "}
+            This choice is stored in your browser, so clearing cookies and site
+            data resets it. More detail is on our{" "}
             <Link href="/privacy">Privacy Policy</Link>. To ask us about your
             data, use our <Link href="/contact">contact form</Link>.
           </p>

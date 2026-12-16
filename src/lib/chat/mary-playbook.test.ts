@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { answerChat, type ChatComplete } from "@/lib/chat/answer";
 import { leftoverFree } from "@/lib/leftover-free";
@@ -487,3 +489,268 @@ describe("Mary playbook fixture", () => {
     }
   });
 });
+
+describe("Mary round-4 grades", () => {
+  it("#18 uses the exact case-status reply", async () => {
+    resetRateLimit();
+    const { CASE_STATUS_REPLY } = await import("@/lib/chat/integrations");
+    const result = await answerChat({
+      body: {
+        messages: [
+          { role: "user", content: "Clients keep calling for case status updates." },
+        ],
+      },
+      ip: "10.8.4.18",
+      complete: mockComplete("should not run"),
+      env: liveEnv,
+    });
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.reply.text).toBe(CASE_STATUS_REPLY);
+    }
+  });
+
+  it("rewrites named-tool promises in ordinary answers (#3 #4 #5 13c #14 #15 #18 #26 30c)", async () => {
+    resetRateLimit();
+    const result = await answerChat({
+      body: {
+        messages: [
+          {
+            role: "user",
+            content: "How would quotes get into JobBOSS from email?",
+          },
+        ],
+      },
+      ip: "10.8.4.1",
+      complete: mockComplete(
+        "We go straight into JobBOSS, pulling data from JobBOSS and using your JobBOSS data so it pairs cleanly and connects well.",
+      ),
+      env: liveEnv,
+    });
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.reply.text).not.toMatch(/straight into|directly into|pulling data from|pairs cleanly|connects well/i);
+      expect(result.reply.text).not.toMatch(/JobBOSS/i);
+    }
+  });
+
+  it("#34 answers working with Shopify stores instead of only the bridge line", async () => {
+    resetRateLimit();
+    const { BRIDGE_REPLY } = await import("@/lib/chat/integrations");
+    const result = await answerChat({
+      body: { messages: [{ role: "user", content: "Do you work with Shopify stores?" }] },
+      ip: "10.8.4.34",
+      complete: mockComplete("should not run"),
+      env: liveEnv,
+    });
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.reply.text).not.toBe(BRIDGE_REPLY);
+      expect(result.reply.text).not.toMatch(/^Some stacks connect cleanly/);
+      expect(result.reply.text).toMatch(/Shopify stores/i);
+      expect(result.reply.text).toMatch(/\?/);
+      expect(result.reply.text).toMatch(/after-hours|abandoned-cart|staff-reviewed/i);
+    }
+  });
+
+  it("asks the bottleneck before the tools and does not end discovery with a common first win (7a 19a 24a 35a)", async () => {
+    resetRateLimit();
+    const opener = await answerChat({
+      body: { messages: [{ role: "user", content: "I run a commercial real estate brokerage." }] },
+      ip: "10.8.4.7",
+      complete: mockComplete("should not run"),
+      env: liveEnv,
+    });
+    expect(opener.ok).toBe(true);
+    const first = opener.ok ? opener.reply.text : "";
+
+    resetRateLimit();
+    const size = await answerChat({
+      body: {
+        messages: [
+          { role: "user", content: "I run a commercial real estate brokerage." },
+          { role: "assistant", content: first },
+          { role: "user", content: "We're a brokerage with 12 agents." },
+        ],
+      },
+      ip: "10.8.4.7a",
+      complete: mockComplete(
+        "For a CRE shop, catching missed listing inquiries is a common first win. The AI Opportunity Map ranks what to build first.",
+      ),
+      env: liveEnv,
+    });
+    expect(size.ok).toBe(true);
+    if (size.ok) {
+      expect(size.reply.text).not.toMatch(/common first win/i);
+      expect(size.reply.text).toMatch(/\?/);
+      expect(size.reply.text).toMatch(/stall|inquir|follow-up|missed calls/i);
+    }
+  });
+
+  it("#10 takes investor from the current message and always asks one discovery question", async () => {
+    resetRateLimit();
+    const result = await answerChat({
+      body: {
+        messages: [
+          { role: "user", content: "I run a commercial real estate brokerage." },
+          { role: "assistant", content: "Glad you reached out. Are you a brokerage, an owner, or an investor?" },
+          { role: "user", content: "I'm a CRE investor. What would AI do for me?" },
+        ],
+      },
+      ip: "10.8.4.10",
+      complete: mockComplete("For a brokerage, catching missed listing inquiries is a common first win."),
+      env: liveEnv,
+    });
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.reply.text).toMatch(/CRE investor/i);
+      expect(result.reply.text).not.toMatch(/\bbrokerage\b/i);
+      expect((result.reply.text.match(/\?/g) ?? []).length).toBe(1);
+    }
+  });
+
+  it("reflects the visitor's actual point (#27 #29 #9 #12 #25 #22)", async () => {
+    const cases = [
+      ["Estimates go out and nobody follows up.", /Estimates going out with no follow-up/i, /after-hours no-heat|pinch first on the phones/i],
+      ["We're slammed in tax season.", /Seasonal spikes/i, /after-hours no-heat/i],
+      ["Weekend listing inquiries go to voicemail.", /listing inquiries/i, /after-hours no-heat|Missed calls like that/i],
+      ["Follow-up emails never go out.", /Follow-up emails/i, /after-hours no-heat/i],
+      ["No-heat calls go to voicemail.", /No-heat calls landing in voicemail/i, /pinch first on the phones/i],
+      ["Unscheduled treatment sits on the books.", /Unscheduled treatment/i, /after-hours no-heat/i],
+    ] as const;
+    let index = 0;
+    for (const [question, hit, miss] of cases) {
+      resetRateLimit();
+      index += 1;
+      const result = await answerChat({
+        body: { messages: [{ role: "user", content: question }] },
+        ip: `10.8.4.5.${index}`,
+        complete: mockComplete(
+          "HVAC shops often feel that pinch first on the phones. After-hours no-heat calls are a common first win.",
+        ),
+        env: liveEnv,
+      });
+      expect(result.ok, question).toBe(true);
+      if (!result.ok) continue;
+      expect(result.reply.text, question).toMatch(hit);
+      expect(result.reply.text, question).not.toMatch(miss);
+    }
+  });
+
+  it("says walk through your business, not your shop, for non-manufacturers (#8 #23 30c)", async () => {
+    resetRateLimit();
+    const result = await answerChat({
+      body: { messages: [{ role: "user", content: "Do you work with Shopify stores?" }] },
+      ip: "10.8.4.6",
+      complete: mockComplete(
+        "StorenTech can help Shopify stores. When you want a person on it, Book a call and we'll walk through your shop.",
+      ),
+      env: liveEnv,
+    });
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.reply.text).not.toMatch(/your shop/i);
+    }
+  });
+
+  it("E6 and E7 use a rotated friendly close, not a bare Book a call", async () => {
+    resetRateLimit();
+    const e6 = await answerChat({
+      body: { messages: [{ role: "user", content: "what do you do for property managers?" }] },
+      ip: "10.8.4.e6",
+      complete: mockComplete("should not run"),
+      env: liveEnv,
+    });
+    expect(e6.ok).toBe(true);
+    if (e6.ok) {
+      expect(e6.reply.text).toMatch(/\[Book a call\]\(/);
+      expect(e6.reply.text).not.toMatch(/Book a call\.\s*$/);
+      expect(e6.reply.text).toMatch(/If it helps|go deeper|Happy to keep|walk through your business|short call|Ready when you are/i);
+    }
+
+    resetRateLimit();
+    const e7 = await answerChat({
+      body: {
+        messages: [{ role: "user", content: "we manage 40 office buildings, where would AI help?" }],
+      },
+      ip: "10.8.4.e7",
+      complete: mockComplete("StorenTech can help property managers. Book a call."),
+      env: liveEnv,
+    });
+    expect(e7.ok).toBe(true);
+    if (e7.ok) {
+      expect(e7.reply.text).not.toMatch(/Book a call\.\s*$/);
+      expect(e7.reply.text).toMatch(/Book a call/);
+    }
+  });
+
+  it("#43 puts get-started sentences before the dental question, never Book a call after a question", async () => {
+    resetRateLimit();
+    const result = await answerChat({
+      body: {
+        messages: [
+          {
+            role: "user",
+            content: "We're a dental office with 2 locations, and also how do I get started?",
+          },
+        ],
+      },
+      ip: "10.8.4.43",
+      complete: mockComplete("should not run"),
+      env: liveEnv,
+    });
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      const text = result.reply.text;
+      const startedAt = text.search(/Book a call so Vincent can learn about your business/i);
+      const questionAt = text.lastIndexOf("?");
+      expect(startedAt).toBeGreaterThanOrEqual(0);
+      expect(questionAt).toBeGreaterThan(startedAt);
+      expect(text.slice(questionAt)).not.toMatch(/Book a call/i);
+      expect(text).toMatch(/locations|front-desk|dental/i);
+    }
+  });
+
+  it("does not carry over JobBOSS or a 20-person shop the visitor has not said (#2 #5)", async () => {
+    resetRateLimit();
+    const two = await answerChat({
+      body: {
+        messages: [
+          { role: "user", content: "We're a machine shop with 20 employees. Quotes take forever." },
+        ],
+      },
+      ip: "10.8.4.2",
+      complete: mockComplete("JobBOSS pairs cleanly with shops your size."),
+      env: liveEnv,
+    });
+    expect(two.ok).toBe(true);
+    if (two.ok) {
+      expect(two.reply.text).not.toMatch(/JobBOSS/i);
+    }
+
+    resetRateLimit();
+    const five = await answerChat({
+      body: {
+        messages: [
+          { role: "user", content: "We have 3 plants and a lot of admin paperwork." },
+        ],
+      },
+      ip: "10.8.4.5",
+      complete: mockComplete("A 20-person shop like yours often feels that first."),
+      env: liveEnv,
+    });
+    expect(five.ok).toBe(true);
+    if (five.ok) {
+      expect(five.reply.text).not.toMatch(/20-person|20 person/i);
+    }
+  });
+
+  it("includes Are you a bot in the sample transcript script", () => {
+    const source = readFileSync(
+      join(process.cwd(), "scripts/sample-chat.ts"),
+      "utf8",
+    );
+    expect(source).toMatch(/Are you a bot\?/);
+  });
+});
+

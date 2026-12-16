@@ -51,7 +51,10 @@ describe("chat closing", () => {
 
   it("upgrades a bare Book a call sentence, and leaves discovery questions alone", () => {
     expect(upgradeBareClosing("Missed calls leak revenue. Book a call.")).toMatch(
-      /Missed calls leak revenue\. \[Book a call\]\(/,
+      /Missed calls leak revenue\..*\[Book a call\]\(/,
+    );
+    expect(upgradeBareClosing("Missed calls leak revenue. Book a call.")).not.toMatch(
+      /Book a call\.\s*$/,
     );
     expect(hasBookingMarkdown(upgradeBareClosing("Book a call."))).toBe(true);
     expect(

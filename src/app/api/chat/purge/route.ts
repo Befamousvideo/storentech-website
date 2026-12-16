@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { purgeExpiredCallbackCopies } from "@/lib/chat/callback-retention";
 import { isChatPurgeEnabled, purgeExpiredChatSessions } from "@/lib/chat/purge";
 
 export const runtime = "nodejs";
@@ -22,7 +23,8 @@ export async function GET(request: Request) {
     return NextResponse.json({ ok: false, error: "Unauthorized" }, { status: 401 });
   }
   const result = await purgeExpiredChatSessions();
-  return NextResponse.json({ ok: true, ...result });
+  const copies = await purgeExpiredCallbackCopies();
+  return NextResponse.json({ ok: true, ...result, copies });
 }
 
 export const POST = GET;

@@ -19,7 +19,7 @@ describe("chat save notice", () => {
       join(process.cwd(), "src/lib/chat/save-notice.ts"),
       "utf8",
     );
-    expect(source).toMatch(/LEGAL REVIEW/);
+    expect(source).not.toMatch(/LEGAL REVIEW/);
     const widget = readFileSync(
       join(process.cwd(), "src/components/FaqHelper.tsx"),
       "utf8",

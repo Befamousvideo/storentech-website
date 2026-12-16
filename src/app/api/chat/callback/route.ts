@@ -3,6 +3,7 @@ import { CALLBACK_CONFIRMATION } from "@/lib/chat/callback";
 import { parseCallbackLead } from "@/lib/chat/callback-lead";
 import { sendCallbackLeadEmail } from "@/lib/chat/email-callback";
 import { upsertHubSpotCallbackLead } from "@/lib/chat/hubspot-callback";
+import { buildConsentRecord, storeCallbackConsent } from "@/lib/chat/consent-store";
 import {
   loadSessionTranscript,
   logChatEvent,
@@ -69,7 +70,25 @@ export async function POST(request: Request) {
 
   const sessionId = parseChatSessionId(record.sessionId ?? record.session_id);
   const transcript = (await loadSessionTranscript(sessionId)) || parsed.lead.summary;
-  const lead = { ...parsed.lead, summary: transcript };
+  const consent = buildConsentRecord(parsed.lead.contactConsent);
+  const lead = {
+    ...parsed.lead,
+    summary: transcript,
+    consentAt: consent.consentAt,
+    consentTextVersion: consent.consentTextVersion,
+  };
+
+  scheduleChatLog(async () => {
+    await storeCallbackConsent({
+      sessionId,
+      phone: lead.phone,
+      email: lead.email,
+      consentCallsTexts: lead.contactConsent,
+      ip,
+      userAgent: request.headers.get("user-agent") ?? "",
+      source: "ask_a_question_callback",
+    });
+  });
 
   const hubspot = await upsertHubSpotCallbackLead(lead);
   const email = await sendCallbackLeadEmail(lead);

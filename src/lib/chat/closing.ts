@@ -13,7 +13,7 @@ export const CLOSING_VARIANTS = [
   `If it helps, you can ${BOOK_A_CALL_MARKDOWN} and we'll look at your business together.`,
   `If you want to go deeper, ${BOOK_A_CALL_MARKDOWN} whenever it suits you.`,
   `Happy to keep answering here, and when you're ready ${BOOK_A_CALL_MARKDOWN}.`,
-  `When you want a person on it, ${BOOK_A_CALL_MARKDOWN} and we'll walk through your shop.`,
+  `When you want a person on it, ${BOOK_A_CALL_MARKDOWN} and we'll walk through your business.`,
   `A short call is enough to see if this is a fit — ${BOOK_A_CALL_MARKDOWN}.`,
   `Ready when you are: ${BOOK_A_CALL_MARKDOWN} and we'll start with your numbers.`,
 ] as const;
@@ -31,6 +31,7 @@ const CLOSING_MARKERS = [
   "when you're ready",
   "when you want a person on it",
   "we'll walk through your shop",
+  "we'll walk through your business",
   "a short call is enough",
   "ready when you are",
   "we'll start with your numbers",
@@ -140,6 +141,21 @@ export function hasQuestionSentence(text: string) {
   return splitMarkdownSentences(text).some((part) => /\?\s*$/.test(part.trim()));
 }
 
+function replaceBareBookACallClose(
+  text: string,
+  seed: string,
+  usedClosings: readonly string[],
+) {
+  const parts = splitMarkdownSentences(text);
+  if (parts.length === 0) return text;
+  const last = parts[parts.length - 1] ?? "";
+  if (!isClosingSentence(last)) return text;
+  const bare = last.replace(/\[Book a call\]\([^)]+\)/gi, "Book a call").trim();
+  if (!/^book a call\.?$/i.test(bare)) return text;
+  parts[parts.length - 1] = pickClosing(seed, usedClosings);
+  return joinSentences(parts);
+}
+
 export function applyRotatedClosing(
   text: string,
   seed = "",
@@ -149,7 +165,9 @@ export function applyRotatedClosing(
   if (hasQuestionSentence(stripped)) return stripCtaAfterQuestion(stripped);
   const one = stripped ? dedupeBookACall(stripped) : "";
   if (endsWithQuestion(one) || hasQuestionSentence(one)) return one;
-  if (/book a call/i.test(one)) return one;
+  if (/book a call/i.test(one)) {
+    return replaceBareBookACallClose(one, seed, usedClosings);
+  }
   if (/request a callback/i.test(one)) return one;
   return one
     ? `${one} ${pickClosing(seed, usedClosings)}`.trim()
@@ -166,6 +184,8 @@ export function upgradeBareClosing(
   if (endsWithQuestion(trimmed)) return trimmed;
   const linked = linkFirstBookACall(dedupeBookACall(trimmed));
   if (endsWithQuestion(linked)) return linked;
+  const rotated = replaceBareBookACallClose(linked, seed, usedClosings);
+  if (rotated !== linked) return rotated;
   if (hasBookingMarkdown(linked)) return linked;
   const closing = pickClosing(seed, usedClosings);
   if (/^book a call\.?$/i.test(linked)) return closing;

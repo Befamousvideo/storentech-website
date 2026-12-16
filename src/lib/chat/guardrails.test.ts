@@ -322,6 +322,7 @@ describe("chat reply filters", () => {
     const reflected = filterReply(
       "Thanks for sharing that. Using Excel and JobBOSS, StorenTech can build a quote-to-cash flow.",
       CHAT_KNOWLEDGE_BASE,
+      "We use Excel and JobBOSS.",
     );
     expect(reflected).toMatch(/Excel/);
     expect(reflected).toMatch(/JobBOSS/);
@@ -331,6 +332,7 @@ describe("chat reply filters", () => {
     const named = filterReply(
       "Thanks for sharing that. Sarah and JobBOSS, StorenTech can build a quote flow.",
       CHAT_KNOWLEDGE_BASE,
+      "We use JobBOSS.",
     );
     expect(named).not.toMatch(/\bSarah\b/);
     expect(named).toMatch(/JobBOSS/);

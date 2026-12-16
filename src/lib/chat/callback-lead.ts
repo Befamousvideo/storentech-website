@@ -16,6 +16,9 @@ export type CallbackLead = {
   company: string;
   bestTime: string;
   summary: string;
+  contactConsent: boolean;
+  consentAt?: string;
+  consentTextVersion?: string;
 };
 
 function asString(value: unknown) {
@@ -48,6 +51,11 @@ export function parseCallbackLead(body: unknown):
   const company = asString(record.company);
   const bestTime = asString(record.bestTime ?? record.best_time);
   const summary = asString(record.conversationSummary ?? record.summary);
+  const contactConsent =
+    record.contactConsent === true ||
+    record.contactConsent === "yes" ||
+    record.contactConsent === "true" ||
+    record.contactConsent === "on";
 
   if (!name || !email || !phone || !company || !bestTime) {
     return { ok: false, error: "Name, phone, email, company, and a good time are required." };
@@ -70,16 +78,25 @@ export function parseCallbackLead(body: unknown):
   return {
     ok: true,
     honeypot,
-    lead: { name, email, phone, company, bestTime, summary },
+    lead: { name, email, phone, company, bestTime, summary, contactConsent },
   };
 }
 
 export function callbackNoteBody(lead: CallbackLead) {
   const summary = lead.summary || "(no chat summary)";
+  const consentLine = [
+    "Consent to calls/texts:",
+    lead.contactConsent ? "yes" : "no",
+    lead.consentAt ?? "",
+    lead.consentTextVersion ?? "",
+  ]
+    .filter(Boolean)
+    .join(", ");
   return [
     "Ask a Question callback request.",
     `Best time: ${lead.bestTime}`,
     `Company: ${lead.company}`,
+    consentLine,
     "Chat context:",
     summary,
   ].join("\n");

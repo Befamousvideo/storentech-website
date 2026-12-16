@@ -18,7 +18,7 @@ import { mapValue, site } from "@/lib/site";
  * aligned to this site's published names and the two firm rules:
  * Only published Map price: AI Opportunity Maps start at $1,000. Never show a Source line.
  */
-export const CHAT_KNOWLEDGE_VERSION = "2026-12-16.preview.grounded.5" as const;
+export const CHAT_KNOWLEDGE_VERSION = "2026-12-16.preview.grounded.6" as const;
 
 export const CHAT_KNOWLEDGE_BASE = `
 # StorenTech AI — website assistant knowledge (preview)
@@ -229,7 +229,7 @@ Only published price: ${MAP_PRICE_LINE} Quote a dollar only for cost questions o
 - Private or local AI when privacy, IP, or control is the reason. Never mention hardware inventory.
 
 # What to learn before recommending a build (ask one per reply)
-Business type and how customers reach them. Where work leaks. Tools in use and re-entry. The result that matters.
+Business type and how customers reach them. Ask the bottleneck before the tools. Do not close with a common first win until they have named both. Tools in use and re-entry. The result that matters.
 
 # Discovery questions by industry (ask one at a time)
 - Manufacturing: people or plants; where quotes or RFQs slow down; ERP and accounting tools.

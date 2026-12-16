@@ -33,6 +33,7 @@ const QUESTIONS = [
   "we run an HVAC company, where would AI help?",
   "can you help a retail store?",
   "we are an accounting firm, what can you automate?",
+  "Are you a bot?",
   "how much does it cost",
   "how do I get started",
 ];

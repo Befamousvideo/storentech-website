@@ -77,6 +77,22 @@ export function hasSiteUrlPath(text: string): boolean {
   return found;
 }
 
+/** “your shop” is for manufacturers only. */
+export function rewriteShopWording(text: string, question = "") {
+  if (/\b(?:mfg|manufactur|machine shop)\b/i.test(question)) return text;
+  return text
+    .replace(/\bwalk through your shop\b/gi, "walk through your business")
+    .replace(/\brank those leaks for your shop\b/gi, "rank those leaks for your business")
+    .replace(/\bfor your shop\b/gi, "for your business")
+    .replace(/\bin your shop\b/gi, "in your business")
+    .replace(/\bA shop that size\b/g, "A team that size")
+    .replace(/\bshops your size\b/gi, "teams your size")
+    .replace(/\bCRE shop\b/gi, "CRE firm")
+    .replace(/\bHVAC shops\b/gi, "HVAC companies")
+    .replace(/\bFor a shop like yours\b/gi, "For a team like yours")
+    .replace(/\bRetail shops\b/g, "Retail stores");
+}
+
 export function stripVisitorLeaks(
   text: string,
   closingSeed = "",

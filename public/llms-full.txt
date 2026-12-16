@@ -1193,11 +1193,11 @@ Legal
 
 ### Privacy Policy
 
-Effective date: [PUBLISH_DATE_TBD]. This policy explains how StorenTech AI (“we,” “us”) handles information when you use this website or ask us to follow up.
+Effective date: [MONTH D, 2026 — set on merge day]. This policy explains how StorenTech AI (“we,” “us”) handles information when you use this website or ask us to follow up.
 
 #### Who we are
 
-StorenTech AI is an AI automation consulting firm based in Orange County, California. Our lead offer is the AI Opportunity Map. After the map, some clients choose an optional Build Plan. If you ask us to follow up, we may call, email, or, if you opt in, text you. Callbacks requested through the website chat are made by Vincent personally.
+StorenTech AI is an AI automation consulting firm based in Orange County, California. Our lead offer is the AI Opportunity Map. After the map, some clients choose an optional Build Plan. If you ask us to follow up, we may call, email, or text you. Callbacks requested through the website chat may be made by a person or, if you agree on the callback form, by an automated system, including an AI voice assistant, or by text message.
 
 #### Information we collect
 
@@ -1207,7 +1207,7 @@ We collect only what we need to respond and to run the business:
 
 - Calls and texts. If you request a call or text, or you reach us by phone or SMS, we may collect the contact details you provide, the content of those conversations or messages, and notes needed to follow up or schedule.
 
-- Website chat. When you use the Ask a Question chat, we save the messages you type and the assistant's replies, the page you were on, the referring site if your browser sends one, any campaign tags already in the page address (such as utm_source), and a random session ID that your browser keeps for that visit so your messages stay together. We do not save your IP address, browser type, or device identifiers in the chat record, although our hosting provider and our spam-protection service may process your IP address to deliver the site and keep it secure. The chat is an AI assistant, not a person, and the text of your messages may be processed by an AI model provider to produce replies. Please do not enter sensitive information in the chat, such as health, financial account, government ID, or password details. If you request a callback, we also collect your name, phone number, email address, company, and a good day and time to reach you, and we attach the chat transcript to that request.
+- Website chat. When you use the Ask a Question chat, we save the messages you type and the assistant's replies, the page you were on, the referring site if your browser sends one, any campaign tags already in the page address (such as utm_source), and a random session ID that your browser keeps for that visit so your messages stay together. We do not save your IP address, browser type, or device identifiers in the chat record, although our hosting provider and our spam-protection service may process your IP address to deliver the site and keep it secure. The chat is an AI assistant, not a person, and the text of your messages may be processed by an AI model provider to produce replies. Please do not enter sensitive information in the chat, such as health, financial account, government ID, or password details. You can also talk to the assistant by voice; see "Talk to Sarah voice chat" below. If you request a callback, we also collect your name, phone number, email address, company, and a good day and time to reach you, and we attach the chat transcript to that request.
 
 - Technical and usage data. Our hosting provider may record basic request logs, such as the page requested, time, and general browser or device information. We use Google Analytics and Vercel Analytics to understand site traffic. Google Analytics sets cookies. Vercel Analytics does not use cookies: Vercel derives a temporary visitor hash from incoming requests, which resets daily and does not track visitors across days or websites. You can opt out of Google Analytics with [Google's browser add-on](https://tools.google.com/dlpage/gaoptout) or by blocking cookies. If your browser sends a Global Privacy Control signal, or you turn ad retargeting cookies off on [Your Privacy Choices](https://www.storentechai.com/privacy-choices), we do not load Google Analytics.
 
@@ -1215,11 +1215,15 @@ We collect only what we need to respond and to run the business:
 
 #### Advertising and retargeting
 
-Some of our ad landing pages (such as our law firm and contractor pages) use an advertising pixel from a connected-TV advertising partner. It sets cookies or similar identifiers so we can measure how our TV and online ads perform and show our ads to people who visited those pages. It does not collect what you type into our forms. Our homepage and this page do not use it. We honor Global Privacy Control signals. You can also turn ad retargeting cookies off on [Your Privacy Choices](https://www.storentechai.com/privacy-choices). You can block or delete these cookies in your browser settings, and you can opt out of interest-based ads through your browser or device ad settings. To ask us about your data, use our [contact form](https://www.storentechai.com/contact).
+Some of our ad landing pages (such as our law firm and contractor pages) use an advertising pixel from The Trade Desk, a connected-TV and online advertising partner. When the pixel is on, it sets cookies or similar identifiers and may collect your IP address, device and browser information, and the pages you view on those landing pages, so we can measure how our TV and online ads perform and show our ads to people who visited those pages. Under California law this may be a "sale" or "sharing" of personal information for cross-context behavioral advertising. The pixel does not collect what you type into our forms or chat. Our homepage, this page, the contact page, and Your Privacy Choices do not use it. The pixel is on by default on those landing pages. To turn it off, use the "Do Not Sell or Share My Personal Information" link in the footer of every page, or email [vincent@storentech.com](mailto:vincent@storentech.com). We treat a Global Privacy Control signal from your browser as a request to opt out of sale and sharing: we do not load the pixel or Google Analytics for that browser. You can also block or delete these cookies in your browser settings, and opt out of interest-based ads through your browser or device ad settings.
 
 #### Website chat transcripts
 
-Ask a Question chats are saved even if you never leave a name or email. We store them in a database hosted by Neon and use them to review unanswered questions, improve the assistant's answers, and see where chats stop. Replies are produced with the help of an AI model that we reach through the Vercel AI Gateway, so the text of your messages may be sent to that model provider to generate a reply. We keep chat transcripts for [RETENTION_PERIOD_TBD] and then delete them. If you request a callback, the same transcript is sent with that request to our customer-relationship-management tool (HubSpot) and by email (through Resend) so we can follow up; those copies are kept as part of our contact records. We do not sell chat transcripts, share them for advertising, or publish them, and there is no public page that lists them.
+Ask a Question chats, including voice chats, are saved even if you never leave a name or email. We store them in a database hosted by Neon and use them to review unanswered questions, improve the assistant's answers, and see where chats stop. Replies are produced with the help of an AI model that we reach through the Vercel AI Gateway, so the text of your messages may be sent to that model provider to generate a reply. We keep chat transcripts for 12 months after the last message and then delete them automatically. If you request a callback, the same transcript is sent with that request to our customer-relationship-management tool (HubSpot) and by email (through Resend) so we can follow up; we keep those copies for 12 months after your request and then delete them. We do not sell chat transcripts, share them for cross-context behavioral advertising, or publish them, and there is no public page that lists them.
+
+#### Talk to Sarah voice chat
+
+When you choose Talk to Sarah, we show you a notice and your browser asks for permission to use your microphone. If you continue, your voice is sent to our voice-platform provider, Vapi, and to the speech-recognition, AI, and voice-generation services it uses, so Sarah can hear you and reply out loud. Sarah is an AI assistant, not a person, and her voice is computer-generated. We save a text transcript of the voice conversation together with your typed messages, kept for the same 12 months as other chat transcripts. We do not keep audio recordings. [Vapi audio recording, speech/AI/voice sub-providers, and Vapi retention and no-training terms — confirm in the Vapi account] Your browser keeps a random ID in local storage on your device so we can limit how many voice sessions one visitor can start each day. You can end the voice chat at any time and keep typing. Please do not share sensitive information in a voice chat.
 
 #### How we use information
 
@@ -1235,27 +1239,31 @@ We use this information to:
 
 - Meet legal, accounting, and compliance duties
 
-We do not sell personal information.
+Other than the advertising pixel described under "Advertising and retargeting," we do not sell or share personal information. We do not sell or share chat, voice chat, callback, or contact-form information.
 
 #### Who we share it with
 
-We share information with service providers who process it on our behalf — for example, website hosting (Vercel), form delivery, website analytics (Google Analytics and Vercel Analytics), and the communications providers we use to place or receive calls and send texts when you ask us to follow up. For Ask a Question, chat records are stored with Neon, messages may be processed by our AI model provider, and callback requests (your name, phone number, email address, company, preferred time, and the chat transcript) are sent to HubSpot and, by email, through Resend so we can follow up. Cloudflare Turnstile checks callback requests for spam and receives your IP address and browser information for that purpose. Those providers may use the information only to perform work for us.
+We share information with service providers who process it on our behalf — for example, website hosting (Vercel), form delivery, website analytics (Google Analytics and Vercel Analytics), and the communications providers we use to place or receive calls and send texts when you ask us to follow up. For Ask a Question, chat records are stored with Neon; messages may be processed by our AI model provider; voice chats are processed by Vapi and the speech, AI, and voice services it uses; and callback requests (your name, phone number, email address, company, preferred time, your consent choices, and the chat transcript) are sent to HubSpot, our customer-relationship management tool, and by email through Resend so we can follow up. HubSpot also sends our marketing emails (see "Marketing emails"). Cloudflare Turnstile checks callback and voice requests for spam and receives your IP address and browser information for that purpose. Those providers may use the information only to perform work for us.
 
-We may also disclose information if the law requires it, or to protect people, the business, or the public. We do not share personal information with third parties or affiliates for their own marketing.
+We may also disclose information if the law requires it, or to protect people, the business, or the public. We do not share personal information with third parties or affiliates for their own marketing. The only sharing for cross-context behavioral advertising is the advertising pixel on some ad landing pages, described under "Advertising and retargeting."
 
-#### SMS and text messaging
+#### Calls and text messages
 
-If you opt in, we may text you about appointments and service follow-up related to your request. Message frequency varies. Message and data rates may apply.
+If you check the optional consent box on our callback form, you agree that StorenTech AI may call and text you at the number you gave about your request and about our services, including with an automated dialing system, a prerecorded or artificial (AI-generated) voice, and automated text messages. Consent is not a condition of any purchase, and you can request a callback without it; if you do, Vincent will contact you personally. Message frequency varies. Msg & data rates may apply.
 
-Reply STOP to cancel. Reply HELP for help. You can also reach us through our [contact form](https://www.storentechai.com/contact).
+Reply STOP to cancel texts at any time. Reply HELP for help. You can also withdraw your consent for calls and texts by emailing [vincent@storentech.com](mailto:vincent@storentech.com) or using our [contact form](https://www.storentechai.com/contact).
 
 No mobile information will be shared with third parties or affiliates for marketing or promotional purposes. All the above categories exclude text messaging originator opt-in data and consent; this information will not be shared with any third parties.
+
+#### Marketing emails
+
+If you request a callback or contact us, we may add your name and email address to HubSpot, our customer-relationship-management tool, and send you marketing emails about StorenTech AI's services. HubSpot sends these emails for us and may record whether you open or click them. Every marketing email has an unsubscribe link, and you can also email [vincent@storentech.com](mailto:vincent@storentech.com) to stop them. Unsubscribing from marketing emails does not stop messages about a request you made.
 
 #### How long we keep information
 
 We keep information as long as we reasonably need it to reply, deliver services, resolve disputes, and meet legal duties. When we no longer need it, we delete it or reduce it so it no longer identifies you, unless the law requires a longer hold.
 
-Ask a Question chat transcripts are kept for [RETENTION_PERIOD_TBD] and then deleted. Callback requests, including the copy of the chat transcript in our CRM and email, are kept while we are following up with you and for [RETENTION_PERIOD_TBD] after our last contact, unless you ask us to delete them sooner or the law requires us to keep them longer.
+Ask a Question chat transcripts, including voice chat transcripts, are kept for 12 months after the last message and then deleted automatically. Callback requests, including the copy of the chat transcript in HubSpot and in email, are kept for 12 monthsafter your request and then deleted, unless you ask us to delete them sooner or the law requires us to keep them longer. We keep a record of your call, text, and email consent (date, time, the wording shown, and your IP address) for as long as the law lets us rely on it, which can be longer than 12 months.
 
 #### Security
 
@@ -1263,13 +1271,19 @@ We use reasonable administrative and technical safeguards to protect information
 
 #### Your rights
 
-Depending on where you live, you may have the right to ask what personal information we hold, request a copy, ask us to correct it, or ask us to delete it, subject to legal exceptions. To make a request, use our [contact form](https://www.storentechai.com/contact). You can also email [PRIVACY_EMAIL_TBD] to make a request. Chat transcripts are not linked to your name unless you requested a callback, so we may ask for the approximate date, time, and content of your chat, or the details you gave in the callback form, to find your record. We will take reasonable steps to verify the request before we act.
+Depending on where you live, you may have the right to ask what personal information we hold, request a copy, ask us to correct it, or ask us to delete it, subject to legal exceptions. To make a request, use our [contact form](https://www.storentechai.com/contact). You can also email [vincent@storentech.com](mailto:vincent@storentech.com) to make a request. Chat transcripts are not linked to your name unless you requested a callback, so we may ask for the approximate date, time, and content of your chat, or the details you gave in the callback form, to find your record. We will take reasonable steps to verify the request before we act.
 
 ##### California (CCPA / CPRA)
 
-If you are a California resident, you have the right to know what personal information we collect and how we use and share it; to delete personal information we hold, with legal exceptions; to correct inaccurate personal information; to opt out of the sale or sharing of personal information (we do not sell or share personal information as those terms are defined under California law); to limit the use of sensitive personal information if we collect it for purposes that require that choice; and not to receive discriminatory treatment for exercising these rights.
+If you are a California resident, you have the right to know what personal information we collect and how we use and share it; to delete personal information we hold, with legal exceptions; to correct inaccurate personal information; to opt out of the sale or sharing of personal information (see below); to limit the use of sensitive personal information if we collect it for purposes that require that choice; and not to receive discriminatory treatment for exercising these rights.
 
-You may use the [contact form](https://www.storentechai.com/contact) to exercise these rights, or have an authorized agent do so on your behalf. You can also email [PRIVACY_EMAIL_TBD] to make a request. Chat transcripts are not linked to your name unless you requested a callback, so we may ask for the approximate date, time, and content of your chat, or the details you gave in the callback form, to find your record. We will not require you to create an account to make a request.
+###### Do Not Sell or Share My Personal Information
+
+In the 12 months before the effective date of this policy, on some of our ad landing pages we shared the following categories of personal information with our advertising partner, The Trade Desk, for cross-context behavioral advertising, which may also count as a "sale" under California law: identifiers (cookie and device identifiers and IP address, from which approximate location may be inferred) and internet or other network activity (the pages you viewed and how you interacted with them). We have not sold or shared personal information collected through chat, voice chat, callback forms, or the contact form, and we do not knowingly sell or share the personal information of anyone under 16.
+
+To opt out, use the "Do Not Sell or Share My Personal Information" link in the footer of every page and turn ad retargeting cookies off on [Your Privacy Choices](https://www.storentechai.com/privacy-choices), or email [vincent@storentech.com](mailto:vincent@storentech.com). If your browser sends a Global Privacy Control signal, we honor it as a valid opt-out request for that browser without any further action from you. Your choice on Your Privacy Choices is saved in your browser, so clearing your cookies and site data resets it. After you opt out, we will not ask you to opt back in for at least 12 months, and we will not treat you differently for opting out.
+
+You may use the [contact form](https://www.storentechai.com/contact) to exercise these rights, or have an authorized agent do so on your behalf. You can also email [vincent@storentech.com](mailto:vincent@storentech.com) to make a request. Chat transcripts are not linked to your name unless you requested a callback, so we may ask for the approximate date, time, and content of your chat, or the details you gave in the callback form, to find your record. We will not require you to create an account to make a request.
 
 #### Children’s privacy
 
@@ -1281,7 +1295,7 @@ We may update this policy from time to time. When we do, we will post the revise
 
 #### How to contact us
 
-Questions about this policy, or requests about your information, should go through our [contact form](https://www.storentechai.com/contact). StorenTech AI is based in Orange County, California.
+Questions about this policy, or requests about your information, can be sent by email to [vincent@storentech.com](mailto:vincent@storentech.com) or through our [contact form](https://www.storentechai.com/contact). StorenTech AI is based in Orange County, California.
 
 ### [Your Privacy Choices](https://www.storentechai.com/privacy-choices)
 
@@ -1293,11 +1307,11 @@ Legal
 
 Do Not Sell or Share My Personal Information. Use this page to turn ad retargeting cookies on or off.
 
-Some of our law firm and contractor ad landing pages can load an advertising pixel from a connected-TV advertising partner. That pixel is off unless you leave ad retargeting cookies on, and it stays off if your browser sends a Global Privacy Control signal.
+Some of our law firm and contractor ad landing pages load an advertising pixel from The Trade Desk, a connected-TV and online advertising partner. Under California law, that may be a "sale" or "sharing" of personal information for cross-context behavioral advertising. The pixel is on by default on those pages. Use the switch below to turn ad retargeting cookies off. They also stay off, and Google Analytics does not load, if your browser sends a Global Privacy Control signal, which we treat as an opt-out request. You can also email [vincent@storentech.com](mailto:vincent@storentech.com) to opt out.
 
 Ad retargeting cookies on
 
-This choice is stored in your browser. More detail is on our [Privacy Policy](https://www.storentechai.com/privacy). To ask us about your data, use our [contact form](https://www.storentechai.com/contact).
+This choice is stored in your browser, so clearing cookies and site data resets it. More detail is on our [Privacy Policy](https://www.storentechai.com/privacy). To ask us about your data, use our [contact form](https://www.storentechai.com/contact).
 
 ### [Terms of Service](https://www.storentechai.com/terms)
 

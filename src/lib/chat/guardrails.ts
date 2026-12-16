@@ -39,9 +39,18 @@ import { HUMAN_HANDOFF_REPLY } from "@/lib/chat/handoff";
 import { DISCOVERY_REPLY } from "@/lib/chat/discovery";
 import { CHAT_BOOK_CTA, CHAT_INTERVIEW_CTA } from "@/lib/chat/public-flag";
 import { BOT_IDENTITY_REPLY } from "@/lib/chat/identity";
-import { BRIDGE_REPLY, PRODUCT_SAFE_NAMES } from "@/lib/chat/integrations";
+import {
+  BRIDGE_REPLY,
+  PRODUCT_SAFE_NAMES,
+  rewriteNamedToolPromises,
+  stripUnsaidDetails,
+} from "@/lib/chat/integrations";
 import { capitalizeSentences, splitMarkdownSentences } from "@/lib/chat/sentences";
-import { BOOK_A_CALL_LINE, stripVisitorLeaks } from "@/lib/chat/visitor-copy";
+import {
+  BOOK_A_CALL_LINE,
+  rewriteShopWording,
+  stripVisitorLeaks,
+} from "@/lib/chat/visitor-copy";
 import { site } from "@/lib/site";
 
 export {
@@ -647,6 +656,9 @@ export function filterReply(
   if (mapQuestion) next = ensureMapDefinitionShape(next);
   next = stripVisitorLeaks(next, closingSeed, usedClosings);
   next = rewriteClientPhrasing(next);
+  next = rewriteNamedToolPromises(next);
+  next = stripUnsaidDetails(next, question);
+  next = rewriteShopWording(next, question);
   next = stripUnaskedMapPrice(next, question);
   next = applyRotatedClosing(next, closingSeed, usedClosings);
   if (endsWithQuestion(next)) {

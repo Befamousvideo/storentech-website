@@ -3,7 +3,12 @@
 import { FormEvent, useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import styles from "@/components/FaqHelper.module.css";
-import { RETENTION_PERIOD_TBD } from "@/lib/privacy-placeholders";
+import { CALLBACK_CONSENT_LABEL } from "@/lib/chat/consent-text";
+import {
+  LEGAL_ENTITY_ADDRESS,
+  LEGAL_ENTITY_NAME,
+  RETENTION_PERIOD,
+} from "@/lib/privacy-placeholders";
 
 type Status = "idle" | "sending" | "ok" | "error";
 
@@ -84,6 +89,7 @@ export function ChatCallbackForm({
           turnstileToken: data.get("cf-turnstile-response"),
           conversationSummary,
           sessionId,
+          contactConsent: data.get("contactConsent") === "yes",
         }),
       });
       const payload = (await response.json()) as {
@@ -104,7 +110,12 @@ export function ChatCallbackForm({
   }
 
   return (
-    <form className={styles.callback} onSubmit={onSubmit} noValidate={false}>
+    <form
+      className={styles.callback}
+      onSubmit={onSubmit}
+      noValidate={false}
+      aria-label="Request a callback"
+    >
       <div className={styles.honeypot} aria-hidden="true">
         <label htmlFor={`${formId}-website`}>Company website</label>
         <input
@@ -168,13 +179,33 @@ export function ChatCallbackForm({
       ) : null}
       {message ? <p className={styles.callbackError}>{message}</p> : null}
       <p className={styles.callbackNotice}>
-        We use these details, and a copy of this chat, to call or email you
-        about your request. Vincent will contact you personally; we will not
-        text you or use an automated or prerecorded call for this callback unless
-        you separately agree. We send this information to our CRM (HubSpot) and
-        email provider (Resend) and keep it for {RETENTION_PERIOD_TBD}. We do not sell or share
-        it for advertising. Please do not include sensitive information. See our{" "}
+        We use your name, phone number, email address, company, preferred
+        time, and a copy of this chat to contact you about your request.
+        Unless you check the optional box below, Vincent will contact you
+        personally by phone or email, and we will not text you or use an
+        automated, prerecorded, or AI-voice call. We send this information to
+        HubSpot (our CRM) and Resend (email) and keep it for {RETENTION_PERIOD}.
+        We do not sell it or share it for advertising. Please do not include
+        sensitive information. See our{" "}
         <Link href="/privacy">Privacy Policy</Link>.
+      </p>
+      <label className={styles.callbackCheck} htmlFor={`${formId}-consent`}>
+        <input
+          id={`${formId}-consent`}
+          name="contactConsent"
+          type="checkbox"
+          value="yes"
+          defaultChecked={false}
+        />
+        <span>
+          {CALLBACK_CONSENT_LABEL} Seller: {LEGAL_ENTITY_NAME}, {LEGAL_ENTITY_ADDRESS}{" "}
+          (StorenTech AI), Orange County, California. See our{" "}
+          <Link href="/privacy#sms">Privacy Policy</Link>.
+        </span>
+      </label>
+      <p className={styles.callbackNotice}>
+        We may also add you to our marketing email list, which HubSpot sends
+        for us. You can unsubscribe at any time using the link in any email.
       </p>
       <button className={styles.submit} type="submit" disabled={status === "sending"}>
         {status === "sending" ? "Sending" : "Request a callback"}

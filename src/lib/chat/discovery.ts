@@ -76,12 +76,12 @@ const NEXT_QUESTION: Record<Industry, string[]> = {
 const EXAMPLE_FOR: Record<Industry, string> = {
   manufacturing:
     "For a shop like yours, quote intake and order-status answers are a common first win.",
-  cre: "For a CRE shop, catching missed listing inquiries is a common first win.",
+  cre: "For a CRE firm, catching missed listing inquiries is a common first win.",
   law: "For a law firm, after-hours intake with a staff handoff is a common first win.",
   dental: "For a dental office, missed-call coverage and appointment reminders are a common first win.",
   hvac: "For an HVAC company, after-hours no-heat intake is a common first win.",
   retail:
-    "For a shop that sells online and in store, after-hours product questions are a common first win.",
+    "For a store that sells online and in person, after-hours product questions are a common first win.",
   accounting:
     "For a CPA firm, StorenTech can help with after-hours intake, document collection, and missing-item reminders.",
   generic: "A common first win is covering missed calls and slow follow-up.",
@@ -89,15 +89,19 @@ const EXAMPLE_FOR: Record<Industry, string> = {
 
 function creRoleOf(text: string): "brokerage" | "owner" | "investor" | null {
   const q = text.toLowerCase();
-  if (/\bbrokerage\b|\bbrokers?\b/.test(q)) return "brokerage";
   if (/\binvestors?\b/.test(q)) return "investor";
+  if (/\bbrokerage\b|\bbrokers?\b/.test(q)) return "brokerage";
   if (/\bowners?\b/.test(q) && !/\bbusiness owner\b/.test(q)) return "owner";
   return null;
 }
 
-function exampleFor(industry: Industry, blob: string) {
+function creRoleForReply(question: string, blob: string) {
+  return creRoleOf(question) ?? creRoleOf(blob);
+}
+
+function exampleFor(industry: Industry, question: string, blob: string) {
   if (industry !== "cre") return EXAMPLE_FOR[industry];
-  const role = creRoleOf(blob);
+  const role = creRoleForReply(question, blob);
   if (role === "investor") {
     return "For a CRE investor, screening deals and catching missed listing inquiries are a common first win.";
   }
@@ -117,7 +121,7 @@ const BUSINESS_INTRO_RE =
   /\b(?:i own|i run|we run|we own|we operate|we manage|i['’]m a|i am a|we['’]re a|we are a|i have (?:a |an )?.{0,40}\b(?:office|practice|company|shop|firm|restaurant|brokerage)|(?:my|our) (?:(?:mfg|manufacturing) (?:company|shop|firm|practice|office|team|business)|(?:company|shop|firm|practice|office|team)))\b/i;
 
 const DETAILS_RE =
-  /\b(?:employees?|headcount|people|staff|team of|\d+\s+(?:people|employees|staff|locations?|plants?|techs?)|bottleneck|missed calls?|quoting|quotes|rfqs?|reminders?|we use|using|hubspot|quickbooks|jobber|excel|jobboss|clio|servicetitan|shopify|costar|portal|scheduling(?: system)?|tools?|order updates?|dispatchers?|emergency|voicemail|after[- ]hours|after we close|don['’]?t show(?: up)?|stock|follow[- ]?ups?|lead routing|reactivation|insurance|no-shows?|confidential|client data|busy season|seasonal|tax season|slammed|tenant|maintenance|reservations?|catering|abandoned|bilingual|spanish|buy and sell|acquisitions?|deals?|paperwork|phones?|front desk)\b/i;
+  /\b(?:employees?|headcount|people|staff|agents?|team of|\d+\s+(?:people|employees|staff|locations?|plants?|techs?|agents?)|bottleneck|missed calls?|quoting|quotes|rfqs?|estimates?|reminders?|we use|using|hubspot|quickbooks|jobber|excel|jobboss|clio|servicetitan|shopify|costar|portal|scheduling(?: system)?|tools?|order updates?|dispatchers?|emergency|voicemail|after[- ]hours|after we close|don['’]?t show(?: up)?|stock|follow[- ]?ups?|follows?\s+up|listing inquir(?:y|ies)|unscheduled treatment|no-heat|lead routing|reactivation|insurance|no-shows?|confidential|client data|busy season|seasonal|tax season|slammed|tenant|maintenance|reservations?|catering|abandoned|bilingual|spanish|buy and sell|acquisitions?|deals?|paperwork|phones?|front desk)\b/i;
 
 const PRODUCT_QUESTION_RE =
   /\?|\b(?:can (?:ai |you )?help|do you (?:write|do|offer|build|handle|work|integrate|connect|follow|analyze|pull|book|give)|what would|how would|where would|what can you|custom solutions|how do you protect|how much|how long)\b/i;
@@ -134,7 +138,7 @@ export function industryOf(text: string): Industry {
   if (/\b(?:law firm|attorney|attorneys|legal)\b/.test(q)) return "law";
   if (/\b(?:dental|dentist|dentists)\b/.test(q)) return "dental";
   if (/\b(?:hvac|no-heat|no-cool)\b/.test(q)) return "hvac";
-  if (/\b(?:retail|store|stores)\b/.test(q)) return "retail";
+  if (/\b(?:retail|store|stores|shopify)\b/.test(q)) return "retail";
   if (/\b(?:accounting|accountant|cpa|tax season)\b/.test(q)) return "accounting";
   return "generic";
 }
@@ -155,7 +159,7 @@ export function isDiscoveryReply(text: string) {
   const lower = text.toLowerCase();
   if (!/\?\s*$/.test(text.trim())) return false;
   return (
-    /how many (?:people|plants|attorneys|techs|stores|locations|staff)/i.test(lower) ||
+    /how many (?:people|plants|attorneys|techs|stores|locations|staff|agents)/i.test(lower) ||
     /brokerage, an owner, or an investor/i.test(lower) ||
     /where do (?:quotes or rfqs|inquiries or deals|patients|work)/i.test(lower) ||
     /what happens (?:to calls|when a no-heat)/i.test(lower) ||
@@ -214,7 +218,7 @@ function remainingDiscoveryQuestion(
       blob,
     );
   const hasBottleneck =
-    /\b(?:quotes?|rfqs?|missed calls?|no-shows?|don['’]?t show|stock|follow-up|voicemail|paperwork|phones?|documents?|season(?:al)?|tax season|slammed|after[- ]hours|after we close|front desk)\b/.test(
+    /\b(?:quotes?|rfqs?|estimates?|missed calls?|no-shows?|don['’]?t show|stock|follow-up|follows?\s+up|listing inquir|unscheduled treatment|no-heat|voicemail|paperwork|phones?|documents?|season(?:al)?|tax season|slammed|after[- ]hours|after we close)\b/.test(
       blob,
     );
   if (!hasBottleneck && !assistantAlreadyAsked(messages, bottleneckQ)) return bottleneckQ;
@@ -222,16 +226,48 @@ function remainingDiscoveryQuestion(
   return null;
 }
 
+function hasBottleneckDetail(blob: string) {
+  return /\b(?:quotes?|rfqs?|estimates?|missed calls?|no-shows?|don['’]?t show|stock|follow-up|follows?\s+up|listing inquir|unscheduled treatment|no-heat|voicemail|paperwork|phones?|documents?|season(?:al)?|tax season|slammed|after[- ]hours|after we close)\b/.test(
+    blob,
+  );
+}
+
+function hasToolsDetail(blob: string) {
+  return /\b(?:we use|using|hubspot|quickbooks|jobber|excel|jobboss|clio|servicetitan|shopify|costar|erp|software|scheduling system|portal)\b/.test(
+    blob,
+  );
+}
+
 export function reflectWhatWasSaid(question: string, industry: Industry): string {
   const q = question.toLowerCase();
+  if (/\bestimates?\b/.test(q) && /\bfollow/i.test(q)) {
+    return "Estimates going out with no follow-up is a leak.";
+  }
+  if (/\blisting inquir/.test(q) || (/\bweekend\b/.test(q) && /\binquir/.test(q))) {
+    return "Weekend listing inquiries going unanswered is a leak.";
+  }
+  if (/\bfollow-up emails?\b/.test(q) || (/\bemails?\b/.test(q) && /\bfollow/.test(q))) {
+    return "Follow-up emails that never go out are a leak.";
+  }
+  if (/\bno-heat\b/.test(q) && /\bvoicemail\b/.test(q)) {
+    return "No-heat calls landing in voicemail is a leak.";
+  }
+  if (/\bunscheduled treatment\b/.test(q)) {
+    return "Unscheduled treatment sitting on the books is a leak.";
+  }
   if (/\bquotes?\b/.test(q) || /\brfqs?\b/.test(q)) {
-    return "Quotes dragging is common in shops your size.";
+    return industry === "manufacturing"
+      ? "Quotes dragging is common in shops your size."
+      : "Quotes dragging is a common leak.";
   }
   if (/\bno-shows?\b/.test(q) || /\bdon['’]?t show\b/.test(q)) {
     return "No-shows are a common leak for offices your size.";
   }
   if (/\bstock\b/.test(q) || /\bafter we close\b/.test(q)) {
     return "After-hours stock and hours questions are a common leak.";
+  }
+  if (/\b(?:seasonal|tax season|slammed)\b/.test(q)) {
+    return "Seasonal spikes are a common crunch.";
   }
   if (
     /\bmiss(?:ed)? calls?\b/.test(q) ||
@@ -241,26 +277,25 @@ export function reflectWhatWasSaid(question: string, industry: Industry): string
   ) {
     return "Missed calls like that are a common leak.";
   }
-  if (/\b(?:seasonal|tax season|slammed)\b/.test(q)) {
-    return "Seasonal spikes are a common crunch.";
-  }
   if (/\bdocuments?\b/.test(q)) {
     return "Chasing documents is a common crunch for firms your size.";
   }
   if (/\bpaperwork\b/.test(q)) {
-    return "Admin paperwork like that is a common drag in shops your size.";
+    return industry === "manufacturing"
+      ? "Admin paperwork like that is a common drag in shops your size."
+      : "Admin paperwork like that is a common drag.";
   }
   if (/\b\d+\s+locations?\b/.test(q)) {
     return "That many locations is a useful size to map.";
   }
   if (/\b\d+\s+techs?\b/.test(q)) {
-    return "A shop that size is a good place to start.";
+    return "A team that size is a good place to start.";
   }
-  if (/\b\d+\s+(?:employees?|people|plants?)\b/.test(q)) {
+  if (/\b\d+\s+(?:employees?|people|plants?|agents?)\b/.test(q)) {
     return "A team that size is a good place to start.";
   }
   if (industry === "dental") return "A dental office is a good fit to talk through.";
-  if (industry === "hvac") return "HVAC shops often feel that pinch first on the phones.";
+  if (industry === "hvac") return "HVAC companies often feel that pinch first on after-hours calls.";
   if (industry === "accounting") {
     return "Accounting firms often feel that crunch in the front office.";
   }
@@ -269,7 +304,7 @@ export function reflectWhatWasSaid(question: string, industry: Industry): string
     return "Shops your size often feel that first in the office.";
   }
   if (industry === "cre") return "That kind of real-estate workflow is a good fit to map.";
-  if (industry === "retail") return "Retail shops often feel that after hours.";
+  if (industry === "retail") return "Retail stores often feel that after hours.";
   return "Got it — that's useful context.";
 }
 
@@ -300,9 +335,9 @@ export function isBusinessIntroWithoutDetails(question: string, messages: Histor
 function whatWouldAiDoReply(question: string, messages: HistoryTurn[]) {
   const industry = industryOfConversation(question, messages);
   const blob = userBlob(question, messages);
-  const example = exampleFor(industry, blob);
-  const nextQ = remainingDiscoveryQuestion(question, industry, messages);
-  if (!nextQ) return example;
+  const example = exampleFor(industry, question, blob);
+  const nextQ =
+    remainingDiscoveryQuestion(question, industry, messages) ?? NEXT_QUESTION[industry][0];
   return `${example} ${nextQ}`;
 }
 
@@ -317,7 +352,7 @@ export function discoveryReplyFor(question: string, messages: HistoryTurn[]) {
   if (isBusinessIntroWithoutDetails(question, messages)) {
     if (round === 0) {
       if (industry === "cre" && creRoleOf(question)) {
-        return remainingDiscoveryQuestion(question, industry, messages) ?? FIRST_QUESTION.cre;
+        return "About how many agents, owners, or staff?";
       }
       return FIRST_QUESTION[industry];
     }
@@ -333,9 +368,15 @@ export function discoveryReplyFor(question: string, messages: HistoryTurn[]) {
   if (isStatement && round < 3) {
     const nextQ = remainingDiscoveryQuestion(question, industry, messages);
     const reflect = reflectWhatWasSaid(question, industry);
+    const blob = userBlob(question, messages);
     if (!nextQ) {
-      const blob = userBlob(question, messages);
-      return `${reflect} ${exampleFor(industry, blob)} The AI Opportunity Map ranks what to build first.`;
+      if (!hasBottleneckDetail(blob)) {
+        return `${reflect} ${NEXT_QUESTION[industry][0]}`;
+      }
+      if (!hasToolsDetail(blob)) {
+        return `${reflect} ${NEXT_QUESTION[industry][1]}`;
+      }
+      return `${reflect} ${exampleFor(industry, question, blob)} The AI Opportunity Map ranks what to build first.`;
     }
     if (assistantAlreadyAsked(messages, nextQ)) return null;
     return `${reflect} ${nextQ}`;
