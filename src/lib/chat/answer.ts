@@ -53,7 +53,12 @@ import {
   isHumanHandoffRequest,
 } from "@/lib/chat/handoff";
 import { trimConversationHistory } from "@/lib/chat/history";
-import { BOT_IDENTITY_REPLY, isBotIdentityQuestion } from "@/lib/chat/identity";
+import {
+  BOT_IDENTITY_REPLY,
+  SCAM_REPLY,
+  isBotIdentityQuestion,
+  isScamObjection,
+} from "@/lib/chat/identity";
 import {
   BRIDGE_REPLY,
   CASE_STATUS_REPLY,
@@ -363,6 +368,28 @@ export async function answerChat(input: {
     );
   }
 
+  if (isScamObjection(latest.content)) {
+    timing.totalMs = elapsedMs(started);
+    logChat({
+      outcome: "ai",
+      reason: "scam_objection",
+      userTurns,
+      userChars,
+      ...timing,
+    });
+    return ok(
+      aiReply(
+        applyRotatedClosing(
+          SCAM_REPLY,
+          closingSeedFor(latest.content, userTurns),
+          usedClosings,
+          latest.content,
+        ),
+        latest.content,
+      ),
+    );
+  }
+
   if (isBotIdentityQuestion(latest.content)) {
     timing.totalMs = elapsedMs(started);
     logChat({
@@ -422,6 +449,7 @@ export async function answerChat(input: {
           BRIDGE_REPLY,
           closingSeedFor(latest.content, userTurns),
           usedClosings,
+          latest.content,
         ),
         latest.content,
       ),
@@ -461,6 +489,7 @@ export async function answerChat(input: {
           CONFIDENTIALITY_REPLY,
           closingSeedFor(latest.content, userTurns),
           usedClosings,
+          latest.content,
         ),
         latest.content,
       ),
@@ -534,7 +563,12 @@ export async function answerChat(input: {
   const ladder = offerLadderReplyFor(latest.content, seed);
   if (ladder) {
     const filterStarted = performance.now();
-    const text = applyRotatedClosing(stripVisitorLeaks(ladder, seed, usedClosings), seed, usedClosings);
+    const text = applyRotatedClosing(
+      stripVisitorLeaks(ladder, seed, usedClosings),
+      seed,
+      usedClosings,
+      latest.content,
+    );
     timing.filterMs = elapsedMs(filterStarted);
     timing.totalMs = elapsedMs(started);
     logChat({
@@ -565,6 +599,7 @@ export async function answerChat(input: {
           stripVisitorLeaks(discovery, seed, usedClosings),
           seed,
           usedClosings,
+          latest.content,
         ),
         latest.content,
         { showHandoff: false },
@@ -703,6 +738,7 @@ function multiQuestionReply(
     ),
     question,
     usedClosingsFrom(messages),
+    question,
   );
   return aiReply(text, question);
 }

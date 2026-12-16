@@ -59,6 +59,12 @@ describe("POST /api/chat", () => {
   });
 
   it("returns the scripted FAQ when AI chat is not live", async () => {
+    vi.stubEnv("AI_CHAT_ENABLED", "false");
+    vi.stubEnv("AI_GATEWAY_API_KEY", "");
+    vi.stubEnv("VERCEL_OIDC_TOKEN", "");
+    vi.stubEnv("VERCEL_ENV", "");
+    vi.stubEnv("NEXT_PUBLIC_VERCEL_ENV", "");
+    vi.stubEnv("VERCEL", "");
     const { POST } = await import("./route");
     const response = await POST(
       post({ messages: [{ role: "user", content: "What is an AI Opportunity Map?" }] }),

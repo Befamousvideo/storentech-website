@@ -7,6 +7,8 @@
  * fromSpokenAi / filterDisplayedVoiceTranscript.
  */
 export const SPOKEN_AI = "ay eye";
+/** Greeting-only pause so ElevenLabs speaks two letters, not one syllable. */
+export const SPOKEN_AI_GREETING = "ay, eye";
 
 /** Vapi FormatPlan replacements. Applied to every spoken reply before TTS. */
 export const VAPI_SPOKEN_AI_REPLACEMENTS = [
@@ -16,17 +18,27 @@ export const VAPI_SPOKEN_AI_REPLACEMENTS = [
   { type: "regex" as const, regex: "A\\.\\s*I\\.", value: SPOKEN_AI },
 ];
 
+function rewriteSpokenAi(text: string, spoken: string) {
+  return text
+    .replace(/A\.\s*I\.-/g, `${spoken} `)
+    .replace(/A\.\s*I\./g, spoken)
+    .replace(/\bAI-/g, `${spoken} `)
+    .replace(/\bAI\b/g, spoken);
+}
+
 /** Standalone AI, and AI-hyphen compounds (“AI-powered” → “ay eye powered”). Not MAIL/AIR. */
 export function toSpokenAi(text: string) {
-  return text
-    .replace(/A\.\s*I\.-/g, `${SPOKEN_AI} `)
-    .replace(/A\.\s*I\./g, SPOKEN_AI)
-    .replace(/\bAI-/g, `${SPOKEN_AI} `)
-    .replace(/\bAI\b/g, SPOKEN_AI);
+  return rewriteSpokenAi(text, SPOKEN_AI);
+}
+
+/** Greeting TTS: comma pause so “ay, eye” is two beats. */
+export function toSpokenGreeting(text: string) {
+  return rewriteSpokenAi(text, SPOKEN_AI_GREETING);
 }
 
 export function fromSpokenAi(text: string) {
   return text
+    .replace(/\bay,\s*eye\b/gi, "AI")
     .replace(/\bay eye\b/gi, "AI")
     .replace(/A\.\s*I\./g, "AI");
 }

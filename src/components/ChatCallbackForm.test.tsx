@@ -9,7 +9,7 @@ describe("ChatCallbackForm consent", () => {
   it("keeps the optional calls-and-texts box unchecked and still submits without it", async () => {
     const user = userEvent.setup();
     const fetchMock = vi.fn(async () =>
-      Response.json({ ok: true, text: "Thanks, Vincent will reach out at the time you picked." }),
+      Response.json({ ok: true, text: "Thanks, your callback request is in. Vincent will follow up with you." }),
     );
     vi.stubGlobal("fetch", fetchMock);
     const confirmed: string[] = [];
@@ -25,6 +25,7 @@ describe("ChatCallbackForm consent", () => {
     expect(box).not.toBeChecked();
     expect(box).not.toBeRequired();
     expect(screen.getByText(new RegExp(RETENTION_PERIOD))).toBeInTheDocument();
+    expect(screen.queryByText(/LEGAL ENTITY/)).not.toBeInTheDocument();
     expect(leftoverFree(screen.getByRole("form").textContent ?? "")).toBeNull();
 
     await user.type(screen.getByLabelText("Name"), "Ada Lovelace");
@@ -44,7 +45,8 @@ describe("ChatCallbackForm consent", () => {
     };
     expect(body.contactConsent).toBe(false);
     expect(body.pagePath).toBeTruthy();
-    expect(confirmed[0]).toMatch(/Vincent will reach out/);
+    expect(confirmed[0]).toMatch(/callback request is in/);
+    expect(confirmed[0]).toMatch(/Vincent will follow up with you/);
     vi.unstubAllGlobals();
   });
 });

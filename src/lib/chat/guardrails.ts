@@ -12,6 +12,7 @@ import {
   isMapFreeQuestion,
   isMechanicalDesignQuestion,
   isPriceAndTimingQuestion,
+  isWholeGetStartedQuestion,
   isPublishedPriceQuestion,
   leaksBannedOfferCopy,
   leaksFreePaidOffer,
@@ -21,7 +22,12 @@ import {
   rewriteMapFirstStep,
   rewriteOfferLadderLeak,
 } from "@/lib/chat/offer-ladder";
-import { CALLBACK_CONFIRMATION, CALLBACK_INVITE } from "@/lib/chat/callback";
+import {
+  CALLBACK_CONFIRMATION,
+  CALLBACK_INVITE,
+  isCallbackConfirmation,
+  isCallbackInvite,
+} from "@/lib/chat/callback";
 import {
   applyRotatedClosing,
   CLOSING_VARIANTS,
@@ -36,7 +42,14 @@ import {
   rewriteSecurityClaims,
 } from "@/lib/chat/confidentiality";
 import { HUMAN_HANDOFF_REPLY } from "@/lib/chat/handoff";
-import { DISCOVERY_REPLY } from "@/lib/chat/discovery";
+import {
+  asksIndustryAgain,
+  DISCOVERY_REPLY,
+  industryOf,
+  pickWarmWelcome,
+  startsWithWarmWelcome,
+} from "@/lib/chat/discovery";
+import { leftoverFree } from "@/lib/leftover-free";
 import { CHAT_BOOK_CTA, CHAT_INTERVIEW_CTA } from "@/lib/chat/public-flag";
 import { BOT_IDENTITY_REPLY } from "@/lib/chat/identity";
 import {
@@ -275,6 +288,71 @@ export function capReplyLength(text: string, max = CHAT_MAX_SENTENCES) {
   return splitSentences(text).slice(0, max).join(" ");
 }
 
+export function keepToOneQuestion(text: string) {
+  const parts = splitMarkdownSentences(text);
+  let seen = false;
+  const kept: string[] = [];
+  for (const part of parts) {
+    if (/\?\s*$/.test(part.trim())) {
+      if (seen) continue;
+      seen = true;
+    }
+    kept.push(part);
+  }
+  return joinSentences(kept);
+}
+
+const INTERNAL_GUARD_RE =
+  /live cart-platform promise|without a live cart-platform|internal guard(?:rail)? wording|cannot book jobs itself/i;
+
+export function hasInternalGuardWording(text: string) {
+  return INTERNAL_GUARD_RE.test(text);
+}
+
+export function stripGuardWording(text: string) {
+  return joinSentences(
+    splitMarkdownSentences(text).filter((part) => !INTERNAL_GUARD_RE.test(part)),
+  )
+    .replace(/,?\s*without a live cart-platform promise/gi, "")
+    .replace(/\bThis assistant cannot book jobs itself[^.?!]*[.?!]?/gi, "");
+}
+
+export function stripIndustryQuestionWhenKnown(text: string, question: string) {
+  const known =
+    industryOf(question) !== "generic" ||
+    /\b(?:intake|quotes?|rfqs?|estimates?|missed calls?|listing inquir|unscheduled|no-heat|follow-up|chatbot)\b/i.test(
+      question,
+    );
+  if (!known) return text;
+  return joinSentences(
+    splitMarkdownSentences(text).filter((part) => !asksIndustryAgain(part)),
+  );
+}
+
+export function stripBannedFreeSentences(text: string) {
+  const rewritten = text
+    .replace(/\bfeel free to ask\b/gi, "Ask if you want more on that")
+    .replace(/\bfeel free to\b/gi, "")
+    .replace(/\bfeel free\b/gi, "");
+  return joinSentences(
+    splitMarkdownSentences(rewritten).filter((part) => leftoverFree(part) === null),
+  );
+}
+
+export function ensureFirstTurnWelcome(
+  text: string,
+  question: string,
+  usedClosings: readonly string[] = [],
+) {
+  if (usedClosings.length > 0) return text;
+  if (isCallbackConfirmation(text) || isCallbackInvite(text)) return text;
+  if (isWholeGetStartedQuestion(question)) return text;
+  if (/^Sorry about that/i.test(text)) return text;
+  if (/I'm Sarah, StorenTech's AI assistant/i.test(text)) return text;
+  if (startsWithWarmWelcome(text)) return text;
+  return `${pickWarmWelcome(question)} ${text}`;
+}
+
 function endsWithCloser(text: string) {
   return /[.!?]["”']?$/.test(text.trim());
 }
@@ -334,7 +412,7 @@ export function looksLikeMapPriceLead(text: string) {
 
 export function sanitizeRetainerReply(text: string) {
   if (looksLikeMapPriceLead(text)) return retainerReply();
-  if (!/do not publish retainer|don't publish retainer|no public retainer/i.test(text)) {
+  if (!/do not publish retainer pricing/i.test(text)) {
     return retainerReply();
   }
   return text;
@@ -605,10 +683,11 @@ export function filterReply(
       stripVisitorLeaks(ladder, closingSeed, usedClosings),
       closingSeed,
       usedClosings,
+      question,
     );
   }
   if (isConfidentialityQuestion(question)) {
-    return applyRotatedClosing(CONFIDENTIALITY_REPLY, closingSeed, usedClosings);
+    return applyRotatedClosing(CONFIDENTIALITY_REPLY, closingSeed, usedClosings, question);
   }
   const mapQuestion = isMapDefinitionQuestion(question);
   let next = reply.replace(/\u0000/g, "").trim().slice(0, CHAT_MAX_ASSISTANT_CHARS);
@@ -617,6 +696,7 @@ export function filterReply(
       "StorenTech can use private local hardware when that is the right fit. We do not publish how many units we run.",
       closingSeed,
       usedClosings,
+      question,
     );
   }
   next = stripVisitorLeaks(next, closingSeed, usedClosings);
@@ -668,6 +748,7 @@ export function filterReply(
         stripVisitorLeaks(rewritten, closingSeed, usedClosings),
         closingSeed,
         usedClosings,
+        question,
       );
     }
     next = rewritten;
@@ -681,10 +762,8 @@ export function filterReply(
   if (mapQuestion) next = ensureMapDefinitionShape(next);
   next = stripVisitorLeaks(next, closingSeed, usedClosings);
   next = rewriteClientPhrasing(next);
-  const beforePromises = next;
   next = rewriteNamedToolPromises(next);
-  const swappedPromise = next !== beforePromises;
-  if (!swappedPromise) next = stripUnpromptedStackBridge(next, question);
+  next = stripUnpromptedStackBridge(next, question);
   if (!isMechanicalDesignQuestion(question)) {
     next = joinSentences(
       splitMarkdownSentences(next).filter(
@@ -695,10 +774,14 @@ export function filterReply(
   next = stripUnsaidDetails(next, question);
   next = rewriteShopWording(next, question);
   next = collapseDoubledWords(next);
+  next = stripGuardWording(next);
+  next = stripBannedFreeSentences(next);
+  next = keepToOneQuestion(next);
+  next = stripIndustryQuestionWhenKnown(next, question);
   next = stripUnaskedMapPrice(next, question);
-  next = applyRotatedClosing(next, closingSeed, usedClosings);
+  next = applyRotatedClosing(next, closingSeed, usedClosings, question);
   if (endsWithQuestion(next)) {
-    next = capReplyLength(stripCtaAfterQuestion(next), CHAT_MAX_SENTENCES);
+    next = capReplyLength(stripCtaAfterQuestion(next, question), CHAT_MAX_SENTENCES);
   } else {
     next = capReplyLength(next, CHAT_MAX_SENTENCES);
   }

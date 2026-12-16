@@ -9,7 +9,7 @@ export const CALLBACK_INVITE =
   `Of course. You can ${REQUEST_CALLBACK_MARKDOWN} and someone from StorenTech will get back to you. If it's easier later, you can also ${BOOK_A_CALL_MARKDOWN}.`;
 
 export const CALLBACK_CONFIRMATION =
-  "Thanks, Vincent will reach out at the time you picked.";
+  "Thanks, your callback request is in. Vincent will follow up with you.";
 
 const DECLINE_RE =
   /\b(?:no thanks|no thank you|don['’]?t want to book|do not want to book|not interested in (?:a )?call|don['’]?t want (?:a )?call|do not want (?:a )?call|skip the call|not now|maybe later|i['’]?ll (?:just )?think about it|not ready to (?:book|talk)|just looking|rather not book)\b/i;
@@ -30,5 +30,8 @@ export function isCallbackInvite(text: string) {
 }
 
 export function isCallbackConfirmation(text: string) {
-  return text.includes("Vincent will reach out at the time you picked");
+  return (
+    /callback request is in/i.test(text) ||
+    /Vincent will follow up with you/i.test(text)
+  );
 }

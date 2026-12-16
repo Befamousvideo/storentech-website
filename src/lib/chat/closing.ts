@@ -6,6 +6,22 @@ import {
 } from "@/lib/chat/sentences";
 import { BOOKING_CTA_HREF } from "@/lib/site";
 
+function isGetStartedPrompt(question: string) {
+  const q = question.toLowerCase();
+  return (
+    /\bhow do i get started\b/.test(q) ||
+    /\bhow does it work\b/.test(q) ||
+    /\bwhat(?:'s| is) the first step\b/.test(q) ||
+    /\bhow does working with/.test(q)
+  );
+}
+
+function isCallFreePrompt(question: string) {
+  const q = question.toLowerCase();
+  if (/\bfree\b/.test(q) && /\b(?:calls?|consult(?:ation)?s?)\b/.test(q)) return true;
+  return /\bis (the |a |this )?(first )?calls? free\b/.test(q);
+}
+
 /** The only allowed visitor booking link. Label is exactly "Book a call". */
 export const BOOK_A_CALL_MARKDOWN = `[Book a call](${BOOKING_CTA_HREF})`;
 
@@ -102,8 +118,23 @@ function isApprovedBookACallSentence(sentence: string) {
   return CLOSING_MARKERS.some((marker) => lower.includes(marker));
 }
 
-function isClosingSentence(sentence: string) {
+function isClosingSentence(sentence: string, question = "") {
   const lower = sentence.toLowerCase();
+  if (/so Vincent can learn about your business/i.test(sentence)) {
+    return !isGetStartedPrompt(question);
+  }
+  if (/to talk through your business/i.test(sentence)) {
+    return !isCallFreePrompt(question);
+  }
+  if (/Next is an AI Opportunity Map/i.test(sentence) && !isGetStartedPrompt(question)) {
+    return true;
+  }
+  if (
+    /Then we build the automations that pay back first/i.test(sentence) &&
+    !isGetStartedPrompt(question)
+  ) {
+    return true;
+  }
   if (isApprovedBookACallSentence(sentence)) {
     return CLOSING_MARKERS.some((marker) => lower.includes(marker));
   }
@@ -114,8 +145,10 @@ function isClosingSentence(sentence: string) {
   return /book a call/i.test(sentence);
 }
 
-export function stripClosingVariants(text: string) {
-  return joinSentences(splitMarkdownSentences(text).filter((part) => !isClosingSentence(part)));
+export function stripClosingVariants(text: string, question = "") {
+  return joinSentences(
+    splitMarkdownSentences(text).filter((part) => !isClosingSentence(part, question)),
+  );
 }
 
 /** Keep the first "Book a call" and drop later sentences that repeat it. */
@@ -138,12 +171,12 @@ export function dedupeBookACall(text: string) {
  * booking URL do not split the sentence. When any earlier sentence ends in "?",
  * drop any trailing sentence that contains "Book a call".
  */
-export function stripCtaAfterQuestion(text: string) {
+export function stripCtaAfterQuestion(text: string, question = "") {
   const parts = splitMarkdownSentences(text);
   const questionIndex = parts.findIndex((part) => /\?\s*$/.test(part.trim()));
   if (questionIndex === -1) return text.trim();
   return joinSentences(
-    parts.filter((part, index) => index <= questionIndex || !isClosingSentence(part)),
+    parts.filter((part, index) => index <= questionIndex || !isClosingSentence(part, question)),
   );
 }
 
@@ -155,11 +188,12 @@ function replaceBareBookACallClose(
   text: string,
   seed: string,
   usedClosings: readonly string[],
+  question = "",
 ) {
   const parts = splitMarkdownSentences(text);
   if (parts.length === 0) return text;
   const last = parts[parts.length - 1] ?? "";
-  if (!isClosingSentence(last)) return text;
+  if (!isClosingSentence(last, question)) return text;
   const bare = last.replace(/\[Book a call\]\([^)]+\)/gi, "Book a call").trim();
   if (!/^book a call\.?$/i.test(bare)) return text;
   parts[parts.length - 1] = pickClosing(seed, usedClosings);
@@ -170,13 +204,18 @@ export function applyRotatedClosing(
   text: string,
   seed = "",
   usedClosings: readonly string[] = [],
+  question = "",
 ) {
-  const stripped = stripCtaAfterQuestion(stripClosingVariants(text.replace(/\s+/g, " ").trim()));
-  if (hasQuestionSentence(stripped)) return stripCtaAfterQuestion(stripped);
+  const prompt = question || seed;
+  const stripped = stripCtaAfterQuestion(
+    stripClosingVariants(text.replace(/\s+/g, " ").trim(), prompt),
+    prompt,
+  );
+  if (hasQuestionSentence(stripped)) return stripCtaAfterQuestion(stripped, prompt);
   const one = stripped ? dedupeBookACall(stripped) : "";
   if (endsWithQuestion(one) || hasQuestionSentence(one)) return one;
   if (/book a call/i.test(one)) {
-    return replaceBareBookACallClose(one, seed, usedClosings);
+    return replaceBareBookACallClose(one, seed, usedClosings, prompt);
   }
   if (/request a callback/i.test(one)) return one;
   return one

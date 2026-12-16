@@ -8,6 +8,8 @@ export const RETENTION_PERIOD = "12 months";
 export const PRIVACY_EMAIL = "vincent@storentech.com";
 export const LEGAL_ENTITY_NAME = "[LEGAL ENTITY NAME]";
 export const LEGAL_ENTITY_ADDRESS = "[LEGAL ENTITY POSTAL ADDRESS]";
+/** Combined seller identity. Empty to visitors until both constants are filled. */
+export const LEGAL_ENTITY_SELLER = `${LEGAL_ENTITY_NAME}, ${LEGAL_ENTITY_ADDRESS}`;
 export const VAPI_OPEN_FACTS =
   "[Vapi audio recording, speech/AI/voice sub-providers, and Vapi retention and no-training terms — confirm in the Vapi account]";
 
@@ -29,4 +31,17 @@ export function visitorFacingPrivacy(value: string) {
   const trimmed = value.trim();
   if (!trimmed || isUnfilledPrivacyPlaceholder(trimmed)) return "";
   return trimmed;
+}
+
+/**
+ * Visitor-facing seller identity. Empty until both name and postal address
+ * are filled with no leftover brackets.
+ */
+export function legalEntitySellerLine() {
+  const name = visitorFacingPrivacy(LEGAL_ENTITY_NAME);
+  const address = visitorFacingPrivacy(LEGAL_ENTITY_ADDRESS);
+  if (!name || !address) return "";
+  const line = `${name}, ${address}`;
+  if (/\[[^\]]*\]/.test(line)) return "";
+  return line;
 }

@@ -22,6 +22,7 @@ const getToken = vi.mocked(getVercelOidcToken);
 describe("AI chat feature flag", () => {
   afterEach(() => {
     getToken.mockReset();
+    vi.unstubAllEnvs();
   });
 
   it("is live in production when a key is present", () => {
@@ -112,30 +113,37 @@ describe("AI chat feature flag", () => {
     expect(
       await resolveOidcToken("", { VERCEL_OIDC_TOKEN: "env-oidc" }),
     ).toBe("env-oidc");
-    expect(await resolveOidcToken("")).toBe("sdk-oidc");
+    expect(await resolveOidcToken("", { VERCEL_OIDC_TOKEN: "" })).toBe("sdk-oidc");
     getToken.mockRejectedValue(new Error("missing"));
-    expect(await resolveOidcToken("")).toBe("");
+    expect(await resolveOidcToken("", { VERCEL_OIDC_TOKEN: "" })).toBe("");
   });
 
   it("prefers AI_GATEWAY_API_KEY, then the OIDC header, then env, then SDK", async () => {
     getToken.mockResolvedValue("sdk-oidc");
-    expect(
-      await resolveGatewayCredential("header-oidc", {
-        AI_GATEWAY_API_KEY: "gw-key",
-        VERCEL_OIDC_TOKEN: "env-oidc",
-      }),
-    ).toBe("gw-key");
-    expect(
-      await resolveGatewayCredential("header-oidc", {
-        VERCEL_OIDC_TOKEN: "env-oidc",
-      }),
-    ).toBe("header-oidc");
-    expect(
-      await resolveGatewayCredential("", { VERCEL_OIDC_TOKEN: "env-oidc" }),
-    ).toBe("env-oidc");
-    expect(await resolveGatewayCredential("")).toBe("sdk-oidc");
+    const emptyEnv = {
+      AI_GATEWAY_API_KEY: "",
+      VERCEL_OIDC_TOKEN: "",
+    };
+    const fromKey = await resolveGatewayCredential("header-oidc", {
+      AI_GATEWAY_API_KEY: "gw-key",
+      VERCEL_OIDC_TOKEN: "env-oidc",
+    });
+    expect(fromKey === "gw-key").toBe(true);
+    const fromHeader = await resolveGatewayCredential("header-oidc", {
+      ...emptyEnv,
+      VERCEL_OIDC_TOKEN: "env-oidc",
+    });
+    expect(fromHeader === "header-oidc").toBe(true);
+    const fromEnv = await resolveGatewayCredential("", {
+      ...emptyEnv,
+      VERCEL_OIDC_TOKEN: "env-oidc",
+    });
+    expect(fromEnv === "env-oidc").toBe(true);
+    const fromSdk = await resolveGatewayCredential("", emptyEnv);
+    expect(fromSdk === "sdk-oidc").toBe(true);
     getToken.mockRejectedValue(new Error("missing"));
-    expect(await resolveGatewayCredential("")).toBe("");
+    const missing = await resolveGatewayCredential("", emptyEnv);
+    expect(missing === "").toBe(true);
   });
 
   it("formats a short non-secret failure reason", () => {

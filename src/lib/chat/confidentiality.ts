@@ -33,10 +33,19 @@ export function rewriteClientPhrasing(text: string) {
     .replace(/\bbusinesses we work with\b/gi, "businesses")
     .replace(/\b(?:storen ?tech |we )works with\b/gi, "StorenTech helps")
     .replace(/\bworks with\b/gi, "helps")
+    .replace(/\bhighest-ROI opportunities\b/gi, "the opportunities that pay back first")
+    .replace(/\bhighest[- ]ROI\b/gi, "highest payback")
     .replace(/\bexact ROI\b/gi, "ROI")
     .replace(/\bexact payback\b/gi, "payback")
     .replace(/\branks exactly which\b/gi, "ranks which")
-    .replace(/\byour exact setup\b/gi, "your setup");
+    .replace(/\byour exact setup\b/gi, "your setup")
+    .replace(
+      /\bone of the common wins we see in dental practices\b/gi,
+      "a common first win for dental offices",
+    )
+    .replace(/\b(?:one of the )?common wins we(?:'ve| have)? see(?:n)?\b/gi, "a common first win")
+    .replace(/\bwe(?:'ve| have) seen\b/gi, "that come up")
+    .replace(/\bwe see\b/gi, "that come up");
 }
 
 export function rewriteSecurityClaims(text: string, question = "") {

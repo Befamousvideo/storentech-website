@@ -145,7 +145,7 @@ describe("offer ladder", () => {
 
     const design = offerLadderReplyFor("do you do mechanical design?");
     expect(design).toMatch(/RFQ and quote intake/i);
-    expect(design).toMatch(/not a mechanical design or mechanical engineering shop/i);
+    expect(design).toMatch(/not a mechanical design or mechanical engineering firm/i);
     expect(design).toContain("[Book a call](");
     expect(design!.indexOf("RFQ")).toBeLessThan(design!.toLowerCase().indexOf("not a mechanical"));
   });

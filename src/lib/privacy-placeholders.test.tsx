@@ -7,10 +7,14 @@ import PrivacyChoicesPage from "@/app/privacy-choices/page";
 import { ChatCallbackForm } from "@/components/ChatCallbackForm";
 import { VOICE_COPY } from "@/lib/voice-chat/copy";
 import {
+  LEGAL_ENTITY_ADDRESS,
+  LEGAL_ENTITY_NAME,
+  LEGAL_ENTITY_SELLER,
   PRIVACY_EMAIL,
   PUBLISH_DATE,
   RETENTION_PERIOD,
   VAPI_OPEN_FACTS,
+  legalEntitySellerLine,
   visitorFacingPrivacy,
 } from "@/lib/privacy-placeholders";
 
@@ -59,6 +63,12 @@ describe("privacy placeholders", () => {
     for (const [label, text] of surfaces) {
       expect(leftoverBrackets(text), label).toEqual([]);
     }
-    expect(leftoverBrackets(form.textContent ?? "")).not.toContain(VAPI_OPEN_FACTS);
+    expect(leftoverBrackets(form.textContent ?? ""), "callback-form").toEqual([]);
+    expect(form.textContent ?? "").not.toMatch(/LEGAL ENTITY/);
+    expect(legalEntitySellerLine()).toBe("");
+    expect(LEGAL_ENTITY_SELLER).toBe(
+      `${LEGAL_ENTITY_NAME}, ${LEGAL_ENTITY_ADDRESS}`,
+    );
+    expect(LEGAL_ENTITY_SELLER).toMatch(/\[/);
   });
 });

@@ -48,7 +48,11 @@ export async function POST(request: Request) {
 
   const turnstileToken =
     typeof record.turnstileToken === "string" ? record.turnstileToken : "";
-  const turnstile = await verifyTurnstile({ token: turnstileToken, ip });
+  const turnstile = await verifyTurnstile({
+    token: turnstileToken,
+    ip,
+    requireInProduction: true,
+  });
   if (!turnstile.ok) {
     return json({ ok: false, error: "Could not verify this request." }, 400);
   }

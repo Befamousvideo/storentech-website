@@ -117,6 +117,9 @@ describe("POST /api/chat/callback", () => {
       ok: false,
       error: "Could not verify this submission.",
     });
+    expect(verifyTurnstile).toHaveBeenCalledWith(
+      expect.objectContaining({ requireInProduction: true }),
+    );
     expect(upsertHubSpotCallbackLead).not.toHaveBeenCalled();
     expect(sendCallbackLeadEmail).not.toHaveBeenCalled();
   });

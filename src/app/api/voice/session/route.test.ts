@@ -84,7 +84,9 @@ describe("voice session route", () => {
     expect(payload.jwt?.split(".")).toHaveLength(3);
     expect(payload.assistantId).toBeUndefined();
     expect(payload.assistant?.tools).toEqual([]);
-    expect(verifyTurnstile).toHaveBeenCalled();
+    expect(verifyTurnstile).toHaveBeenCalledWith(
+      expect.objectContaining({ requireInProduction: true }),
+    );
     expect(recordVoiceCaps).toHaveBeenCalledWith({
       ip: "203.0.113.9",
       visitorId,

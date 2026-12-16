@@ -1,7 +1,7 @@
 import "server-only";
 import { SARAH_ELEVENLABS_VOICE_ID } from "@/lib/voice-chat/samples";
 import { VOICE_CHAT_INSTRUCTIONS } from "@/lib/voice-chat/prompt";
-import { toSpokenAi, VAPI_SPOKEN_AI_REPLACEMENTS } from "@/lib/voice-chat/speak-ai";
+import { toSpokenGreeting, VAPI_SPOKEN_AI_REPLACEMENTS } from "@/lib/voice-chat/speak-ai";
 
 export const WEBSITE_VOICE_FIRST_MESSAGE =
   "Hi, I'm Sarah, StorenTech's AI assistant. What kind of business do you run, and what's taking up too much of your team's time?";
@@ -52,7 +52,7 @@ export function buildWebsiteVoiceAssistant(
   }
   return {
     name: "Sarah website",
-    firstMessage: toSpokenAi(WEBSITE_VOICE_FIRST_MESSAGE),
+    firstMessage: toSpokenGreeting(WEBSITE_VOICE_FIRST_MESSAGE),
     maxDurationSeconds,
     tools: [] as unknown[],
     artifactPlan: { ...WEBSITE_VOICE_RECORDING_OFF },

@@ -1,10 +1,17 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { fromSpokenAi, toSpokenAi, VAPI_SPOKEN_AI_REPLACEMENTS } from "@/lib/voice-chat/speak-ai";
+import {
+  fromSpokenAi,
+  toSpokenAi,
+  toSpokenGreeting,
+  VAPI_SPOKEN_AI_REPLACEMENTS,
+} from "@/lib/voice-chat/speak-ai";
 import { filterDisplayedVoiceTranscript } from "@/lib/voice-chat/filter";
 import { VOICE_CHANNEL_RULES, VOICE_CHAT_INSTRUCTIONS } from "@/lib/voice-chat/prompt";
 import { leftoverFree } from "@/lib/leftover-free";
+import { CLOSING_VARIANTS } from "@/lib/chat/closing";
+import { startsWithWarmWelcome } from "@/lib/chat/discovery";
 import { VOICE_SAMPLE_REPLIES } from "@/lib/voice-chat/samples";
 
 describe("spoken AI letters", () => {
@@ -46,17 +53,56 @@ describe("spoken AI letters", () => {
     expect(VAPI_SPOKEN_AI_REPLACEMENTS.every((row) => row.value.includes("ay eye"))).toBe(true);
   });
 
+  it("strips feel free and unapproved closes, and keeps one question", () => {
+    const free = filterDisplayedVoiceTranscript(
+      "Fair to ask. Feel free to ask more. Book a call if you want to talk it through.",
+      "This is just another AI scam. Bots are useless.",
+    );
+    expect(leftoverFree(free)).toBeNull();
+    expect(free).not.toMatch(/\bfree\b/i);
+    expect(free).not.toMatch(/talk it through/i);
+    expect(CLOSING_VARIANTS.some((variant) => free.includes(variant))).toBe(true);
+
+    const twoQ = filterDisplayedVoiceTranscript(
+      "Accounting firms often feel that crunch. How many staff? What tools do you use today?",
+      "We're an accounting firm.",
+    );
+    expect((twoQ.match(/\?/g) ?? []).length).toBe(1);
+    expect(startsWithWarmWelcome(twoQ)).toBe(true);
+
+    const brokers = filterDisplayedVoiceTranscript(
+      "Welcome! Where do inquiries or deals stall: missed calls, slow follow-up, or deal screening?",
+      "Our brokers spend hours on follow-up emails.",
+    );
+    expect(brokers).not.toMatch(/^Welcome!/i);
+    expect(brokers).toMatch(/follow-up emails/i);
+    expect(brokers).not.toMatch(/Where do inquiries or deals stall/i);
+
+    const estimates = filterDisplayedVoiceTranscript(
+      "What industry is your business in? Estimates going out with no follow-up is a leak.",
+      "Estimates go out and nobody follows up.",
+    );
+    expect(estimates).not.toMatch(/what industry is your business/i);
+  });
+
   it("transforms the three voice:sample replies the same way", () => {
     expect(VOICE_SAMPLE_REPLIES).toHaveLength(3);
     const mapSample = VOICE_SAMPLE_REPLIES.find((row) => row.slug === "opportunity-map");
+    expect(VOICE_SAMPLE_REPLIES.find((row) => row.slug === "price")?.text).not.toMatch(
+      /talk it through/i,
+    );
     expect(toSpokenAi(mapSample?.text ?? "")).toContain("ay eye Opportunity Map");
-    expect(toSpokenAi(VOICE_SAMPLE_REPLIES[0]?.text ?? "")).toContain("ay eye assistant");
+    const greetingSpoken = toSpokenGreeting(VOICE_SAMPLE_REPLIES[0]?.text ?? "");
+    expect(greetingSpoken).toContain("ay, eye assistant");
+    expect(greetingSpoken).not.toMatch(/\bAI\b/);
+    expect(fromSpokenAi(greetingSpoken)).toContain("AI assistant");
     expect(toSpokenAi(VOICE_SAMPLE_REPLIES[0]?.text ?? "")).not.toMatch(/\bAI\b/);
   });
 
   it("runs voice:sample through eleven_v4_turbo without an argv path check", () => {
     const source = readFileSync(join(process.cwd(), "scripts/voice-sample.ts"), "utf8");
     expect(source).toMatch(/model_id:\s*"eleven_v4_turbo"/);
+    expect(source).toMatch(/toSpokenGreeting/);
     expect(source).toMatch(/toSpokenAi/);
     expect(source).toMatch(/main\(\)\.catch/);
     expect(source).not.toMatch(/process\.argv\[1\]/);

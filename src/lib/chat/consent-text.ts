@@ -1,4 +1,4 @@
-import { LEGAL_ENTITY_ADDRESS, LEGAL_ENTITY_NAME } from "@/lib/privacy-placeholders";
+import { legalEntitySellerLine } from "@/lib/privacy-placeholders";
 
 /**
  * Exact TCPA consent copy shown on the callback form. Store by version, not client text.
@@ -11,10 +11,18 @@ export const CALLBACK_CONSENT_TEXT_VERSION = "callback-consent-2026-12-v1" as co
 export const CALLBACK_CONSENT_LABEL =
   "Optional. I agree that StorenTech AI may call and text me at the phone number above about my request and about StorenTech AI's services, including with an automated dialing system, a prerecorded or artificial (AI-generated) voice, and automated text messages. Message frequency varies. Msg & data rates may apply. Reply STOP to opt out or HELP for help. Consent is not a condition of any purchase.";
 
-export const CALLBACK_CONSENT_SELLER_LINE = `Seller: ${LEGAL_ENTITY_NAME}, ${LEGAL_ENTITY_ADDRESS} (StorenTech AI), Orange County, California. See our Privacy Policy.`;
+export const CALLBACK_CONSENT_SELLER_LINE = (() => {
+  const seller = legalEntitySellerLine();
+  return seller
+    ? `Seller: ${seller} (StorenTech AI), Orange County, California. See our Privacy Policy.`
+    : "";
+})();
 
 export function callbackConsentShownText() {
-  return `${CALLBACK_CONSENT_LABEL} ${CALLBACK_CONSENT_SELLER_LINE}`;
+  const seller = CALLBACK_CONSENT_SELLER_LINE.trim();
+  return seller
+    ? `${CALLBACK_CONSENT_LABEL} ${seller}`
+    : `${CALLBACK_CONSENT_LABEL} See our Privacy Policy.`;
 }
 
 export function callbackConsentSnapshot() {

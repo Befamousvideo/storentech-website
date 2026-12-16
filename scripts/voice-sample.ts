@@ -9,7 +9,7 @@
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { toSpokenAi } from "@/lib/voice-chat/speak-ai";
+import { toSpokenAi, toSpokenGreeting } from "@/lib/voice-chat/speak-ai";
 import {
   SARAH_ELEVENLABS_VOICE_ID,
   VOICE_SAMPLE_REPLIES,
@@ -50,7 +50,8 @@ async function main() {
   mkdirSync(outDir(), { recursive: true });
   const apiKey = process.env.ELEVENLABS_API_KEY?.trim() || "";
   for (const sample of VOICE_SAMPLE_REPLIES) {
-    const spoken = toSpokenAi(sample.text);
+    const spoken =
+      sample.slug === "greeting" ? toSpokenGreeting(sample.text) : toSpokenAi(sample.text);
     const textFile = join(outDir(), `${sample.slug}.txt`);
     writeFileSync(textFile, `${spoken}\n`);
     console.log(`${sample.label} spoken: ${spoken}`);

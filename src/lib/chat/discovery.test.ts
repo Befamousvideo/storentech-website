@@ -28,9 +28,8 @@ describe("chat discovery", () => {
     });
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    expect(result.reply.text).toBe(
-      "Manufacturing is a good fit for this. About how many people or plants do you run?",
-    );
+    expect(result.reply.text).toMatch(/About how many people or plants do you run\?/);
+    expect(result.reply.text.split(/\s+/).slice(0, 4).join(" ").length).toBeGreaterThan(8);
     expect(result.reply.text).not.toBe(DISCOVERY_REPLY);
     expect((result.reply.text.match(/\?/g) ?? []).length).toBe(1);
     expect(result.reply.text).not.toMatch(/Opportunity Map/i);
@@ -220,7 +219,7 @@ describe("manufacturing answers", () => {
     expect(design.ok).toBe(true);
     if (!design.ok) return;
     expect(design.reply.text).toMatch(/RFQ and quote intake/i);
-    expect(design.reply.text).toMatch(/not a mechanical design or mechanical engineering shop/i);
+    expect(design.reply.text).toMatch(/not a mechanical design or mechanical engineering firm/i);
     expect(design.reply.text.indexOf("RFQ")).toBeLessThan(
       design.reply.text.toLowerCase().indexOf("not a mechanical"),
     );

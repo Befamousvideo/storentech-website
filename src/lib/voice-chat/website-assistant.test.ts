@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { leftoverFree } from "@/lib/leftover-free";
 import { SARAH_ELEVENLABS_VOICE_ID } from "@/lib/voice-chat/samples";
-import { toSpokenAi, VAPI_SPOKEN_AI_REPLACEMENTS } from "@/lib/voice-chat/speak-ai";
+import { toSpokenGreeting, VAPI_SPOKEN_AI_REPLACEMENTS } from "@/lib/voice-chat/speak-ai";
 import {
   buildWebsiteVoiceAssistant,
   WEBSITE_VOICE_FIRST_MESSAGE,
@@ -25,8 +25,8 @@ describe("website transient assistant", () => {
     expect(assistant.voice.pronunciationDictionaryLocators).toEqual([
       { pronunciationDictionaryId: "dict-1", versionId: "ver-1" },
     ]);
-    expect(assistant.firstMessage).toBe(toSpokenAi(WEBSITE_VOICE_FIRST_MESSAGE));
-    expect(assistant.firstMessage).toMatch(/ay eye assistant/);
+    expect(assistant.firstMessage).toBe(toSpokenGreeting(WEBSITE_VOICE_FIRST_MESSAGE));
+    expect(assistant.firstMessage).toMatch(/ay, eye assistant/);
     expect(assistant.firstMessage).not.toMatch(/\bAI\b/);
     expect(assistant.model.provider).toBe("openai");
     expect(assistant.model.model).toBe("gpt-4o");

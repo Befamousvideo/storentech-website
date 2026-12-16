@@ -62,6 +62,7 @@ export async function POST(request: Request) {
   const turnstile = await verifyTurnstile({
     token: turnstileToken,
     ip,
+    requireInProduction: true,
   });
   if (!turnstile.ok) {
     logCallback({ outcome: "turnstile_fail", turnstile: "fail" });

@@ -10,7 +10,7 @@ export const VOICE_SAMPLE_REPLIES = [
   {
     slug: "price",
     label: "price",
-    text: "AI Opportunity Maps start at $1,000. Typical first builds go live in a few weeks after the Map. Book a call if you want to talk it through.",
+    text: "AI Opportunity Maps start at $1,000. Typical first builds go live in a few weeks after the Map. If it helps, you can book a call and we'll look at your business together.",
   },
   {
     slug: "opportunity-map",

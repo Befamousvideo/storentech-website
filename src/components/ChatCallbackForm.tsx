@@ -5,8 +5,7 @@ import Link from "next/link";
 import styles from "@/components/FaqHelper.module.css";
 import { CALLBACK_CONSENT_LABEL } from "@/lib/chat/consent-text";
 import {
-  LEGAL_ENTITY_ADDRESS,
-  LEGAL_ENTITY_NAME,
+  legalEntitySellerLine,
   RETENTION_PERIOD,
 } from "@/lib/privacy-placeholders";
 
@@ -28,6 +27,7 @@ export function ChatCallbackForm({
   const [status, setStatus] = useState<Status>("idle");
   const [message, setMessage] = useState("");
   const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() ?? "";
+  const sellerLine = legalEntitySellerLine();
 
   useEffect(() => {
     if (!siteKey || !widgetRef.current) return;
@@ -200,8 +200,14 @@ export function ChatCallbackForm({
           defaultChecked={false}
         />
         <span>
-          {CALLBACK_CONSENT_LABEL} Seller: {LEGAL_ENTITY_NAME}, {LEGAL_ENTITY_ADDRESS}{" "}
-          (StorenTech AI), Orange County, California. See our{" "}
+          {CALLBACK_CONSENT_LABEL}
+          {sellerLine ? (
+            <>
+              {" "}
+              Seller: {sellerLine} (StorenTech AI), Orange County, California.
+            </>
+          ) : null}{" "}
+          See our{" "}
           <Link href="/privacy#sms">Privacy Policy</Link>.
         </span>
       </label>

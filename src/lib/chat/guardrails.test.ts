@@ -292,8 +292,9 @@ describe("chat reply filters", () => {
       CHAT_KNOWLEDGE_BASE,
       "Where would AI help?",
     );
-    expect(restored).toMatch(/so Vincent can learn about your business/);
+    expect(restored).toMatch(/\[Book a call\]\(/);
     expect(restored).not.toMatch(/so can learn about your business/);
+    expect(restored).not.toMatch(/so Vincent can learn about your business/);
   });
 
   it("keeps Vincent in the learn-about-your-business close without a Book a call link", () => {
@@ -302,8 +303,9 @@ describe("chat reply filters", () => {
       CHAT_KNOWLEDGE_BASE,
       "Where would AI help?",
     );
-    expect(next).toMatch(/so Vincent can learn about your business/i);
+    expect(next).toMatch(/\[Book a call\]\(/);
     expect(next).not.toMatch(/so can learn about your business/);
+    expect(next).not.toMatch(/so Vincent can learn about your business/i);
   });
 
   it("keeps Vincent on get-started and in the booking closing", () => {
@@ -324,7 +326,9 @@ describe("chat reply filters", () => {
   it("does not append Book a call after a discovery question", () => {
     const asked =
       "Manufacturing is a good fit for this. About how many people or plants do you run?";
-    expect(filterReply(asked, CHAT_KNOWLEDGE_BASE, "I own a mfg company.")).toBe(asked);
+    const filtered = filterReply(asked, CHAT_KNOWLEDGE_BASE, "I own a mfg company.");
+    expect(filtered).toMatch(/About how many people or plants do you run\?/);
+    expect(filtered).not.toMatch(/Book a call/i);
   });
 
   it("rewrites invented NDA claims to the approved confidentiality lines", () => {

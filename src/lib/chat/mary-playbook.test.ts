@@ -3,9 +3,14 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { answerChat, type ChatComplete } from "@/lib/chat/answer";
 import { leftoverFree } from "@/lib/leftover-free";
-import { CALLBACK_INVITE } from "@/lib/chat/callback";
+import { CALLBACK_INVITE, isCallbackInvite } from "@/lib/chat/callback";
 import { hasDisallowedPersonName } from "@/lib/chat/closing";
-import { discoveryReplyFor } from "@/lib/chat/discovery";
+import {
+  discoveryReplyFor,
+  startsWithWarmWelcome,
+  WARM_WELCOMES,
+} from "@/lib/chat/discovery";
+import { isWholeGetStartedQuestion } from "@/lib/chat/offer-ladder";
 import { MAP_PRICE_LINE } from "@/lib/chat/map-answer";
 import {
   MARY_PLAYBOOK_CORE,
@@ -283,7 +288,10 @@ describe("Mary playbook fixture", () => {
       // Shared intercept templates (named-tool bridge, handoff) are one approved
       // answer used more than twice; skip them so this check still catches
       // copy-paste sameness in generated replies.
-      if (/^(some stacks connect|you can \[request)/i.test(result.reply.text)) {
+      if (
+        /^(some stacks connect|you can \[request)/i.test(result.reply.text) ||
+        startsWithWarmWelcome(result.reply.text)
+      ) {
         continue;
       }
       const opener = result.reply.text.split(/\s+/).slice(0, 4).join(" ").toLowerCase();
@@ -547,7 +555,8 @@ describe("Mary round-4 grades", () => {
     expect(generic.ok).toBe(true);
     if (generic.ok) {
       expect(generic.reply.text).not.toMatch(/straight into|directly into/i);
-      expect(generic.reply.text).toMatch(/small bridge|Opportunity Map decides what connects/i);
+      expect(generic.reply.text).not.toMatch(/Some stacks connect cleanly/i);
+      expect(generic.reply.text).toMatch(/leak|staff|Opportunity Map|after-hours/i);
     }
   });
 
@@ -894,8 +903,8 @@ describe("Mary round-5 grades", () => {
       });
       expect(repeat.ok, `${thread.id}b`).toBe(true);
       if (repeat.ok) {
-        expect(repeat.reply.text, `${thread.id}b`).toMatch(thread.bottleneck);
-        expect(repeat.reply.text, `${thread.id}b`).not.toMatch(thread.tools);
+        expect(repeat.reply.text, `${thread.id}b`).toMatch(thread.tools);
+        expect(repeat.reply.text, `${thread.id}b`).not.toMatch(thread.bottleneck);
         expect(repeat.reply.text, `${thread.id}b`).not.toMatch(/tackle first/i);
       }
     }
@@ -1012,7 +1021,7 @@ describe("Mary round-5 grades", () => {
     });
     expect(result.ok).toBe(true);
     if (result.ok) {
-      expect(result.reply.text).toMatch(/Glad you reached out/i);
+      expect(startsWithWarmWelcome(result.reply.text)).toBe(true);
       expect((result.reply.text.match(/\?/g) ?? []).length).toBe(1);
     }
   });
@@ -1218,30 +1227,37 @@ describe("Mary round-5 grades", () => {
     }
   });
 
-  it("opens industry intros with a short welcome", async () => {
-    for (const question of [
-      "I own a mfg company.",
-      "We're a small law firm.",
-      "We're a dental office with 2 locations.",
-      "We run an HVAC company with 6 techs.",
-      "I own a small retail store.",
-      "We're an accounting firm.",
-    ]) {
+  it("opens every first reply with a short rotating welcome", async () => {
+    const prefixes = new Set(WARM_WELCOMES);
+    expect(prefixes.size).toBe(WARM_WELCOMES.length);
+    const four = WARM_WELCOMES.map((line) => line.split(/\s+/).slice(0, 4).join(" ").toLowerCase());
+    expect(new Set(four).size).toBe(WARM_WELCOMES.length);
+    let index = 0;
+    for (const item of MARY_PLAYBOOK_MESSAGES) {
+      const discovery = discoveryReplyFor(item.question, []);
+      if (!discovery) continue;
       resetRateLimit();
+      index += 1;
       const result = await answerChat({
-        body: { messages: [{ role: "user", content: question }] },
-        ip: `10.8.5.welcome.${question.length}`,
-        complete: mockComplete("should not run"),
+        body: { messages: [{ role: "user", content: item.question }] },
+        ip: `10.8.5.welcome.${index}`,
+        complete: mockComplete(safeModelReply(item.question)),
         env: liveEnv,
       });
-      expect(result.ok, question).toBe(true);
-      if (result.ok) {
-        expect(result.reply.text, question).toMatch(
-          /good fit|happy to help|good place to start|glad you reached out/i,
-        );
-        expect(result.reply.text, question).toMatch(/\?/);
+      expect(result.ok, item.question).toBe(true);
+      if (!result.ok) continue;
+      const text = result.reply.text;
+      if (
+        isCallbackInvite(text) ||
+        isWholeGetStartedQuestion(item.question) ||
+        /^Sorry about that/i.test(text) ||
+        /I'm Sarah, StorenTech's AI assistant/i.test(text)
+      ) {
+        continue;
       }
+      expect(startsWithWarmWelcome(text), item.question).toBe(true);
     }
+    expect(index).toBeGreaterThan(8);
   });
 
   it("30c ties a suggestion to what the visitor said", async () => {
@@ -1316,8 +1332,31 @@ describe("Mary round-5 grades", () => {
       });
       expect(next.ok, `${thread.id}a`).toBe(true);
       if (!next.ok) continue;
-      expect(next.reply.text, `${thread.id}a`).toMatch(thread.bottleneck);
+      expect(next.reply.text, `${thread.id}a`).not.toMatch(thread.bottleneck);
+      expect(next.reply.text, `${thread.id}a`).toMatch(
+        /scheduling|dispatch|software|use today|point-of-sale/i,
+      );
       expect(next.reply.text, `${thread.id}a`).not.toMatch(/tackle first/i);
+    }
+  });
+
+  it("#15 rewrites all-caps ROI opportunities", async () => {
+    resetRateLimit();
+    const result = await answerChat({
+      body: {
+        messages: [{ role: "user", content: "Can a chatbot do client intake for us?" }],
+      },
+      ip: "10.8.6.15",
+      complete: mockComplete(
+        "A staff-reviewed intake chatbot can capture the basics, then a person takes over. The AI Opportunity Map ranks the highest-ROI opportunities.",
+      ),
+      env: liveEnv,
+    });
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.reply.text).not.toMatch(/highest-ROI/i);
+      expect(result.reply.text).not.toMatch(/what industry is your business/i);
+      expect(result.reply.text).toMatch(/staff-reviewed intake|intake chatbot/i);
     }
   });
 
@@ -1351,6 +1390,7 @@ describe("Mary round-5 grades", () => {
       expect(result.reply.text).toMatch(/staff-reviewed reminder/i);
       expect(result.reply.text).toMatch(/\?/);
       expect(result.reply.text.split("?").length).toBeGreaterThan(1);
+      expect(result.reply.text).not.toMatch(/cart-platform promise/i);
     }
   });
 
@@ -1466,6 +1506,140 @@ describe("Mary round-5 grades", () => {
     if (result.ok) {
       expect(result.reply.text).not.toMatch(/test it on your setup/i);
       expect(result.reply.text).toMatch(/\[Book a call\]\(/);
+    }
+  });
+
+  it("#9 goes one level deeper instead of restating the missed-inquiry bottleneck", async () => {
+    resetRateLimit();
+    const result = await answerChat({
+      body: {
+        messages: [{ role: "user", content: "We miss a lot of listing inquiries on weekends." }],
+      },
+      ip: "10.8.6.9",
+      complete: mockComplete("should not run"),
+      env: liveEnv,
+    });
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.reply.text).toMatch(/listing inquiries/i);
+      expect(result.reply.text).toMatch(/calls, texts, or portal leads/i);
+      expect(result.reply.text).not.toMatch(/Where do inquiries or deals stall/i);
+    }
+  });
+
+  it("#26 does not say the assistant cannot book jobs itself", async () => {
+    resetRateLimit();
+    const result = await answerChat({
+      body: {
+        messages: [{ role: "user", content: "Can you book jobs on our calendar?" }],
+      },
+      ip: "10.8.6.26b",
+      complete: mockComplete(
+        "A voice agent can take after-hours job details. This assistant cannot book jobs itself or confirm a time is open.",
+      ),
+      env: liveEnv,
+    });
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.reply.text).not.toMatch(/cannot book jobs itself/i);
+      expect(result.reply.text).toMatch(/hand them to your team/i);
+    }
+  });
+
+  it("#22 uses a common first win for dental offices, not client-history phrasing", async () => {
+    resetRateLimit();
+    const result = await answerChat({
+      body: {
+        messages: [{ role: "user", content: "Can you follow up on unscheduled treatment?" }],
+      },
+      ip: "10.8.6.22",
+      complete: mockComplete(
+        "Unscheduled treatment follow-up is one of the common wins we see in dental practices.",
+      ),
+      env: liveEnv,
+    });
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.reply.text).toMatch(/a common first win for dental offices/i);
+      expect(result.reply.text).not.toMatch(/\bwe see\b/i);
+      expect(result.reply.text).not.toMatch(/\bwe've seen\b/i);
+    }
+  });
+
+  it("#33 never leaks internal guard wording and gives a concrete cart suggestion", async () => {
+    resetRateLimit();
+    const result = await answerChat({
+      body: { messages: [{ role: "user", content: "Can you help with abandoned carts?" }] },
+      ip: "10.8.6.33",
+      complete: mockComplete(
+        "Yes, without a live cart-platform promise. Abandoned carts are in scope.",
+      ),
+      env: liveEnv,
+    });
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.reply.text).not.toMatch(/live cart-platform promise/i);
+      expect(result.reply.text).toMatch(/staff-reviewed reminder|recover the sale/i);
+      expect(result.reply.text).toMatch(/\?/);
+    }
+  });
+
+  it("1c closes after discovery is complete instead of asking another question", async () => {
+    resetRateLimit();
+    const result = await answerChat({
+      body: {
+        messages: [
+          { role: "user", content: "I own a mfg company." },
+          {
+            role: "assistant",
+            content: "Glad you reached out. About how many people or plants do you run?",
+          },
+          { role: "user", content: "About 20 people, one shop." },
+          {
+            role: "assistant",
+            content:
+              "A team that size is a good place to start. Where do quotes or RFQs slow down: intake, routing, or follow-up?",
+          },
+          { role: "user", content: "Quotes take forever." },
+          {
+            role: "assistant",
+            content:
+              "Quotes dragging is common in shops your size. What do you use today for orders and accounting?",
+          },
+          { role: "user", content: "We use Excel and JobBOSS." },
+        ],
+      },
+      ip: "10.8.6.1c",
+      complete: mockComplete("What would you like to tackle first on JobBOSS?"),
+      env: liveEnv,
+    });
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.reply.text).not.toMatch(/\?/);
+      expect(result.reply.text).toMatch(/Book a call/i);
+      expect(result.reply.text).toMatch(/JobBOSS|tools you named|Excel/i);
+    }
+  });
+
+  it("internal guard phrases never appear in playbook output", async () => {
+    const { hasInternalGuardWording } = await import("@/lib/chat/guardrails");
+    let index = 0;
+    for (const item of MARY_PLAYBOOK_MESSAGES) {
+      resetRateLimit();
+      index += 1;
+      const result = await answerChat({
+        body: { messages: [{ role: "user", content: item.question }] },
+        ip: `10.8.7.guard.${index}`,
+        complete: mockComplete(
+          `${safeModelReply(item.question)} without a live cart-platform promise.`,
+        ),
+        env: liveEnv,
+      });
+      expect(result.ok, item.question).toBe(true);
+      if (!result.ok) continue;
+      expect(hasInternalGuardWording(result.reply.text), item.question).toBe(false);
+      expect(result.reply.text, item.question).not.toMatch(/\bwe see\b/i);
+      expect(result.reply.text, item.question).not.toMatch(/\bwe've seen\b/i);
     }
   });
 });

@@ -79,17 +79,28 @@ describe("chat closing", () => {
     const bothHalves = `Happy to help a dental office. How many locations and front-desk staff? Book a call so Vincent can learn about your business. Next is an AI Opportunity Map. Then we build the automations that pay back first, scoped from the Map. ${DEFAULT_CLOSING}`;
     const stripped = stripCtaAfterQuestion(bothHalves);
     expect(stripped).toMatch(/How many locations and front-desk staff\?/);
-    expect(stripped).toMatch(/AI Opportunity Map/);
-    expect(stripped).toMatch(/Book a call so Vincent can learn/);
     expect(stripped).not.toMatch(/If it helps/i);
+    expect(stripped).not.toMatch(/Book a call/i);
   });
 
   it("never keeps two Book a call phrases in one reply", () => {
     const doubled = `Book a call so Vincent can learn about your business. Next is an AI Opportunity Map. ${DEFAULT_CLOSING}`;
     const one = dedupeBookACall(doubled);
     expect(bookACallCount(one)).toBe(1);
-    expect(applyRotatedClosing(doubled, "how-it-works:1")).toMatch(/so Vincent can learn/);
-    expect(bookACallCount(applyRotatedClosing(doubled, "how-it-works:1"))).toBe(1);
+    expect(
+      applyRotatedClosing(doubled, "how-it-works:1", [], "How does it work?"),
+    ).toMatch(/so Vincent can learn/);
+    expect(
+      bookACallCount(applyRotatedClosing(doubled, "how-it-works:1", [], "How does it work?")),
+    ).toBe(1);
+    expect(
+      applyRotatedClosing(
+        "CBI can screen deals. Book a call so Vincent can learn about your business. Next is an AI Opportunity Map.",
+        "deals",
+        [],
+        "Can you analyze deals and acquisitions?",
+      ),
+    ).not.toMatch(/so Vincent can learn|Next is an AI Opportunity Map/i);
   });
 
   it("allows Vincent in the closing and get-started, but not elsewhere", () => {
@@ -102,7 +113,7 @@ describe("chat closing", () => {
     expect(hasDisallowedPersonName("Ask Vincent for a callback.")).toBe(true);
     expect(hasDisallowedPersonName("Talk it through with Sarah.")).toBe(true);
     expect(
-      hasDisallowedPersonName("Thanks, Vincent will reach out at the time you picked."),
+      hasDisallowedPersonName("Thanks, your callback request is in. Vincent will follow up with you."),
     ).toBe(false);
   });
 

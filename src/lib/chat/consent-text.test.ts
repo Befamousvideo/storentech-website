@@ -12,13 +12,20 @@ import {
 } from "@/lib/privacy-placeholders";
 
 describe("callback consent text", () => {
-  it("stores the full consent text including the seller line", () => {
+  it("stores the consent text visitors see, omitting unfilled seller identity", () => {
     const snapshot = callbackConsentSnapshot();
     expect(snapshot.text).toBe(callbackConsentShownText());
     expect(snapshot.text).toContain(CALLBACK_CONSENT_LABEL);
-    expect(snapshot.text).toContain(LEGAL_ENTITY_NAME);
-    expect(snapshot.text).toContain(LEGAL_ENTITY_ADDRESS);
-    expect(snapshot.text).toMatch(/Seller:/);
+    expect(snapshot.text).not.toMatch(/\[[^\]]+\]/);
+    const filled =
+      !LEGAL_ENTITY_NAME.includes("[") && !LEGAL_ENTITY_ADDRESS.includes("[");
+    if (filled) {
+      expect(snapshot.text).toContain(LEGAL_ENTITY_NAME);
+      expect(snapshot.text).toContain(LEGAL_ENTITY_ADDRESS);
+      expect(snapshot.text).toMatch(/Seller:/);
+    } else {
+      expect(snapshot.text).not.toMatch(/Seller:/);
+    }
   });
 
   it("requires a version bump when seller placeholders are filled", () => {

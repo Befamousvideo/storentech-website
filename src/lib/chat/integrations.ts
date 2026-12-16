@@ -29,7 +29,7 @@ const TOOL_RE = new RegExp(
 
 /** Connect/integrate/sync/pull — not “work with”. */
 const CONNECT_RE =
-  /\b(?:connect(?:s|ed|ion)?|integrate|integration|pull(?:s|ing)?|sync(?:s|ed|ing)?|plug(?:\s+|-)?in|compatible|directly into|straight into)\b/i;
+  /\b(?:connect(?:s|ed|ion)?|integrate|integration|pull(?:s|ing)?|sync(?:s|ed|ing)?|plug(?:\s+|-)?in|compatible|directly into|straight into|get(?:s|ting)? into|working together|tools work(?:ing)? together)\b/i;
 
 const TOOL_PROMISE_RE =
   /\b(?:straight into|directly into|feed(?:s|ing)? straight into|pulling data from|pulls data from|pairs cleanly|connects well|connects cleanly|connects directly|using your [\w. ]{1,40} data)\b/i;
@@ -207,14 +207,22 @@ export function stripUnsaidDetails(reply: string, userText: string) {
 }
 
 export function stripUnpromptedStackBridge(text: string, question: string) {
-  if (isConnectQuestion(question) || isNamedToolQuestion(question)) {
-    return text;
-  }
-  return joinSentences(
-    splitMarkdownSentences(text).filter(
-      (part) => !/^Some stacks connect cleanly/i.test(part.trim()),
-    ),
+  const allowed = isConnectQuestion(question) || isNamedToolQuestion(question);
+  let seen = false;
+  const next = joinSentences(
+    splitMarkdownSentences(text).filter((part) => {
+      if (!/^Some stacks connect cleanly/i.test(part.trim())) return true;
+      if (!allowed) return false;
+      if (seen) return false;
+      seen = true;
+      return true;
+    }),
   );
+  if (next.trim()) return next;
+  if (!allowed && splitMarkdownSentences(text).some((part) => /^Some stacks connect cleanly/i.test(part.trim()))) {
+    return UNSAID_FALLBACK;
+  }
+  return next;
 }
 
 function collapseArticles(text: string) {
