@@ -15,6 +15,8 @@ import {
   shiftMarkdownHeadings,
 } from "@/lib/html-to-text";
 import { leftoverPrices } from "@/lib/leftover-free";
+import { LAW_ROOT_INDEX } from "@/lib/ad-landing-lead";
+import { LAW_COPY } from "@/lib/law-landing";
 import {
   buildLlmsFullTxt,
   indexableSitemapPaths,
@@ -77,7 +79,7 @@ describe("llms-full.txt", () => {
     expect(paths).toContain(FREE_AI_MAP_PATH);
     expect(paths).toContain("/privacy");
     expect(paths).toContain("/terms");
-    expect(paths).toContain("/law");
+    expect(paths.includes("/law")).toBe(LAW_ROOT_INDEX.includeInSitemap);
 
     for (const path of paths) {
       if (path.startsWith("/blog/") && path !== "/blog") continue;
@@ -115,7 +117,9 @@ describe("llms-full.txt", () => {
       expect(text).not.toContain(`${ORIGIN}${path}`);
     }
     expect(text).not.toContain(`${ORIGIN}/for/`);
-    expect(text).toContain(`${ORIGIN}/law`);
+    expect(
+      text.includes(`### [${LAW_COPY.hero.h1}](${ORIGIN}/law)`),
+    ).toBe(LAW_ROOT_INDEX.includeInSitemap);
     expect(text).not.toContain(`${ORIGIN}/law/`);
     expect(text).not.toContain(`${ORIGIN}/contractors/`);
     expect(text).not.toContain(`${ORIGIN}/ai-opportunity-map`);

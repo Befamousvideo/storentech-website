@@ -31,6 +31,63 @@ const FREE_AI_MAP_SOURCES = [
   "/free-ai-map/:path*",
 ] as const;
 const MAP_PROMPT_DESTINATION = "/ai-map-prompt";
+const GSC_WORDPRESS_REDIRECTS = [
+  { source: "/start-here", destination: "/contact" },
+  { source: "/start-here/", destination: "/contact" },
+  { source: "/pages", destination: "/" },
+  { source: "/pages/", destination: "/" },
+  { source: "/consulting", destination: "/services" },
+  { source: "/consulting/", destination: "/services" },
+  { source: "/contact-us", destination: "/contact" },
+  { source: "/contact-us/", destination: "/contact" },
+  { source: "/about-us", destination: "/about" },
+  { source: "/about-us/", destination: "/about" },
+  { source: "/feed", destination: "/blog" },
+  { source: "/feed/", destination: "/blog" },
+  { source: "/rss.xml", destination: "/blog" },
+  { source: "/comments/feed", destination: "/blog" },
+  { source: "/comments/feed/", destination: "/blog" },
+  { source: "/what-we-do", destination: "/services" },
+  { source: "/what-we-do/", destination: "/services" },
+  { source: "/what-we-do/:path*", destination: "/services" },
+  { source: "/disruptive-technology", destination: "/blog" },
+  { source: "/disruptive-technology/", destination: "/blog" },
+  { source: "/disruptive-technology/:path*", destination: "/blog" },
+  { source: "/category", destination: "/blog" },
+  { source: "/category/", destination: "/blog" },
+  { source: "/category/:path*", destination: "/blog" },
+  { source: "/author", destination: "/blog" },
+  { source: "/author/", destination: "/blog" },
+  { source: "/author/:path*", destination: "/blog" },
+  { source: "/page", destination: "/blog" },
+  { source: "/page/", destination: "/blog" },
+  { source: "/page/:path*", destination: "/blog" },
+] as const;
+const GSC_WORDPRESS_SOURCES = GSC_WORDPRESS_REDIRECTS.map(
+  (rule) => rule.source,
+);
+const DO_NOT_REDIRECT_SOURCES = ["/wp-login.php", "/xmlrpc.php"] as const;
+const LIVE_DESTINATION_PAGES = [
+  ["src/app/page.tsx", "/"],
+  ["src/app/contact/page.tsx", "/contact"],
+  ["src/app/services/page.tsx", "/services"],
+  ["src/app/about/page.tsx", "/about"],
+  ["src/app/blog/page.tsx", "/blog"],
+] as const;
+const RETIRED_SOURCE_APP_PATHS = [
+  "src/app/start-here",
+  "src/app/pages",
+  "src/app/consulting",
+  "src/app/contact-us",
+  "src/app/about-us",
+  "src/app/feed",
+  "src/app/comments",
+  "src/app/what-we-do",
+  "src/app/disruptive-technology",
+  "src/app/category",
+  "src/app/author",
+  "src/app/page",
+] as const;
 
 type RedirectRule = {
   source: string;
@@ -211,6 +268,9 @@ describe("legacy interview, /redo, and /pay redirects", () => {
           ) ||
           FREE_AI_MAP_SOURCES.includes(
             rule.source as (typeof FREE_AI_MAP_SOURCES)[number],
+          ) ||
+          GSC_WORDPRESS_SOURCES.includes(
+            rule.source as (typeof GSC_WORDPRESS_SOURCES)[number],
           )
         ) {
           continue;
@@ -259,6 +319,41 @@ describe("legacy interview, /redo, and /pay redirects", () => {
       false,
     );
     expect(existsSync(join(process.cwd(), "src/app/redo/page.tsx"))).toBe(false);
+  });
+
+  it("permanently sends GSC 404 and WordPress paths to live routes", async () => {
+    const vercel = loadVercelRedirects();
+    const nextRedirects = (await nextConfig.redirects?.()) as RedirectRule[];
+
+    for (const [label, redirects] of [
+      ["vercel.json", vercel],
+      ["next.config.ts", nextRedirects],
+    ] as const) {
+      for (const { source, destination } of GSC_WORDPRESS_REDIRECTS) {
+        expect(findRule(redirects, source), `${label} ${source}`).toEqual({
+          source,
+          destination,
+          statusCode: 301,
+        });
+      }
+      for (const source of DO_NOT_REDIRECT_SOURCES) {
+        expect(
+          findRule(redirects, source),
+          `${label} leaves ${source} as 404`,
+        ).toBeUndefined();
+      }
+    }
+
+    for (const [file, route] of LIVE_DESTINATION_PAGES) {
+      expect(existsSync(join(process.cwd(), file)), `${route} exists`).toBe(
+        true,
+      );
+    }
+    for (const path of RETIRED_SOURCE_APP_PATHS) {
+      expect(existsSync(join(process.cwd(), path)), `${path} is not a route`).toBe(
+        false,
+      );
+    }
   });
 
   it("serves the AI Opportunity Map at /opportunity, not the legacy paths", () => {
