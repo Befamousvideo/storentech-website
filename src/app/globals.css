@@ -2554,6 +2554,68 @@ select {
   margin-top: 2rem;
 }
 
+.postcard-demo-services,
+.postcard-demo-cta,
+.postcard-demo-offer {
+  margin-top: 2.4rem;
+}
+
+.postcard-demo-services h2,
+.postcard-demo-cta h2,
+.postcard-demo-offer h2 {
+  font-size: 1.35rem;
+  margin: 0 0 1rem;
+}
+
+.postcard-demo-services ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 1.1rem;
+}
+
+.postcard-demo-services h3 {
+  font-size: 1.02rem;
+  margin: 0 0 0.25rem;
+}
+
+.postcard-demo-services p,
+.postcard-demo-cta-intro,
+.postcard-demo-cta-kicker,
+.postcard-demo-offer-placeholder {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.98rem;
+}
+
+.postcard-demo-cta-kicker {
+  margin-bottom: 0.75rem;
+  color: var(--navy);
+}
+
+.postcard-demo-lead {
+  margin-top: 0.4rem;
+}
+
+.postcard-demo-lead .field label {
+  font-size: 0.92rem;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--navy);
+}
+
+.postcard-demo-offer {
+  padding: 1.2rem 1.1rem;
+  border: 1px dashed var(--line-strong);
+  background: var(--cream-card);
+}
+
+.postcard-demo-offer-placeholder {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  letter-spacing: 0.02em;
+}
+
 .postcard-demo-price {
-  margin-top: 1rem;
+  margin-top: 1.6rem;
 }

@@ -1,14 +1,12 @@
 "use client";
 
 import { useEffect } from "react";
+import { DemoOffer } from "@/components/demo/DemoOffer";
+import { DemoPrimaryCta } from "@/components/demo/DemoPrimaryCta";
+import { DemoServices } from "@/components/demo/DemoServices";
 import { DemoVoiceWidget } from "@/components/demo/DemoVoiceWidget";
 import { trackDemoPageView } from "@/lib/demo/analytics";
-import {
-  DEMO_BOOK_CALL_HREF,
-  DEMO_BOOK_CALL_LABEL,
-  type DemoProspect,
-  type DemoVoiceCredentials,
-} from "@/lib/demo/prospects";
+import type { DemoProspect, DemoVoiceCredentials } from "@/lib/demo/prospects";
 import { demoExplanation, demoHeadline } from "@/lib/demo/copy";
 import { offer } from "@/lib/site";
 
@@ -36,19 +34,10 @@ export function PostcardDemo({
 
       <div className="wrap-narrow postcard-demo-panel">
         <DemoVoiceWidget prospect={prospect} credentials={credentials} />
-        <section className="blog-cta">
-          <div className="btn-row">
-            <a
-              className="btn"
-              href={DEMO_BOOK_CALL_HREF}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {DEMO_BOOK_CALL_LABEL}
-            </a>
-          </div>
-          <p className="postcard-demo-price">{offer.priceLine}</p>
-        </section>
+        <DemoServices prospect={prospect} />
+        <DemoPrimaryCta prospect={prospect} />
+        <DemoOffer prospect={prospect} />
+        <p className="postcard-demo-price">{offer.priceLine}</p>
       </div>
     </article>
   );
