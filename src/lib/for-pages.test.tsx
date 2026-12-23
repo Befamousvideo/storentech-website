@@ -10,6 +10,7 @@ import ForSlugPage, {
 } from "@/app/for/[slug]/page";
 import { ForPreviewArticle } from "@/components/ForPreviewArticle";
 import { SiteChrome } from "@/components/SiteChrome";
+import { demoProspectSlugs } from "@/lib/demo/prospects";
 import {
   FOR_CTA_HREF,
   FOR_CTA_LABEL,
@@ -35,6 +36,10 @@ vi.mock("next/navigation", async () => {
     usePathname: vi.fn(() => "/for/kei-concepts"),
   };
 });
+
+vi.mock("next/server", () => ({
+  connection: async () => undefined,
+}));
 
 const FORBIDDEN_HTML = [
   "714",
@@ -126,7 +131,7 @@ describe("company preview /for pages", () => {
   it("registers the seven approved slugs and 404s unknown ones", () => {
     expect(forPageSlugs).toEqual([...EXPECTED_SLUGS]);
     expect(generateStaticParams()).toEqual(
-      EXPECTED_SLUGS.map((slug) => ({ slug })),
+      [...EXPECTED_SLUGS, ...demoProspectSlugs].map((slug) => ({ slug })),
     );
     expect(getForPage("not-a-company")).toBeUndefined();
   });
@@ -296,6 +301,9 @@ describe("company preview /for pages", () => {
       join(process.cwd(), "src/app/for/[slug]/page.tsx"),
       join(process.cwd(), "src/components/ForPreviewArticle.tsx"),
       join(process.cwd(), "src/components/SiteChrome.tsx"),
+      join(process.cwd(), "src/lib/demo/prospects.ts"),
+      join(process.cwd(), "src/lib/demo/copy.ts"),
+      join(process.cwd(), "src/middleware.ts"),
       join(process.cwd(), "next.config.ts"),
     ]);
 

@@ -46,6 +46,38 @@ Environment:
 - `/pay` and `pay.storentechai.com` — temporary redirect (307) to the homepage (`https://www.storentechai.com/`). Former Stripe Payment Link is retired. Not the Start your map CTA.
 - `/redo` — permanently redirects to the homepage (`https://www.storentechai.com/`), including trailing slash, query strings, and the same path on `pay.storentechai.com`.
 - `/ceo`, `/cfo`, `/ops` — permanently redirect to the homepage.
+- `/for/<slug>` — private company previews and postcard voice demos. Noindex, not in the sitemap. Printed QR codes use the path with no trailing slash (`/for/connected-heating`). A slash at the end 301s to that path.
+
+## Postcard voice demos
+
+Data-driven pages at `/for/<business>`. Each prospect is one row in `src/lib/demo/prospects.ts` (`slug`, `company`, `vertical`, `createdAt`, `active`, optional `expiresAt`). Expiry defaults to `createdAt` plus 90 days. Unknown slugs 404. Inactive or expired slugs show “This demo has ended” with Book a call.
+
+**Take a page down:** set `active: false` on that row (one-line config change), or set `DEMO_PAGES_DISABLED=true` to end every demo.
+
+The widget is Vapi Web only. No phone numbers and no subdomains. One saved assistant per vertical, starting with HVAC. The company name is passed as `assistantOverrides.variableValues.companyName` (`{{companyName}}` in the prompt). HVAC config to paste into a **separate** Vapi org: `src/lib/demo/assistants/hvac.v1.json`.
+
+### Env vars (Preview or Production as needed; this PR does not set them)
+
+| Name | Purpose |
+| --- | --- |
+| `DEMO_VAPI_PUBLIC_KEY` | Public key from the **demo** Vapi org. Not Sarah’s key. |
+| `DEMO_VAPI_ASSISTANT_ID_HVAC` | Saved HVAC demo assistant id in that org. Add `DEMO_VAPI_ASSISTANT_ID_<VERTICAL>` for later verticals. |
+| `DEMO_PAGES_DISABLED` | `true` ends every postcard demo. |
+| `HUBSPOT_DEMO_TOKEN` | Optional private app token. `POST /api/demo/play` writes a timeline note on the company/contact matched by `st_demo_slug` or company name. No-op if unset. Never log this value. |
+
+If `DEMO_VAPI_PUBLIC_KEY` or the vertical assistant id is missing, the widget shows `demo unavailable` and does not fall back to any other Vapi key.
+
+### Vapi setup (separate org)
+
+1. Create the assistant from `src/lib/demo/assistants/hvac.v1.json`. Confirm `maxDurationSeconds` is 210 (3.5 minutes). The page also stops the call client-side at 210 seconds with a visible timer.
+2. Create a **public** API key (not a private key).
+3. **Allowed Origins:** `https://storentechai.com`, `https://www.storentechai.com`, `https://storentech-website-bob.vercel.app`, and `https://*.vercel.app` for Preview URLs. Origins are scheme + host; paths are ignored. `https://*.vercel.app` matches one subdomain label (typical Vercel Preview hosts).
+4. **Allowed Assistants:** only the HVAC demo assistant (and later vertical demo assistants). Turn **Transient Assistant** off so web calls can send `variableValues` only.
+5. Do not attach a phone number. WebRTC transport is enough.
+
+Visitor cap: 3 calls per slug per UTC day in `localStorage`, plus an in-memory IP cap on `POST /api/demo/play` (8 / 24 hours per slug).
+
+GA4 events (existing production tag and consent gate): `demo_page_view`, `demo_call_start`, `demo_call_end` (`slug`, `duration`).
 
 ## Firebase App Hosting (recommended on GCP)
 

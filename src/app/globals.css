@@ -2502,3 +2502,58 @@ select {
     max-width: none;
   }
 }
+
+/* Postcard voice demos (/for/<slug> for prospects) */
+.postcard-demo-panel {
+  padding: 0 0 4.5rem;
+}
+
+.postcard-demo-widget {
+  display: grid;
+  gap: 0.85rem;
+  padding: 1.6rem 1.4rem;
+  background: var(--cream-card);
+  border: 1px solid var(--line);
+}
+
+.postcard-demo-timer {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.postcard-demo-timer-label {
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.postcard-demo-timer-value {
+  font-family: var(--font-serif);
+  font-size: 2.4rem;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.postcard-demo-status,
+.postcard-demo-message,
+.postcard-demo-limit,
+.postcard-demo-price {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.postcard-demo-start {
+  min-width: 12rem;
+  min-height: 3.1rem;
+  font-size: 0.82rem;
+}
+
+.postcard-demo .blog-cta {
+  margin-top: 2rem;
+}
+
+.postcard-demo-price {
+  margin-top: 1rem;
+}
