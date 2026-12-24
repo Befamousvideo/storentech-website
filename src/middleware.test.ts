@@ -142,6 +142,21 @@ describe("middleware redirects", () => {
     }
   });
 
+  it("sends a trailing slash on /for/<slug>/ to the QR path with no extra hop", () => {
+    const req = request(
+      "https://www.storentechai.com/for/connected-heating/?ref=qr",
+    );
+    const res = middleware(req);
+    expect(res.status).toBe(301);
+    expect(res.headers.get("location")).toBe(
+      "https://www.storentechai.com/for/connected-heating?ref=qr",
+    );
+
+    const exact = request("https://www.storentechai.com/for/connected-heating");
+    expect(middleware(exact).status).toBe(200);
+    expect(middleware(exact).headers.get("location")).toBeNull();
+  });
+
   it("temporarily sends unmatched pay-host paths to the www homepage", () => {
     expect(PAY_HOSTS).toEqual([
       "pay.storentechai.com",

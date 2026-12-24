@@ -1,6 +1,6 @@
 import { site } from "@/lib/site";
 
-export function BrandLogo() {
+export function BrandLogo({ markOnly = false }: { markOnly?: boolean }) {
   return (
     <>
       <img
@@ -10,8 +10,12 @@ export function BrandLogo() {
         width={512}
         height={512}
       />
-      <span className="logo-word">{site.shortName}</span>
-      <span className="logo-ai">AI</span>
+      {markOnly ? null : (
+        <>
+          <span className="logo-word">{site.shortName}</span>
+          <span className="logo-ai">AI</span>
+        </>
+      )}
     </>
   );
 }

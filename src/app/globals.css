@@ -2502,3 +2502,200 @@ select {
     max-width: none;
   }
 }
+
+/* Postcard voice demos (/for/<slug> for prospects) */
+.postcard-demo-eyebrow {
+  margin: 0 0 0.75rem;
+  font-size: 0.92rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  color: #7f6139;
+}
+
+.postcard-demo-banner {
+  margin: 0 0 1.1rem;
+  padding: 0.7rem 0.85rem;
+  background: var(--cream-card);
+  border: 1px solid var(--line);
+  font-size: 0.92rem;
+  text-transform: none;
+}
+
+.postcard-demo-sarah {
+  font-size: 1.05rem;
+  margin: 0 0 0.85rem;
+}
+
+.postcard-demo-prompt,
+.postcard-demo-caption,
+.postcard-demo-services-intro,
+.postcard-demo-secondary,
+.postcard-demo-signoff {
+  color: var(--muted);
+  font-size: 0.98rem;
+}
+
+.postcard-demo-how {
+  margin-top: 2.4rem;
+}
+
+.postcard-demo-how h2,
+.postcard-demo-voice h2 {
+  font-size: 1.35rem;
+  margin: 0 0 1rem;
+}
+
+.postcard-demo-how ol {
+  list-style: none;
+  margin: 0 0 1.4rem;
+  padding: 0;
+  display: grid;
+  gap: 1.1rem;
+}
+
+.postcard-demo-how h3 {
+  font-size: 1.02rem;
+  margin: 0.15rem 0 0.25rem;
+}
+
+.postcard-demo-footer {
+  padding: 1.8rem 0;
+}
+
+.postcard-demo-footer p {
+  margin: 0;
+  font-size: 0.92rem;
+  color: rgba(244, 239, 230, 0.78);
+  text-transform: none;
+}
+
+.postcard-demo-footer a {
+  color: #f7f1e6;
+}
+
+.postcard-demo-how p {
+  margin: 0 0 0.85rem;
+}
+
+.postcard-demo-panel {
+  padding: 0 0 4.5rem;
+}
+
+.postcard-demo-widget {
+  display: grid;
+  gap: 0.85rem;
+  padding: 1.6rem 1.4rem;
+  background: var(--cream-card);
+  border: 1px solid var(--line);
+}
+
+.postcard-demo-timer {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.postcard-demo-timer-label {
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.postcard-demo-timer-value {
+  font-family: var(--font-serif);
+  font-size: 2.4rem;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.postcard-demo-status,
+.postcard-demo-message,
+.postcard-demo-limit,
+.postcard-demo-price {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.postcard-demo-start {
+  min-width: 12rem;
+  min-height: 3.1rem;
+  font-size: 0.82rem;
+}
+
+.postcard-demo .blog-cta {
+  margin-top: 2rem;
+}
+
+.postcard-demo-voice {
+  margin-top: 0;
+}
+
+.postcard-demo-services,
+.postcard-demo-cta,
+.postcard-demo-how,
+.postcard-demo-offer {
+  margin-top: 2.4rem;
+}
+
+.postcard-demo-services h2,
+.postcard-demo-cta h2,
+.postcard-demo-how h2,
+.postcard-demo-offer h2 {
+  font-size: 1.35rem;
+  margin: 0 0 1rem;
+}
+
+.postcard-demo-services ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 1.1rem;
+}
+
+.postcard-demo-services h3 {
+  font-size: 1.02rem;
+  margin: 0 0 0.25rem;
+}
+
+.postcard-demo-services p,
+.postcard-demo-cta-intro,
+.postcard-demo-cta-kicker,
+.postcard-demo-offer-placeholder {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.98rem;
+}
+
+.postcard-demo-cta-kicker {
+  margin-bottom: 0.75rem;
+  color: var(--navy);
+}
+
+.postcard-demo-lead {
+  margin-top: 0.4rem;
+}
+
+.postcard-demo-lead .field label {
+  font-size: 0.92rem;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--navy);
+}
+
+.postcard-demo-offer {
+  padding: 1.2rem 1.1rem;
+  border: 1px dashed var(--line-strong);
+  background: var(--cream-card);
+}
+
+.postcard-demo-offer-placeholder {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  letter-spacing: 0.02em;
+}
+
+.postcard-demo-price {
+  margin-top: 1.6rem;
+}

@@ -78,6 +78,34 @@ describe("SiteChrome FAQ helper mount", () => {
     expect(screen.queryByRole("button", { name: "Ask a Question" })).not.toBeInTheDocument();
     expect(screen.queryByText("Ask a Question")).not.toBeInTheDocument();
   });
+
+  it("shows only the logo mark and demo footer on postcard prospect pages", () => {
+    vi.mocked(usePathname).mockReturnValue("/for/connected-heating");
+    const { container } = render(
+      <SiteChrome>
+        <p>demo</p>
+      </SiteChrome>,
+    );
+
+    expect(screen.queryByRole("button", { name: "Ask a Question" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("navigation", { name: "Primary" })).not.toBeInTheDocument();
+    expect(container.querySelector("header .logo-word")).toBeNull();
+    expect(container.querySelector("header .logo-ai")).toBeNull();
+    expect(container.querySelector("header .logo-mark")).not.toBeNull();
+    const footer = container.querySelector("footer")?.textContent ?? "";
+    expect(footer).toContain(
+      "© 2026 StorenTech AI. All rights reserved. Orange County, California.",
+    );
+    expect(footer).toContain(
+      "This demo page was made for your business and does not imply endorsement.",
+    );
+    expect(screen.getByRole("link", { name: "Privacy Policy" })).toHaveAttribute(
+      "href",
+      "/privacy",
+    );
+    expect(footer).not.toContain("[Privacy Policy link]");
+    expect((footer.match(/StorenTech/g) ?? []).length).toBe(1);
+  });
 });
 
 describe("header layout", () => {
