@@ -50,15 +50,16 @@ Environment:
 
 ## Postcard voice demos
 
-Data-driven pages at `/for/<business>`. Each prospect is one row in `src/lib/demo/prospects.ts` (`slug`, `company`, `vertical`, `createdAt`, `active`, optional `expiresAt`, `cta`, `showOffer`, `slot4`). Expiry defaults to `createdAt` plus 90 days. Unknown slugs 404. Inactive or expired slugs show “This demo has ended” with Book a call.
+Data-driven pages at `/for/<business>`. Each prospect is one row in `src/lib/demo/prospects.ts` (`slug`, `company`, `city`, `trade`, `demoPromptExample`, `vertical`, `createdAt`, `active`, optional `expiresAt`, `cta`, `showOffer`, `slot4`, `showMessageVincent`, `bookCallHref`). Expiry defaults to `createdAt` plus 90 days. Unknown slugs 404. Inactive or expired slugs show “This demo has ended” with Book a call. Routes are noindex, nofollow (HTML meta plus `X-Robots-Tag`) and stay out of `sitemap.xml`. Do not add `/for` to `robots.txt` disallow.
 
 **Take a page down:** set `active: false` on that row (one-line config change), or set `DEMO_PAGES_DISABLED=true` to end every demo.
 
 **One-line page switches** on that row:
 
-- Fourth service slot: `slot4: "hidden"` (default), `"placeholder"`, or `"missed-call-textback"`.
-- Primary CTA (only one shows): `cta: "book"` (default, Book a call), `"callback"` (Ask Vincent to call stub), `"form"`, or `"interview"` (`https://onb1-demo.vercel.app/i/storentech`).
-- Offer block: `showOffer: false` (default). `true` shows `[OFFER TERMS PENDING APPROVAL]`. Do not publish other prices. The allowed price line stays `AI Opportunity Maps start at $1,000.`
+- Fourth service slot: `slot4: "missed-call-textback"` (default), `"placeholder"`, or `"hidden"`.
+- Book a call URL: `bookCallHref` (default is the site Book a call calendar URL).
+- Message Vincent text link: `showMessageVincent: false` (default). Do not turn on until Vincent confirms.
+- Offer block: `showOffer: false` (default). Leave it off. The draft offer is not rendered. The allowed price line stays `AI Opportunity Maps start at $1,000.`
 
 The widget is Vapi Web only. No phone numbers and no subdomains. The spoken demo persona is Sarah (postcard: “Scan to talk with Sarah”). She is still a **separate** demo assistant in a separate Vapi org, with `DEMO_VAPI_*` env vars, never Sarah’s production assistant. The company name is passed as `assistantOverrides.variableValues.companyName` (`{{companyName}}` in the prompt). HVAC config to paste into that org: `src/lib/demo/assistants/hvac.v1.json`.
 

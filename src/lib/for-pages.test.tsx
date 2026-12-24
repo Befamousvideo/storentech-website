@@ -303,6 +303,7 @@ describe("company preview /for pages", () => {
       join(process.cwd(), "src/components/SiteChrome.tsx"),
       join(process.cwd(), "src/lib/demo/prospects.ts"),
       join(process.cwd(), "src/lib/demo/copy.ts"),
+      join(process.cwd(), "src/lib/demo/unpublished.ts"),
       join(process.cwd(), "src/middleware.ts"),
       join(process.cwd(), "next.config.ts"),
     ]);

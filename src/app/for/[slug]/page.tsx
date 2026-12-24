@@ -38,7 +38,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const demo = resolveDemoProspect(slug);
   if (demo.kind === "live") {
-    const title = demoPageTitle(demo.prospect.company);
+    const title = demoPageTitle(demo.prospect);
     const description = demoPageDescription(demo.prospect);
     return {
       title: { absolute: title },

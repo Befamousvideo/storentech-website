@@ -12,31 +12,44 @@ import {
   resolveDemoProspect,
 } from "@/lib/demo/resolve";
 
-const inactive: DemoProspect = {
+function fixture(patch: Partial<DemoProspect> & Pick<DemoProspect, "slug" | "company" | "createdAt" | "active">): DemoProspect {
+  return {
+    city: "Tustin",
+    trade: "HVAC",
+    demoPromptExample: "Need a technician tomorrow morning?",
+    vertical: "hvac",
+    ...patch,
+  };
+}
+
+const inactive = fixture({
   slug: "taken-down",
   company: "Taken Down Heating",
-  vertical: "hvac",
   createdAt: "2026-12-01",
   active: false,
-};
+});
 
-const expired: DemoProspect = {
+const expired = fixture({
   slug: "expired-heating",
   company: "Expired Heating",
-  vertical: "hvac",
   createdAt: "2026-01-01",
   expiresAt: "2026-04-01",
   active: true,
-};
+});
 
 describe("demo slug resolution", () => {
   it("resolves connected-heating as a live HVAC prospect", () => {
     const prospect = getDemoProspect("connected-heating");
     expect(prospect).toMatchObject({
       slug: "connected-heating",
-      company: "Connected Heating",
+      company: "Connected Heating and Air Conditioning",
+      city: "Tustin",
+      trade: "HVAC",
       vertical: "hvac",
       active: true,
+      showOffer: false,
+      showMessageVincent: false,
+      slot4: "missed-call-textback",
     });
     expect(resolveDemoProspect("connected-heating", new Date("2026-12-23"))).toEqual({
       kind: "live",

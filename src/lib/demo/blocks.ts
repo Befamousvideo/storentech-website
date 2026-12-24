@@ -21,11 +21,15 @@ export function demoCtaKind(prospect: DemoProspect): DemoCtaKind {
 }
 
 export function demoSlot4(prospect: DemoProspect): DemoSlot4 {
-  return prospect.slot4 ?? "hidden";
+  return prospect.slot4 ?? "missed-call-textback";
 }
 
 export function demoShowOffer(prospect: DemoProspect): boolean {
   return prospect.showOffer === true;
+}
+
+export function demoShowMessageVincent(prospect: DemoProspect): boolean {
+  return prospect.showMessageVincent === true;
 }
 
 export function demoServiceItems(prospect: DemoProspect): DemoServiceItem[] {
