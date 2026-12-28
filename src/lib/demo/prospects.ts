@@ -43,8 +43,8 @@ export type DemoProspect = {
   bookCallHref?: string;
   /**
    * Optional hero subhead override. When omitted, the template subhead is used
-   * ("how your calls get answered"). Mary's Connected Heating example adds
-   * "residential and commercial HVAC". Do not set this until Mary confirms.
+   * ("how your calls get answered"). Do not mention residential or commercial
+   * unless Mary confirms it for that business.
    */
   heroSubhead?: string;
 };

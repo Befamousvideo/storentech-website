@@ -108,10 +108,11 @@ describe("postcard demo /for/connected-heating", () => {
       "Connected Heating and Air Conditioning, get every HVAC call answered while your crew is on the job.",
     );
     expect(text).toContain(demoHeroSubhead(prospect));
-    expect(demoHeroSubhead(prospect)).toContain("how your calls get answered");
-    expect(demoHeroSubhead(prospect)).not.toContain(
-      "residential and commercial HVAC",
+    expect(demoHeroSubhead(prospect)).toBe(
+      "You scanned the postcard that landed at your Tustin office. Try the live voice demo below right in your browser to hear how your calls get answered, job details get captured, and appointments land on your calendar.",
     );
+    expect(prospect.heroSubhead).toBeUndefined();
+    expect(demoHeroSubhead(prospect)).not.toMatch(/residential|commercial/i);
 
     expect(text).toContain(DEMO_BANNER);
     expect(DEMO_BANNER.startsWith("Demo only.")).toBe(true);
@@ -205,18 +206,22 @@ describe("postcard demo /for/connected-heating", () => {
     expect(screen.queryByText(DEMO_UNAVAILABLE_LABEL)).toBeNull();
   });
 
-  it("sets noindex metadata from Mary's SEO title and skips JSON-LD", async () => {
+  it("sets noindex metadata from city and trade, with no business name", async () => {
     const metadata = await generateMetadata({
       params: Promise.resolve({ slug: "connected-heating" }),
     });
-    expect(demoPageTitle(prospect)).toBe(
-      "Live AI Voice Demo for Connected Heating and Air Conditioning",
-    );
+    const title = "Built for your Tustin HVAC team | StorenTech";
+    expect(demoPageTitle(prospect)).toBe(title);
+    expect(demoPageTitle(prospect)).not.toContain(prospect.company);
     expect(demoPageDescription(prospect)).toBe(
       "Try a live browser voice demo for your Tustin HVAC business. Hear how your calls get answered, job details get captured, and appointments land on your calendar.",
     );
-    expect(metadata.title).toEqual({ absolute: demoPageTitle(prospect) });
+    expect(metadata.title).toEqual({ absolute: title });
+    expect(metadata.openGraph).toMatchObject({ title });
+    expect(metadata.twitter).toMatchObject({ title });
     expect(metadata.description).toBe(demoPageDescription(prospect));
+    expect(JSON.stringify(metadata)).not.toContain(prospect.company);
+    expect(JSON.stringify(metadata)).not.toContain("Live AI Voice Demo");
     expect(metadata.robots).toEqual({ index: false, follow: false });
     expect(metadata.alternates).toEqual({ canonical: "/for/connected-heating" });
     expect(JSON.stringify(metadata)).not.toMatch(/application\/ld\+json/i);

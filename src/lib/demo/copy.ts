@@ -10,7 +10,8 @@ export function fillDemoCopy(template: string, prospect: DemoProspect) {
     .replaceAll("{{demo_prompt_example}}", prospect.demoPromptExample);
 }
 
-export const DEMO_SEO_TITLE = "Live AI Voice Demo for {{business_name}}";
+export const DEMO_SEO_TITLE =
+  "Built for your {{city}} {{trade}} team | StorenTech";
 export const DEMO_SEO_DESCRIPTION =
   "Try a live browser voice demo for your {{city}} {{trade}} business. Hear how your calls get answered, job details get captured, and appointments land on your calendar.";
 
