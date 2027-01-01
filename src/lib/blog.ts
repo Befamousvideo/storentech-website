@@ -1000,6 +1000,28 @@ export const whatAiReallyCostsPerTaskFaqs = [
  * FAQ visible copy is the source of truth for FAQPage JSON-LD.
  * Mirror the three on-page Quick answers word for word.
  */
+export const dontChaseEveryNewAiModelFaqs = [
+  {
+    question: "Do I need the newest AI model for my small business?",
+    answer:
+      "No. You need one that does your job correctly at a cost you accept. A newer model is worth testing when it solves a problem you actually have.",
+  },
+  {
+    question: "Should I trust AI model rankings?",
+    answer:
+      "Use them to find models you might test. A ranking measures a standard set of tasks, which may not match the requests your customers send you.",
+  },
+  {
+    question: "What if the model I use is discontinued?",
+    answer:
+      "Test a replacement on your saved examples before the old model goes away. Ask your provider or developer to tell you about retirement notices as early as possible.",
+  },
+] as const satisfies readonly BlogFaq[];
+
+/**
+ * FAQ visible copy is the source of truth for FAQPage JSON-LD.
+ * Mirror the three on-page Quick answers word for word.
+ */
 export const aiGot84PercentCheaperIn2026Faqs = [
   {
     question: "How much cheaper did AI get in 2026?",
@@ -1061,6 +1083,17 @@ export const useMoreAiPayTheSameOrLessFaqs = [
 ] as const satisfies readonly BlogFaq[];
 
 export const blogPosts: readonly BlogPost[] = [
+  {
+    slug: "dont-chase-every-new-ai-model",
+    title:
+      "Don't Chase Every New AI Model: How to Pick (and Stick With) What Works",
+    metaTitle: "How to Choose an AI Model for Your Small Business",
+    description:
+      "New AI models keep arriving. See how an Orange County small business can pick one based on its own work and switch only for a good reason.",
+    datePublished: "2026-12-31",
+    faqs: dontChaseEveryNewAiModelFaqs,
+    indexCta: "Read the post",
+  },
   {
     slug: "ai-got-84-percent-cheaper-in-2026",
     title: "AI Got 84% Cheaper in 2026: What That Means for Your Business",

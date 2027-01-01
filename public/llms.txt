@@ -16,6 +16,7 @@
 - [Restaurants](https://www.storentechai.com/restaurants): Tickets, prep notes, 86'd items and to-dos get lost between shifts. A Shift-Handoff Assessment is a first step for independent OC restaurants.
 
 ## Blog
+- [Don't Chase Every New AI Model: How to Pick (and Stick With) What Works](https://www.storentechai.com/blog/dont-chase-every-new-ai-model): New AI models keep arriving. See how an Orange County small business can pick one based on its own work and switch only for a good reason.
 - [AI Got 84% Cheaper in 2026: What That Means for Your Business](https://www.storentechai.com/blog/ai-got-84-percent-cheaper-in-2026): OpenRouter's State of AI 2026 report shows the average price of a million AI tokens fell 84% this year. Here is what that means for your business.
 - [2026 Was the Year AI Agents Took Over: 5 Everyday Jobs an Agent Can Handle in 2027](https://www.storentechai.com/blog/ai-agents-took-over-2026-five-everyday-jobs-2027): AI agents sent 79% of tokens on OpenRouter in November 2026. Here is what an agent is and five everyday jobs one can handle in 2027.
 - [Use More AI, Pay the Same (or Less)](https://www.storentechai.com/blog/use-more-ai-pay-the-same-or-less): In OpenRouter's 2026 report, 57% of enterprise accounts used more AI in November than June, and 31% of those spent the same or less.

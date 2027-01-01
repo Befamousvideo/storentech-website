@@ -41,7 +41,7 @@ const cssSource = readFileSync(
 const llmsSource = readFileSync(join(process.cwd(), "public/llms.txt"), "utf8");
 
 describe("AI got 84% cheaper in 2026 blog post", () => {
-  it("is registered first with the approved slug, title, meta, date, and three FAQs", () => {
+  it("is registered second with the approved slug, title, meta, date, and three FAQs", () => {
     expect(post?.slug).toBe(slug);
     expect(post?.title).toBe(title);
     expect(post?.metaTitle).toBe(metaTitle);
@@ -51,7 +51,7 @@ describe("AI got 84% cheaper in 2026 blog post", () => {
     expect(post?.datePublished).toBe("2026-12-08");
     expect(post?.faqs).toEqual(aiGot84PercentCheaperIn2026Faqs);
     expect(post?.faqs).toHaveLength(3);
-    expect(blogPosts[0]?.slug).toBe(slug);
+    expect(blogPosts[1]?.slug).toBe(slug);
     expect(postPath(slug)).toBe(`/blog/${slug}`);
     expect(post?.hero).toBeUndefined();
     expect(post?.ogImage).toBeUndefined();

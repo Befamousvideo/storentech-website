@@ -69,7 +69,7 @@ describe("AI outbound callbacks what to settle first blog post", () => {
     expect(post?.datePublished).toBe("2026-11-29");
     expect(post?.faqs).toEqual(aiOutboundCallbacksWhatToSettleFirstFaqs);
     expect(post?.faqs).toHaveLength(4);
-    expect(blogPosts[4]?.slug).toBe(slug);
+    expect(blogPosts[5]?.slug).toBe(slug);
     expect(postPath(slug)).toBe(
       "/blog/ai-outbound-callbacks-what-to-settle-first",
     );

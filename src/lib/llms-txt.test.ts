@@ -16,6 +16,12 @@ describe("llms.txt", () => {
     expect(text).toContain("## Pages");
     expect(text).toContain("## Blog");
     expect(text).toContain(
+      "- [Don't Chase Every New AI Model: How to Pick (and Stick With) What Works](https://www.storentechai.com/blog/dont-chase-every-new-ai-model): New AI models keep arriving. See how an Orange County small business can pick one based on its own work and switch only for a good reason.",
+    );
+    expect(text.indexOf("dont-chase-every-new-ai-model")).toBeLessThan(
+      text.indexOf("ai-got-84-percent-cheaper-in-2026"),
+    );
+    expect(text).toContain(
       "- [AI Got 84% Cheaper in 2026: What That Means for Your Business](https://www.storentechai.com/blog/ai-got-84-percent-cheaper-in-2026): OpenRouter's State of AI 2026 report shows the average price of a million AI tokens fell 84% this year. Here is what that means for your business.",
     );
     expect(text.indexOf("ai-got-84-percent-cheaper-in-2026")).toBeLessThan(

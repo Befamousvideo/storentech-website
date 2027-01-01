@@ -11,6 +11,10 @@ describe("live blog post dates", () => {
       })),
     ).toEqual([
       {
+        slug: "dont-chase-every-new-ai-model",
+        datePublished: "2026-12-31",
+      },
+      {
         slug: "ai-got-84-percent-cheaper-in-2026",
         datePublished: "2026-12-08",
       },
