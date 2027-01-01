@@ -77,14 +77,23 @@ type Frame = {
 export function htmlToMarkdown(html: string, origin: string) {
   const frames: Frame[] = [{ tag: "root", skip: false }];
   let out = "";
-  const tokenizer = /<(\/)?([a-zA-Z][a-zA-Z0-9]*)\b([^>]*)>|([^<]+)/g;
+  const tokenizer =
+    /<!--[\s\S]*?-->|<(\/)?([a-zA-Z][a-zA-Z0-9]*)\b([^>]*)>|([^<]+)/g;
 
   for (const match of html.matchAll(tokenizer)) {
+    if (match[0].startsWith("<!--")) continue;
     const text = match[4];
     if (text != null) {
       if (frames[frames.length - 1]?.skip) continue;
       const decoded = decodeEntities(text).replace(/\s+/g, " ");
-      if (decoded.trim()) out += decoded;
+      if (!decoded.trim()) continue;
+      // React can drop newline-indent between interpolations, gluing
+      // "12 months" + "after" into "12 monthsafter".
+      if (out && /\w$/.test(out) && /^\w/.test(decoded.trimStart())) {
+        out += decoded.replace(/^\s*/, " ");
+      } else {
+        out += decoded;
+      }
       continue;
     }
 

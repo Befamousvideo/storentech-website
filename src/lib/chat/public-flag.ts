@@ -6,9 +6,9 @@ function isTruthy(value: string | undefined) {
 }
 
 /**
- * Client-safe flag. Preview builds set NEXT_PUBLIC_AI_CHAT_ENABLED.
- * Production builds must leave it unset so the widget stays on the
- * local scripted FAQ matcher.
+ * Optional client flag. The widget always posts to /api/chat and falls
+ * back to grounded site answers if that request fails. This flag is kept
+ * so existing Preview env vars stay valid. It is not required in production.
  */
 export const PUBLIC_AI_CHAT_ENABLED = isTruthy(
   process.env.NEXT_PUBLIC_AI_CHAT_ENABLED,

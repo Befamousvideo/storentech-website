@@ -296,7 +296,7 @@ describe("AI outbound callbacks what to settle first blog post", () => {
     );
     expect(text).toContain("Where StorenTech AI fits");
     expect(text).toContain(
-      'This is the office of [firm name] returning your call. I can book a time for you to talk with someone.',
+      'This is the office of the firm returning your call. I can book a time for you to talk with someone.',
     );
     expect(text).toContain("what your business AI should be allowed to do");
     expect(text).toContain("Can a California Law Firm Use an AI Receptionist?");

@@ -70,7 +70,7 @@ export const homeMapValue = {
   heading: "What you get with an AI Opportunity Map",
   bullets: [
     "A deep-dive report on your business, not a quick assessment or a generic checklist.",
-    "It usually runs over 40 pages and includes an Automation ROI Analysis.",
+    "It usually runs over 40 pages and includes an automation return-on-investment analysis.",
     "It shows where time and money are leaking and which automations pay back first.",
     "A clear Build Plan for what to do next.",
     "The report is yours to keep. Shop it around, or hire StorenTech to build it. We'll confidently compete for your business.",

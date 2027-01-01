@@ -1,3 +1,4 @@
+import { retrieveGroundedEntry } from "@/lib/chat/intents";
 import {
   faqKnowledgeEntries,
   type FaqKnowledgeEntry,
@@ -96,7 +97,13 @@ export type FaqRetrieval =
   | { ok: true; entry: FaqKnowledgeEntry; score: number }
   | { ok: false; entry: null; score: 0 };
 
-export function retrieveFaqEntry(queryRaw: string): FaqRetrieval {
+export function retrieveFaqEntry(
+  queryRaw: string,
+  priorUser: string[] = [],
+): FaqRetrieval {
+  const grounded = retrieveGroundedEntry(queryRaw, priorUser);
+  if (grounded.ok) return grounded;
+
   const ranked = faqKnowledgeEntries
     .map((entry) => ({ entry, score: scoreFaqEntry(queryRaw, entry) }))
     .filter((row) => row.score >= FAQ_RETRIEVE_MIN_SCORE)

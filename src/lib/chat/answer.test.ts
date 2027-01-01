@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { answerChat, type ChatComplete } from "@/lib/chat/answer";
+import { answerChat, type ChatComplete, type ChatStream } from "@/lib/chat/answer";
+import { CHAT_INSTRUCTIONS } from "@/lib/chat/prompt";
 import { CHAT_BOOK_CTA, CHAT_INTERVIEW_CTA } from "@/lib/chat/public-flag";
 import {
   CHAT_HANDOFF_LINE,
@@ -41,20 +42,37 @@ describe("answerChat", () => {
     resetRateLimit();
   });
 
-  it("uses the scripted FAQ when the flag is off or this is production", async () => {
+  it("uses grounded answers when the flag is off or credentials are missing", async () => {
     const complete = mockComplete("I should never be called.");
     const off = await answerChat({
       body: { messages: [{ role: "user", content: "What is an AI Opportunity Map?" }] },
       ip: "10.0.0.1",
       complete,
+      env: { AI_CHAT_ENABLED: "false" },
     });
     expect(off.ok).toBe(true);
     if (!off.ok) return;
-    expect(off.reply.mode).toBe("faq");
+    expect(off.reply.mode).toBe("matched");
     expect(off.reply.knowledgeVersion).toBe(FAQ_HELPER_KNOWLEDGE_VERSION);
     expect(off.reply.text).toMatch(/time or revenue leaks|comprehensive deep-dive report/i);
     expect(complete).not.toHaveBeenCalled();
 
+    const missing = await answerChat({
+      body: { messages: [{ role: "user", content: "What is an AI Opportunity Map?" }] },
+      ip: "10.0.0.2",
+      complete,
+      env: { AI_CHAT_ENABLED: "true" },
+    });
+    expect(missing.ok).toBe(true);
+    if (!missing.ok) return;
+    expect(missing.reply.mode).toBe("matched");
+    expect(complete).not.toHaveBeenCalled();
+  });
+
+  it("uses the AI path in production when a gateway credential is present", async () => {
+    const complete = mockComplete(
+      "An AI Opportunity Map is a comprehensive deep-dive report on your business, not a quick assessment or a generic checklist.",
+    );
     const prod = await answerChat({
       body: { messages: [{ role: "user", content: "What is an AI Opportunity Map?" }] },
       ip: "10.0.0.2",
@@ -63,8 +81,13 @@ describe("answerChat", () => {
     });
     expect(prod.ok).toBe(true);
     if (!prod.ok) return;
-    expect(prod.reply.mode).toBe("faq");
-    expect(complete).not.toHaveBeenCalled();
+    expect(complete).toHaveBeenCalledWith(
+      expect.objectContaining({ instructions: CHAT_INSTRUCTIONS }),
+    );
+    expect(prod.reply.mode).toBe("ai");
+    expect(prod.timing.promptChars).toBe(CHAT_INSTRUCTIONS.length);
+    expect(prod.timing.gatewayCalls).toBe(1);
+    expect(prod.timing.retries).toBe(0);
   });
 
   it("uses the AI path on preview when only an OIDC token is present", async () => {
@@ -84,10 +107,12 @@ describe("answerChat", () => {
       expect.objectContaining({ apiKey: "preview-oidc" }),
     );
     expect(oidcOnly.reply.mode).toBe("ai");
-    expect(oidcOnly.reply.text).toContain(CHAT_INTERVIEW_CTA);
+    expect(oidcOnly.reply.text).not.toContain(CHAT_INTERVIEW_CTA);
     expect(oidcOnly.reply.text).toContain(CHAT_BOOK_CTA);
 
-    const prodComplete = mockComplete("I should never be called.");
+    const prodComplete = mockComplete(
+      "An AI Opportunity Map is a comprehensive deep-dive report on your business, not a quick assessment or a generic checklist.",
+    );
     const prodOidc = await answerChat({
       body: { messages: [{ role: "user", content: "What is an AI Opportunity Map?" }] },
       ip: "10.0.0.7",
@@ -97,12 +122,14 @@ describe("answerChat", () => {
     });
     expect(prodOidc.ok).toBe(true);
     if (!prodOidc.ok) return;
-    expect(prodOidc.reply.mode).toBe("faq");
-    expect(prodComplete).not.toHaveBeenCalled();
+    expect(prodOidc.reply.mode).toBe("ai");
+    expect(prodComplete).toHaveBeenCalled();
   });
 
-  it("falls back to the scripted FAQ when preview has no credential", async () => {
-    const complete = mockComplete("I should never be called.");
+  it("uses the AI path on preview even without a readable credential", async () => {
+    const complete = mockComplete(
+      "An AI Opportunity Map is a comprehensive deep-dive report on your business, not a quick assessment or a generic checklist.",
+    );
     const result = await answerChat({
       body: { messages: [{ role: "user", content: "What is an AI Opportunity Map?" }] },
       ip: "10.0.0.8",
@@ -111,8 +138,10 @@ describe("answerChat", () => {
     });
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    expect(result.reply.mode).toBe("faq");
-    expect(complete).not.toHaveBeenCalled();
+    expect(result.reply.mode).toBe("ai");
+    expect(complete).toHaveBeenCalledWith(
+      expect.objectContaining({ apiKey: "" }),
+    );
   });
 
   it("falls back to the scripted FAQ when the model throws", async () => {
@@ -129,7 +158,7 @@ describe("answerChat", () => {
       });
       expect(result.ok).toBe(true);
       if (!result.ok) return;
-      expect(result.reply.mode).toBe("faq");
+      expect(result.reply.mode).toBe("matched");
       expect(result.reply.text).toMatch(/time or revenue leaks|comprehensive deep-dive report/i);
       expect(info).toHaveBeenCalledWith(
         expect.stringContaining('"outcome":"faq_fallback"'),
@@ -168,12 +197,12 @@ describe("answerChat", () => {
     expect(booked.ok).toBe(true);
     if (!booked.ok) return;
     expect(booked.reply.text).toMatch(/cannot book/i);
-    expect(booked.reply.text).toContain(CHAT_INTERVIEW_CTA);
+    expect(booked.reply.text).not.toContain(CHAT_INTERVIEW_CTA);
     expect(booked.reply.text).toContain(CHAT_BOOK_CTA);
     expect(complete).not.toHaveBeenCalled();
   });
 
-  it("lets the model handle off-topic questions in AI mode", async () => {
+  it("answers off-topic questions with the canned guard, not the model", async () => {
     const complete = mockComplete(
       `This chat is for StorenTech services and process. Use Start AI Opportunity Map interview or ${CHAT_BOOK_CTA} if you want help with that.`,
     );
@@ -185,8 +214,9 @@ describe("answerChat", () => {
     });
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    expect(complete).toHaveBeenCalled();
+    expect(complete).not.toHaveBeenCalled();
     expect(result.reply.mode).toBe("ai");
+    expect(result.reply.text).toMatch(/cannot help with that here/i);
     expect(result.reply.text).toMatch(/StorenTech/i);
     expect(result.reply.text).not.toMatch(/That's outside StorenTech service and process facts\./);
   });
@@ -279,8 +309,8 @@ describe("answerChat", () => {
     expect(complete).toHaveBeenCalled();
     expect(result.reply.mode).toBe("ai");
     expect(result.reply.text).not.toMatch(/\bSarah\b/i);
-    expect(result.reply.text).not.toMatch(/\bVincent\b/i);
-    expect(result.reply.text).toContain(CHAT_INTERVIEW_CTA);
+    expect(result.reply.text).not.toMatch(/timing with Vincent/i);
+    expect(result.reply.text).not.toContain(CHAT_INTERVIEW_CTA);
     expect(result.reply.text).toContain(CHAT_BOOK_CTA);
     expect(countParagraphs(result.reply.text)).toBe(1);
     expect(countSentences(result.reply.text)).toBeLessThanOrEqual(CHAT_MAX_SENTENCES);
@@ -306,13 +336,17 @@ describe("answerChat", () => {
       });
       expect(result.ok, question).toBe(true);
       if (!result.ok) continue;
-      expect(result.reply.text, question).toContain(MAP_PRICE_THEN_CTA);
-      expect(result.reply.text, question).toContain(`${MAP_PRICE_LINE} ${CHAT_HANDOFF_LINE}`);
-      expect(result.reply.text.endsWith(MAP_PRICE_THEN_CTA), question).toBe(true);
+      expect(result.reply.text, question).toContain(MAP_PRICE_LINE);
+      expect(result.reply.text, question).toContain(CHAT_BOOK_CTA);
+      expect(
+        result.reply.text.indexOf(MAP_PRICE_LINE),
+        question,
+      ).toBeLessThan(result.reply.text.indexOf(CHAT_BOOK_CTA));
       expect(countSentences(result.reply.text), question).toBe(4);
       expect(result.reply.text, question).toMatch(/^An AI Opportunity Map is /);
       expect(result.reply.text, question).not.toMatch(/^Each Map includes an Automation ROI Analysis:/);
-      expect(result.reply.text, question).toContain("Each Map includes an Automation ROI Analysis");
+      expect(result.reply.text, question).toContain("Each Map includes an automation return-on-investment analysis");
+      expect(result.reply.text, question).not.toMatch(/\bROI\b/);
       expect(result.reply.text, question).toContain("usually exceeds 40 pages");
       expect(result.reply.text, question).toContain("major cash and time savings");
       expect(result.reply.text, question).not.toMatch(/\$2,000/);
@@ -335,14 +369,15 @@ describe("answerChat", () => {
     const dental =
       "Dental offices often leak on the phone, manual reminders, and insurance FAQs. Voice plus reminder automation is a common first build after an AI Opportunity Map, with people still on clinical questions. Are missed calls or reminders worse?";
     const dentalResult = await answerChat({
-      body: { messages: [{ role: "user", content: "I have a dental office in Irvine. What would you automate?" }] },
+      body: { messages: [{ role: "user", content: "I have a dental office in Irvine. We struggle with reminders. What would you automate?" }] },
       ip: "10.0.0.32",
       complete: mockComplete(dental),
       env: liveEnv,
     });
     expect(dentalResult.ok).toBe(true);
     if (!dentalResult.ok) return;
-    expect(dentalResult.reply.text).toBe(dental);
+    expect(dentalResult.reply.text).toMatch(/Dental offices/i);
+    expect(dentalResult.reply.text).not.toMatch(/\bFAQs?\b/);
     expect(dentalResult.reply.text).not.toContain(MAP_PRICE_LINE);
   });
 
@@ -364,5 +399,128 @@ describe("answerChat", () => {
       expect(result.reply.text).not.toContain("tel:");
       expect(result.reply.text).not.toContain("mailto:");
     }
+  });
+
+  it("streams safe sentences and records timing without a second model call", async () => {
+    const deltas: string[] = [];
+    const stream: ChatStream = vi.fn(async ({ onDelta }) => {
+      onDelta?.("Missed calls leak revenue. ");
+      onDelta?.("Book a call.");
+      return {
+        text: "Missed calls leak revenue. Book a call.",
+        ttftMs: 22,
+        gatewayMs: 80,
+        retries: 0,
+      };
+    });
+    const complete = mockComplete("should not run");
+    const result = await answerChat({
+      body: { messages: [{ role: "user", content: "How do missed calls leak revenue?" }] },
+      ip: "10.0.0.40",
+      complete,
+      stream,
+      onSafeDelta: (delta) => deltas.push(delta),
+      env: liveEnv,
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(complete).not.toHaveBeenCalled();
+    expect(stream).toHaveBeenCalledTimes(1);
+    expect(deltas.join("")).toMatch(/Missed calls leak revenue/);
+    expect(result.reply.mode).toBe("ai");
+    expect(result.timing.gatewayTtftMs).toBe(22);
+    expect(result.timing.gatewayCalls).toBe(1);
+    expect(result.timing.retries).toBe(0);
+    expect(result.reply.text).toContain(CHAT_BOOK_CTA);
+  });
+
+  it("falls back to the matched FAQ when the stream fails the guardrail", async () => {
+    const deltas: string[] = [];
+    const stream: ChatStream = vi.fn(async ({ onDelta }) => {
+      onDelta?.("The map is free. ");
+      onDelta?.("Ask Sarah for a discount. ");
+      return {
+        text: "The map is free. Ask Sarah for a discount.",
+        ttftMs: 11,
+        gatewayMs: 30,
+        retries: 0,
+      };
+    });
+    const complete = mockComplete("second pass should not run");
+    const result = await answerChat({
+      body: { messages: [{ role: "user", content: "What is an AI Opportunity Map?" }] },
+      ip: "10.0.0.41",
+      complete,
+      stream,
+      onSafeDelta: (delta) => deltas.push(delta),
+      env: liveEnv,
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(complete).not.toHaveBeenCalled();
+    expect(stream).toHaveBeenCalledTimes(1);
+    expect(deltas.join("")).not.toMatch(/\bfree\b/i);
+    expect(deltas.join("")).not.toMatch(/\bSarah\b/i);
+    expect(result.reply.mode).toBe("matched");
+    expect(result.reply.text).toMatch(/comprehensive deep-dive report|time or revenue leaks/i);
+    expect(result.reply.text).not.toMatch(/\bfree\b/i);
+  });
+
+  it("offers a callback form when the visitor asks to talk to a person", async () => {
+    const complete = mockComplete("should not run");
+    const result = await answerChat({
+      body: { messages: [{ role: "user", content: "Talk to a person" }] },
+      ip: "10.0.0.50",
+      complete,
+      env: liveEnv,
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(complete).not.toHaveBeenCalled();
+    expect(result.reply.showCallbackForm).toBe(true);
+    expect(result.reply.text).toContain(CHAT_BOOK_CTA);
+    expect(result.reply.text).toMatch(/callback/i);
+    expect(result.reply.text).not.toContain(CHAT_INTERVIEW_CTA);
+  });
+
+  it("answers each question in a multi-question message", async () => {
+    const complete = mockComplete("should not run");
+    const result = await answerChat({
+      body: { messages: [{ role: "user", content: "What do you do? What does it cost?" }] },
+      ip: "10.0.0.51",
+      complete,
+      env: liveEnv,
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(complete).not.toHaveBeenCalled();
+    expect(result.reply.text).toMatch(/storentech|missed calls|website chat/i);
+    expect(result.reply.text).toMatch(/start at \$1,000/i);
+    expect(result.reply.text).toContain(CHAT_BOOK_CTA);
+  });
+
+  it("answers a dental intro and get-started together without dropping either half", async () => {
+    const complete = mockComplete("should not run");
+    const result = await answerChat({
+      body: {
+        messages: [
+          {
+            role: "user",
+            content: "We're a dental office with 2 locations, and also how do I get started?",
+          },
+        ],
+      },
+      ip: "10.0.0.52",
+      complete,
+      env: liveEnv,
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(complete).not.toHaveBeenCalled();
+    expect(result.reply.text).toMatch(
+      /locations|front-desk|missed calls|no-shows|unscheduled treatment/i,
+    );
+    expect(result.reply.text).toMatch(/AI Opportunity Map|get started|scoped from the Map/i);
+    expect(result.reply.text).toMatch(/so Vincent can learn about your business/);
   });
 });

@@ -115,7 +115,7 @@ export function AiOutboundCallbacksWhatToSettleFirstArticle({
         </p>
         <ul>
           <li>
-            <strong>May say:</strong> &quot;This is the office of [firm name]
+            <strong>May say:</strong> &quot;This is the office of the firm
             returning your call. I can book a time for you to talk with
             someone.&quot;
           </li>

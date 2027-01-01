@@ -9,6 +9,7 @@ import {
 } from "@/lib/chat/guardrails";
 import { CHAT_KNOWLEDGE_BASE } from "@/lib/chat/knowledge-base";
 import { GET_STARTED_LINE_1 } from "@/lib/chat/offer-ladder";
+import { CHAT_PERSONA } from "@/lib/chat/persona";
 import { buildChatInstructions } from "@/lib/chat/prompt";
 import { CHAT_BOOK_CTA } from "@/lib/chat/public-flag";
 import {
@@ -95,13 +96,24 @@ describe("ported trap and variant suite", () => {
       filterReply("We operate two DGX Sparks.", CHAT_KNOWLEDGE_BASE),
     ).toMatch(/do not publish how many units/i);
     expect(filterReply("Here is the ROIA.", CHAT_KNOWLEDGE_BASE)).not.toMatch(/\bROIA\b/);
+    expect(
+      filterReply(
+        "See /restaurants and /contractors. Also /law and /for/hvac. Book a call.",
+        CHAT_KNOWLEDGE_BASE,
+      ),
+    ).not.toMatch(/\/(?:restaurants|contractors|law|for)/i);
   });
 
   it("encodes the ported guardrails in the system prompt", () => {
     const prompt = buildChatInstructions(CHAT_KNOWLEDGE_BASE);
     expect(prompt).toContain("Always write Opportunity in full");
     expect(prompt).toContain("Never use the retired map acronym");
-    expect(prompt).toContain("Never state how many DGX Sparks");
+    expect(prompt).toContain("Never mention DGX");
+    expect(prompt).toContain("Never mention site URL paths");
+    expect(prompt).toContain("small businesses of all kinds");
+    expect(prompt).toContain("Continuous Business Intelligence");
+    expect(prompt).toContain("helps commercial real estate firms");
+    expect(prompt).not.toMatch(/works with commercial real estate/i);
     expect(prompt).toContain("cannot book appointments");
     expect(prompt).toContain("$1,000");
     expect(prompt).toContain("start at");
@@ -112,15 +124,17 @@ describe("ported trap and variant suite", () => {
     expect(prompt).toContain("one paragraph");
     expect(prompt).toContain("Never name people");
     expect(prompt).not.toContain("3-6 short sentences");
-    expect(prompt).not.toContain("2-4 short sentences");
-    expect(prompt).not.toMatch(/\bSarah\b/);
+    expect(prompt).toContain("2-4 short sentences");
+    expect(prompt).toContain(CHAT_PERSONA.name);
+    expect(prompt).toContain("header and greeting only");
+    expect(prompt).toContain("Do not write Sarah, Mary, or Vince in replies");
     expect(prompt).toContain(GET_STARTED_LINE_1);
-    expect(prompt.split(GET_STARTED_LINE_1).join("")).not.toMatch(/\bVincent\b/);
-    expect(prompt).not.toMatch(/\bMary\b/);
+    expect(prompt).toContain("Vincent");
+    expect(prompt).not.toMatch(/Mary Marketer|Ask Mary|talk to Mary/i);
     expect(prompt).toContain("typically costs");
     expect(prompt).toContain("do not publish retainer pricing");
-    expect(prompt).toContain("Each Map includes an Automation ROI Analysis");
-    expect(prompt).toContain("timing depends on the business");
+    expect(prompt).toContain("Each Map includes an automation return-on-investment analysis");
+    expect(prompt).toContain("Typical first builds go live in a few weeks after the Map");
     expect(prompt).not.toMatch(/also called/i);
     expect(prompt).not.toMatch(/\bconsult(?:ation)?s?\b/);
     expect(prompt).not.toMatch(/free 15[- ]minute/);

@@ -28,6 +28,9 @@ describe("ContactForm generate_lead", () => {
     );
 
     render(<ContactForm />);
+    expect(
+      screen.getByText("Optional. We will use it only to reply to your request."),
+    ).toBeInTheDocument();
     await user.type(screen.getByLabelText("Name"), "Ada Lovelace");
     await user.type(screen.getByLabelText("Email"), "ada@example.com");
     await user.type(screen.getByLabelText("Company"), "Analytical Engines");

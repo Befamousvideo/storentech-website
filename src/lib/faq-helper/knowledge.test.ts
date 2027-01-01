@@ -22,9 +22,9 @@ const PII = [
 
 describe("FAQ helper knowledge allowlist", () => {
   it("stays small, versioned, and source-traced", () => {
-    expect(FAQ_HELPER_KNOWLEDGE_VERSION).toBe("2026-12-08.preview.5");
+    expect(FAQ_HELPER_KNOWLEDGE_VERSION).toBe("2026-12-15.preview.grounded.3");
     expect(faqKnowledgeEntries.length).toBeGreaterThanOrEqual(6);
-    expect(faqKnowledgeEntries.length).toBeLessThanOrEqual(16);
+    expect(faqKnowledgeEntries.length).toBeLessThanOrEqual(48);
 
     for (const entry of faqKnowledgeEntries) {
       expect(entry.version).toBe(FAQ_HELPER_KNOWLEDGE_VERSION);
@@ -56,7 +56,7 @@ describe("FAQ helper knowledge allowlist", () => {
     expect(retainers?.answer).not.toMatch(/\$\d/);
 
     const consult = faqKnowledgeEntries.find((item) => item.id === "consult-offer");
-    expect(consult?.answer).toContain("Book a call to talk through your business.");
+    expect(consult?.answer).toMatch(/\[Book a call\]\([^)]+\) to talk through your business\./);
     expect(consult?.answer).toContain("The AI Opportunity Map is the first paid step.");
     expect(consult?.answer).not.toContain("AI Opportunity Maps start at $1,000.");
     expect(consult?.answer).not.toMatch(/\bconsult(?:ation)?s?\b/i);

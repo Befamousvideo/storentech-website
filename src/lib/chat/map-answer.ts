@@ -1,4 +1,5 @@
-import { CHAT_BOOK_CTA, CHAT_INTERVIEW_CTA } from "@/lib/chat/public-flag";
+import { DEFAULT_CLOSING } from "@/lib/chat/closing";
+import { splitMarkdownSentences } from "@/lib/chat/sentences";
 import { site } from "@/lib/site";
 
 export const MAP_PRICE_LINE = `AI Opportunity Maps start at ${site.prices.analysisTypical}.`;
@@ -7,9 +8,9 @@ export const MAP_WHAT_SENTENCE_1 =
   "An AI Opportunity Map is a comprehensive deep-dive report on your business, not a quick assessment or a generic checklist.";
 
 export const MAP_WHAT_SENTENCE_2 =
-  "Each Map includes an Automation ROI Analysis, and a typical report identifies major cash and time savings and usually exceeds 40 pages.";
+  "Each Map includes an automation return-on-investment analysis, and a typical report identifies major cash and time savings and usually exceeds 40 pages.";
 
-export const MAP_CTA_LINE = `Use "${CHAT_INTERVIEW_CTA}" or "${CHAT_BOOK_CTA}."`;
+export const MAP_CTA_LINE = DEFAULT_CLOSING;
 
 export const MAP_PRICE_THEN_CTA = `${MAP_PRICE_LINE} ${MAP_CTA_LINE}`;
 
@@ -18,13 +19,11 @@ export function canonicalMapReply() {
 }
 
 function splitSentences(text: string) {
-  const one = text.replace(/\s+/g, " ").trim();
-  if (!one) return [];
-  return one.split(/(?<=[.!?])\s+/).filter((part) => part.length > 0);
+  return splitMarkdownSentences(text);
 }
 
 function isCtaSentence(sentence: string) {
-  return sentence.includes(CHAT_INTERVIEW_CTA) && sentence.includes(CHAT_BOOK_CTA);
+  return /book a call/i.test(sentence);
 }
 
 function isPriceLikeSentence(sentence: string) {
@@ -46,7 +45,7 @@ function rewriteMapOpening(sentence: string) {
 
 function isMapIncludesSentence(sentence: string) {
   return (
-    /Each Map includes an Automation ROI Analysis/i.test(sentence) &&
+    /Each Map includes an automation return-on-investment analysis/i.test(sentence) &&
     !/:\s*(?:the |an )?AI Opportunity Map is/i.test(sentence)
   );
 }

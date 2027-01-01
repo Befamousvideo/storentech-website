@@ -12,12 +12,12 @@ export const siteFaqs = [
   {
     question: "How do I get started?",
     answer:
-      "Book a call so we can learn about your business. Next is an AI Opportunity Map, and AI Opportunity Maps start at $1,000. Then we build the automations that pay back first, scoped from the Map.",
+      "Book a call so Vincent can learn about your business. Next is an AI Opportunity Map. Then we build the automations that pay back first, scoped from the Map.",
   },
   {
     question: "What is an AI Opportunity Map?",
     answer:
-      "A comprehensive deep-dive report on your business. It shows where time and revenue leak, which automations pay back first, and gives you a Build Plan to keep. Each Map includes an Automation ROI Analysis.",
+      "A comprehensive deep-dive report on your business. It shows where time and revenue leak, which automations pay back first, and gives you a Build Plan to keep. Each Map includes an automation return-on-investment analysis.",
   },
   {
     question: "What does it cost?",

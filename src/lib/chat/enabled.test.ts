@@ -22,9 +22,16 @@ const getToken = vi.mocked(getVercelOidcToken);
 describe("AI chat feature flag", () => {
   afterEach(() => {
     getToken.mockReset();
+    vi.unstubAllEnvs();
   });
 
-  it("stays off in production even if a key is present", () => {
+  it("treats NEXT_PUBLIC_VERCEL_ENV=production as a production deployment", () => {
+    expect(isProductionDeployment({ NEXT_PUBLIC_VERCEL_ENV: "production" })).toBe(true);
+    expect(isProductionDeployment({ VERCEL_ENV: "preview" })).toBe(false);
+    expect(isProductionDeployment({ NEXT_PUBLIC_VERCEL_ENV: "preview" })).toBe(false);
+  });
+
+  it("is live in production when a key is present", () => {
     const env = {
       AI_CHAT_ENABLED: "true",
       VERCEL_ENV: "production",
@@ -32,21 +39,38 @@ describe("AI chat feature flag", () => {
     };
     expect(isProductionDeployment(env)).toBe(true);
     expect(isAiChatRequested(env)).toBe(true);
+    expect(isAiChatLive(env)).toBe(true);
+  });
+
+  it("is live in production with an OIDC header token", () => {
+    const env = {
+      VERCEL_ENV: "production",
+    };
+    expect(isAiChatLive(env, "preview-oidc")).toBe(true);
+  });
+
+  it("opts out when AI_CHAT_ENABLED is false even with a key", () => {
+    const env = {
+      AI_CHAT_ENABLED: "false",
+      VERCEL_ENV: "production",
+      AI_GATEWAY_API_KEY: "test-key",
+    };
+    expect(isAiChatRequested(env)).toBe(false);
     expect(isAiChatLive(env)).toBe(false);
   });
 
-  it("stays off in production even with an OIDC header token", () => {
-    const env = {
-      AI_CHAT_ENABLED: "true",
-      VERCEL_ENV: "production",
-    };
-    expect(isAiChatLive(env, "preview-oidc")).toBe(false);
-  });
-
-  it("stays off without a gateway key or OIDC token", () => {
+  it("is live on Vercel preview even without a readable token", () => {
     const env = {
       AI_CHAT_ENABLED: "true",
       VERCEL_ENV: "preview",
+    };
+    expect(hasAiGatewayAccess(env)).toBe(false);
+    expect(isAiChatLive(env)).toBe(true);
+  });
+
+  it("stays off locally without a gateway key or OIDC token", () => {
+    const env = {
+      AI_CHAT_ENABLED: "true",
     };
     expect(hasAiGatewayAccess(env)).toBe(false);
     expect(isAiChatLive(env)).toBe(false);
@@ -60,7 +84,7 @@ describe("AI chat feature flag", () => {
     };
     expect(hasAiGatewayAccess(env)).toBe(true);
     expect(isAiChatLive(env)).toBe(true);
-    expect(DEFAULT_AI_CHAT_MODEL).toBe("spacexai/grok-4.7");
+    expect(DEFAULT_AI_CHAT_MODEL).toBe("spacexai/grok-4.20-non-reasoning");
     expect(chatModelId(env)).toBe(DEFAULT_AI_CHAT_MODEL);
   });
 
@@ -95,30 +119,37 @@ describe("AI chat feature flag", () => {
     expect(
       await resolveOidcToken("", { VERCEL_OIDC_TOKEN: "env-oidc" }),
     ).toBe("env-oidc");
-    expect(await resolveOidcToken("")).toBe("sdk-oidc");
+    expect(await resolveOidcToken("", { VERCEL_OIDC_TOKEN: "" })).toBe("sdk-oidc");
     getToken.mockRejectedValue(new Error("missing"));
-    expect(await resolveOidcToken("")).toBe("");
+    expect(await resolveOidcToken("", { VERCEL_OIDC_TOKEN: "" })).toBe("");
   });
 
   it("prefers AI_GATEWAY_API_KEY, then the OIDC header, then env, then SDK", async () => {
     getToken.mockResolvedValue("sdk-oidc");
-    expect(
-      await resolveGatewayCredential("header-oidc", {
-        AI_GATEWAY_API_KEY: "gw-key",
-        VERCEL_OIDC_TOKEN: "env-oidc",
-      }),
-    ).toBe("gw-key");
-    expect(
-      await resolveGatewayCredential("header-oidc", {
-        VERCEL_OIDC_TOKEN: "env-oidc",
-      }),
-    ).toBe("header-oidc");
-    expect(
-      await resolveGatewayCredential("", { VERCEL_OIDC_TOKEN: "env-oidc" }),
-    ).toBe("env-oidc");
-    expect(await resolveGatewayCredential("")).toBe("sdk-oidc");
+    const emptyEnv = {
+      AI_GATEWAY_API_KEY: "",
+      VERCEL_OIDC_TOKEN: "",
+    };
+    const fromKey = await resolveGatewayCredential("header-oidc", {
+      AI_GATEWAY_API_KEY: "gw-key",
+      VERCEL_OIDC_TOKEN: "env-oidc",
+    });
+    expect(fromKey === "gw-key").toBe(true);
+    const fromHeader = await resolveGatewayCredential("header-oidc", {
+      ...emptyEnv,
+      VERCEL_OIDC_TOKEN: "env-oidc",
+    });
+    expect(fromHeader === "header-oidc").toBe(true);
+    const fromEnv = await resolveGatewayCredential("", {
+      ...emptyEnv,
+      VERCEL_OIDC_TOKEN: "env-oidc",
+    });
+    expect(fromEnv === "env-oidc").toBe(true);
+    const fromSdk = await resolveGatewayCredential("", emptyEnv);
+    expect(fromSdk === "sdk-oidc").toBe(true);
     getToken.mockRejectedValue(new Error("missing"));
-    expect(await resolveGatewayCredential("")).toBe("");
+    const missing = await resolveGatewayCredential("", emptyEnv);
+    expect(missing === "").toBe(true);
   });
 
   it("formats a short non-secret failure reason", () => {
@@ -126,6 +157,12 @@ describe("AI chat feature flag", () => {
       "TypeError: Cannot assign to read only property",
     );
     expect(chatFailureReason("nope")).toBe("unknown_error");
+    expect(
+      chatFailureReason(new Error("gateway 401 vck_live_secretvalue123 AI_GATEWAY_API_KEY=vck_live_secretvalue123")),
+    ).not.toMatch(/vck_|secretvalue/i);
+    expect(
+      chatFailureReason(new Error("gateway 401 vck_live_secretvalue123 AI_GATEWAY_API_KEY=vck_live_secretvalue123")),
+    ).toMatch(/\[redacted\]/);
   });
 
   it("accepts a custom model id", () => {
@@ -134,5 +171,10 @@ describe("AI chat feature flag", () => {
         AI_GATEWAY_MODEL: "google/gemini-2.5-flash",
       }),
     ).toBe("google/gemini-2.5-flash");
+    expect(
+      chatModelId({
+        AI_CHAT_MODEL: "spacexai/grok-4.20-non-reasoning",
+      }),
+    ).toBe("spacexai/grok-4.20-non-reasoning");
   });
 });

@@ -75,7 +75,7 @@ export const LAW_COPY = {
       {
         n: "2",
         title: "AI Opportunity Map (paid report)",
-        subtitle: "Automation ROI Analysis",
+        subtitle: "automation return-on-investment analysis",
         body: "If there's a fit, we review your workflow in depth and deliver a written report: where time is going, which opportunities to consider, the assumptions behind them, and what to do first. It's an analysis, not a setup. Details and pricing are on the AI Opportunity Map page.",
       },
       {

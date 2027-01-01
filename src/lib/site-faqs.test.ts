@@ -19,7 +19,7 @@ describe("site FAQs", () => {
     expect(
       siteFaqs.find((item) => item.question === "How do I get started?")?.answer,
     ).toBe(
-      "Book a call so we can learn about your business. Next is an AI Opportunity Map, and AI Opportunity Maps start at $1,000. Then we build the automations that pay back first, scoped from the Map.",
+      "Book a call so Vincent can learn about your business. Next is an AI Opportunity Map. Then we build the automations that pay back first, scoped from the Map.",
     );
     expect(
       siteFaqs.some((item) =>

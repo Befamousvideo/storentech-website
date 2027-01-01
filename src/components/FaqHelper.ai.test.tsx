@@ -33,6 +33,7 @@ describe("FaqHelper AI chrome", () => {
       "fetch",
       vi.fn(async () => ({
         ok: true,
+        headers: { get: () => "application/json" },
         json: async () => ({
           ok: true,
           mode: "ai",

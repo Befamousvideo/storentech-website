@@ -2,12 +2,18 @@ import "server-only";
 
 import { getVercelOidcToken } from "@vercel/oidc";
 
-export const DEFAULT_AI_CHAT_MODEL = "spacexai/grok-4.7" as const;
+/** Non-reasoning Grok so the widget is not waiting on a thinking pass. */
+export const DEFAULT_AI_CHAT_MODEL = "spacexai/grok-4.20-non-reasoning" as const;
 export const OIDC_TOKEN_HEADER = "x-vercel-oidc-token";
 
 function isTruthy(value: string | undefined) {
   const normalized = value?.trim().toLowerCase();
   return normalized === "1" || normalized === "true" || normalized === "on" || normalized === "yes";
+}
+
+function isFalsy(value: string | undefined) {
+  const normalized = value?.trim().toLowerCase();
+  return normalized === "0" || normalized === "false" || normalized === "off" || normalized === "no";
 }
 
 type Env = Record<string, string | undefined>;
@@ -21,7 +27,17 @@ export function isProductionDeployment(
 }
 
 export function isAiChatRequested(env: Env = process.env) {
-  return isTruthy(env.AI_CHAT_ENABLED);
+  if (isFalsy(env.AI_CHAT_ENABLED)) return false;
+  if (isTruthy(env.AI_CHAT_ENABLED)) return true;
+  return true;
+}
+
+/** Preview and production Vercel Functions can use Gateway OIDC without an API key. */
+export function isVercelDeployment(env: Env = process.env) {
+  const vercelEnv = env.VERCEL_ENV?.trim() || env.NEXT_PUBLIC_VERCEL_ENV?.trim();
+  return (
+    env.VERCEL === "1" || vercelEnv === "preview" || vercelEnv === "production"
+  );
 }
 
 export function chatModelId(env: Env = process.env) {
@@ -50,9 +66,10 @@ export function hasAiGatewayAccess(
 }
 
 /**
- * Live generative answers only when explicitly enabled, never in production,
- * and only when AI Gateway credentials exist. Missing keys do not buy anything;
- * the scripted FAQ stays in place.
+ * Live generative answers when a gateway credential exists (API key or OIDC),
+ * including production. On Vercel Preview/Production the AI SDK can mint OIDC
+ * even if this process cannot read `x-vercel-oidc-token` yet, so those
+ * deployments still take the Gateway path. Set AI_CHAT_ENABLED=false to opt out.
  *
  * On Vercel Functions the OIDC token is on `x-vercel-oidc-token`, not
  * `process.env.VERCEL_OIDC_TOKEN`. Pass that header value as `oidcToken`.
@@ -61,11 +78,8 @@ export function isAiChatLive(
   env: Env = process.env,
   oidcToken = "",
 ) {
-  return (
-    isAiChatRequested(env) &&
-    !isProductionDeployment(env) &&
-    hasAiGatewayAccess(env, oidcToken)
-  );
+  if (!isAiChatRequested(env)) return false;
+  return hasAiGatewayAccess(env, oidcToken) || isVercelDeployment(env);
 }
 
 /**
@@ -107,11 +121,23 @@ export async function resolveGatewayCredential(
   }
 }
 
+/** Strip tokens, keys, and env values from anything that might be logged. */
+export function redactLogSecrets(text: string) {
+  return text
+    .replace(/vck_[A-Za-z0-9._-]+/gi, "[redacted]")
+    .replace(/\bsk_[A-Za-z0-9._-]+/gi, "[redacted]")
+    .replace(/\bBearer\s+\S+/gi, "Bearer [redacted]")
+    .replace(
+      /\b(?:AI_GATEWAY_API_KEY|VERCEL_OIDC_TOKEN|VAPI_PRIVATE(?:_API)?_KEY|OPENAI_API_KEY)\s*[=:]\s*\S+/gi,
+      (match) => `${match.split(/[=:]/)[0]}=[redacted]`,
+    )
+    .replace(/[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g, "[redacted]");
+}
+
 /** Short, non-secret reason for FAQ fallback logs. */
 export function chatFailureReason(error: unknown): string {
   if (!(error instanceof Error)) return "unknown_error";
-  const message = error.message
-    .replace(/[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g, "[redacted]")
+  const message = redactLogSecrets(error.message)
     .replace(/\s+/g, " ")
     .trim()
     .slice(0, 120);
