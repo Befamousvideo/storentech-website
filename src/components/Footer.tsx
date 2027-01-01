@@ -5,7 +5,28 @@ import { InterviewLink } from "@/components/InterviewLink";
 import { SarahContact } from "@/components/SarahContact";
 import { nav, offer, site } from "@/lib/site";
 
-export function Footer({ quiet = false }: { quiet?: boolean }) {
+export function Footer({
+  quiet = false,
+  demo = false,
+}: {
+  quiet?: boolean;
+  demo?: boolean;
+}) {
+  if (demo) {
+    return (
+      <footer className="site-footer postcard-demo-footer">
+        <div className="wrap">
+          <p>
+            © 2026 StorenTech AI. All rights reserved. Orange County, California.
+            This demo page was made for your business and does not imply
+            endorsement.{" "}
+            <Link href="/privacy">Privacy Policy</Link>
+          </p>
+        </div>
+      </footer>
+    );
+  }
+
   return (
     <footer className="site-footer">
       <div className="wrap">

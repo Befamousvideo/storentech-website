@@ -160,9 +160,11 @@ function ServicesDropdown({
 export function Header({
   slim = false,
   quiet = false,
+  markOnly = false,
 }: {
   slim?: boolean;
   quiet?: boolean;
+  markOnly?: boolean;
 }) {
   const pathname = usePathname() ?? "";
   const lawHeader = isLawRoot(pathname);
@@ -194,10 +196,10 @@ export function Header({
           onClick={() => setOpen(false)}
           aria-label="StorenTech AI"
         >
-          <BrandLogo />
+          <BrandLogo markOnly={markOnly} />
         </Link>
 
-        {slim ? null : (
+        {slim || markOnly ? null : (
           <nav className="nav-desktop" aria-label="Primary">
             {nav.map((item) =>
               hasChildren(item) ? (
@@ -218,7 +220,7 @@ export function Header({
           </nav>
         )}
 
-        {slim ? null : (
+        {slim || markOnly ? null : (
           <div className="header-actions">
             {lawHeader && !quiet ? (
               <SarahPhoneImage className="sarah-phone header-sarah-phone" />
@@ -245,7 +247,7 @@ export function Header({
         )}
       </div>
 
-      {slim ? null : (
+      {slim || markOnly ? null : (
         <div
           id="mobile-nav"
           className={`mobile-drawer wrap${open ? " open" : ""}`}

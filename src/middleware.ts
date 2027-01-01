@@ -111,6 +111,15 @@ export function middleware(request: NextRequest) {
     return NextResponse.redirect("https://www.storentechai.com/", 307);
   }
 
+  // QR codes print /for/<slug> with no trailing slash. skipTrailingSlashRedirect
+  // is on, so send /for/<slug>/ to that exact path instead of 404ing.
+  const forSlash = pathname.match(/^\/for\/([^/]+)\/$/);
+  if (forSlash) {
+    const dest = new URL(`/for/${forSlash[1]}`, request.nextUrl);
+    dest.search = request.nextUrl.search;
+    return NextResponse.redirect(dest, 301);
+  }
+
   return NextResponse.next();
 }
 

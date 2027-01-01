@@ -7,6 +7,11 @@ export const FREE_MAP_RATE_LIMIT = {
   max: 5,
 } as const;
 
+export const DEMO_PLAY_RATE_LIMIT = {
+  windowMs: 24 * 60 * 60 * 1000,
+  max: 8,
+} as const;
+
 export function resetRateLimit() {
   buckets.clear();
 }

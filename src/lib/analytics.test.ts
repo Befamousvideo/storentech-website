@@ -16,6 +16,11 @@ import {
   trackInterviewCtaClick,
   trackOpportunityCtaClick,
 } from "@/lib/analytics";
+import {
+  trackDemoCallEnd,
+  trackDemoCallStart,
+  trackDemoPageView,
+} from "@/lib/demo/analytics";
 
 afterEach(() => {
   window.localStorage.clear();
@@ -87,6 +92,9 @@ describe("GA event helper", () => {
     trackInterviewCtaClick();
     trackClickToCall("restaurants");
     trackBookCallClick("restaurants");
+    trackDemoPageView("connected-heating");
+    trackDemoCallStart("connected-heating");
+    trackDemoCallEnd("connected-heating", 42);
     trackEvent("generate_lead");
 
     expect(gtag).toHaveBeenCalledWith("event", "generate_lead");
@@ -99,6 +107,16 @@ describe("GA event helper", () => {
     });
     expect(gtag).toHaveBeenCalledWith("event", "book_call_click", {
       page: "restaurants",
+    });
+    expect(gtag).toHaveBeenCalledWith("event", "demo_page_view", {
+      slug: "connected-heating",
+    });
+    expect(gtag).toHaveBeenCalledWith("event", "demo_call_start", {
+      slug: "connected-heating",
+    });
+    expect(gtag).toHaveBeenCalledWith("event", "demo_call_end", {
+      slug: "connected-heating",
+      duration: 42,
     });
     for (const args of gtag.mock.calls) {
       expect(JSON.stringify(args)).not.toMatch(/email|phone|name/i);
