@@ -13,7 +13,11 @@ import ContractorsSpecialtyPage, {
 import sitemap from "@/app/sitemap";
 import { AdLandingTemplate } from "@/components/AdLandingTemplate";
 import { SiteChrome } from "@/components/SiteChrome";
-import { buildAdLandingLeadHref, DEFAULT_ONB1_LEAD_URL } from "@/lib/ad-landing-lead";
+import {
+  buildAdLandingLeadHref,
+  DEFAULT_ONB1_LEAD_URL,
+  LAW_ROOT_INDEX,
+} from "@/lib/ad-landing-lead";
 import {
   AD_LANDING_SPECIALTIES,
   getAdLandingSpecialty,
@@ -188,9 +192,11 @@ describe("practice-area ad landing template", () => {
     ).resolves.toMatchObject({ robots: { index: false, follow: false } });
   });
 
-  it("lists /law in the sitemap and preserves other robots headers", async () => {
+  it("lists /law in the sitemap only when it is indexable and preserves other robots headers", async () => {
     const urls = sitemap().map((entry) => entry.url);
-    expect(urls.some((url) => url.endsWith("/law"))).toBe(true);
+    expect(urls.some((url) => url.endsWith("/law"))).toBe(
+      LAW_ROOT_INDEX.includeInSitemap,
+    );
     expect(urls.some((url) => url.includes("/law/"))).toBe(false);
     expect(urls.some((url) => url.includes("/contractors/sample"))).toBe(false);
 

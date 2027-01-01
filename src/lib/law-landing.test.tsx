@@ -158,6 +158,9 @@ describe("/law landing page", () => {
       readFileSync(join(process.cwd(), "src/app/sitemap.ts"), "utf8"),
     ).toContain("LAW_CANONICAL_PATH");
     expect(
+      readFileSync(join(process.cwd(), "src/app/sitemap.ts"), "utf8"),
+    ).toContain("LAW_ROOT_INDEX.includeInSitemap");
+    expect(
       readFileSync(join(process.cwd(), "next.config.ts"), "utf8"),
     ).toContain("LAW_ROOT_INDEX.sendNoindexHeader");
 
@@ -177,7 +180,9 @@ describe("/law landing page", () => {
     });
 
     const urls = sitemap().map((entry) => entry.url);
-    expect(urls.some((url) => url.endsWith("/law"))).toBe(true);
+    expect(urls.some((url) => url.endsWith("/law"))).toBe(
+      LAW_ROOT_INDEX.includeInSitemap,
+    );
     expect(urls.some((url) => url.includes("/law/"))).toBe(false);
 
     const headers = await nextConfig.headers?.();

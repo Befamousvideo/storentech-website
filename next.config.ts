@@ -96,6 +96,158 @@ const nextConfig: NextConfig = {
         destination: "/ai-map-prompt",
         statusCode: 301,
       },
+      // GSC 404s and retired WordPress paths. skipTrailingSlashRedirect
+      // is on, so slash and no-slash sources are listed separately.
+      {
+        source: "/start-here",
+        destination: "/contact",
+        statusCode: 301,
+      },
+      {
+        source: "/start-here/",
+        destination: "/contact",
+        statusCode: 301,
+      },
+      {
+        source: "/pages",
+        destination: "/",
+        statusCode: 301,
+      },
+      {
+        source: "/pages/",
+        destination: "/",
+        statusCode: 301,
+      },
+      {
+        source: "/consulting",
+        destination: "/services",
+        statusCode: 301,
+      },
+      {
+        source: "/consulting/",
+        destination: "/services",
+        statusCode: 301,
+      },
+      {
+        source: "/contact-us",
+        destination: "/contact",
+        statusCode: 301,
+      },
+      {
+        source: "/contact-us/",
+        destination: "/contact",
+        statusCode: 301,
+      },
+      {
+        source: "/about-us",
+        destination: "/about",
+        statusCode: 301,
+      },
+      {
+        source: "/about-us/",
+        destination: "/about",
+        statusCode: 301,
+      },
+      {
+        source: "/feed",
+        destination: "/blog",
+        statusCode: 301,
+      },
+      {
+        source: "/feed/",
+        destination: "/blog",
+        statusCode: 301,
+      },
+      {
+        source: "/rss.xml",
+        destination: "/blog",
+        statusCode: 301,
+      },
+      {
+        source: "/comments/feed",
+        destination: "/blog",
+        statusCode: 301,
+      },
+      {
+        source: "/comments/feed/",
+        destination: "/blog",
+        statusCode: 301,
+      },
+      {
+        source: "/what-we-do",
+        destination: "/services",
+        statusCode: 301,
+      },
+      {
+        source: "/what-we-do/",
+        destination: "/services",
+        statusCode: 301,
+      },
+      {
+        source: "/what-we-do/:path*",
+        destination: "/services",
+        statusCode: 301,
+      },
+      {
+        source: "/disruptive-technology",
+        destination: "/blog",
+        statusCode: 301,
+      },
+      {
+        source: "/disruptive-technology/",
+        destination: "/blog",
+        statusCode: 301,
+      },
+      {
+        source: "/disruptive-technology/:path*",
+        destination: "/blog",
+        statusCode: 301,
+      },
+      {
+        source: "/category",
+        destination: "/blog",
+        statusCode: 301,
+      },
+      {
+        source: "/category/",
+        destination: "/blog",
+        statusCode: 301,
+      },
+      {
+        source: "/category/:path*",
+        destination: "/blog",
+        statusCode: 301,
+      },
+      {
+        source: "/author",
+        destination: "/blog",
+        statusCode: 301,
+      },
+      {
+        source: "/author/",
+        destination: "/blog",
+        statusCode: 301,
+      },
+      {
+        source: "/author/:path*",
+        destination: "/blog",
+        statusCode: 301,
+      },
+      {
+        source: "/page",
+        destination: "/blog",
+        statusCode: 301,
+      },
+      {
+        source: "/page/",
+        destination: "/blog",
+        statusCode: 301,
+      },
+      {
+        source: "/page/:path*",
+        destination: "/blog",
+        statusCode: 301,
+      },
       // Retired interview and /redo routes first so they beat pay-host catch-alls.
       {
         source: "/ceo",

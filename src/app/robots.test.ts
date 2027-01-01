@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import robots, { ROBOTS_DISALLOW_PATHS } from "@/app/robots";
 import sitemap from "@/app/sitemap";
+import { LAW_ROOT_INDEX } from "@/lib/ad-landing-lead";
 import { site } from "@/lib/site";
 
 const CANONICAL_ORIGIN = "https://www.storentechai.com";
@@ -36,7 +37,9 @@ describe("robots disallow list", () => {
     expect(urls).toContain(`${CANONICAL_ORIGIN}/services`);
     expect(urls).toContain(`${CANONICAL_ORIGIN}/ai-map-prompt`);
     expect(urls).not.toContain(`${CANONICAL_ORIGIN}/free-ai-map`);
-    expect(urls).toContain(`${CANONICAL_ORIGIN}/law`);
+    expect(urls.includes(`${CANONICAL_ORIGIN}/law`)).toBe(
+      LAW_ROOT_INDEX.includeInSitemap,
+    );
     expect(urls).toContain(`${CANONICAL_ORIGIN}/restaurants`);
   });
 
