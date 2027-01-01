@@ -35,7 +35,7 @@ const articleSource = readFileSync(
 const llmsSource = readFileSync(join(process.cwd(), "public/llms.txt"), "utf8");
 
 describe("AI agents took over 2026 blog post", () => {
-  it("is registered second with the approved slug, title, meta, date, and three FAQs", () => {
+  it("is registered third with the approved slug, title, meta, date, and three FAQs", () => {
     expect(post?.slug).toBe(slug);
     expect(post?.title).toBe(title);
     expect(post?.metaTitle).toBe(metaTitle);
@@ -45,7 +45,7 @@ describe("AI agents took over 2026 blog post", () => {
     expect(post?.datePublished).toBe("2026-12-08");
     expect(post?.faqs).toEqual(aiAgentsTookOver2026FiveEverydayJobs2027Faqs);
     expect(post?.faqs).toHaveLength(3);
-    expect(blogPosts[1]?.slug).toBe(slug);
+    expect(blogPosts[2]?.slug).toBe(slug);
     expect(postPath(slug)).toBe(`/blog/${slug}`);
     expect(post?.hero).toBeUndefined();
     expect(post?.ogImage).toBeUndefined();

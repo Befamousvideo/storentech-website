@@ -15,6 +15,7 @@ import { AiVoiceAgentSmallBusinessArticle } from "@/components/blog/AiVoiceAgent
 import { AutomationRoiAnalysisArticle } from "@/components/blog/AutomationRoiAnalysisArticle";
 import { CaliforniaLawFirmAiReceptionistArticle } from "@/components/blog/CaliforniaLawFirmAiReceptionistArticle";
 import { ComparingAiConsultantsWhatYouAreBuyingArticle } from "@/components/blog/ComparingAiConsultantsWhatYouAreBuyingArticle";
+import { DontChaseEveryNewAiModelArticle } from "@/components/blog/DontChaseEveryNewAiModelArticle";
 import { HuggingFaceGithubExplainedArticle } from "@/components/blog/HuggingFaceGithubExplainedArticle";
 import { LawFirmAiDataStorageCheckArticle } from "@/components/blog/LawFirmAiDataStorageCheckArticle";
 import { LawFirmCaseStatusUpdatesArticle } from "@/components/blog/LawFirmCaseStatusUpdatesArticle";
@@ -35,6 +36,8 @@ import type { BlogPost } from "@/lib/blog";
 
 export function blogArticleElement(post: BlogPost): ReactElement | null {
   switch (post.slug) {
+    case "dont-chase-every-new-ai-model":
+      return <DontChaseEveryNewAiModelArticle post={post} />;
     case "ai-got-84-percent-cheaper-in-2026":
       return <AiGot84PercentCheaperIn2026Article post={post} />;
     case "ai-agents-took-over-2026-five-everyday-jobs-2027":
