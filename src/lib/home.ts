@@ -1,15 +1,15 @@
 import { site } from "@/lib/site";
 
-/** Spark / private local AI copy. Services page only — never the homepage. */
+/** Generic private/local AI copy. Services page only — never the homepage. */
 export const homeCopy = {
-  headline: "Keep the cost down. Keep security high. Keep your data yours.",
+  headline: "Your data stays yours",
   subhead:
-    "StorenTech AI is a full service AI consultancy. We design, build, and run private AI agents and the harnesses around them, for teams with more complicated setups who need costs kept in check, security kept high, and their data kept in-house.",
+    "For when privacy matters, AI that runs on hardware we set up for you, available after the first automations are paying off.",
   proof:
-    "Spark is a local AI box option. We run a local AI data center with AI agents on hardware we own and operate.",
+    "It means running AI on hardware set up for you, instead of sending everything to an outside AI service.",
   dataTitle: "Your data stays yours",
   dataBody:
-    "Your client and business data does not have to be sent to an outside AI service to get the work done. We run a local AI data center with agents, so the work stays in-house and you keep ownership and control of the data.",
+    "Your client and business data does not have to be sent to an outside AI service to get the work done. The work stays in-house and you keep ownership and control of the data.",
 } as const;
 
 export const HOME_META_TITLE =
@@ -17,57 +17,60 @@ export const HOME_META_TITLE =
 export const HOME_META_DESCRIPTION =
   "StorenTech AI finds where Orange County businesses lose calls, leads and hours, and which automations pay back first. AI Opportunity Maps start at $1,000.";
 
-/** Tony #5 definitional sentence, used only in homepage ProfessionalService JSON-LD. */
+/** Tony #5 definitional sentence, used in homepage ProfessionalService JSON-LD. */
 export const HOME_JSON_LD_DESCRIPTION =
-  "StorenTech AI is an AI automation company in Orange County, California. We build voice agents, website chat, follow-up and booking automations for small businesses.";
+  "StorenTech AI is an AI automation company in Orange County, California. We build voice agents, website chat, follow-up and booking automations for small businesses, and every client starts with an AI Opportunity Map.";
 
 export const homeHero = {
   kicker: "AI automation for small businesses",
   headline:
-    "Find where your business leaks time and money. Then fix what pays first.",
+    "Find where your business leaks time and money. Then automate what pays first.",
   subhead:
-    "Book a call so we can learn about your business, then move on to an AI Opportunity Map. It's a paid, comprehensive deep-dive report on how your business runs today. It shows where calls, follow-ups and admin work slip, which automations pay back first, and gives you a Build Plan you keep. AI Opportunity Maps start at $1,000.",
+    "StorenTech AI is an AI automation company in Orange County, California. We build voice agents, website chat, follow-up and booking automations for small businesses, and every client starts with an AI Opportunity Map. StorenTech AI starts every client with an AI Opportunity Map. It's a paid, comprehensive deep-dive report on how your business runs today. It shows where calls, follow-ups and admin work slip, which automations pay back first, and gives you a Build Plan you keep. AI Opportunity Maps start at $1,000.",
   servicesLink: "See all services",
   sarahKicker: "Talk to Sarah",
   sarahSecondary:
     "Leave a message or request a callback. We map the work before anyone prices ongoing help.",
 } as const;
 
-export const homeAutomations = [
+export const homeWhatWeAutomate = [
   {
     id: "missed-calls",
-    title: "Missed calls, answered",
+    title: "What happens when you can't answer the phone?",
     body: "When you're with a client, on a job site or closed for the night, an AI voice agent picks up, takes the caller's details and passes them to the right person. The goal is fewer voicemails and fewer callers moving on to the next company.",
+    link: {
+      href: "/blog/ai-voice-agent-small-business",
+      label: "See what a voice agent can do for a small business",
+    },
   },
   {
     id: "follow-up",
-    title: "Faster follow-up",
+    title: "How do new leads get a quick reply?",
     body: "Every web, call and chat lead gets a quick, polite reply and a clear next step. So interested people are less likely to go cold while you're busy.",
   },
   {
     id: "booking",
-    title: "Booking without the back and forth",
+    title: "How do appointments get booked without the back and forth?",
     body: "Appointments land on your real calendar, using the rules you already use, like new versus existing clients.",
   },
   {
     id: "admin",
-    title: "Less admin, more of your day",
+    title: "What admin work can AI take off your plate?",
+    tagline: "Less admin, more of your day",
     body: "Inbox sorting, CRM updates, reminders and a weekly summary of what needs your attention are the first jobs we take off your plate.",
-  },
-  {
-    id: "people",
-    title: "People stay in the loop",
-    body: "AI does the repetitive work. Your people keep the conversations and decisions that need a human. Anything important goes through a person first.",
-  },
-  {
-    id: "costs",
-    title: "AI costs you can predict",
-    body: "Routine jobs run on lower-cost AI models and harder ones on stronger models, and we track what each result costs. Your AI Opportunity Map puts the cost of an automation next to what it returns, so you decide before you build anything.",
   },
 ] as const;
 
+export const homeBridge = {
+  before: "Not sure which of these to start with? That is what an ",
+  linkLabel: "AI Opportunity Map",
+  href: "/opportunity",
+  after: " is for.",
+  text: "Not sure which of these to start with? That is what an AI Opportunity Map is for.",
+} as const;
+
 export const homeMapValue = {
-  heading: "What you get with an AI Opportunity Map",
+  heading: "What do you get with an AI Opportunity Map?",
   bullets: [
     "A deep-dive report on your business, not a quick assessment or a generic checklist.",
     "It usually runs over 40 pages and includes an Automation ROI Analysis.",
@@ -75,8 +78,12 @@ export const homeMapValue = {
     "A clear Build Plan for what to do next.",
     "The report is yours to keep. Shop it around, or hire StorenTech to build it. We'll confidently compete for your business.",
   ],
+  link: {
+    href: "/opportunity",
+    label: "See what is inside an AI Opportunity Map",
+  },
   trust:
-    "Based in Orange County, CA. Your people stay in the loop on everything we build.",
+    "StorenTech AI is based in Orange County, California. Your people stay in the loop on everything we build.",
 } as const;
 
 export const homeHowItWorks = {
@@ -84,24 +91,40 @@ export const homeHowItWorks = {
   steps: [
     {
       n: "01",
-      title: "Book a call",
-      body: "so we can learn about your business.",
+      title: "AI Opportunity Map",
+      body: `You start with an interview about how your business runs. We turn it into a written report with an Automation ROI Analysis. ${site.offer.priceLine}`,
     },
     {
       n: "02",
-      title: "AI Opportunity Map",
-      body: site.offer.priceLine,
+      title: "Build Plan",
+      body: "The report ends with a clear plan, in order of what pays back first. It's yours to keep, whoever builds it.",
     },
     {
       n: "03",
-      title: "We build the automations that pay back first",
-      body: "scoped from the Map.",
+      title: "Build and run what pays",
+      body: "If you want us to, we build the automations and keep them running. Your people stay in the loop.",
     },
   ],
 } as const;
 
+export const homePeople = {
+  id: "people",
+  title: "Will a person still make the important calls?",
+  body: "AI does the repetitive work. Your people keep the conversations and decisions that need a human. Anything important goes through a person first.",
+} as const;
+
+export const homeCosts = {
+  id: "costs",
+  title: "How do you keep AI costs predictable?",
+  body: "Routine jobs run on lower-cost AI models and harder ones on stronger models, and we track what each result costs. Your AI Opportunity Map puts the cost of an automation next to what it returns, so you decide before you build anything.",
+  mapLinkLabel: "Your AI Opportunity Map",
+  mapHref: "/opportunity",
+} as const;
+
+export const homeTrust = [homePeople, homeCosts] as const;
+
 export const homeWhoWeHelp = {
-  heading: "Built for service businesses",
+  heading: "Who does StorenTech AI help?",
   line: "Law firms, contractors, restaurants and other busy service businesses in Orange County and beyond.",
   pills: [
     { label: "Law firms", href: "/law" },
@@ -116,12 +139,19 @@ export const homeWhoWeHelp = {
 } as const;
 
 export const homeServicesBand = {
-  heading: "Voice agents, website chat, follow-up, booking and more",
-  line: "Browse everything we build after the Map.",
+  heading: "What else can StorenTech AI build?",
+  line: "Voice agents, website chat, follow-up, booking and more",
+  browse: "Browse everything we build after the Map.",
   link: "See all services",
 } as const;
 
 export const homeFinalCta = {
   heading: "Find out where it pays first",
-  body: "Book a call so we can learn about your business. Then an AI Opportunity Map. AI Opportunity Maps start at $1,000.",
+  body: "Start with an AI Opportunity Map, a written report that shows what to fix first. AI Opportunity Maps start at $1,000.",
 } as const;
+
+/** Combined automation + trust sections, for tests that walk the page in order. */
+export const homeAutomations = [
+  ...homeWhatWeAutomate.map(({ id, title, body }) => ({ id, title, body })),
+  ...homeTrust.map(({ id, title, body }) => ({ id, title, body })),
+] as const;

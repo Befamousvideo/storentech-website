@@ -1,18 +1,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { IntakeLink } from "@/components/IntakeLink";
-import { InterviewLink } from "@/components/InterviewLink";
 import { SarahContact } from "@/components/SarahContact";
 import { StructuredData } from "@/components/StructuredData";
 import {
   HOME_META_DESCRIPTION,
   HOME_META_TITLE,
-  homeAutomations,
+  homeBridge,
   homeFinalCta,
   homeHero,
   homeHowItWorks,
   homeMapValue,
   homeServicesBand,
+  homeCosts,
+  homePeople,
+  homeWhatWeAutomate,
   homeWhoWeHelp,
 } from "@/lib/home";
 import { SERVICES_PATH } from "@/lib/services";
@@ -23,6 +25,8 @@ import { siteFaqPageLd, siteFaqs } from "@/lib/site-faqs";
 export const metadata: Metadata = {
   title: { absolute: HOME_META_TITLE },
   description: HOME_META_DESCRIPTION,
+  alternates: { canonical: "/" },
+  robots: { index: true, follow: true },
   openGraph: {
     title: HOME_META_TITLE,
     description: HOME_META_DESCRIPTION,
@@ -37,11 +41,35 @@ export const metadata: Metadata = {
 function HomeCtas() {
   return (
     <div className="btn-row">
-      <InterviewLink className="btn btn-solid">
-        {site.offer.interviewCta}
-      </InterviewLink>
-      <IntakeLink className="btn">{site.offer.bookingCta}</IntakeLink>
+      <IntakeLink className="btn btn-solid">{site.offer.bookingCta}</IntakeLink>
     </div>
+  );
+}
+
+function HomeHeroSubhead() {
+  return (
+    <p className="lede">
+      StorenTech AI is an AI automation company in Orange County, California. We
+      build voice agents, website chat, follow-up and booking automations for
+      small businesses, and every client starts with an{" "}
+      <Link href="/opportunity">AI Opportunity Map</Link>. StorenTech AI starts
+      every client with an{" "}
+      <Link href="/opportunity">AI Opportunity Map</Link>. It&apos;s a paid,
+      comprehensive deep-dive report on how your business runs today. It shows
+      where calls, follow-ups and admin work slip, which automations pay back
+      first, and gives you a Build Plan you keep. {site.offer.priceLine}
+    </p>
+  );
+}
+
+function HomeCostsBody() {
+  const [before, after] = homeCosts.body.split(homeCosts.mapLinkLabel);
+  return (
+    <p className="lede">
+      {before}
+      <Link href={homeCosts.mapHref}>{homeCosts.mapLinkLabel}</Link>
+      {after}
+    </p>
   );
 }
 
@@ -56,12 +84,11 @@ export default function HomePage() {
           <div>
             <p className="kicker">{homeHero.kicker}</p>
             <h1 className="home-headline">{homeHero.headline}</h1>
-            <p className="lede">{homeHero.subhead}</p>
+            <HomeHeroSubhead />
             <div className="btn-row" style={{ marginTop: "1.5rem" }}>
-              <InterviewLink className="btn btn-solid">
-                {site.offer.interviewCta}
-              </InterviewLink>
-              <IntakeLink className="btn">{site.offer.bookingCta}</IntakeLink>
+              <IntakeLink className="btn btn-solid">
+                {site.offer.bookingCta}
+              </IntakeLink>
             </div>
             <p className="home-text-link">
               <Link href={SERVICES_PATH}>{homeHero.servicesLink}</Link>
@@ -81,7 +108,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {homeAutomations.map((section, index) => (
+      {homeWhatWeAutomate.map((section, index) => (
         <section
           className={`section home-pillar${index % 2 === 1 ? " section-tan" : ""}`}
           id={section.id}
@@ -89,10 +116,28 @@ export default function HomePage() {
         >
           <div className="wrap">
             <h2>{section.title}</h2>
+            {"tagline" in section ? (
+              <p className="home-pillar-tagline">{section.tagline}</p>
+            ) : null}
             <p className="lede">{section.body}</p>
+            {"link" in section ? (
+              <p className="home-text-link">
+                <Link href={section.link.href}>{section.link.label}</Link>
+              </p>
+            ) : null}
           </div>
         </section>
       ))}
+
+      <section className="section section-tan" id="map-bridge">
+        <div className="wrap">
+          <p className="lede">
+            {homeBridge.before}
+            <Link href={homeBridge.href}>{homeBridge.linkLabel}</Link>
+            {homeBridge.after}
+          </p>
+        </div>
+      </section>
 
       <section className="section" id="map-value">
         <div className="wrap">
@@ -102,7 +147,13 @@ export default function HomePage() {
               <li key={item}>{item}</li>
             ))}
           </ul>
-          <p className="lede">{homeMapValue.trust}</p>
+          <p className="home-text-link">
+            <Link href={homeMapValue.link.href}>{homeMapValue.link.label}</Link>
+          </p>
+          <p className="lede">
+            <Link href="/about">StorenTech AI</Link> is based in Orange County,
+            California. Your people stay in the loop on everything we build.
+          </p>
         </div>
       </section>
 
@@ -120,6 +171,20 @@ export default function HomePage() {
               </article>
             ))}
           </div>
+        </div>
+      </section>
+
+      <section className="section home-pillar" id={homePeople.id}>
+        <div className="wrap">
+          <h2>{homePeople.title}</h2>
+          <p className="lede">{homePeople.body}</p>
+        </div>
+      </section>
+
+      <section className="section home-pillar section-tan" id={homeCosts.id}>
+        <div className="wrap">
+          <h2>{homeCosts.title}</h2>
+          <HomeCostsBody />
         </div>
       </section>
 
@@ -147,13 +212,14 @@ export default function HomePage() {
         <div className="wrap">
           <h2>{homeServicesBand.heading}</h2>
           <p className="lede">{homeServicesBand.line}</p>
+          <p className="lede">{homeServicesBand.browse}</p>
           <p className="home-text-link">
             <Link href={SERVICES_PATH}>{homeServicesBand.link}</Link>
           </p>
         </div>
       </section>
 
-      <section className="section" id="faq">
+      <section className="section" id="questions">
         <div className="wrap">
           <h2>Common questions</h2>
           <div className="site-faq">

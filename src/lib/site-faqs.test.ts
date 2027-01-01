@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { siteFaqPageLd, siteFaqs } from "@/lib/site-faqs";
+import { servicesFaqs, siteFaqPageLd, siteFaqs } from "@/lib/site-faqs";
 
 const SI_QUESTION = "Is Super Intelligence (SI) different from AI?";
 const SI_ANSWER =
@@ -13,13 +13,13 @@ describe("site FAQs", () => {
       answer: SI_ANSWER,
     });
     expect(siteFaqs.map((item) => item.question)).toContain(
-      "Do my people stay in control?",
+      "Will my team still make the important decisions?",
     );
     expect(siteFaqs.map((item) => item.question)).toContain("How do I get started?");
     expect(
       siteFaqs.find((item) => item.question === "How do I get started?")?.answer,
     ).toBe(
-      "Book a call so we can learn about your business. Next is an AI Opportunity Map, and AI Opportunity Maps start at $1,000. Then we build the automations that pay back first, scoped from the Map.",
+      "Start with an AI Opportunity Map, a paid written report that shows where your business loses time and money and which automations pay back first. AI Opportunity Maps start at $1,000. You can book a call if you would like to talk first.",
     );
     expect(
       siteFaqs.some((item) =>
@@ -27,9 +27,13 @@ describe("site FAQs", () => {
       ),
     ).toBe(false);
     expect(
-      siteFaqs.find((item) => item.question === "Do my people stay in control?")
-        ?.answer,
-    ).toMatch(/^Yes\./);
+      siteFaqs.find(
+        (item) => item.question === "Will my team still make the important decisions?",
+      )?.answer,
+    ).toMatch(/^Yes\. AI takes/);
+    expect(
+      siteFaqs.find((item) => item.question === "What does it cost?")?.answer,
+    ).not.toContain("Vincent");
   });
 
   it("builds FAQPage JSON-LD from the same visible Q&As", () => {
@@ -49,5 +53,14 @@ describe("site FAQs", () => {
     }
     expect(faqLd.mainEntity.at(-1)?.name).toBe(SI_QUESTION);
     expect(faqLd.mainEntity.at(-1)?.acceptedAnswer.text).toBe(SI_ANSWER);
+  });
+
+  it("keeps Services FAQs matching the Services page JSON-LD", () => {
+    const faqLd = siteFaqPageLd(servicesFaqs);
+    expect(faqLd.mainEntity).toHaveLength(3);
+    for (const [index, item] of servicesFaqs.entries()) {
+      expect(faqLd.mainEntity[index].name).toBe(item.question);
+      expect(faqLd.mainEntity[index].acceptedAnswer.text).toBe(item.answer);
+    }
   });
 });

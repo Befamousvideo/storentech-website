@@ -138,7 +138,7 @@ export const site = {
 export const servicesNavItems = [
   {
     href: "/opportunity",
-    label: "AI Opportunity Map",
+    label: "AI Opportunity Map (start here)",
     description:
       "A paid deep-dive report that shows where time and money leak and what to fix first.",
   },
@@ -182,7 +182,7 @@ export const servicesNavItems = [
     href: "/services#advertising",
     label: "Advertising",
     description:
-      "Ad campaigns and creative for the right account, once your first automations are paying off and you know who is worth reaching.",
+      "Ad creative and media placement, including TV and streaming, for the right account, once your first automations are paying off and you know who is worth reaching.",
   },
   {
     href: "/services#private-local-ai",
@@ -193,7 +193,7 @@ export const servicesNavItems = [
 ] as const;
 
 export const nav = [
-  { href: "/opportunity", label: "Opportunity Map" },
+  { href: "/opportunity", label: "AI Opportunity Map" },
   { href: "/services", label: "Services", children: servicesNavItems },
   { href: "/work", label: "Work" },
   { href: "/how-it-works", label: "How it works" },

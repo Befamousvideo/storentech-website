@@ -90,6 +90,18 @@ describe("FaqHelper", () => {
     expect(booking).toHaveAttribute("href", BOOKING_CTA_HREF);
   });
 
+  it("keeps only Book a call when bookingCtaOnly is set", async () => {
+    const user = userEvent.setup();
+    render(<FaqHelper bookingCtaOnly />);
+    await user.click(screen.getByRole("button", { name: "Ask a Question" }));
+    expect(
+      screen.queryByRole("link", { name: site.offer.interviewCta }),
+    ).not.toBeInTheDocument();
+    const booking = screen.getByRole("link", { name: CHAT_BOOK_CTA });
+    expect(booking).toHaveAttribute("href", BOOKING_CTA_HREF);
+    expect(booking).toHaveClass("btn-solid");
+  });
+
   it("answers a known question and returns focus after Escape", async () => {
     const user = userEvent.setup();
     render(<FaqHelper />);

@@ -21,6 +21,10 @@ function isRestaurantsRoot(pathname: string) {
   return pathname === "/restaurants";
 }
 
+function isHomeOrServices(pathname: string) {
+  return pathname === "/" || pathname === "/services";
+}
+
 function HeaderOfferCta({
   pathname,
   className,
@@ -66,6 +70,14 @@ function HeaderOfferCta({
         {compact
           ? LAW_COPY.headerCtaCompactLabel
           : LAW_COPY.headerCtaLabel}
+      </IntakeLink>
+    );
+  }
+
+  if (isHomeOrServices(pathname)) {
+    return (
+      <IntakeLink className={className} onClick={onClick}>
+        {offer.bookingCta}
       </IntakeLink>
     );
   }

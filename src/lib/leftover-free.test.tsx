@@ -216,9 +216,8 @@ describe("leftover-free", () => {
     );
   });
 
-  it("drops (start here) from the Services dropdown Map label", () => {
-    expect(servicesNavItems[0].label).toBe("AI Opportunity Map");
-    expect(servicesNavItems[0].label).not.toMatch(/start here/i);
+  it("keeps (start here) on the Services dropdown Map label", () => {
+    expect(servicesNavItems[0].label).toBe("AI Opportunity Map (start here)");
   });
 
   it("keeps the prompt page slug free of the word free", () => {
@@ -244,7 +243,7 @@ describe("leftover-free", () => {
     expect(
       siteFaqs.find((item) => item.question === "How do I get started?")?.answer,
     ).toBe(
-      `Book a call so we can learn about your business. Next is an AI Opportunity Map, and ${PUBLISHED_MAP_PRICE} Then we build the automations that pay back first, scoped from the Map.`,
+      `Start with an AI Opportunity Map, a paid written report that shows where your business loses time and money and which automations pay back first. ${PUBLISHED_MAP_PRICE} You can book a call if you would like to talk first.`,
     );
   });
 

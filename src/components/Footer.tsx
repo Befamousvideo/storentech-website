@@ -5,7 +5,13 @@ import { InterviewLink } from "@/components/InterviewLink";
 import { SarahContact } from "@/components/SarahContact";
 import { nav, offer, site } from "@/lib/site";
 
-export function Footer({ quiet = false }: { quiet?: boolean }) {
+export function Footer({
+  quiet = false,
+  bookingCtaOnly = false,
+}: {
+  quiet?: boolean;
+  bookingCtaOnly?: boolean;
+}) {
   return (
     <footer className="site-footer">
       <div className="wrap">
@@ -22,7 +28,7 @@ export function Footer({ quiet = false }: { quiet?: boolean }) {
                 {item.label}
               </Link>
             ))}
-            {quiet ? null : (
+            {quiet || bookingCtaOnly ? null : (
               <InterviewLink>{offer.interviewCta}</InterviewLink>
             )}
             {quiet ? null : <IntakeLink>{offer.bookingCta}</IntakeLink>}
